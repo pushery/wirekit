@@ -125,8 +125,10 @@ export default function wirekitAppShell(config = {}) {
                 }
 
                 // Crossing below the breakpoint with the drawer open turns it into a dialog
-                // over the page, which needs the same trap and inert page as one opened there.
+                // over the page, which needs the same trap and inert page as one opened there,
+                // and a close button on the spot of the menu button that is now shown.
                 if (this.sidebarOpen && ! this._trap) {
+                    this._alignClose();
                     this._armTrap();
                 }
             };
@@ -143,8 +145,60 @@ export default function wirekitAppShell(config = {}) {
             // Through `watchCurrent()`, so a second `init()` on the same object leaves the
             // watcher of the first one quiet instead of arming and releasing beside it.
             watchCurrent(this, 'sidebarOpen', (open) => {
-                open ? this._armTrap() : this._releaseTrap();
+                if (open) {
+                    this._alignClose();
+                    this._armTrap();
+                } else {
+                    this._releaseTrap();
+                }
             });
+        },
+
+        /**
+         * The drawer's close button on the spot of the menu button that opened it.
+         *
+         * The open drawer covers the shell from its top edge, its header included, so the close
+         * button can stand where the menu button stands: one control in one place opens and
+         * closes the navigation, and a second tap closes what the first one opened. The menu
+         * button's box is read against the shell, the drawer's containing block, and handed to
+         * the drawer as the custom properties its close row and its top inset read. The drawer
+         * is placed by its edge rather than by its own box, which is still parked or sliding
+         * when this runs.
+         *
+         * Without a menu button of the shell's own that takes up room, the properties come off
+         * and the row keeps its default, one shell bar at the top of the drawer.
+         */
+        _alignClose() {
+            const panel = this.$refs?.drawer;
+            const shell = this.$root;
+
+            if (! panel?.style || typeof shell?.getBoundingClientRect !== 'function') {
+                return;
+            }
+
+            for (const name of ['--wk-drawer-close-top', '--wk-drawer-close-h', '--wk-drawer-close-inset', '--wk-drawer-head']) {
+                panel.style.removeProperty(name);
+            }
+
+            const box = shell.querySelector?.('[data-wk-sidebar-toggle]')?.getBoundingClientRect?.();
+
+            if (! box || box.width === 0 || box.height === 0) {
+                return;
+            }
+
+            const frame = shell.getBoundingClientRect();
+            const top = box.top - frame.top;
+            // The inset from the drawer's own edge: its left edge for a drawer at the start of a
+            // page read from the left, or at the end of one read from the right.
+            const rtl = typeof getComputedStyle === 'function' && getComputedStyle(shell).direction === 'rtl';
+            const fromLeft = (panel.getAttribute?.('data-wk-drawer-side') !== 'end') !== rtl;
+            const inset = fromLeft ? box.left - frame.left : frame.right - box.right;
+
+            panel.style.setProperty('--wk-drawer-close-top', `${top}px`);
+            panel.style.setProperty('--wk-drawer-close-h', `${box.height}px`);
+            panel.style.setProperty('--wk-drawer-close-inset', `${inset}px`);
+            // The columns start as far below the close button as it stands below the top edge.
+            panel.style.setProperty('--wk-drawer-head', `${Math.max(0, top * 2 + box.height)}px`);
         },
 
         /**

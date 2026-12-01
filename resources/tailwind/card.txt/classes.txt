@@ -92,6 +92,7 @@ and
 anew
 animateIn
 animation
+another
 answer
 answers
 any
@@ -183,6 +184,7 @@ both
 bottom
 bound
 box
+boxes
 branch
 branches
 break
@@ -217,6 +219,7 @@ cast
 catch
 caught
 cell
+center
 change
 changed
 changes
@@ -250,12 +253,14 @@ column
 combinations
 comes
 comment
+compile
 compiles
 complete
 component
 component-tag
 components
 composer
+composers
 composition
 computed
 condition
@@ -281,9 +286,11 @@ danger
 data
 data-replayable
 data-wk-card
+data-wk-card-body-justify
 data-wk-card-chevron
 data-wk-card-chevron-frame
 data-wk-card-collapsible
+data-wk-card-column
 data-wk-card-content
 data-wk-card-description
 data-wk-card-footer
@@ -374,13 +381,16 @@ engine
 entry
 enum
 equality
+escape
 escaped
 escapes
 escaping
+evenly
 event
 ever
 every
 everything
+everywhere
 exactly
 excludes
 exhausting
@@ -410,6 +420,7 @@ flags
 flat
 flex
 flex-1
+flex-col
 flex-wrap
 flips
 float
@@ -430,10 +441,12 @@ fold
 folded
 folding
 folds
+follow
 follows
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-body-weight)]
 font-[number:var(--font-wk-heading-weight)]
+foot
 footer
 for
 forcing
@@ -462,7 +475,9 @@ glyph
 glyphs
 go
 goes
+grid
 grow
+grows
 guarantees
 guard
 guess
@@ -540,12 +555,18 @@ is
 isOpen
 isn
 it
+item
 items-center
 items-start
 its
 itself
+justify
+justify-around
 justify-between
 justify-center
+justify-end
+justify-evenly
+justify-start
 keep
 keeps
 key
@@ -556,6 +577,7 @@ kill
 kind
 kit
 know
+laid
 lands
 last
 later
@@ -568,6 +590,7 @@ leaving
 left
 legitimate
 legitimately
+let
 lets
 level
 lg
@@ -615,6 +638,7 @@ message
 metric
 min-content
 min-w-0
+minimum
 miss
 missing
 mix
@@ -710,6 +734,7 @@ painted
 panned
 parent
 part
+parts
 passes
 past
 path
@@ -722,6 +747,7 @@ personalization
 personalized
 phone
 php
+phrasing
 pinned
 place
 placeholder
@@ -851,6 +877,7 @@ shadow
 shadow-[var(--shadow-wk-md)]
 shape
 shared
+shipped
 short
 should
 shown
@@ -887,13 +914,16 @@ source-baked
 space
 spaces
 span
+spans
 spelled
 spelling
 sprite
 sr-only
+stack
 stand
 standing
 stands
+start
 starts
 state
 states
@@ -903,6 +933,7 @@ stayed
 stays
 still
 stop
+stops
 store
 str_starts_with
 stretch
@@ -1038,6 +1069,7 @@ was
 way
 ways
 we
+well
 what
 when
 where
@@ -1070,6 +1102,7 @@ wk-card-chevron
 wk-card-collapsible
 wk-card-trigger
 word
+work
 working
 works
 would

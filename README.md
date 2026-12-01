@@ -5,10 +5,10 @@
 # WireKit
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/pushery/wirekit.svg)](https://packagist.org/packages/pushery/wirekit)
-[![License](https://img.shields.io/packagist/l/pushery/wirekit)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Components](https://img.shields.io/badge/components-browse-5046e5)](https://docs.wirekit.app)
 
-[![PHP ≥ 8.4](https://img.shields.io/packagist/dependency-v/pushery/wirekit/php?logo=php&logoColor=white&color=777BB4&label=PHP)](https://www.php.net)
+[![PHP ≥ 8.4](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777BB4?logo=php&logoColor=white)](https://www.php.net)
 [![Laravel 12+/13+](https://img.shields.io/badge/Laravel-12%2B%20%2F%2013%2B-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
 [![Livewire 4+](https://img.shields.io/badge/Livewire-4+-FB70A9?logo=livewire&logoColor=white)](https://livewire.laravel.com)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
@@ -16,7 +16,7 @@
 
 A free, open-source UI component library for **Laravel Livewire** — build app dashboards and marketing pages with **Tailwind CSS v4** and **Alpine.js**, zero utility-class soup.
 
-A comprehensive component library covering forms, navigation, overlays, layout, marketing, data display, and more — fully themeable, accessible by default (built and tested to WCAG 2.2 AA), and dark-mode aware.
+The library covers forms, navigation, overlays, layout, marketing, data display, and more — fully themeable, accessible by default (built and tested to WCAG 2.2 AA), and dark-mode aware.
 
 → **Full documentation: [docs.wirekit.app](https://docs.wirekit.app)**
 

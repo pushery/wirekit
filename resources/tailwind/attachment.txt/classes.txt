@@ -226,12 +226,14 @@ color-axis
 color-only
 come
 comment
+compile
 compiles
 component
 component-level
 components
 composed
 composer
+composers
 computation
 compute
 computed
@@ -519,6 +521,7 @@ left
 legacy
 length
 less
+let
 lg
 light
 like
@@ -762,6 +765,7 @@ row
 rule
 rules
 rung
+runs
 s
 same
 say

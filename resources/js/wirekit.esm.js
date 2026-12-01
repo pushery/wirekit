@@ -37,6 +37,7 @@ import wirekitAppRail from './components/app-rail.js';
 import wirekitAppShell from './components/app-shell.js';
 import wirekitSidebarRail from './components/sidebar-rail.js';
 import wirekitSidebarWidth from './components/sidebar-width.js';
+import wirekitSidebarDrawer from './components/sidebar-drawer.js';
 import wirekitSidebarCollapseToggle from './components/sidebar-collapse-toggle.js';
 import wirekitNavbarScroll from './components/navbar-scroll.js';
 import wirekitOverflowNav from './components/overflow-nav.js';
@@ -52,6 +53,7 @@ import wirekitTreeViewNode from './components/tree-view-node.js';
 import wirekitScrollFade from './components/scroll-fade.js';
 import wirekitScrollToTop from './components/scroll-to-top.js';
 import wirekitDropdownTrigger from './components/dropdown-trigger.js';
+import wirekitDropdownValues from './components/dropdown-values.js';
 import wirekitCodeBlock from './components/code-block.js';
 import wirekitSlider from './components/slider.js';
 import wirekitPasswordInput from './components/password-input.js';
@@ -197,6 +199,7 @@ export default function (Alpine) {
     Alpine.data('wirekitAppShell', wirekitAppShell);
     Alpine.data('wirekitSidebarRail', wirekitSidebarRail);
     Alpine.data('wirekitSidebarWidth', wirekitSidebarWidth);
+    Alpine.data('wirekitSidebarDrawer', wirekitSidebarDrawer);
     Alpine.data('wirekitSidebarCollapseToggle', wirekitSidebarCollapseToggle);
     Alpine.data('wirekitNavbarScroll', wirekitNavbarScroll);
     Alpine.data('wirekitOverflowNav', wirekitOverflowNav);
@@ -212,6 +215,7 @@ export default function (Alpine) {
     Alpine.data('wirekitScrollFade', wirekitScrollFade);
     Alpine.data('wirekitScrollToTop', wirekitScrollToTop);
     Alpine.data('wirekitDropdownTrigger', wirekitDropdownTrigger);
+    Alpine.data('wirekitDropdownValues', wirekitDropdownValues);
     Alpine.data('wirekitCodeBlock', wirekitCodeBlock);
     Alpine.data('wirekitSlider', wirekitSlider);
     Alpine.data('wirekitPasswordInput', wirekitPasswordInput);
@@ -324,6 +328,7 @@ export {
     wirekitAppShell,
     wirekitSidebarRail,
     wirekitSidebarWidth,
+    wirekitSidebarDrawer,
     wirekitSidebarCollapseToggle,
     wirekitNavbarScroll,
     wirekitOverflowNav,
@@ -339,6 +344,7 @@ export {
     wirekitScrollFade,
     wirekitScrollToTop,
     wirekitDropdownTrigger,
+    wirekitDropdownValues,
     wirekitCodeBlock,
     wirekitSlider,
     wirekitPasswordInput,

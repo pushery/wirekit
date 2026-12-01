@@ -22,16 +22,21 @@ namespace Pushery\WireKit\Support;
  *     the next line instead of leaving the hour under the day.
  *   - The actions of a table's row stand at its end: the cell that holds them is `align="end"` or
  *     `actions`. A button in a cell after text the cell writes stands beside that text, as a copy
- *     button beside an address does, and is no action of the row.
+ *     button beside an address does, and is no action of the row. Text or a control in the panel
+ *     of an overlay, which opens away from the cell, counts for neither.
  *   - The buttons of a form wrap. A row that holds a submit button and another button carries
  *     `wrap`: two labeled buttons side by side run out of a narrow card at 320 pixels, in a long
- *     language, or under the text spacing of WCAG 1.4.12.
+ *     language, or under the text spacing of WCAG 1.4.12. The panel of an overlay opens away from
+ *     the row it stands in, so a button in the panel counts for no row outside it, while the
+ *     control in the overlay's `trigger` slot stands in the row and counts.
  *   - A destructive action asks first. A button that deletes, removes, cancels or revokes is
  *     `intent="danger"` and opens an alert dialog, whose confirm runs the action; a `wire:click`
  *     that runs it from the button itself, or asks with `wire:confirm` in the browser's own
  *     dialog, leaves the convention. A call that sets state, `$set()` or `$toggle()`, or a method
  *     named for asking, `confirm…`, `ask…`, `open…`, `show…` or `prompt…`, opens the question rather
- *     than running the action, and a button inside an alert dialog is its answer.
+ *     than running the action, and a button inside an alert dialog is its answer. A control that
+ *     acts at once on purpose says why where it stands, `data-wk-acts-at-once` with the reason, as
+ *     withdrawing a consent does, which has to be as easy as giving it.
  *   - A group of actions has one main action. A button without `intent` stands in the accent, so
  *     two of them in one row, footer or set of actions hold the same rank, and the one beside the
  *     main action takes `intent="neutral"`, or `intent="danger"` where it destroys. A pair of a
@@ -39,7 +44,8 @@ namespace Pushery\WireKit\Support;
  *     side by side, and only the words tell such a pair from a keep beside a delete. Two buttons in
  *     different branches of one `@if`, `@switch` or `@forelse` never render together and do not count
  *     as a pair, and the controls whose surface says something other than a rank are left out, as
- *     they are for the filled surface.
+ *     they are for the filled surface. A button in the panel of an overlay belongs to no group
+ *     outside that panel.
  *
  * They are hints, not errors: every pattern here is valid markup, and the page renders either
  * way. `wirekit:doctor:props` reports them, and fails on them only when asked to.
@@ -115,20 +121,34 @@ final class ConventionHints
     /** An attribute bag passed on to a tag, which may carry an `intent` the template does not show. */
     private const FORWARDS_ATTRIBUTES = '/\{\{\s*\$attributes(?![\w])/';
 
-    /** A Blade block that renders one of its branches, and `@empty` written as a block, with its condition. */
-    private const BRANCH_OPEN = '/(?<!@)@(?:if|unless|isset|auth|guest|can|cannot|canany|env|production|switch|forelse|session|hasSection|sectionMissing)(?![\w])|(?<!@)@empty(?=\s*\()/';
+    /**
+     * A Blade block that renders one of its branches, and `@empty` written as a block, with its condition.
+     * `@wirekitLast` is one: the `@if` of a block that stands last in its element, with the same
+     * `@elseif` and `@else`.
+     */
+    private const BRANCH_OPEN = '/(?<!@)@(?:if|unless|isset|auth|guest|can|cannot|canany|env|production|switch|forelse|session|hasSection|sectionMissing|wirekitLast)(?![\w])|(?<!@)@empty(?=\s*\()/';
 
     /** Where the next branch of such a block begins; a bare `@empty` begins the branch of a `@forelse` without items. */
     private const BRANCH_NEXT = '/(?<!@)@(?:elseif|else|elsecan|elsecannot|elsecanany|elseauth|elseguest|case|default)(?![\w])|(?<!@)@empty(?![\w(])(?!\s*\()/';
 
     /** The end of such a block. */
-    private const BRANCH_CLOSE = '/(?<!@)@(?:endif|endunless|endisset|endempty|endauth|endguest|endcan|endcannot|endcanany|endenv|endproduction|endswitch|endforelse|endsession)(?![\w])/';
+    private const BRANCH_CLOSE = '/(?<!@)@(?:endif|endunless|endisset|endempty|endauth|endguest|endcan|endcannot|endcanany|endenv|endproduction|endswitch|endforelse|endsession|endwirekitLast)(?![\w])/';
 
     /** The components whose `trigger` slot holds the control that opens them. */
     private const TRIGGER_OWNERS = ['x-wirekit::dropdown', 'x-wirekit::popover'];
 
     /** The child components that hold the control which opens their parent, the slot's other spelling. */
     private const TRIGGER_TAGS = ['x-wirekit::dropdown.trigger'];
+
+    /**
+     * The overlays whose panel opens away from where they stand: what the panel holds is no part of
+     * a row or a group of actions around the overlay, while the control in its `trigger` slot, or in
+     * `dropdown.trigger`, renders in place.
+     */
+    private const OVERLAYS = [
+        'x-wirekit::modal', 'x-wirekit::drawer', 'x-wirekit::alert-dialog', 'x-wirekit::popover',
+        'x-wirekit::dropdown', 'x-wirekit::hover-card', 'x-wirekit::context-menu', 'x-wirekit::command-palette',
+    ];
 
     /** The tags a row's action is drawn with: a button, the triggers that draw one, and a menu of actions. */
     private const ROW_ACTIONS = ['x-wirekit::button', 'x-wirekit::modal.trigger', 'x-wirekit::drawer.trigger', 'x-wirekit::dropdown'];
@@ -159,6 +179,9 @@ final class ConventionHints
 
     /** The verbs a method that asks before an action begins with, so the button opens the question. */
     private const ASKING_VERB = '/^(?:confirm|ask|open|show|prompt)(?![a-z])/';
+
+    /** A control that says why it acts at once: `data-wk-acts-at-once` with a reason that is not empty. */
+    private const ACTS_AT_ONCE = '/(?<![\w:-])data-wk-acts-at-once\s*=\s*(?:"\s*[^"\s][^"]*"|\'\s*[^\'\s][^\']*\')/';
 
     /**
      * A surface other than the filled one, written as it is or bound to a single string literal:
@@ -202,7 +225,8 @@ final class ConventionHints
                     $hints[] = self::hint($source, $event['offset'], 'unbroken-time', 'A date or a time is written here into text that may break across lines. Keep it on one line, for example in an element with `whitespace-nowrap`.');
                 }
 
-                $cell = self::nearestCell($stack);
+                // Text in the panel of an overlay is not written beside the controls of the cell.
+                $cell = self::nearestCell(self::inPlace($stack));
 
                 if ($cell !== null) {
                     $cellsWithText[$cell['offset']] = true;
@@ -226,8 +250,9 @@ final class ConventionHints
                 $hints[] = self::hint($source, $event['offset'], 'content-in-card', 'A field of a settings page outside a card. Each part of the settings stands in a card with a head: an icon, the name of the part and one sentence on what it is for.');
             }
 
-            // A cell is named once, at its own tag, however many actions it holds.
-            $cell = in_array($name, self::ROW_ACTIONS, true) ? self::nearestCell($stack) : null;
+            // A cell is named once, at its own tag, however many actions it holds; a control in the
+            // panel of an overlay is not one of them.
+            $cell = in_array($name, self::ROW_ACTIONS, true) ? self::nearestCell(self::inPlace($stack)) : null;
 
             if ($cell !== null && ! isset($cellsWithText[$cell['offset']]) && ! isset($cellsNamed[$cell['offset']])
                 && self::standsAtTheEnd($cell['attributes']) === false) {
@@ -235,11 +260,14 @@ final class ConventionHints
                 $hints[] = self::hint($source, $cell['offset'], 'row-actions-at-the-end', 'A cell with the actions of its row that does not stand at the row\'s end. Give it `align="end"` or `actions`, so the actions stand side by side at the end of every row.');
             }
 
-            // A button counts for the nearest row around it, through any element between.
+            // A button counts for the nearest row around it, through any element between but the
+            // panel of an overlay, which opens away from the row.
             if (in_array($name, self::BUTTONS, true)) {
-                for ($i = count($stack) - 1; $i >= 0; $i--) {
-                    if ($stack[$i]['name'] === 'x-wirekit::row') {
-                        $row = $stack[$i];
+                $inPlace = self::inPlace($stack);
+
+                for ($i = count($inPlace) - 1; $i >= 0; $i--) {
+                    if ($inPlace[$i]['name'] === 'x-wirekit::row') {
+                        $row = $inPlace[$i];
                         $rows[$row['offset']] ??= ['attributes' => $row['attributes'], 'buttons' => 0, 'submits' => false];
                         $rows[$row['offset']]['buttons']++;
                         $rows[$row['offset']]['submits'] = $rows[$row['offset']]['submits'] || preg_match(self::SUBMITS, $event['attributes']) === 1;
@@ -249,9 +277,10 @@ final class ConventionHints
                 }
             }
 
-            // A button in the accent counts for the nearest group of actions around it.
+            // A button in the accent counts for the nearest group of actions around it, within the
+            // panel of an overlay it stands in.
             if (in_array($name, self::BUTTONS, true) && self::standsInTheAccent($event['attributes'], $stack)) {
-                $group = self::nearestActionGroup($stack);
+                $group = self::nearestActionGroup(self::inPlace($stack));
 
                 if ($group !== null) {
                     $accented[$group][] = self::branchAt($segments, $event['offset']);
@@ -440,6 +469,11 @@ final class ConventionHints
             return false;
         }
 
+        // An exception the view declares where it stands, with its reason: an empty one is none.
+        if (preg_match(self::ACTS_AT_ONCE, $attributes) === 1) {
+            return false;
+        }
+
         if (self::anyAncestor($stack, static fn (array $tag): bool => $tag['name'] === 'x-wirekit::alert-dialog' || str_starts_with($tag['name'], 'x-wirekit::alert-dialog.'))) {
             return false;
         }
@@ -481,10 +515,7 @@ final class ConventionHints
                 return true;
             }
 
-            $slot = $tag['name'] === 'x-slot:trigger'
-                || ($tag['name'] === 'x-slot' && preg_match('/(?<![\w:-])name\s*=\s*(["\'])trigger\1/', $tag['attributes']) === 1);
-
-            if ($slot && $parent !== null && in_array($parent['name'], self::TRIGGER_OWNERS, true)) {
+            if (self::isTriggerSlot($tag) && $parent !== null && in_array($parent['name'], self::TRIGGER_OWNERS, true)) {
                 return true;
             }
 
@@ -508,6 +539,52 @@ final class ConventionHints
             && preg_match(self::FORWARDS_ATTRIBUTES, $attributes) !== 1
             && preg_match(self::NOT_FILLED, $attributes) !== 1
             && ! self::mayWearAnotherSurface($attributes, $stack);
+    }
+
+    /**
+     * The ancestors of a place that render around it: the whole stack, or, inside the panel of an
+     * overlay, the part of it within that panel. The control in an overlay's `trigger` slot, or in
+     * `dropdown.trigger`, renders where the overlay stands, so the overlay and its own ancestors stay
+     * around that control.
+     *
+     * @param  list<array{name: string, attributes: string, offset: int}>  $stack
+     * @return list<array{name: string, attributes: string, offset: int}>
+     */
+    private static function inPlace(array $stack): array
+    {
+        $i = count($stack) - 1;
+
+        while ($i >= 0) {
+            $tag = $stack[$i];
+            $parent = $stack[$i - 1] ?? null;
+
+            // The trigger renders where its overlay stands: go on above the overlay.
+            if ($parent !== null && in_array($parent['name'], self::OVERLAYS, true)
+                && (self::isTriggerSlot($tag) || in_array($tag['name'], self::TRIGGER_TAGS, true))) {
+                $i -= 2;
+
+                continue;
+            }
+
+            if (in_array($tag['name'], self::OVERLAYS, true)) {
+                return array_slice($stack, $i + 1);
+            }
+
+            $i--;
+        }
+
+        return $stack;
+    }
+
+    /**
+     * A slot named `trigger`, in either spelling of a slot.
+     *
+     * @param  array{name: string, attributes: string, offset: int}  $tag
+     */
+    private static function isTriggerSlot(array $tag): bool
+    {
+        return $tag['name'] === 'x-slot:trigger'
+            || ($tag['name'] === 'x-slot' && preg_match('/(?<![\w:-])name\s*=\s*(["\'])trigger\1/', $tag['attributes']) === 1);
     }
 
     /**

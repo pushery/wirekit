@@ -188,6 +188,17 @@ final class PageScripts
         return self::$manifest = $manifest;
     }
 
+    /**
+     * The fingerprint of the bundle's build, the `v` its entries are named with, or null where the
+     * package carries no manifest. The bundle's route compares a request's `v` with it.
+     */
+    public static function build(): ?string
+    {
+        $manifest = self::manifest();
+
+        return $manifest === false ? null : $manifest['build'];
+    }
+
     /** Forget the manifest read, for a test that swaps the file. */
     public static function reset(): void
     {

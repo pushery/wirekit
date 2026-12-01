@@ -37,13 +37,13 @@ use WeakMap;
 final class SharedViewData
 {
     /**
-     * What a WireKit view reads of the data shared with every view: the view factory and the
-     * application, which every compiled view uses, the error bag Laravel shares with every view of
-     * a web request and Livewire with every view of a component it renders, which the fields read,
-     * and the component Livewire renders, under its name and its older one, which its directives
-     * read.
+     * What a WireKit view reads of the data shared with every view or composed into it, besides the
+     * names kept() keeps by their form: the application, which every compiled view uses, the error
+     * bag Laravel shares with every view of a web request and Livewire with every view of a
+     * component it renders, which the fields read, and the component Livewire renders under its
+     * older name, which its directives read.
      */
-    private const KEPT = ['__env', 'app', 'errors', '__livewire', '_instance'];
+    private const KEPT = ['app', 'errors', '_instance'];
 
     /**
      * The data each rendering WireKit view held when the component composer was done with it,
@@ -58,7 +58,7 @@ final class SharedViewData
         $data = $view->getData();
 
         foreach (array_keys(app('view')->getShared()) as $key) {
-            if (is_string($key) && ! in_array($key, self::KEPT, true) && ! array_key_exists($key, $data)) {
+            if (is_string($key) && ! self::kept($key) && ! array_key_exists($key, $data)) {
                 $view->with($key, null);
             }
         }
@@ -83,6 +83,11 @@ final class SharedViewData
      * gives every view a `title` would replace the title of every alert, and a partial would read
      * the composer's value for a variable its component hands it. This runs after every composer
      * the application registered while it booted; one it registers later still runs after it.
+     *
+     * A name kept() keeps stays as the composers left it. livewire/blaze gives every view its
+     * runtime through a composer for every view, which an application that installs it registers
+     * before this step, and a kit view that writes a member of a family compiled with Blaze in its
+     * own template calls that runtime.
      */
     public static function restore(View $view): void
     {
@@ -93,6 +98,10 @@ final class SharedViewData
         $written = self::$written[$view];
 
         foreach ($view->getData() as $key => $value) {
+            if (self::kept((string) $key)) {
+                continue;
+            }
+
             if (! array_key_exists($key, $written)) {
                 if ($value !== null) {
                     $view->with((string) $key, null);
@@ -101,5 +110,16 @@ final class SharedViewData
                 $view->with((string) $key, $written[$key]);
             }
         }
+    }
+
+    /**
+     * Whether a view keeps a name of its data that its caller did not write. A name that begins with
+     * two underscores belongs to Blade or to a runtime beside it and never names a prop or a slot:
+     * the view factory (`__env`), the component Livewire renders (`__livewire`) and the runtime of
+     * livewire/blaze (`__blaze`).
+     */
+    private static function kept(string $key): bool
+    {
+        return str_starts_with($key, '__') || in_array($key, self::KEPT, true);
     }
 }

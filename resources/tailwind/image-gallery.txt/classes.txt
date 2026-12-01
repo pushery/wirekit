@@ -18,6 +18,7 @@
 --ring-wk-width
 --shadow-wk-lg
 --shadow-wk-md
+--size-wk-container-md
 --size-wk-md
 --space-wk-2xl
 --space-wk-lg
@@ -33,6 +34,11 @@
 --wk-grid-template-md
 --wk-grid-template-sm
 --wk-grid-template-xl
+--wk-lightbox-caption-block
+--wk-lightbox-max-height
+--wk-lightbox-max-width
+--wk-lightbox-media-max-height
+--wk-lightbox-media-max-width
 --z-wk-modal
 -translate-y-1/2
 2xl:grid-cols-1
@@ -163,6 +169,7 @@ body
 bool
 border-0
 both
+bound
 box
 bracketed
 brackets
@@ -188,6 +195,8 @@ canPan
 canZoomIn
 canZoomOut
 cannot
+cap
+caps
 caption
 captionLang
 captions
@@ -469,11 +478,13 @@ grid-cols-9
 grid-cols-[var(--wk-grid-template)]
 grid-template-columns
 group
+grow
 growing
 h-5
 h-8
 h-[var(--size-wk-md)]
 h-auto
+had
 half
 handed
 handling
@@ -490,6 +501,8 @@ high
 holds
 home
 honoring
+horizontal
+host
 hundred
 id
 identical
@@ -568,6 +581,7 @@ left
 legible
 legitimately
 length
+less
 lets
 letterboxes
 lg
@@ -629,11 +643,11 @@ marking
 markup
 match
 matching
-max-h-[85vh]
-max-h-[90vh]
-max-w-3xl
-max-w-[90vw]
-max-w-[92vw]
+max-h-[min(var(--wk-lightbox-media-max-height,85vh),calc(var(--wk-lightbox-max-height,90vh)_-_var(--wk-lightbox-caption-block,0px)))]
+max-h-[var(--wk-lightbox-max-height,90vh)]
+max-w-[min(var(--size-wk-container-md),var(--wk-lightbox-media-max-width,90vw))]
+max-w-[var(--wk-lightbox-max-width,92vw)]
+max-w-[var(--wk-lightbox-media-max-width,90vw)]
 max-w-full
 maxZoom
 may
@@ -679,6 +693,7 @@ name
 nameless
 names
 narrow
+narrowed
 narrower
 narrowest
 native
@@ -742,7 +757,6 @@ overflow
 overflows
 overlay
 overlays
-overruns
 own
 p-0
 p-[var(--space-wk-md)]
@@ -798,6 +812,7 @@ priority
 produce
 prohibits
 prop
+properties
 property
 props
 pt-BR
@@ -822,6 +837,7 @@ reached
 reaches
 reaching
 read
+readable
 reader
 readers
 reading
@@ -856,6 +872,7 @@ right
 ring
 role
 roll
+room
 root
 roots
 round
@@ -901,6 +918,8 @@ sentence
 separate
 server
 set
+sets
+several
 shade
 shadow-[var(--shadow-wk-lg)]
 shadow-[var(--shadow-wk-md)]
@@ -909,6 +928,7 @@ share
 shared
 shares
 shifts
+short
 shot
 should
 showCaptions
@@ -952,6 +972,7 @@ sm:grid-cols-8
 sm:grid-cols-9
 sm:grid-cols-[var(--wk-grid-template-sm)]
 small
+smaller
 so
 something
 source
@@ -1019,6 +1040,7 @@ tag
 take
 takes
 tall
+taller
 taught
 teaching
 teleport
@@ -1110,6 +1132,7 @@ validated
 value
 values
 vastly
+vertical
 very
 via
 video
@@ -1124,8 +1147,8 @@ visibly
 vocabulary
 w-5
 w-8
-w-[90vw]
 w-[var(--size-wk-md)]
+w-[var(--wk-lightbox-media-max-width,90vw)]
 w-auto
 w-full
 waits

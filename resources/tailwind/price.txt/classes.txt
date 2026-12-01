@@ -18,6 +18,7 @@
 @endwirekitLast
 @php
 a
+about
 absolute
 action
 after
@@ -75,6 +76,7 @@ by
 bypass
 calendar
 call
+can
 cannot
 carried
 carries
@@ -125,6 +127,7 @@ divides
 division
 do
 does
+double
 down
 drop
 each
@@ -148,12 +151,14 @@ feature
 fewer
 field
 figure
+finite
 fit
 fits
 fitted
 flags
 flex-wrap
 flips
+float
 floor
 fn
 font-[family-name:var(--font-wk-sans)]
@@ -184,6 +189,7 @@ hears
 helper
 here
 hidden
+hold
 holds
 if
 imports
@@ -305,6 +311,7 @@ pin
 place
 plus
 precious
+precision
 prefix
 presentational
 price
@@ -338,6 +345,7 @@ requires
 result
 retail
 return
+returns
 right
 role
 roleless
@@ -445,6 +453,7 @@ visible
 visually-hidden
 volume
 warning
+warns
 was
 way
 ways

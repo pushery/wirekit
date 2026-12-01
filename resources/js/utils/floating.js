@@ -222,6 +222,45 @@ export function placementMiddleware({
 }
 
 /**
+ * Run `place` again one frame after the window is resized, until the returned teardown is called.
+ *
+ * The frame is the one `position()` defers autoUpdate's recompute to, and the teardown cancels it,
+ * so a panel closed between the resize and the frame is not placed after it is gone.
+ *
+ * @param {() => unknown} place
+ * @returns {(() => void)|null} the teardown, or null where there is no window to listen to
+ */
+function followWindowSize(place) {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function' || typeof requestAnimationFrame !== 'function') {
+        return null;
+    }
+
+    let queued = 0;
+
+    const onResize = () => {
+        if (queued) {
+            return;
+        }
+
+        queued = requestAnimationFrame(() => {
+            queued = 0;
+            place();
+        });
+    };
+
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+        window.removeEventListener('resize', onResize);
+
+        if (queued) {
+            cancelAnimationFrame(queued);
+            queued = 0;
+        }
+    };
+}
+
+/**
  * Position a floating element relative to a reference element.
  *
  * @param {HTMLElement} reference - The trigger/anchor element
@@ -248,7 +287,10 @@ export function placementMiddleware({
  *   by `shift` and then clipped by the panel's own `overflow-hidden`, so the
  *   entries at the top — usually the important ones — simply disappear. Opt-in
  *   for the same reason as `crossAxisShift`: most of the overlay family calls
- *   this helper, and a caller that does not ask keeps its geometry.
+ *   this helper, and a caller that does not ask keeps its geometry. The cap is
+ *   measured again when the window changes size: by autoUpdate with
+ *   `autoReposition`, and otherwise for as long as the caller holds the `stop`
+ *   that `repairErasure` returns.
  * @param {number} options.minHeight - Floor for `fitViewport`. Below this the
  *   panel stops shrinking and is allowed to overflow, because a menu too short to
  *   show two entries is worse than one that reaches past the fold. Two rows, not
@@ -390,7 +432,26 @@ export async function position(reference, floating, {
     }
 
     if (! autoReposition) {
-        return stopRepair ? { ...result, stop: stopRepair } : result;
+        if (! stopRepair) {
+            return result;
+        }
+
+        // A height cap is the room the window left when the panel was placed. A panel that does
+        // not follow its reference keeps that cap when the window changes size: grown, it stays
+        // short and scrolls inside itself with room to spare; shrunk, it runs past the new edge,
+        // where neither a scroll of the page nor the focus brings its end back (WCAG 1.4.10). So
+        // a capped panel is placed again when the window is resized, through the same `run()`,
+        // for as long as its caller holds the teardown. Only a caller that gets one back gets the
+        // listener, so nothing outlives a panel nobody can close.
+        const stopFollowingTheWindow = fitViewport ? followWindowSize(run) : null;
+
+        return {
+            ...result,
+            stop: () => {
+                stopRepair();
+                stopFollowingTheWindow?.();
+            },
+        };
     }
 
     // Follow the trigger on scroll / resize / ancestor-scroll. autoUpdate also

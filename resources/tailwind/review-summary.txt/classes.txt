@@ -47,6 +47,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required
 -tooltip
@@ -128,6 +129,7 @@ app
 appear
 appears
 appended
+application
 applies
 arams
 arbitration
@@ -309,10 +311,12 @@ comes
 compare
 compares
 compete
+compile
 compiles
 component
 components
 composer
+composers
 condition
 conditional
 config/wirekit.php
@@ -766,6 +770,7 @@ keyboard
 keys
 kill
 kinds
+kit
 know
 knows
 label
@@ -1091,6 +1096,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 question
 queued
+quiet
 race
 racing
 radio
@@ -1554,6 +1560,7 @@ wkField
 wkFieldSet
 word
 words
+work
 working
 works
 would

@@ -6,6 +6,7 @@ namespace Pushery\WireKit\Console;
 
 use Illuminate\Console\Command;
 use Pushery\WireKit\Support\ComponentManifest;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * components.json export.
@@ -35,6 +36,7 @@ use Pushery\WireKit\Support\ComponentManifest;
  *
  * Output: full JSON document on stdout. Exit code 0 = success.
  */
+#[AsCommand(name: 'wirekit:export-json')]
 class ExportJsonCommand extends Command
 {
     protected $signature = 'wirekit:export-json

@@ -9,12 +9,18 @@
 --ring-wk-width
 --shadow-wk-lg
 --shadow-wk-md
+--size-wk-container-md
 --size-wk-md
 --space-wk-md
 --space-wk-sm
 --space-wk-xs
 --text-wk-sm
 --transition-wk-duration
+--wk-lightbox-caption-block
+--wk-lightbox-max-height
+--wk-lightbox-max-width
+--wk-lightbox-media-max-height
+--wk-lightbox-media-max-width
 --z-wk-modal
 -translate-y-1/2
 @endforeach
@@ -39,6 +45,7 @@ allow-same-origin
 allow-scripts
 alone
 already
+also
 alt
 altLang
 always-present
@@ -94,6 +101,7 @@ bg-[var(--color-wk-overlay-media)]
 binding
 blank
 both
+bound
 box
 bright
 browser
@@ -112,6 +120,8 @@ canPan
 canZoomIn
 canZoomOut
 cannot
+cap
+caps
 caption
 captionLang
 carousel
@@ -152,6 +162,7 @@ currentCaptionLang
 currentColor
 cursor-not-allowed
 cursor-pointer
+custom
 cx
 cy
 dark
@@ -242,6 +253,7 @@ fresh
 from
 fully
 gallery
+gap
 gap-[var(--gap-wk-sm)]
 gap-[var(--space-wk-sm)]
 gets
@@ -249,17 +261,22 @@ give
 given
 gives
 group
+grow
 h-5
 h-8
 h-[var(--size-wk-md)]
+had
 handed
 hands
 has
 hasNext
 hasPrev
+height
 here
 holds
 home
+horizontal
+host
 id
 idx
 if
@@ -294,6 +311,7 @@ key
 keys
 laid
 lands
+landscape
 language
 large
 largest
@@ -308,9 +326,11 @@ leaves
 left
 legible
 legitimately
+less
 light
 lightbox
 like
+lines
 link
 list
 live
@@ -322,7 +342,6 @@ loading
 locale
 lockScroll
 locks
-long
 loop
 lose
 lost
@@ -332,11 +351,11 @@ marker
 markers
 markup
 matching
-max-h-[85vh]
-max-h-[90vh]
-max-w-3xl
-max-w-[90vw]
-max-w-[92vw]
+max-h-[min(var(--wk-lightbox-media-max-height,85vh),calc(var(--wk-lightbox-max-height,90vh)_-_var(--wk-lightbox-caption-block,0px)))]
+max-h-[var(--wk-lightbox-max-height,90vh)]
+max-w-[min(var(--size-wk-container-md),var(--wk-lightbox-media-max-width,90vw))]
+max-w-[var(--wk-lightbox-max-width,92vw)]
+max-w-[var(--wk-lightbox-media-max-width,90vw)]
 maxZoom
 may
 mean
@@ -356,6 +375,7 @@ must
 name
 nameless
 names
+narrowed
 native
 naturalWidth
 navigable
@@ -398,7 +418,6 @@ out
 outline-hidden
 over
 overlay
-overruns
 own
 p-[var(--space-wk-md)]
 page
@@ -410,6 +429,7 @@ passes
 passive
 path
 per
+phone
 place
 plain
 plus
@@ -428,6 +448,7 @@ prev/next
 prevent
 prohibits
 prop
+properties
 props
 puts
 px-[var(--space-wk-sm)]
@@ -440,6 +461,7 @@ reach
 reaches
 reaching
 read
+readable
 reader
 reading
 reads
@@ -461,6 +483,7 @@ right
 ring
 role
 roll
+room
 root
 round
 rounded-[var(--radius-wk-md)]
@@ -494,9 +517,12 @@ semi-transparent
 sentence
 server
 set
+sets
+several
 shadow-[var(--shadow-wk-lg)]
 shadow-[var(--shadow-wk-md)]
 shares
+short
 showCaptions
 shown
 shows
@@ -508,6 +534,7 @@ size
 slide
 slideOverlay
 slides
+smaller
 so
 something
 spacing
@@ -546,6 +573,7 @@ tag
 take
 takes
 tall
+taller
 teleport
 teleported
 template
@@ -560,6 +588,7 @@ than
 that
 the
 their
+them
 themeable
 then
 there
@@ -604,6 +633,7 @@ updated
 use
 using
 value
+vertical
 very
 via
 video
@@ -617,8 +647,8 @@ visible
 visibly
 w-5
 w-8
-w-[90vw]
 w-[var(--size-wk-md)]
+w-[var(--wk-lightbox-media-max-width,90vw)]
 w-auto
 waits
 was
@@ -630,8 +660,11 @@ while
 white
 who
 whole
+whose
 why
 wide
+width
+window
 wirekit-lightbox-open
 with
 without
@@ -643,6 +676,7 @@ word
 would
 wrapper
 wraps
+writes
 x-bind:lang
 x-cloak
 x-data

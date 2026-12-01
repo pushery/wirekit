@@ -116,11 +116,13 @@ final class LocalizedNumber
      * The text of a badge as count() writes it, or null where there is nothing to draw: null,
      * false, a text of whitespace, and a slot that holds nothing but whitespace and comments, the
      * markers Livewire writes around a condition among them. A component draws its pill only around
-     * text, so `:badge="false"` draws nothing, as an empty badge does, and `0` stays a count.
+     * text, so `:badge="false"` draws nothing, as an empty badge does, and `0` stays a count. A float
+     * that is no number, NAN or INF, draws nothing either: count() would write it as the text PHP
+     * writes for it, and a badge reading NAN or INF tells the reader nothing about the count.
      */
     public static function countOrNull(Htmlable|Stringable|string|int|float|bool|null $value): Htmlable|string|null
     {
-        if ($value === null || $value === false) {
+        if ($value === null || $value === false || (is_float($value) && ! is_finite($value))) {
             return null;
         }
 

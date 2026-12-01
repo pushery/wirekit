@@ -3,8 +3,9 @@
  *
  * Two components that need the same script share one load: the second waits for the first. The
  * tag carries the nonce of the page's own scripts, for a Content Security Policy that names one,
- * and loads as a module where the script is one. A load that fails frees its address, so the next
- * component tries again instead of waiting on a promise that never settles.
+ * and loads as a module where the script is one. A script named with a hash runs only as the file
+ * the hash names. A load that fails frees its address, so the next component tries again instead of
+ * waiting on a promise that never settles.
  */
 
 /** The loads in flight or done, by address, per window. */
@@ -14,10 +15,11 @@ const loads = new WeakMap();
  * Load a script from an address once per window, and resolve once it has run.
  *
  * @param {string} src
- * @param {{ module?: boolean, win?: Window }} [options]
+ * @param {{ module?: boolean, integrity?: string, win?: Window }} [options] `integrity`: a hash in the
+ *     form of the `integrity` attribute, `sha384-…`; an empty one checks nothing
  * @returns {Promise<void>}
  */
-export function loadScriptOnce(src, { module = false, win = typeof window === 'undefined' ? null : window } = {}) {
+export function loadScriptOnce(src, { module = false, integrity = '', win = typeof window === 'undefined' ? null : window } = {}) {
     if (! win || typeof src !== 'string' || src === '') {
         return Promise.reject(new Error('A script needs an address and a window to load into.'));
     }
@@ -44,6 +46,13 @@ export function loadScriptOnce(src, { module = false, win = typeof window === 'u
 
         if (module) {
             script.type = 'module';
+        }
+
+        // The browser runs the file only when its content matches the hash, and it can read the
+        // content of a file from another origin only in a request of CORS mode.
+        if (typeof integrity === 'string' && integrity !== '') {
+            script.integrity = integrity;
+            script.crossOrigin = 'anonymous';
         }
 
         script.src = src;

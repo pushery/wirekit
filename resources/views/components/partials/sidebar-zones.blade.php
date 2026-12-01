@@ -48,8 +48,19 @@
              `data-wk-sidebar-zone-inset` names the inset the zone applies, so a row placed in
              the zone can give it back: a `sidebar.item` carries the same inset inside its own
              hover area, and in a zone it would otherwise stand indented twice. --}}
+        {{-- The head is at least as tall as the smallest brand row, the height of a brand's mark
+             at its smallest size, and what it holds stands in its middle. A brand reaches that
+             height at the default type scale, so a head that holds one keeps its height. A
+             heading or a line of text is shorter: in a head of its own height it stood one column
+             padding under the edge, with the room under it and the first label of the list
+             below that, which reads as a name pushed against the top. In the middle of the row
+             it has the room above it that a brand's name has.
+
+             A column rather than a row, so what the head holds keeps its full width and stacks
+             as it did. --}}
         <div @class([
             'shrink-0',
+            'flex flex-col justify-center min-h-[var(--size-wk-xs)]',
             'mb-[var(--padding-wk-y-sm)]',
             'px-[var(--padding-wk-x-sm)]' => $zoneInset ?? true,
         ]) @if($zoneInset ?? true) data-wk-sidebar-zone-inset @endif>

@@ -67,6 +67,7 @@
 -hint
 -label
 -list
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required-word
 -time
@@ -258,8 +259,10 @@ casts
 cell
 center
 centered
+centers
 change
 changes
+character
 characters
 check
 checks
@@ -511,6 +514,7 @@ focusableTrigger
 follow
 followed
 follows
+font
 font-[family-name:var(--font-wk-mono,ui-monospace,monospace)]
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
@@ -671,6 +675,7 @@ key
 keyboard
 keys
 kinds
+kit
 knows
 label
 label-after
@@ -683,6 +688,7 @@ language
 last
 later
 layer
+lays
 lazy
 leading-none
 leads
@@ -711,6 +717,7 @@ listener
 listens
 lists
 literals
+little
 live
 lives
 locale
@@ -761,6 +768,7 @@ min-w-5
 min-w-6
 min-w-7
 min-w-[24px]
+min-w-full
 mints
 minute
 minuteLabel
@@ -940,6 +948,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 quarter
 question
+quiet
 race
 racing
 raises
@@ -1120,6 +1129,7 @@ stop
 stops
 strategy
 stray
+stretches
 string
 stroke
 stroke-linecap
@@ -1127,7 +1137,6 @@ stroke-linejoin
 stroke-width
 style
 stylesheet
-styling
 sub-component
 submit
 submits
@@ -1308,6 +1317,7 @@ viewBox
 visibility
 visibly
 visually
+w-0
 w-4
 w-[var(--size-wk-target-min)]
 w-[var(--size-wk-time-list)]

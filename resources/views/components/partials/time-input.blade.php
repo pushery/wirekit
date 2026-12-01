@@ -96,7 +96,10 @@
                                 spellcheck="false"
                                 {{-- The invisible copy above sets the segment's width. A text field is twenty characters
                                      wide on its own, and that width counts where the box is sized to its content, which
-                                     `w-full` does not: without `size` a segment is as wide as a whole field. --}}
+                                     `w-full` does not: without `size` a segment is as wide as a whole field. With `size`
+                                     it is one character wide, and WebKit adds the width of the font's widest glyph to
+                                     that, so the field's own width would set the column. `w-0` takes it out of the
+                                     column, and `min-w-full` stretches the field across the column the copy sets. --}}
                                 size="1"
                                 placeholder="--"
                                 aria-describedby="{{ $timeInputSegmentsDescribedBy }}"
@@ -116,7 +119,7 @@
                                 x-on:keydown="timeInputKeydown($event, part.type)"
                                 x-on:beforeinput="timeInputBeforeInput($event, part.type)"
                                 x-on:input="timeInputInput($event, part.type)"
-                                class="wk-field wk-time-segment {{ $timeInputText }} col-start-1 row-start-1 w-full min-w-0 rounded-[var(--radius-wk-sm)] bg-transparent px-[calc(var(--padding-wk-x-xs)/2)] text-center text-[color:var(--color-wk-text)] caret-transparent focus:outline-hidden placeholder:text-[color:var(--color-wk-text-placeholder)] focus:bg-[var(--color-wk-accent)] focus:text-[color:var(--color-wk-accent-fg)] focus:placeholder:text-[color:var(--color-wk-accent-fg)] disabled:cursor-not-allowed"
+                                class="wk-field wk-time-segment {{ $timeInputText }} col-start-1 row-start-1 w-0 min-w-full rounded-[var(--radius-wk-sm)] bg-transparent px-[calc(var(--padding-wk-x-xs)/2)] text-center text-[color:var(--color-wk-text)] caret-transparent focus:outline-hidden placeholder:text-[color:var(--color-wk-text-placeholder)] focus:bg-[var(--color-wk-accent)] focus:text-[color:var(--color-wk-accent-fg)] focus:placeholder:text-[color:var(--color-wk-accent-fg)] disabled:cursor-not-allowed"
                             />
                         </template>
                     </span>

@@ -7,7 +7,7 @@ import { formatDecimal } from '../utils/locale-number.js';
 import { keepRaw } from '../utils/keep-raw.js';
 import { followPointLink, pointLink, takePointLinks } from '../utils/chart-point-links.js';
 import { takeTooltipExtras, tooltipExtraRows } from '../utils/chart-tooltip-extras.js';
-import { watchLabelTips } from '../utils/chart-label-tips.js';
+import { drawnText, watchLabelTips } from '../utils/chart-label-tips.js';
 import { streamTrimCount } from '../utils/stream-trim.js';
 
 /**
@@ -840,6 +840,23 @@ export function textOnlyInApexMarkup(config) {
 }
 
 /**
+ * The box of an axis label as the chart draws it, or null for a label that draws nothing: a name
+ * left out stands empty and takes no room, whatever box the engine reports for its element.
+ *
+ * @param {Element} label - an `.apexcharts-xaxis-label`
+ * @returns {DOMRect|null}
+ */
+function drawnLabelBox(label) {
+    if (drawnText(label) === '') {
+        return null;
+    }
+
+    const box = label.getBoundingClientRect();
+
+    return box.width > 0 ? box : null;
+}
+
+/**
  * Keeps a radar's category labels inside its drawing.
  *
  * ApexCharts sizes a radar from its box and takes only part of the widest category label off the
@@ -876,8 +893,8 @@ export function radarLabelsInside(config) {
         }
         let past = 0;
         for (const label of svg.querySelectorAll('.apexcharts-xaxis-label')) {
-            const r = label.getBoundingClientRect();
-            if (r.width > 0) {
+            const r = drawnLabelBox(label);
+            if (r) {
                 past = Math.max(past, box.left - r.left, r.right - box.right);
             }
         }
@@ -921,7 +938,9 @@ export function radarLabelsInside(config) {
  * On a line or an area the last category stands under the last point, at the right edge of the
  * plot, with its label centered there. ApexCharts makes room for half of that label on the right,
  * but not on an axis with `labels.trim`, which `_keepCategoryNames()` sets so that a short axis
- * drops no name: there the drawing cut the label's right half off. On the left ApexCharts makes no
+ * drops no name: there the drawing cut the label's right half off. The last value of a bar that
+ * lies stands under the right edge the same way, so on a chart that lies that edge makes room for
+ * its last value as well. On the left ApexCharts makes no
  * room for the first label at all. It stands under the first point, and a label turned on a narrow
  * drawing ends there and runs down to the left, past the y-axis where its ticks are short, so the
  * drawing cut off its first characters. After each draw the labels are measured against the
@@ -946,9 +965,11 @@ export function xaxisLabelsInside(config) {
 
         return own !== undefined || pageWide !== undefined;
     };
-    // The right edge only where `trim` took ApexCharts' own room away from the last label.
+    // The right edge where `trim` took ApexCharts' own room away from the last label, and on a
+    // chart that lies, whose last value stands centered under the right edge of the drawing.
+    const lying = Boolean(config.plotOptions && config.plotOptions.bar && config.plotOptions.bar.horizontal);
     const sides = ['left', 'right'].filter((side) => !developerSet(side)
-        && (side === 'left' || (axis.labels && axis.labels.trim === true)));
+        && (side === 'left' || lying || (axis.labels && axis.labels.trim === true)));
     if (sides.length === 0) {
         return;
     }
@@ -968,8 +989,8 @@ export function xaxisLabelsInside(config) {
         }
         const past = { left: 0, right: 0 };
         for (const label of svg.querySelectorAll('.apexcharts-xaxis-label')) {
-            const r = label.getBoundingClientRect();
-            if (r.width > 0) {
+            const r = drawnLabelBox(label);
+            if (r) {
                 past.left = Math.max(past.left, box.left - r.left);
                 past.right = Math.max(past.right, r.right - box.right);
             }
@@ -1019,6 +1040,424 @@ export function xaxisLabelsInside(config) {
 }
 
 /**
+ * The kit's formatter for the ticks of a value axis, in the application's locale and grouped as the
+ * chart's values are, so an axis reads `10.514` beside a tooltip that does.
+ *
+ * A tick the decimals of its series write without rounding takes them, so a rate reads `4,50` on its
+ * axis as in its tooltip. One they would round, a half step on a scale of counts, is written as a
+ * whole number where it is one and with up to two decimals otherwise, so no two ticks read alike. A
+ * blank tick stays blank: a heatmap's rows sit on a scale of the series names with one blank entry
+ * above the top row, and `Number()` reads a blank string as 0. The formatter is the axis' default,
+ * so the tooltip writes its values with its own formatting rather than with it.
+ *
+ * @param {string|undefined} locale - the application's locale
+ * @param {boolean} grouping - whether the chart groups its values
+ * @param {number|null} places - the decimals every series of the axis names, or null
+ * @returns {(value: *) => string}
+ */
+function valueTickFormatter(locale, grouping, places) {
+    const format = (value) => {
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'string' && value.trim() === '') return '';
+        const n = Number(value);
+        if (! Number.isFinite(n)) return String(value);
+        if (places !== null && Math.abs(Number(n.toFixed(places)) - n) < 1e-9) {
+            return formatDecimal(n, locale, places, places, grouping);
+        }
+        if (Number.isInteger(n)) return formatDecimal(n, locale, 0, 0, grouping);
+        const rounded = Math.round(n * 100) / 100;
+        return formatDecimal(rounded, locale, 2, 0, grouping);
+    };
+    kitAxisFormatters.add(format);
+
+    return format;
+}
+
+/**
+ * Writes the values on the x-axis of a chart that lies as a value axis writes them.
+ *
+ * A bar or a range bar with `plotOptions.bar.horizontal` names its bars on the y-axis and writes its
+ * values on the x-axis, and ApexCharts writes that axis with `xaxis.labels.formatter`, which the kit
+ * left unset: the values read `10000` beside an upright column whose axis reads `10.000`. Here that
+ * axis takes the formatter of a value axis (`valueTickFormatter()`), with the decimals its series
+ * name. ApexCharts' own tooltip titles a bar with the same formatter, and the title is the bar's
+ * name, so a name, which ApexCharts hands over as text, stays as it is. A formatter the options or
+ * the page's global options set is the developer's and stays. An axis of dates, a timeline's, keeps
+ * no formatter: it carries a date at every tick, which ApexCharts writes in the axis' format, and a
+ * formatter of values would write the timestamp it hands over as a number.
+ *
+ * @param {Object} axis - the themed `xaxis`
+ * @param {Object} rawConfig - the options as the chart received them
+ * @returns {Object}
+ */
+export function valuesOfALyingChart(axis, rawConfig) {
+    const lying = Boolean(rawConfig.plotOptions && rawConfig.plotOptions.bar && rawConfig.plotOptions.bar.horizontal);
+    const labels = (axis && axis.labels) || {};
+    const dates = (axis && axis.type === 'datetime') || Boolean(rawConfig.xaxis && rawConfig.xaxis.type === 'datetime');
+    if (!lying || dates || typeof labels.formatter === 'function' || pageWideApexOption(['xaxis', 'labels', 'formatter'])) {
+        return axis;
+    }
+    const series = Array.isArray(rawConfig.series) ? rawConfig.series : [];
+    const places = series.map(seriesDecimals);
+    const shared = places.length > 0 && places.every((p) => p !== null && p === places[0]) ? places[0] : null;
+    const ticks = valueTickFormatter(rawConfig?.tooltip?.wkLocale, chartValueGrouping(rawConfig?.tooltip), shared);
+    const formatter = (value) => (typeof value === 'string' ? value : ticks(value));
+    kitAxisFormatters.add(formatter);
+
+    return Object.assign({}, axis, { labels: Object.assign({}, labels, { formatter }) });
+}
+
+/**
+ * Whether the developer's options set `xaxis.labels.trim`, which then decides the names alone.
+ *
+ * @param {Object} rawConfig - The ApexCharts options as the chart received them.
+ * @returns {boolean}
+ */
+function ownAxisTrim(rawConfig) {
+    const labels = rawConfig && rawConfig.xaxis && rawConfig.xaxis.labels;
+
+    return Boolean(labels && labels.trim !== undefined);
+}
+
+/**
+ * Whether the developer's options set `xaxis.tickAmount` or `xaxis.labels.hideOverlappingLabels`,
+ * which then decide which names of the axis stand.
+ *
+ * @param {Object} rawConfig - The ApexCharts options as the chart received them.
+ * @returns {boolean}
+ */
+function ownAxisThinning(rawConfig) {
+    const axis = (rawConfig && rawConfig.xaxis) || {};
+
+    return axis.tickAmount !== undefined || Boolean(axis.labels && axis.labels.hideOverlappingLabels !== undefined);
+}
+
+/** The end of a name with no room for all of it, the character the label tips read as a cut. */
+const NAME_CUT = '…';
+
+/** The least space between two upright names, and between a turned name and the end of its area. */
+const NAME_GAP = 4;
+
+/** The thickness of a line of an axis name, in its font size. */
+const NAME_LINE = 1.2;
+
+/**
+ * The text each name of an axis shows in the room it has, where two different names never show
+ * the same text.
+ *
+ * A name that fits shows whole. One that does not keeps its start and ends in an ellipsis. Where
+ * two such names would read alike, each shows the part where it parts from the other instead,
+ * after as much of its start as still fits and an ellipsis.
+ *
+ * @param {string[]} names - the full names, in the order of the axis
+ * @param {(text: string) => number} measure - the width a text takes on the axis
+ * @param {number[]} rooms - the width each name has, in the same order
+ * @returns {string[]}
+ */
+export function namesInTheirRoom(names, measure, rooms) {
+    const fits = (text, room) => measure(text) <= room;
+    // The longest start of `text` that fits with the ellipsis and `after` behind it. A longer
+    // start is never narrower, so halving finds it.
+    const start = (text, room, after = '') => {
+        let fit = 0;
+        let over = text.length + 1;
+        while (over - fit > 1) {
+            const middle = Math.floor((fit + over) / 2);
+            if (fits(text.slice(0, middle).trimEnd() + NAME_CUT + after, room)) {
+                fit = middle;
+            } else {
+                over = middle;
+            }
+        }
+
+        return text.slice(0, fit).trimEnd() + NAME_CUT + after;
+    };
+
+    const shown = names.map((name, i) => (fits(name, rooms[i]) ? name : start(name, rooms[i])));
+    const alike = new Map();
+    shown.forEach((text, i) => alike.set(text, (alike.get(text) || []).concat(i)));
+    for (const group of alike.values()) {
+        if (new Set(group.map((i) => names[i])).size < 2) {
+            continue;
+        }
+        for (const i of group) {
+            const name = names[i];
+            // Where this name parts from the last of the others it would read alike with.
+            let parts = 0;
+            for (const j of group) {
+                if (names[j] !== name) {
+                    let same = 0;
+                    while (same < name.length && name[same] === names[j][same]) {
+                        same += 1;
+                    }
+                    parts = Math.max(parts, same);
+                }
+            }
+            const rest = name.slice(parts);
+            shown[i] = fits(NAME_CUT + rest, rooms[i])
+                ? start(name.slice(0, parts), rooms[i], rest)
+                : start(NAME_CUT + rest, rooms[i]);
+        }
+    }
+
+    return shown;
+}
+
+/**
+ * Brings the CSS transitions running in a drawing to their end, so that a measurement reads where
+ * its parts stand at rest.
+ *
+ * A page that turns every change into a short transition, as a common reduced-motion reset does
+ * with `transition-duration: 0.01ms` on every element, also transitions the `transform` ApexCharts
+ * writes on a turned name in Chromium, which maps that attribute to the CSS property. Until the
+ * transition ends, the name's box stands where it stood before the turn, and a name measured then
+ * looks as if it had room it does not have. Only CSS transitions end here: an animation of the
+ * page's own runs on.
+ *
+ * @param {Element|null} svg - The drawing, the chart's `svg.apexcharts-svg`.
+ */
+export function drawingAtRest(svg) {
+    if (!svg || typeof svg.getAnimations !== 'function' || typeof CSSTransition === 'undefined') {
+        return;
+    }
+    for (const animation of svg.getAnimations({ subtree: true })) {
+        if (animation instanceof CSSTransition) {
+            animation.finish();
+        }
+    }
+}
+
+/**
+ * Gives each name of a category x-axis the room it has, after each draw.
+ *
+ * ApexCharts cuts the names of an axis with `labels.trim` to the width of one column less than
+ * there are, so on a phone four short names lost their ends though each had room under its
+ * column, and two that start alike read the same. A name it turns runs from its tick down to the
+ * left, and a long one runs past the bottom of its area, where its start was cut away: only its
+ * end could be read, and `xaxisLabelsInside()` widened the drawing's left edge for a start nobody
+ * saw. Here an upright name of a trimmed axis gets the width of its column, a turned name the
+ * length that stays above the bottom of its area, and a name with no room for all of it keeps its
+ * start and ends in "…", through `namesInTheirRoom()`. The label keeps its full name for the tips
+ * of `chart-label-tips.js`. An upright axis without `trim` thins its names itself and is left as
+ * it is, and so are a name of more than one line, a date or number axis, the names of a chart
+ * that lies, which stand on the y-axis, and an axis whose `trim` the options or the page's
+ * global options set.
+ *
+ * Turned names stand apart across their direction by the distance of their ticks times the slope,
+ * and each is a line of text thick. ApexCharts thins turned names by the width of a name along the
+ * axis, which lets short ones through: on a phone 24 hours of two digits stood 8.4px apart across a
+ * text of 12px, one on another. So before the names get their room, a turned name closer to the
+ * last one kept than a line of its text is hidden, as ApexCharts hides one, which thins the axis to
+ * every second or third name from the first. A `tickAmount` or a `hideOverlappingLabels` the
+ * options or the page's global options set leaves the names as ApexCharts thins them.
+ *
+ * @param {Object} config - The ApexCharts options, completed in place.
+ * @param {boolean} [ownTrim] - whether the developer's options set `xaxis.labels.trim`
+ * @param {boolean} [ownThinning] - whether they set `xaxis.tickAmount` or `labels.hideOverlappingLabels`
+ */
+export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = false) {
+    const axis = config.xaxis || {};
+    const pageAxis = typeof window !== 'undefined' && window.Apex && window.Apex.xaxis ? window.Apex.xaxis : {};
+    const pageLabels = pageAxis.labels || {};
+    const lying = Boolean(config.plotOptions && config.plotOptions.bar && config.plotOptions.bar.horizontal);
+    if (ownTrim || pageLabels.trim !== undefined || lying || (config.chart && config.chart.type === 'radar')
+        || axis.type === 'datetime' || axis.type === 'numeric' || (axis.labels && axis.labels.show === false)) {
+        return;
+    }
+    const trimmed = Boolean(axis.labels && axis.labels.trim === true);
+    const thinning = !ownThinning && pageLabels.hideOverlappingLabels === undefined && pageAxis.tickAmount === undefined;
+    // Where the adapter thins turned names itself, ApexCharts draws every one of them. Its own pass
+    // empties a turned name that stands nearer to the last one drawn than that one's whole width
+    // over |rotate| / 12, before any name is cut to its room, which would leave names out at
+    // irregular places where each cut name has room. With `rotate: 0` the names stand upright
+    // however long they are, and that pass is what keeps them apart.
+    const rotate = axis.labels && axis.labels.rotate !== undefined ? axis.labels.rotate : pageLabels.rotate;
+    if (thinning && Number(rotate === undefined ? -45 : rotate) !== 0) {
+        config.xaxis = Object.assign({}, axis, { labels: Object.assign({}, axis.labels, { hideOverlappingLabels: false }) });
+    }
+    const named = (node, name) => String((node && node.nodeName) || '').toLowerCase() === name;
+    const slopeOf = (label) => {
+        const turn = /rotate\((-?[\d.]+)/.exec(label.getAttribute('transform') || '');
+
+        return turn ? Math.abs(Math.sin((Number(turn[1]) * Math.PI) / 180)) : 0;
+    };
+    const lineOf = (label) => [...label.childNodes].find((node) => named(node, 'tspan'));
+
+    const fit = (chart) => {
+        const svg = chart && chart.el ? chart.el.querySelector('svg.apexcharts-svg') : null;
+        if (!svg) {
+            return;
+        }
+        drawingAtRest(svg);
+        const labels = [...svg.querySelectorAll('.apexcharts-xaxis-label')]
+            .filter((label) => !(label.classList && label.classList.contains('apexcharts-xaxis-group-label')));
+        // The columns of a category axis are as wide as its ticks are apart, hidden names included.
+        const ticks = labels.map((label) => Number(label.getAttribute('x')))
+            .filter((x) => Number.isFinite(x))
+            .sort((a, b) => a - b);
+        let column = Infinity;
+        for (let i = 1; i < ticks.length; i += 1) {
+            if (ticks[i] - ticks[i - 1] > 0.5) {
+                column = Math.min(column, ticks[i] - ticks[i - 1]);
+            }
+        }
+        if (column === Infinity) {
+            const layout = (chart.w && (chart.w.layout || chart.w.globals)) || {};
+            column = Number(layout.gridWidth) || Infinity;
+        }
+        // A turned name ends above the bottom of the drawing, or above a legend under it.
+        const box = svg.getBoundingClientRect();
+        let floor = box.bottom;
+        const legend = chart.el.querySelector('.apexcharts-legend');
+        if (legend) {
+            const under = legend.getBoundingClientRect();
+            if (under.height > 0 && under.top > box.top + box.height / 2) {
+                floor = Math.min(floor, under.top);
+            }
+        }
+        floor -= NAME_GAP;
+
+        if (thinning) {
+            const turned = labels
+                .filter((label) => slopeOf(label) > 0.1 && lineOf(label) && String(lineOf(label).textContent || '').trim() !== '')
+                .sort((a, b) => Number(a.getAttribute('x')) - Number(b.getAttribute('x')));
+            if (turned.length > 1) {
+                const size = parseFloat(turned[0].getAttribute('font-size')) || 12;
+                // The distance between two ticks at which their turned names clear each other by a
+                // line of text.
+                const apart = (size * NAME_LINE) / slopeOf(turned[0]);
+                let kept = Number(turned[0].getAttribute('x'));
+                for (const label of turned.slice(1)) {
+                    const x = Number(label.getAttribute('x'));
+                    if (x - kept < apart) {
+                        lineOf(label).textContent = '';
+                    } else {
+                        kept = x;
+                    }
+                }
+            }
+        }
+
+        const items = [];
+        for (const label of labels) {
+            const lines = [...label.childNodes].filter((node) => named(node, 'tspan'));
+            const line = lines[0];
+            if (lines.length !== 1 || typeof line.getComputedTextLength !== 'function') {
+                continue;
+            }
+            const title = [...label.childNodes].find((node) => named(node, 'title'));
+            const drawn = String(line.textContent || '').trim();
+            const full = String((label.dataset && label.dataset.wkFullLabel) || (title && title.textContent) || drawn).trim();
+            // A name the overlap pass hid draws nothing and keeps nothing.
+            if (drawn === '' || full === '') {
+                continue;
+            }
+            const slope = slopeOf(label);
+            let room = Infinity;
+            if (slope > 0.1) {
+                // Each pixel the name is shorter lifts its start by the slope, as its end stays at
+                // the tick.
+                line.textContent = full;
+                const over = label.getBoundingClientRect().bottom - floor;
+                if (over > 0) {
+                    room = line.getComputedTextLength() - over / slope;
+                }
+            } else if (trimmed) {
+                room = column - NAME_GAP;
+            }
+            items.push({ label, line, title, drawn, full, room });
+        }
+        if (items.length === 0) {
+            return;
+        }
+        const probe = items[0].line;
+        const shown = namesInTheirRoom(items.map((item) => item.full), (text) => {
+            probe.textContent = text;
+
+            return probe.getComputedTextLength();
+        }, items.map((item) => item.room));
+        items.forEach((item, i) => {
+            item.line.textContent = shown[i];
+            if (shown[i] !== item.full) {
+                if (item.label.dataset) {
+                    item.label.dataset.wkFullLabel = item.full;
+                }
+            } else if (item.drawn !== item.full && item.title) {
+                // ApexCharts' title exists for a name it cut, and this one stands whole again.
+                item.title.remove();
+            }
+        });
+    };
+
+    config.chart = Object.assign({}, config.chart);
+    config.chart.events = Object.assign({}, config.chart.events);
+    for (const name of ['mounted', 'updated']) {
+        const given = config.chart.events[name];
+        config.chart.events[name] = (chart, options) => {
+            if (typeof given === 'function') {
+                given(chart, options);
+            }
+            fit(chart);
+        };
+    }
+}
+
+/** The radius of the marker of a point that no line joins. */
+const LONE_POINT_RADIUS = 4;
+
+/**
+ * Shows the points of a line or an area series that has no two values side by side as markers.
+ *
+ * ApexCharts draws a line between two neighboring values and no mark on a point of its own
+ * (`markers.size` is 0), so a store's first day, one value in each of two series, drew an empty
+ * chart over a table that held both. A series that draws no line at all gets markers, without a
+ * ring, and every other series keeps none. A `markers.size` the options or the page's global
+ * options set is the developer's and stays.
+ *
+ * @param {Object} config - The ApexCharts options, completed in place.
+ */
+export function pointsWithoutALineShown(config) {
+    const type = config.chart && config.chart.type;
+    if (type !== 'line' && type !== 'area') {
+        return;
+    }
+    const own = config.markers && config.markers.size !== undefined;
+    const pageWide = typeof window !== 'undefined' && window.Apex && window.Apex.markers
+        && window.Apex.markers.size !== undefined;
+    if (own || pageWide) {
+        return;
+    }
+    const valueOf = (point) => {
+        const y = point !== null && typeof point === 'object' ? (Array.isArray(point) ? point[1] : point.y) : point;
+
+        return y === null || y === undefined || y === '' ? NaN : Number(y);
+    };
+    const lineless = (Array.isArray(config.series) ? config.series : []).map((series) => {
+        if (!series || (series.type !== undefined && series.type !== 'line' && series.type !== 'area')) {
+            return false;
+        }
+        const values = Array.isArray(series.data) ? series.data.map(valueOf) : [];
+        if (!values.some((value) => Number.isFinite(value))) {
+            return false;
+        }
+        for (let i = 1; i < values.length; i += 1) {
+            if (Number.isFinite(values[i - 1]) && Number.isFinite(values[i])) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+    if (!lineless.includes(true)) {
+        return;
+    }
+    config.markers = Object.assign({}, config.markers, {
+        size: lineless.map((alone) => (alone ? LONE_POINT_RADIUS : 0)),
+        strokeWidth: config.markers && config.markers.strokeWidth !== undefined ? config.markers.strokeWidth : 0,
+    });
+}
+
+/**
  * The values along the x-axis of a chart that lies stand apart.
  *
  * A bar or a range bar with `plotOptions.bar.horizontal` writes its values on the x-axis, and
@@ -1054,8 +1493,8 @@ export function valueAxisLabelsApart(config) {
             return;
         }
         const boxes = [...svg.querySelectorAll('.apexcharts-xaxis-label')]
-            .map((label) => label.getBoundingClientRect())
-            .filter((r) => r.width > 0)
+            .map(drawnLabelBox)
+            .filter((r) => r !== null)
             .sort((a, b) => a.left - b.left);
         const close = boxes.some((r, i) => i > 0 && r.left - boxes[i - 1].right < gap);
         // Every drawing is read before the count stops one, so a drawing whose values stand apart
@@ -1643,6 +2082,9 @@ window.ApexCharts = ApexCharts;</pre>
 
                 textOnlyInApexMarkup(themed);
                 radarLabelsInside(themed);
+                pointsWithoutALineShown(themed);
+                // Ahead of the edges, so the edges make room for the names as they are drawn.
+                categoryNamesInTheirRoom(themed, ownAxisTrim(rawConfig), ownAxisThinning(rawConfig));
                 xaxisLabelsInside(themed);
                 valueAxisLabelsApart(themed);
                 wholeNumberSteps(themed);
@@ -1700,9 +2142,15 @@ window.ApexCharts = ApexCharts;</pre>
                     if (themed.markers.size === undefined) themed.markers.size = 0;
                     // hover.size: 0 — kills the active-marker dot that
                     // ApexCharts otherwise renders on the line when the
-                    // shared tooltip fires (the ghost-dot symptom).
+                    // shared tooltip fires (the ghost-dot symptom). A fixed
+                    // active size is every marker's size while it is active,
+                    // so where a line of lone points has its markers
+                    // (`pointsWithoutALineShown()`) only the offset of 0
+                    // stays: an active marker keeps its own size then, none
+                    // on every other line and the lone point's on its own.
                     themed.markers.hover = themed.markers.hover || {};
-                    if (themed.markers.hover.size === undefined) themed.markers.hover.size = 0;
+                    const lonePoints = Array.isArray(themed.markers.size) && themed.markers.size.some((size) => size > 0);
+                    if (themed.markers.hover.size === undefined && !lonePoints) themed.markers.hover.size = 0;
                     if (themed.markers.hover.sizeOffset === undefined) themed.markers.hover.sizeOffset = 0;
                 }
 
@@ -2422,6 +2870,8 @@ window.ApexCharts = ApexCharts;</pre>
                     // and the keyboard navigation stays off where the chart is hidden.
                     textOnlyInApexMarkup(themed);
                     radarLabelsInside(themed);
+                    pointsWithoutALineShown(themed);
+                    categoryNamesInTheirRoom(themed, ownAxisTrim(rawConfig), ownAxisThinning(rawConfig));
                     xaxisLabelsInside(themed);
                     valueAxisLabelsApart(themed);
                     wholeNumberSteps(themed);
@@ -2970,11 +3420,11 @@ window.ApexCharts = ApexCharts;</pre>
                     borderColor: colors.border,
                     strokeDashArray: 0,
                 }),
-                xaxis: this._themeAxis(this._keepCategoryNames(
+                xaxis: valuesOfALyingChart(this._themeAxis(this._keepCategoryNames(
                     rawConfig.xaxis,
                     rawConfig.labels,
                     Boolean(rawConfig.plotOptions && rawConfig.plotOptions.bar && rawConfig.plotOptions.bar.horizontal),
-                ), colors, fontFamily),
+                ), colors, fontFamily), rawConfig),
                 // The application's locale for a decimal tick, handed over on the tooltip by the
                 // PHP side; without it the tick keeps the English spelling. A chart that lies
                 // names its bars on the y-axis, and a heatmap its rows.
@@ -3192,32 +3642,7 @@ window.ApexCharts = ApexCharts;</pre>
                 // below would hide it, on the axis and in the tooltip, which writes its values
                 // with the axis' formatter.
                 if (! names && typeof themed.labels.formatter !== 'function' && ! pageWideApexOption(['yaxis', 'labels', 'formatter'])) {
-                    themed.labels.formatter = (value) => {
-                        if (value === null || value === undefined) return '';
-                        // A blank tick stays blank. A heatmap's rows sit on a scale of the
-                        // series names with one blank entry above the top row, and `Number()`
-                        // reads a blank string as 0.
-                        if (typeof value === 'string' && value.trim() === '') return '';
-                        const n = Number(value);
-                        if (! Number.isFinite(n)) return String(value);
-                        // A tick the decimals of its series write without rounding takes them, so
-                        // a rate reads `4,50` on its axis as in its tooltip. One they would round,
-                        // a half step on a scale of counts, keeps the form below, so no two ticks
-                        // read alike.
-                        if (places !== null && Math.abs(Number(n.toFixed(places)) - n) < 1e-9) {
-                            return formatDecimal(n, locale, places, places, grouping);
-                        }
-                        // Integers (or values that round to an integer) render
-                        // without trailing decimals — covers the 99% case of
-                        // dataset values like 42, 58, 71. Non-integer floats
-                        // get up to two decimals (e.g. 2.4 → "2.4", 0.18 → "0.18").
-                        // Both grouped as the chart's values are, so an axis reads
-                        // `10.514` beside a tooltip that does.
-                        if (Number.isInteger(n)) return formatDecimal(n, locale, 0, 0, grouping);
-                        const rounded = Math.round(n * 100) / 100;
-                        return formatDecimal(rounded, locale, 2, 0, grouping);
-                    };
-                    kitAxisFormatters.add(themed.labels.formatter);
+                    themed.labels.formatter = valueTickFormatter(locale, grouping, places);
                 }
                 return themed;
             };

@@ -112,21 +112,27 @@
     $writtenIn = extension_loaded('intl') ? \Pushery\WireKit\Support\IcuLocale::tag($locale) : 'en';
     $amountLang = new \Illuminate\Support\HtmlString($languageOf($writtenIn) !== $languageOf(app()->getLocale()) ? ' lang="'.e($writtenIn).'"' : '');
 
-    // A figure is a number as PHP reads one: an int, a float, or a numeric string such as the
-    // "19.99" a decimal cast stores. Anything else cannot be the price. Read as a number, "19,99"
-    // would show 19.00 and a word 0.00, and with minor units the division would throw. A wrong
-    // price is worse than none, so such a value is reported while you develop and, in production,
-    // the part it stands for is left out: the whole price for `amount`, only itself for the rest.
+    // A figure is a number as PHP reads one: an int, a finite float, or a numeric string such as
+    // the "19.99" a decimal cast stores. Anything else cannot be the price. Read as a number,
+    // "19,99" would show 19.00 and a word 0.00, and with minor units the division would throw. A
+    // float that is no number, NAN or INF as `fdiv()` returns them and a `double precision` column
+    // can hold them, and a numeric string that reads as one ("1e999"), would be written as
+    // "NaN €" or "∞ €". A wrong price is worse than none, so such a value is reported while you
+    // develop and, in production, the part it stands for is left out: the whole price for
+    // `amount`, only itself for the rest.
     $figure = static function (mixed $value, string $prop): int|float|string|false|null {
         if ($value === null || $value === '') {
             return null;
         }
 
-        if (is_int($value) || is_float($value) || (is_string($value) && is_numeric(trim($value)))) {
+        if (is_int($value)
+            || (is_float($value) && is_finite($value))
+            || (is_string($value) && is_numeric(trim($value)) && is_finite((float) trim($value)))) {
             return is_string($value) ? trim($value) : $value;
         }
 
-        StrictnessGate::reject('price', $prop, is_scalar($value) ? (string) $value : get_debug_type($value), 'a number such as 19.99', '');
+        // The value as its text for the report, NAN and INF by name: PHP 8.5 warns about the cast.
+        StrictnessGate::reject('price', $prop, is_scalar($value) ? \Pushery\WireKit\Support\NumericProp::text($value) : get_debug_type($value), 'a number such as 19.99', '');
 
         return false;
     };

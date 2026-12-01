@@ -182,9 +182,13 @@
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
 
-    // Base input classes — matches standard input styling
+    // Base input classes — matches standard input styling. The native field is a grid with its
+    // content centered on the block axis, as `input` lays out a date or a time: WebKit centers the
+    // parts of a time only while the field lays them out in a row or a grid, and given a block box
+    // it set them against the top edge, 6px above the middle at `sm` and 12px at `lg`. Blink
+    // centers them either way.
     $inputClasses = WireKit::resolveClasses('time-picker', 'base', implode(' ', [
-        'block w-full',
+        'grid items-center w-full',
         'font-[family-name:var(--font-wk-sans)]',
         'tracking-[var(--font-wk-letter-spacing)]',
         'bg-[var(--color-wk-bg-input)]',

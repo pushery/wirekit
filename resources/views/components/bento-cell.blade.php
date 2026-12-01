@@ -60,6 +60,9 @@
         'border-[length:var(--border-wk-width)]',
         $emphasis ? 'border-[var(--color-wk-accent)]' : 'border-[var(--color-wk-border)]',
         $emphasis ? 'bg-[var(--color-wk-bg-elevated)]' : 'bg-[var(--color-wk-bg-subtle)]',
+        // The cell writes in the text color of the surface it paints, so a part of the page that
+        // sets its own colors gets both from its own tokens.
+        'text-[color:var(--color-wk-text)]',
         $bleed ? 'p-0' : 'p-[var(--padding-wk-x-lg)]',
         $spanClass,
     ]), $scope);

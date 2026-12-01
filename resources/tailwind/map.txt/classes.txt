@@ -348,9 +348,12 @@ commit
 common
 compact
 companion
+compile
 compiled
 compiles
 component
+composer
+composers
 computed
 concern
 conditional
@@ -403,6 +406,7 @@ data-stack-below
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
+data-wk-icon-only
 data-wk-markers
 data-wk-print-expand
 data-wk-prose-skip
@@ -686,8 +690,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -772,6 +778,7 @@ leave
 leaves
 left
 less
+let
 lets
 lg
 lg:flex-wrap
@@ -888,6 +895,7 @@ minimum
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 mobile
 mode
@@ -1187,6 +1195,7 @@ scroll-region
 seam
 second
 see
+seen
 sees
 select
 selected
@@ -1347,6 +1356,7 @@ taller
 target
 tech
 technology
+tell
 tells
 template
 templates
@@ -1540,6 +1550,8 @@ wk-touch-row
 wk-touch-target
 wk-touch-text-floor
 word
+words
+work
 working
 worse
 worth

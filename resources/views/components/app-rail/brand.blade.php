@@ -17,6 +17,12 @@
     // Makes the whole block a link. Leave it out for a switcher — wrap the component in a
     // dropdown trigger instead, so the control is a button and announces itself as one.
     'href' => null,
+    // Where the mark meets the modules' glyphs in the wide rail: `center` puts its middle on
+    // their middle, which is how an eye reads a round mark such as an avatar or a signet, and
+    // `edge` puts its start on their start, which is how it reads a wordmark. Unset, a brand
+    // with an `expanded` form takes `edge`, since that slot holds the wordmark the wide rail
+    // shows, and any other brand takes `center`.
+    'align' => null,
     // There is a second mark slot, `expanded`, and it is not declared here because a named
     // slot is not a prop. It is documented here because this is where a reader looks.
     //
@@ -55,6 +61,12 @@
     // Echoed into the tag or bound, the URL is written escaped once (Support\UrlProp).
     $href = \Pushery\WireKit\Support\UrlProp::text($href);
     $hideName = \Pushery\WireKit\Support\BooleanProp::from($hideName, false, 'app-rail.brand', 'hideName');
+
+    // An unknown `align` is reported (Support\StrictnessGate) and reads as `center`. A bound
+    // `null` or empty string is the default without a word.
+    $align = in_array(\Pushery\WireKit\Support\NumericProp::key($align), [null, ''], true)
+        ? (\Pushery\WireKit\Support\SlotContent::given($expanded ?? null) ? 'edge' : 'center')
+        : WireKit::validateProp('app-rail.brand', 'align', \Pushery\WireKit\Support\NumericProp::text($align), ['center', 'edge']);
 
     // `@aware` — unlike `@props` — leaves its key in the attribute bag, so a key also written
     // on this tag would render as a stray HTML attribute.
@@ -98,6 +110,10 @@
         // it a further half-mark to the left. Only the wide rail needs it: symmetric padding
         // does not move a centered mark.
         //
+        // The pull toward the start is multiplied by `--wk-rail-brand-centered`, 1 unless the mark
+        // aligns its edge, which sets it to 0 on this element (`align`): a wordmark then begins
+        // where the glyphs begin.
+        //
         // The inset is taken from a variable rather than added outright, because there are two
         // shapes and only one of them is short of it. Put inside a shell-bar — the shape the
         // documentation teaches, so that the mark lines up with the heads of the columns beside
@@ -105,7 +121,7 @@
         // would move by that amount in the shape that was correct. The stylesheet therefore
         // zeroes `--wk-rail-brand-inset` on a bar inside a rail, and both shapes land on one
         // line. A Blade template cannot see its own ancestors, which is why this half is CSS.
-        'group-data-[labels=inline]/wk-rail:ps-[calc(var(--wk-rail-brand-inset,var(--wk-rail-inset-start,var(--padding-wk-y-sm)))+var(--wk-rail-item-pad,var(--padding-wk-x-sm))-((var(--size-wk-sm,2rem)-1.25rem)/2))]',
+        'group-data-[labels=inline]/wk-rail:ps-[calc(var(--wk-rail-brand-inset,var(--wk-rail-inset-start,var(--padding-wk-y-sm)))+var(--wk-rail-item-pad,var(--padding-wk-x-sm))-((var(--size-wk-sm,2rem)-1.25rem)/2*var(--wk-rail-brand-centered,1)))]',
         'group-data-[labels=inline]/wk-rail:pe-[var(--padding-wk-x-sm)]',
         'rounded-[var(--radius-wk-md)]',
         'text-[color:var(--color-wk-rail-text)]',
@@ -139,6 +155,14 @@
         'text-[color:var(--color-wk-rail-muted)]',
     ]), $scope);
 
+    // Outside the class block, so a personalization of the block keeps the alignment the call site
+    // asked for.
+    $classList = [$classes, $interactiveClasses];
+
+    if ($align === 'edge') {
+        $classList[] = '[--wk-rail-brand-centered:0]';
+    }
+
     $tag = $href !== null ? 'a' : 'div';
     // Auto-inject rel="noopener noreferrer" when target="_blank". This component
     // takes an href and echoes the caller's bag onto the element that carries it,
@@ -166,7 +190,7 @@
 <{{ $tag }} data-wk-prose-skip
     @if($href !== null) href="{{ $href }}" @endif
     @if($computedRel) rel="{{ $computedRel }}" @endif
-    {{ $attributes->except('rel')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, $interactiveClasses])) }}
+    {{ $attributes->except('rel')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, $classList)) }}
 >
     {{-- The mark. `shrink-0` so a long name can never squeeze it.
          Not aria-hidden: this is a slot, and what a developer puts in it is theirs. Hiding it

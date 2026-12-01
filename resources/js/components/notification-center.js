@@ -229,8 +229,12 @@ export default function wirekitNotificationCenter(config = {}) {
                     this.close();
                 };
                 window.addEventListener('scroll', this._onScroll, { passive: true, capture: true });
-                // A resize invalidates the one-shot fixed anchor the same way.
-                this._onResize = () => { if (this.isOpen) this.close(); };
+                // A resize strands the one-shot fixed anchor the same way, and only then: a browser
+                // delivers it late, and a phone fires one when its keyboard comes up, while the bell
+                // stands where it stood.
+                this._onResize = () => {
+                    if (this.isOpen && anchorMoved(this._anchorAt, this.$refs.bell)) this.close();
+                };
                 window.addEventListener('resize', this._onResize, { passive: true });
             }
             // A render of the Livewire component around a lazy center must neither remove the panel

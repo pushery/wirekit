@@ -148,10 +148,12 @@ collapsed
 color
 compact
 compares
+compile
 compiles
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -365,6 +367,7 @@ later
 layout
 leave
 leaves
+let
 level
 lg
 library
@@ -553,6 +556,7 @@ row
 rows
 rule
 run
+runs
 s
 same
 says
@@ -717,6 +721,7 @@ with
 without
 wk-touch-row
 wk-tree-view
+work
 would
 writes
 writing

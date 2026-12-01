@@ -31,6 +31,7 @@
  */
 
 import { prefersReducedMotion, scrollBehavior } from './motion.js';
+import { visibleWidth } from './visible-width.js';
 
 export const WK_SCROLL_KEY_ATTRIBUTE = 'data-wk-scroll-key';
 
@@ -94,8 +95,10 @@ function scrollPadding(style, width, height) {
  * @returns {{top: number, left: number, bottom: number, right: number}}
  */
 function visibleArea(el) {
+    // The height stays the window's: on a phone the root's `clientHeight` is the height with the
+    // browser's bars shown, and a page under bars that slid away would scroll for nothing.
     const height = window.innerHeight || document.documentElement.clientHeight;
-    const width = window.innerWidth || document.documentElement.clientWidth;
+    const width = visibleWidth(window) || document.documentElement.clientWidth;
     const area = { top: 0, left: 0, bottom: height, right: width };
 
     // The root element's scroll padding is the viewport's.

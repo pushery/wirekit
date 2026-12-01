@@ -266,17 +266,26 @@
             && ! collect($marks)->contains(fn ($m) => is_array($m))
             && ! collect($marks)->contains(fn ($m) => ! is_numeric($m));
 
+        // A position is written as its own label only where it is a finite number; the loop below
+        // leaves out a mark whose position is none.
+        $positionLabel = static fn ($v): string => is_finite((float) $v) ? \Pushery\WireKit\Support\LocalizedNumber::scale((float) $v, maxPrecision: 10) : '';
         $pairs = $marksIsList
-            ? array_map(fn ($v) => [$v, \Pushery\WireKit\Support\LocalizedNumber::scale((float) $v, maxPrecision: 10), null], $marks)
+            ? array_map(fn ($v) => [$v, $positionLabel($v), null], $marks)
             : array_map(
                 fn ($v, $spec) => is_array($spec)
-                    ? [$v, isset($spec['label']) ? (string) $spec['label'] : \Pushery\WireKit\Support\LocalizedNumber::scale((float) $v, maxPrecision: 10), ($spec['description'] ?? null) !== null ? (string) $spec['description'] : null]
+                    ? [$v, isset($spec['label']) ? (string) $spec['label'] : $positionLabel($v), ($spec['description'] ?? null) !== null ? (string) $spec['description'] : null]
                     : [$v, (string) $spec, null],
                 array_keys($marks),
                 array_values($marks)
             );
 
         foreach ($pairs as [$mValue, $mLabel, $mDescription]) {
+            // A position that is no finite number, NAN or INF or a text that reads as one, has no
+            // place on the track: its mark would stand at the end, labeled NaN or infinity.
+            if (! is_finite((float) $mValue)) {
+                continue;
+            }
+
             $pct = max(0, min(100, (($mValue - $min) / $range) * 100));
             $normalizedMarks[] = [
                 'value' => $mValue,

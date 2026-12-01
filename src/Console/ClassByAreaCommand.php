@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Pushery\WireKit\Drift\ClassInventory;
 use Pushery\WireKit\Drift\CompiledCssParser;
 use Pushery\WireKit\Support\SuggestSimilar;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Class-by-area inventory + diff analyzer.
@@ -27,6 +28,7 @@ use Pushery\WireKit\Support\SuggestSimilar;
  *   --format=json                machine-consumable structured report
  *   --format=full                summary + first 50 entries of every diff
  */
+#[AsCommand(name: 'wirekit:class-by-area')]
 class ClassByAreaCommand extends Command
 {
     protected $signature = 'wirekit:class-by-area

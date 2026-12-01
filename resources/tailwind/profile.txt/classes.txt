@@ -216,6 +216,7 @@ cx
 cy
 dashed
 data-size
+data-wk-avatar
 data-wk-prose-skip
 data-wk-status-shape
 debug
@@ -309,6 +310,7 @@ focus-visible:ring-offset-[length:var(--ring-wk-offset)]
 focus-visible:ring-offset-[var(--color-wk-ring-offset)]
 focus:outline-hidden
 focusable
+folded
 font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-body-weight)]
@@ -377,6 +379,7 @@ here
 hid
 hides
 hiding
+holds
 hollow
 hover
 hover:bg-[var(--color-wk-bg-active)]
@@ -688,6 +691,7 @@ sizing
 slot
 sm
 small
+smaller
 smallest
 so
 solid

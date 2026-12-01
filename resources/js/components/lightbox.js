@@ -22,8 +22,15 @@ import { sameName } from '../utils/same-name.js';
 import { prefersReducedMotion } from '../utils/motion.js';
 import { jsonValue, observeServerValue } from '../utils/server-value.js';
 import { FITTED, panBy, settle, zoomTo } from '../utils/zoom-pan.js';
+import { safeObserver } from '../utils/safe-observer.js';
 
 import { watchCurrent } from '../utils/watch-current.js';
+
+/**
+ * The custom property on the stage that holds the room the caption takes below the media: its
+ * height and the gap above it. The media is capped at 85vh and, with it, at 90vh less this.
+ */
+const CAPTION_BLOCK = '--wk-lightbox-caption-block';
 
 /**
  * The attribute of the root the slides travel on. They change with the server's items, and in
@@ -268,6 +275,8 @@ export default function wirekitLightbox(config = {}) {
         _leaveHandler: null,
         // Stops following the root's `data-wk-slides`; released in destroy().
         _stopSlidesSync: null,
+        // Measures the caption again whenever it changes size; released in destroy().
+        _captionObserver: null,
 
         init() {
             host = this;
@@ -336,6 +345,38 @@ export default function wirekitLightbox(config = {}) {
                 };
                 window.addEventListener('resize', this._resizeHandler, { passive: true });
             }
+        },
+
+        /**
+         * Write the room the caption takes below the media onto the stage.
+         *
+         * The media is capped at 85vh and the figure at 90vh. A caption of more than one line, in a
+         * window that bounds the media by its height, such as a phone held sideways, pushed the
+         * figure past the bottom of the screen. The media takes at most 90vh less the caption's
+         * height and the gap above it, read here, and never more than 85vh. A slide without a
+         * caption hides it, and the room is then zero.
+         *
+         * `offsetHeight` rather than a client rect: the figure scales in as it opens, and a rect
+         * read during that transition would be the scaled height.
+         *
+         * @param {HTMLElement|null|undefined} stage
+         */
+        _fitCaption(stage) {
+            if (!stage?.style || typeof stage.querySelector !== 'function') {
+                return;
+            }
+
+            const caption = stage.querySelector('figcaption');
+            const figure = caption?.closest?.('figure');
+            const height = caption ? caption.offsetHeight : 0;
+
+            if (!figure || height <= 0) {
+                stage.style.setProperty(CAPTION_BLOCK, '0px');
+                return;
+            }
+
+            const gap = typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(figure).rowGap) || 0 : 0;
+            stage.style.setProperty(CAPTION_BLOCK, `${height + gap}px`);
         },
 
         /**
@@ -462,6 +503,19 @@ export default function wirekitLightbox(config = {}) {
 
                 if (self._lockScroll && ! self._holdsPageInert && inOverlayRoot(container)) {
                     self._holdsPageInert = holdPageInert();
+                }
+
+                // The caption's room below the media, measured now and again whenever the caption
+                // changes size: the words of another slide, a window turned or resized.
+                self._fitCaption(container);
+                if (typeof ResizeObserver === 'function') {
+                    if (!self._captionObserver) {
+                        self._captionObserver = safeObserver(ResizeObserver, () => self._fitCaption(self.$refs.stage));
+                    }
+                    const caption = container.querySelector?.('figcaption');
+                    if (caption) {
+                        self._captionObserver.observe(caption);
+                    }
                 }
             });
         },
@@ -980,6 +1034,10 @@ export default function wirekitLightbox(config = {}) {
             if (this._resizeHandler) {
                 window.removeEventListener('resize', this._resizeHandler);
                 this._resizeHandler = null;
+            }
+            if (this._captionObserver) {
+                this._captionObserver.stop();
+                this._captionObserver = null;
             }
             this._returnTo = null;
             this._releasePageInert();

@@ -65,6 +65,7 @@ and
 another
 anticipate
 any
+application
 are
 aria-hidden
 aria-label
@@ -145,9 +146,11 @@ client-only
 close
 closing
 collapsed
+compile
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -350,6 +353,7 @@ left-[var(--wk-hotspot-phone-x)]
 left-[var(--wk-hotspot-x)]
 left-auto
 left-full
+let
 lg
 like
 line
@@ -743,6 +747,7 @@ wins
 with
 without
 wk-touch-target
+work
 would
 wraps
 written

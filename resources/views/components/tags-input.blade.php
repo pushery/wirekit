@@ -353,7 +353,7 @@
         @endif
 
         {{-- Hidden inputs for form submission — one per tag --}}
-        <template x-for="(tag, i) in tags" :key="i">
+        <template x-for="(tag, i) in tagList" :key="i">
             {{-- A disabled field is left out of the form data, as a native one is. --}}
             {{-- The name ends in `[]` once, whether the caller wrote `skills` or `skills[]`, the way a
                  native multiple select is written. Twice, PHP reads a list of one-item lists. --}}
@@ -397,7 +397,7 @@
                 </span>
             @endif
             <span role="list" style="display: contents">
-            <template x-for="(tag, i) in tags" :key="'tag-'+i">
+            <template x-for="(tag, i) in tagList" :key="'tag-'+i">
                 <span role="listitem" class="{{ $tagClasses }}">
                     {{-- `anywhere`, so a tag with no break point, an email address, counts as breakable
                          in its chip's width: the chip shrinks to the row and wraps the tag inside. --}}

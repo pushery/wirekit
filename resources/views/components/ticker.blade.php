@@ -29,8 +29,11 @@
     $deltaFormat = \Pushery\WireKit\WireKit::validateProp('ticker', 'deltaFormat', \Pushery\WireKit\Support\NumericProp::text($deltaFormat ?: 'absolute'), ['absolute', 'percent']);
 
     // A delta that is no number, NAN or INF, is no change to show: no arm below would hold NAN, and
-    // PHP 8.5 warns when either is written as text.
-    $delta = is_float($delta) && ! is_finite($delta) ? null : $delta;
+    // PHP 8.5 warns when either is written as text. A text that reads as one, such as "1e999", is
+    // the same, since the formatter below would write it as infinity.
+    $delta = (is_float($delta) && ! is_finite($delta))
+        || (is_string($delta) && is_numeric(trim($delta)) && ! is_finite((float) trim($delta)))
+        ? null : $delta;
 
     // A delta written as text may carry its minus as the minus sign U+2212, which ICU writes in
     // Swedish, Finnish, Norwegian and other locales, as a dash or as the fullwidth hyphen-minus. In

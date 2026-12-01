@@ -1,4 +1,5 @@
 --border-wk-width
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
@@ -39,6 +40,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required
 -tooltip
@@ -588,6 +590,7 @@ horizontal
 host
 hover
 hover/keyboard
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 hovered
@@ -659,6 +662,7 @@ key
 keyboard
 keys
 kinds
+kit
 know
 knows
 label
@@ -947,6 +951,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 question
 queued
+quiet
 race
 racing
 radio

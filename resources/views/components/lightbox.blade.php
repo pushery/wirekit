@@ -215,7 +215,7 @@
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="opacity-0 scale-95"
                     x-transition:enter-end="opacity-100 scale-100"
-                    class="relative z-10 m-0 flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-[var(--space-wk-sm)]"
+                    class="relative z-10 m-0 flex max-h-[var(--wk-lightbox-max-height,90vh)] max-w-[var(--wk-lightbox-max-width,92vw)] flex-col items-center gap-[var(--space-wk-sm)]"
                 >
                     {{-- The media box: exactly the visible slide, so an overlay laid over it covers the
                          media and not the caption below. The loop reads the factory's slides, so a
@@ -225,7 +225,7 @@
                         <template x-for="(item, idx) in slides" :key="idx">
                             <div x-show="current === idx" class="flex items-center justify-center">
                                 <template x-if="item.type === 'video'">
-                                    <video :src="item.src" :poster="item.poster" controls preload="metadata" class="max-h-[85vh] w-auto max-w-[90vw] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]"></video>
+                                    <video :src="item.src" :poster="item.poster" controls preload="metadata" class="max-h-[min(var(--wk-lightbox-media-max-height,85vh),calc(var(--wk-lightbox-max-height,90vh)_-_var(--wk-lightbox-caption-block,0px)))] w-auto max-w-[var(--wk-lightbox-media-max-width,90vw)] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]"></video>
                                 </template>
                                 <template x-if="item.type === 'embed'">
                                     {{-- The frame carries no binding: Alpine's CSP build evaluates nothing on an
@@ -233,14 +233,23 @@
                                          factory, which runs under both builds, and `contents` leaves the
                                          layout to the frame. --}}
                                     <div class="contents" x-init="embed($el, item)">
-                                        <iframe loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" class="aspect-video w-[90vw] max-w-[90vw] max-h-[85vh] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]" allowfullscreen></iframe>
+                                        <iframe loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" class="aspect-video w-[var(--wk-lightbox-media-max-width,90vw)] max-w-[var(--wk-lightbox-media-max-width,90vw)] max-h-[min(var(--wk-lightbox-media-max-height,85vh),calc(var(--wk-lightbox-max-height,90vh)_-_var(--wk-lightbox-caption-block,0px)))] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]" allowfullscreen></iframe>
                                     </div>
                                 </template>
                                 <template x-if="! item.type || item.type === 'image'">
                                     {{-- Large images scale to fit the viewport: object-contain +
-                                         max-h-[85vh] (vertical cap) + max-w-[90vw] (horizontal
-                                         cap) keeps the aspect ratio for both very tall and very
-                                         wide images, using most of the screen (not a fixed box).
+                                         a vertical cap + a horizontal cap keeps the aspect ratio
+                                         for both very tall and very wide images, using most of
+                                         the screen (not a fixed box). The caps are custom
+                                         properties whose defaults are shares of the window, so a
+                                         host that stands the viewer in a smaller box sets them to
+                                         it: --wk-lightbox-media-max-width (90vw) and
+                                         --wk-lightbox-media-max-height (85vh), and the media also
+                                         stays under --wk-lightbox-max-height (90vh) less the room
+                                         the caption takes: the factory writes the caption's height
+                                         and its gap as --wk-lightbox-caption-block, so a caption of
+                                         several lines in a short window stays on screen under the
+                                         media.
                                          Off-screen slides load lazily (loading="lazy"); a spinner
                                          shows while a large image downloads, then the image
                                          fades in on load. --}}
@@ -277,7 +286,7 @@
                                             x-on:gesturechange="onZoomGesture($event)"
                                             x-on:gestureend="onZoomGesture($event)"
 @endif
-                                            class="max-h-[85vh] w-auto max-w-[90vw] rounded-[var(--radius-wk-md)] object-contain shadow-[var(--shadow-wk-lg)] transition-opacity duration-[var(--transition-wk-duration)]"
+                                            class="max-h-[min(var(--wk-lightbox-media-max-height,85vh),calc(var(--wk-lightbox-max-height,90vh)_-_var(--wk-lightbox-caption-block,0px)))] w-auto max-w-[var(--wk-lightbox-media-max-width,90vw)] rounded-[var(--radius-wk-md)] object-contain shadow-[var(--shadow-wk-lg)] transition-opacity duration-[var(--transition-wk-duration)]"
                                         />
 @if($zoomable)
                                         </div>
@@ -305,12 +314,16 @@
                              backdrop, plus a subtle text-shadow — together the white text
                              stays legible even over bright media, where the translucent
                              scrim alone would dip below AA on the light theme. Wraps +
-                             centers so a long caption never overruns the media. --}}
+                             centers at a readable width: at most 48rem, and at most the width the
+                             media may take, so on a phone it ends with a landscape image. It is not
+                             bound to the width the media has: in a short window the media gives
+                             the caption room below it, and a caption that narrowed with the media
+                             would grow taller and take that room back, until the media had none. --}}
                         <figcaption
                             x-show="currentCaption"
                             x-text="currentCaption"
                             :lang="currentCaptionLang"
-                            class="max-w-3xl wk-lines-balanced rounded-[var(--radius-wk-md)] bg-[var(--color-wk-overlay-media)] px-[var(--space-wk-sm)] py-[var(--space-wk-xs)] text-center text-[length:var(--text-wk-sm)] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
+                            class="max-w-[min(var(--size-wk-container-md),var(--wk-lightbox-media-max-width,90vw))] wk-lines-balanced rounded-[var(--radius-wk-md)] bg-[var(--color-wk-overlay-media)] px-[var(--space-wk-sm)] py-[var(--space-wk-xs)] text-center text-[length:var(--text-wk-sm)] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
                         ></figcaption>
                     @endif
                 </figure>

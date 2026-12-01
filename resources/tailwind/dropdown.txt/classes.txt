@@ -208,6 +208,7 @@ by
 call
 caller
 caller-provided
+calls
 came
 can
 candidate
@@ -297,9 +298,12 @@ currently
 cursor-pointer
 danger
 dark
+data-wk-dropdown-for
 data-wk-dropdown-indicator
 data-wk-dropdown-panel
+data-wk-dropdown-shared
 data-wk-dropdown-trigger
+data-wk-dropdown-values
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-panel-id
@@ -366,6 +370,7 @@ dropdown
 dropdown/item.blade.php
 dropdown/item.blade.php.
 dropdowns
+dropped
 drops
 duplicate-id
 duration-[var(--transition-wk-duration)]
@@ -1211,6 +1216,7 @@ util
 utilities
 uto-aria-label
 value
+values
 variable
 variant
 via
@@ -1256,6 +1262,7 @@ width
 win
 window
 wins
+wire:click
 wire:id
 wire:key
 wire:poll

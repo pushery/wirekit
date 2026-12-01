@@ -98,6 +98,27 @@ export default function wirekitTagsInput(config = {}) {
         // array if no seed provided.
         tags: Array.isArray(config.tags) ? Array.from(config.tags).map(String) : [],
 
+        /**
+         * The tags as a list: `tags`, or none while it holds anything else.
+         *
+         * `x-modelable` hands `tags` whatever the binding reads, and a `wire:model` on a property
+         * that holds null, or on a key the component's state does not have, reads null or
+         * undefined. That counts as no tag. Every read goes through here, so `tags` keeps the
+         * binding's value until the reader adds or removes a tag.
+         */
+        get tagList() {
+            return Array.isArray(this.tags) ? this.tags : [];
+        },
+
+        /** The list an added or removed tag changes: `tags`, made a list first if it is none. */
+        _ownTags() {
+            if (! Array.isArray(this.tags)) {
+                this.tags = [];
+            }
+
+            return this.tags;
+        },
+
         _modelEvents: null,
         // Puts the starting tags back when the form is reset (utils/form-reset.js), released in
         // destroy().
@@ -123,7 +144,7 @@ export default function wirekitTagsInput(config = {}) {
                 }
             }
 
-            this._modelEvents = watchModelEvents(root, () => root, { detail: () => [...this.tags] });
+            this._modelEvents = watchModelEvents(root, () => root, { detail: () => [...this.tagList] });
 
             // A set the server renders is what a form reset returns to. With a caller's model it
             // reaches the chips through the binding, which leaves alone what the server only
@@ -138,7 +159,7 @@ export default function wirekitTagsInput(config = {}) {
                 const next = value.map(String);
                 this._resetValue = [...next];
 
-                if (hasModelBinding(root) || (next.length === this.tags.length && next.every((tag, i) => tag === this.tags[i]))) {
+                if (hasModelBinding(root) || (next.length === this.tagList.length && next.every((tag, i) => tag === this.tagList[i]))) {
                     return;
                 }
 
@@ -147,7 +168,7 @@ export default function wirekitTagsInput(config = {}) {
 
             // One hidden field per tag: an empty list has none, which the helper covers with the
             // form it found while there was one.
-            this._resetValue = [...this.tags];
+            this._resetValue = [...this.tagList];
             this._stopFormReset = onFormReset(root, () => (typeof root?.querySelector === 'function' ? root.querySelector('input[type="hidden"]') : null), () => this._restore());
         },
 
@@ -169,7 +190,7 @@ export default function wirekitTagsInput(config = {}) {
 
         /** What the required check reads: empty exactly while there is no tag. */
         get requiredValue() {
-            return this.tags.length > 0 ? String(this.tags.length) : '';
+            return this.tagList.length > 0 ? String(this.tagList.length) : '';
         },
 
         /** The text field a reader types a tag into. */
@@ -199,7 +220,7 @@ export default function wirekitTagsInput(config = {}) {
 
         /** True once the set is full, so the field can say so instead of ignoring keys. */
         get atMaxTags() {
-            return this._maxTags !== null && this.tags.length >= this._maxTags;
+            return this._maxTags !== null && this.tagList.length >= this._maxTags;
         },
 
         /**
@@ -216,7 +237,7 @@ export default function wirekitTagsInput(config = {}) {
 
             if (!value) return;
 
-            if (this.tags.includes(value)) { // no duplicates
+            if (this.tagList.includes(value)) { // no duplicates
                 this._announceTag(announcements.duplicate, { name: value });
 
                 return;
@@ -228,7 +249,7 @@ export default function wirekitTagsInput(config = {}) {
                 return;
             }
 
-            this.tags.push(value);
+            this._ownTags().push(value);
             this._commit();
             input.value = '';
             this._announceTag(announcements.added, { name: value });
@@ -267,7 +288,7 @@ export default function wirekitTagsInput(config = {}) {
 
                 if (piece === '') continue;
 
-                if (this.tags.includes(piece)) {
+                if (this.tagList.includes(piece)) {
                     duplicate ??= piece;
                     continue;
                 }
@@ -277,7 +298,7 @@ export default function wirekitTagsInput(config = {}) {
                     break;
                 }
 
-                this.tags.push(piece);
+                this._ownTags().push(piece);
                 added.push(piece);
             }
 
@@ -346,11 +367,11 @@ export default function wirekitTagsInput(config = {}) {
         removeTag(index) {
             if (this._readonly) return;
 
-            const removed = this.tags[index];
+            const removed = this.tagList[index];
 
             if (removed === undefined) return;
 
-            this.tags.splice(index, 1);
+            this._ownTags().splice(index, 1);
             this._commit();
             this._announceTag(announcements.removed, { name: removed });
             // Resolved here — synchronously, while the button that anchors the
@@ -415,7 +436,7 @@ export default function wirekitTagsInput(config = {}) {
             this._modelEvents?.commit();
 
             if (typeof this.run === 'function') {
-                this.run([...this.tags]);
+                this.run([...this.tagList]);
             }
         },
 
@@ -430,8 +451,8 @@ export default function wirekitTagsInput(config = {}) {
                 return;
             }
 
-            if (event.target.value === '' && this.tags.length > 0) {
-                const removed = this.tags.pop();
+            if (event.target.value === '' && this.tagList.length > 0) {
+                const removed = this._ownTags().pop();
                 this._commit();
                 this._announceTag(announcements.removed, { name: removed });
             }

@@ -855,7 +855,7 @@ sm:border-e-[length:var(--border-wk-width)]
 sm:flex
 sm:flex-row
 sm:hidden
-sm:items-start
+sm:items-stretch
 sm:pe-[var(--padding-wk-x-md)]
 snapping
 so
@@ -883,6 +883,7 @@ stays
 still
 stood
 stop
+stopping
 stops
 straight
 stretches

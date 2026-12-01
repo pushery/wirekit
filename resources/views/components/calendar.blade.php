@@ -500,8 +500,10 @@
         {{-- The presets stand beside the calendar on a wide screen and above it on a narrow one
              (partials/calendar-presets); a calendar without them keeps its own layout. In the modal
              of a picker on a phone they stand above it on every screen, the modal being narrow
-             where a phone held sideways is not (dist/wirekit.css). --}}
-        <div data-wk-calendar-presets-layout class="flex flex-col gap-[var(--gap-wk-md)] sm:flex-row sm:items-start">
+             where a phone held sideways is not (dist/wirekit.css). Beside the calendar the row
+             stretches both columns, so the rule at the end of the presets runs the height of the
+             month rather than stopping under the last preset; the list keeps to the top. --}}
+        <div data-wk-calendar-presets-layout class="flex flex-col gap-[var(--gap-wk-md)] sm:flex-row sm:items-stretch">
             @include('wirekit::components.partials.calendar-presets', ['presetListLabelId' => $idBase.'-presets-label'])
             <div class="min-w-0 flex-1">
     @endif

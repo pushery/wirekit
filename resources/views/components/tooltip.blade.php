@@ -315,11 +315,14 @@
             'aria-disabled' => $triggerExplainsDisabled ? 'true' : null,
         ], static fn ($value): bool => $value !== null));
 
-        // The wrapper's place in the line and the trigger's focus ring, on the one element. Built as
-        // a string, so the classes take their short names here, which the view's class attributes
-        // take as it compiles; a class of the caller's keeps its name.
+        // The wrapper's place in the line and the trigger's focus ring, on the one element. The
+        // trigger is a button, and around words or a glyph it looks like one under the pointer: the
+        // hover fill of the kit's quiet buttons, a little wider than its words, which keep their
+        // place. Around a disabled control it explains it takes no fill. Built as a string, so the
+        // classes take their short names here, which the view's class attributes take as it
+        // compiles; a class of the caller's keeps its name.
         $leanClasses = \Pushery\WireKit\Support\CompactClasses::map(
-            \Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, 'relative inline-block rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]'),
+            \Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, 'relative inline-block rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]'.($triggerExplainsDisabled ? '' : ' px-[var(--padding-wk-x-xs)] -mx-[var(--padding-wk-x-xs)] hover:bg-[var(--color-wk-bg-hover)]')),
             false,
             preg_split('/\s+/', trim(\Illuminate\Support\Arr::toCssClasses($attributes->get('class', ''))), -1, PREG_SPLIT_NO_EMPTY) ?: [],
         );

@@ -21,6 +21,7 @@ an
 anchored
 and
 any
+application
 are
 aria-hidden
 aria-label
@@ -32,6 +33,7 @@ at
 attempted
 attribute
 auto-derived
+bag
 baked
 bakes
 base
@@ -74,9 +76,11 @@ classes
 close
 closing
 collapsed
+compile
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -195,6 +199,7 @@ know
 later
 layout
 leave
+let
 lg
 like
 line
@@ -298,6 +303,7 @@ returns
 role
 root
 row
+runs
 s
 same
 screen-reader-skipping
@@ -396,6 +402,7 @@ win
 wins
 with
 without
+work
 would
 written
 xl

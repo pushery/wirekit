@@ -6,6 +6,7 @@ namespace Pushery\WireKit\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Installs the WireKit Liquid Glass extension.
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\File;
  * block, a layout's @stack('meta') — is reparented into <body>, where a crawler does not
  * look. The page still renders, so nothing on it would say so.
  */
+#[AsCommand(name: 'wirekit:glass')]
 class GlassInstallCommand extends Command
 {
     protected $signature = 'wirekit:glass

@@ -29,6 +29,14 @@
     // or the menu opens. The panel reads it through @aware, in both forms. The default comes from
     // the configuration (`components.dropdown.lazy`).
     'lazy' => config('wirekit.components.dropdown.lazy', false),
+    // Draw the panel once, without a trigger, for the triggers of a list's rows to open by `name`
+    // (`dropdown.trigger` with `for`). Each row then carries its trigger alone, and the panel moves
+    // to the trigger that opens it. A shared dropdown needs a `name`.
+    'shared' => false,
+    // The names the entries of a shared panel read, each with the value it holds until a trigger
+    // opens the panel and hands over its own, as `['line' => null]`. An entry reads them as names,
+    // as in a `wire:click` that calls `discount(line)`.
+    'with' => [],
     'scope' => null,
 ])
 
@@ -77,6 +85,18 @@
     // teleported out, so the root's area is the trigger's.
     $lazy = BooleanProp::from($lazy, BooleanProp::from(config('wirekit.components.dropdown.lazy', false)), 'dropdown', 'lazy');
 
+    // A shared dropdown answers to its name, which its triggers point at. Without one it answers to
+    // nothing: development refuses it, and production draws the panel nobody can open.
+    $shared = BooleanProp::from($shared, false, 'dropdown', 'shared');
+    $sharedName = $shared && is_string($name) ? trim($name) : '';
+
+    if ($shared && $sharedName === '') {
+        \Pushery\WireKit\Support\StrictnessGate::reject('dropdown', 'name', '', 'a name for a shared dropdown, which the triggers of its rows open it by (dropdown.trigger for="...")', '');
+    }
+
+    // The names its entries read, with the values they hold before a trigger opens the panel.
+    $sharedValues = $shared ? \Pushery\WireKit\Support\DropdownValues::accepted($with, 'dropdown') : [];
+
     // Base wrapper classes — relative positioning context for floating panel
     $classes = WireKit::resolveClasses(
         'dropdown',
@@ -115,10 +135,47 @@
     // this wrapper, which has no role, ARIA prohibits a name (Support\CallerName). A panel of the
     // caller's own is named by its own `label`, so the explicit form leaves the bag as it is.
     [$callerLabelledBy, $callerLabel] = [null, null];
-    if (\Pushery\WireKit\Support\SlotContent::given($trigger ?? null)) {
+    if ($shared || \Pushery\WireKit\Support\SlotContent::given($trigger ?? null)) {
         [$callerLabelledBy, $callerLabel, $attributes] = \Pushery\WireKit\Support\CallerName::split($attributes);
     }
 @endphp
+@if($shared)
+{{-- A shared dropdown: the panel alone, once beside a list, which the triggers of its rows open by
+     name. The root draws nothing, so it listens for nothing that needs a place on the page: Escape
+     on the window, as every dropdown does, and the panel hears its own click outside and its own
+     entries (closeOutside(), closeOnEntry()). Inside the panel, a wrapper that draws nothing holds
+     the values of the trigger that opened it in a scope of its own, where Livewire's `wire:click`
+     finds them across the teleport (components/dropdown-values.js). --}}
+@php
+    $sharedSlotHtml = (string) $slot;
+
+    if (\Pushery\WireKit\Support\SlotContent::given($trigger ?? null) && config('app.debug')) {
+        logger()->warning('[wirekit] dropdown: a shared dropdown draws no trigger of its own, so its <x-slot:trigger> is left out. Its triggers stand in the rows: <x-wirekit::dropdown.trigger for="'.$sharedName.'">.');
+    }
+@endphp
+<div
+    hidden
+    x-data="wirekitDropdown({ placement: {{ \Pushery\WireKit\Support\AlpinePayload::string($placement) }}, offset: {{ \Pushery\WireKit\Support\NumericProp::int($offset, 0, 'dropdown', 'offset') }}, panelId: {{ \Pushery\WireKit\Support\AlpinePayload::string($panelId) }}, shared: {{ \Pushery\WireKit\Support\AlpinePayload::string($sharedName) }} })"
+    x-on:keydown.escape.window="isOpen && ! $event.defaultPrevented && close()"
+    data-wk-panel-id="{{ $panelId }}"
+    data-wk-dropdown-shared="{{ $sharedName }}"
+    @if($lazy) data-wk-lazy-panel-host @endif
+    {{ $attributes }}
+>
+    @wirekitLast(str_contains($sharedSlotHtml, 'data-wk-dropdown-panel'))
+        @php
+            if (config('app.debug')) {
+                logger()->warning('[wirekit] dropdown: a shared dropdown composes its panel itself, with the scope its entries read the values of a trigger from. Put the entries in its slot, without <x-wirekit::dropdown.panel>.');
+            }
+        @endphp
+        {!! \Pushery\WireKit\Support\LazyPanel::resolve($sharedSlotHtml, $lazy) !!}
+    @else
+        @php ob_start(); @endphp
+        <x-wirekit::dropdown.panel :label="$callerLabelledBy === null ? ($callerLabel ?? $label) : null" :aria-labelledby="$callerLabelledBy" x-on:click.outside="closeOutside($event)" x-on:click="closeOnEntry($event)"><div role="none" class="contents" data-wk-dropdown-values x-data="wirekitDropdownValues({{ \Pushery\WireKit\Support\AlpinePayload::from(\Pushery\WireKit\Support\DropdownValues::data($sharedValues)) }})">{!! $sharedSlotHtml !!}</div></x-wirekit::dropdown.panel>
+        {!! \Pushery\WireKit\Support\LazyPanel::resolve((string) ob_get_clean(), $lazy) !!}
+    @endwirekitLast
+</div>
+@else
 <div
     {{-- panelId travels through the Alpine scope, not the DOM. The panel is
          teleported out of the document flow to escape a host stacking context, and Alpine keeps
@@ -193,3 +250,4 @@
         {!! \Pushery\WireKit\Support\LazyPanel::resolve($slot->toHtml(), $lazy) !!}
     @endwirekitLast
 </div>
+@endif

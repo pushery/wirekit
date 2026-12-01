@@ -12,7 +12,9 @@ use Pushery\WireKit\Support\DocsVisibility;
 use Pushery\WireKit\Support\PropsParser;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:show')]
 class ShowComponentCommand extends Command
 {
     protected $signature = 'wirekit:show

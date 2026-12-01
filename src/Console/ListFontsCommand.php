@@ -8,7 +8,9 @@ use Illuminate\Console\Command;
 use Pushery\WireKit\Fonts\FontPreset;
 use Pushery\WireKit\Fonts\FontRegistry;
 use Pushery\WireKit\Support\SuggestSimilar;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:fonts')]
 class ListFontsCommand extends Command
 {
     protected $signature = 'wirekit:fonts

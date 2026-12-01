@@ -28,7 +28,8 @@ import { timerDelay } from '../utils/timer-delay.js';
  * column there would be a strip of nameless icons in an otherwise empty drawer, where a tap
  * navigates before any tooltip could name anything. So in the drawer the column shows its
  * names; the stored choice is not touched, and the next desktop draws the column the way the
- * reader left it. A sidebar outside the shell keeps collapsing at every width.
+ * reader left it. A sidebar with `drawer` is a drawer of its own below the breakpoint and shows its
+ * names there too. Any other sidebar outside the shell keeps collapsing at every width.
  *
  * @param {Object}       config
  * @param {boolean}      [config.collapsed]  state on a first visit, before storage
@@ -137,9 +138,11 @@ export default function wirekitSidebarRail(config = {}) {
             }
 
             // `width` only: this element transitions colors too, and any of those would
-            // otherwise let the names in early.
+            // otherwise let the names in early. And only while the column widens to show its
+            // names again: a step of the resize handle, or a window that changes its size, moves
+            // the width as well, and fading the names in after each of those makes them blink.
             this._onWidthSettled = (event) => {
-                if (event.propertyName === 'width' && event.target === this.$el) {
+                if (event.propertyName === 'width' && event.target === this.$el && this.settling) {
                     this.settling = false;
                     this._markArrival();
                 }
@@ -225,9 +228,12 @@ export default function wirekitSidebarRail(config = {}) {
 
         },
 
-        /** Whether the column sits in the shell's drawer right now: below the breakpoint, inside it. */
+        /**
+         * Whether the column sits in a drawer right now: below the breakpoint, inside the shell's
+         * drawer or as a sidebar with `drawer`, which is a drawer of its own there.
+         */
         _inDrawer() {
-            return !! this._viewport && ! this._viewport.matches && !! this.$el?.closest?.('.wk-app-shell-aside');
+            return !! this._viewport && ! this._viewport.matches && !! this.$el?.closest?.('.wk-app-shell-aside, [data-wk-sidebar-drawer]');
         },
 
         /** What the column shows: the reader's choice, except in the drawer, which names its entries. */

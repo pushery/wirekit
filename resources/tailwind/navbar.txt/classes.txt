@@ -173,9 +173,11 @@ cta
 current
 currentColor
 cursor-pointer
+dark
 data-fade
 data-fade-axis
 data-wk-brand-truncate
+data-wk-navbar-item
 data-wk-navbar-items
 data-wk-navbar-menu
 data-wk-navbar-scroll
@@ -200,6 +202,7 @@ disclosure
 display
 dist/wirekit.css
 dist/wirekit.css.
+distance
 do
 docs
 documented
@@ -268,6 +271,7 @@ for
 force-mobile
 forceMobile
 forward
+free
 from
 full
 full-width
@@ -276,6 +280,7 @@ gap-[var(--gap-wk-md)]
 gap-[var(--gap-wk-sm)]
 gap-[var(--gap-wk-xs)]
 generated
+gets
 gives
 goes
 grow
@@ -285,6 +290,7 @@ half
 hamburger
 handle
 hands
+hanging
 hardcoded
 harmless
 has
@@ -339,6 +345,7 @@ landmarks
 lands
 later
 layout
+leading
 leave
 leaves
 less
@@ -394,6 +401,7 @@ md:w-auto
 mean
 menu
 merge
+middle
 min-h
 min-h-16
 min-w-0
@@ -405,6 +413,8 @@ morph
 most
 move
 moves
+ms-[var(--space-wk-sm)]
+ms-auto
 mt-[var(--padding-wk-y-md)]
 muted
 mx-auto
@@ -470,6 +480,7 @@ pair
 pairing
 panel
 parsed
+part
 passed
 passes
 passthrough
@@ -478,6 +489,7 @@ pb-[var(--padding-wk-y-md)]
 per
 personalization
 personalized
+phone
 place
 plain
 plus
@@ -549,7 +561,9 @@ setting
 several
 shadow-[var(--shadow-wk-sm)]
 shape
+share
 shared
+shell
 ship
 should
 show
@@ -598,6 +612,7 @@ subject
 such
 supplying
 supported
+surface
 survives
 switches
 tag
@@ -621,6 +636,7 @@ there
 these
 this
 those
+three
 through
 tier
 tightly
@@ -674,9 +690,11 @@ way
 ways
 we
 what
+whatever
 wheel
 when
 where
+wherever
 which
 while
 white

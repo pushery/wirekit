@@ -404,8 +404,10 @@
 
         {{-- List — a labeled, keyboard-reachable scroll region (WCAG 2.1.1). --}}
         {{-- Reachability unconditional (WCAG 2.1.1), landmark only when the caller named the
-             center: the derived name was the same on every unnamed one. --}}
-        <div data-wk-notification-list id="{{ $deleteReadListId }}" @if(filled($title)) role="region" aria-label="{{ __('wirekit:::title list', ['title' => \Pushery\WireKit\Support\SlotContent::textOf($title)]) }}" @endif tabindex="0" class="relative max-h-[24rem] overflow-y-auto wk-scrollbar focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]">
+             center: the derived name was the same on every unnamed one. The ring runs inside the
+             list, as on the kit's other scroll regions: the list fills the panel from edge to edge,
+             and the panel scrolls, so it clips a ring drawn outside the list on both sides. --}}
+        <div data-wk-notification-list id="{{ $deleteReadListId }}" @if(filled($title)) role="region" aria-label="{{ __('wirekit:::title list', ['title' => \Pushery\WireKit\Support\SlotContent::textOf($title)]) }}" @endif tabindex="0" class="relative max-h-[24rem] overflow-y-auto wk-scrollbar focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-inset focus-visible:ring-[var(--color-wk-ring)]">
             {{-- Empty state --}}
             <div x-show="isEmpty" x-cloak class="flex flex-col items-center justify-center gap-[var(--gap-wk-sm)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center">
                 <svg aria-hidden="true" class="h-8 w-8 text-[color:var(--color-wk-text-subtle)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>

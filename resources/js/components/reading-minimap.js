@@ -6,6 +6,7 @@ import { headingLang } from '../utils/heading-lang.js';
 import { prefersReducedMotion, scrollBehavior } from '../utils/motion.js';
 import { sameName } from '../utils/same-name.js';
 import { timerDelay } from '../utils/timer-delay.js';
+import { visibleWidth } from '../utils/visible-width.js';
 
 /**
  * Reading-minimap — every-item density overview + literal page-preview
@@ -1206,12 +1207,13 @@ export default (options = {}) => ({
             // frame may make `'auto'` glide behind it.
             previewFrame.contentWindow?.scrollTo({ top: max * cursorFraction, behavior: 'instant' });
         }
-        // Position the popover near the cursor, flipped to keep inside viewport.
+        // Position the popover near the cursor, flipped to keep inside viewport and clear of its
+        // scrollbar.
         const previewSize = preview.offsetWidth || 200;
         const margin = 16;
         let left = clientX + margin;
         let top = clientY - previewSize / 2;
-        if (left + previewSize > window.innerWidth) left = clientX - previewSize - margin;
+        if (left + previewSize > visibleWidth()) left = clientX - previewSize - margin;
         if (top < margin) top = margin;
         if (top + previewSize > window.innerHeight - margin) top = window.innerHeight - previewSize - margin;
         preview.style.left = `${left}px`;

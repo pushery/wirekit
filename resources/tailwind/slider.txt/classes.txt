@@ -1,4 +1,5 @@
 --border-wk-width
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-border-strong
@@ -35,6 +36,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -words
@@ -487,12 +489,14 @@ few
 field
 field-help
 fields
+fill
 filled
 fills
 find
 finds
 finish
 finished
+finite
 fire
 fires
 first
@@ -615,6 +619,7 @@ honest
 hook
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -684,6 +689,7 @@ keydown
 keypress
 keys
 kinds
+kit
 know
 knows
 label
@@ -728,6 +734,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 locale
@@ -738,6 +745,7 @@ longest
 look
 looked
 looks
+loop
 lose
 lowest
 mac
@@ -997,6 +1005,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 raises

@@ -21,7 +21,8 @@
     // lines belongs in an ordinary banner, which flows with the page.
     'strip' => false,
     // Semantic tint. `promo` is the marketing default (accent), the state
-    // intents carry the usual meaning.
+    // intents carry the usual meaning, and `neutral` paints the raised surface and the text of the
+    // part it stands in, as a navbar and a footer do.
     'intent' => 'promo',
     // How strongly the intent is applied: `soft` tints the bar (what it has always done),
     // `solid` fills it with the intent's color and its own contrast-paired text. The same two
@@ -119,9 +120,9 @@
         ? $position
         : WireKit::validateProp('announcement-banner', 'position', $position, ['top', 'bottom']);
 
-    $intentValue = in_array($intent, ['promo', 'info', 'success', 'warning', 'danger'], true)
+    $intentValue = in_array($intent, ['promo', 'info', 'success', 'warning', 'danger', 'neutral'], true)
         ? $intent
-        : WireKit::validateProp('announcement-banner', 'intent', $intent, ['promo', 'info', 'success', 'warning', 'danger']);
+        : WireKit::validateProp('announcement-banner', 'intent', $intent, ['promo', 'info', 'success', 'warning', 'danger', 'neutral']);
 
     $hasKey = $dismissKey !== null && $dismissKey !== '';
     $persistValue = filter_var($persist, FILTER_VALIDATE_BOOLEAN);
@@ -169,6 +170,9 @@
     $intentClasses = match (true) {
         $hueMode && $surfaceValue === 'solid' => 'bg-[oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))] text-[color:var(--color-wk-banner-hue-fg)] [--color-wk-ring:var(--color-wk-banner-hue-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
         $hueMode => 'bg-[color-mix(in_srgb,oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
+        // `neutral` has no color of its own to tint with or to fill with, so both surfaces paint the
+        // raised surface and the text of the element the bar stands in.
+        $intentValue === 'neutral' => 'bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)]',
         // `solid` is the badge's treatment, pair for pair: the intent's color as the fill and
         // its own contrast-paired foreground. `promo` was always a solid accent fill, so both
         // surfaces render it the same way and nothing about an existing promo bar changes.

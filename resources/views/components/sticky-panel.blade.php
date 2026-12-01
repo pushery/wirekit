@@ -106,7 +106,10 @@
     // cleanly and the body always fills the remaining height + scrolls.
     $componentClasses = WireKit::resolveClasses('sticky-panel', 'component', implode(' ', [
         'flex flex-col overflow-hidden',
+        // The panel writes in the text color of the surface it paints, so a part of the page that
+        // sets its own colors gets both from its own tokens.
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'border-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'rounded-[var(--radius-wk-lg)]',
         'shadow-[var(--shadow-wk-md)]',

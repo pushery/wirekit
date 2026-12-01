@@ -12,6 +12,10 @@
     'siteKey' => null,
     // ALTCHA: the address that hands out a challenge, or the challenge itself as JSON.
     'challenge' => null,
+    // ALTCHA: the hash its script must match, `sha384-…`. Null takes
+    // `components.captcha.altcha.integrity`, or the hash of the default file while the script
+    // loads from the default address; an empty string checks nothing.
+    'integrity' => null,
     // The field the token travels in. Without a name, the property `wire:model` binds names it.
     'name' => null,
     'label' => null,
@@ -43,6 +47,7 @@
     use Pushery\WireKit\Support\AttributeText;
     use Pushery\WireKit\Support\BooleanProp;
     use Pushery\WireKit\Support\CallerModel;
+    use Pushery\WireKit\Support\CaptchaScript;
     use Pushery\WireKit\Support\DomId;
     use Pushery\WireKit\Support\FieldControl;
     use Pushery\WireKit\Support\FieldError;
@@ -117,11 +122,19 @@
     $modelScope = CallerModel::binds($attributes);
     $attributes = $modelScope ? CallerModel::onField($attributes) : $attributes;
 
+    // ALTCHA's script runs only as the file its hash names. Turnstile's needs none: Cloudflare asks
+    // that `api.js` be loaded as it is served, so no hash can name it.
+    $altchaScript = (string) config('wirekit.components.captcha.altcha.script', '');
+    $altchaIntegrity = config('wirekit.components.captcha.altcha.integrity');
+
     $config = [
         'provider' => $provider,
         'script' => (string) ($provider === 'altcha'
-            ? config('wirekit.components.captcha.altcha.script', '')
+            ? $altchaScript
             : config('wirekit.components.captcha.turnstile.script', '')),
+        'integrity' => $provider === 'altcha'
+            ? CaptchaScript::altchaIntegrity($altchaScript, is_string($altchaIntegrity) ? $altchaIntegrity : null, is_string($integrity) ? $integrity : null)
+            : '',
         'name' => $fieldName,
         'siteKey' => $siteKey,
         'challenge' => $challenge,
@@ -151,9 +164,36 @@
     @endif
     {{-- `data-wk-captcha-defer` says the captcha waits for the reader before it loads anything
          from its provider, so a host page can tell it from one that loads with the page. --}}
-    <div x-data="wirekitCaptcha({{ AlpinePayload::from($config) }})" data-wk-captcha-provider="{{ $provider }}" @if($defer) data-wk-captcha-defer @endif>
-        {{-- The provider draws into this element, and a Livewire render leaves it alone. --}}
-        <div wire:ignore data-wk-captcha-widget x-ref="widget"></div>
+    <div x-data="wirekitCaptcha({{ AlpinePayload::from($config) }})" data-wk-captcha-provider="{{ $provider }}" @if($defer) data-wk-captcha-defer @endif data-wk-sr-host>
+        {{-- A box of the kit's own stands where the provider's widget will, until the widget is
+             drawn, so the reader sees a task under the label from the first paint. With `defer`
+             it holds the button that starts the check, in its middle; then it says there that the
+             check is loading, or that it did not load. It takes the focus from its button while the check loads, and hands
+             it to the widget once that is drawn, so a reader on the keyboard goes on from there. --}}
+        <div
+            data-wk-captcha-stand-in
+            x-ref="standIn"
+            x-show="phase !== 'drawn'"
+            tabindex="-1"
+            class="flex min-h-[var(--size-wk-lg)] items-center justify-center gap-[var(--gap-wk-sm)] text-center rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[color:var(--color-wk-border)] bg-[var(--color-wk-bg-elevated)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] focus:outline-hidden"
+        >
+            @if($defer)
+                <x-wirekit::button intent="neutral" size="sm" type="button" data-wk-captcha-start x-show="phase === 'waiting'" x-on:click="startNow()">{{ __('wirekit::Start the check') }}</x-wirekit::button>
+            @endif
+            {{-- Each line is an item of the box on its own, and at most one of the button and the two
+                 lines shows at a time. A hidden item takes no part in the box's layout, so what shows
+                 stands in its middle; a shared wrapper would stay in the row while empty and set the
+                 button half a gap off center. --}}
+            <span aria-hidden="true" x-show="phase === 'loading'" @if($defer) x-cloak @endif>{{ __('wirekit::Loading the check') }}</span>
+            <span aria-hidden="true" x-show="phase === 'failed'" x-cloak class="text-[color:var(--color-wk-danger-text)]">{{ __('wirekit::The check did not load. Reload the page to try again.') }}</span>
+        </div>
+        {{-- The status a screen reader hears, outside the box that leaves once the widget is drawn:
+             a live region is in the page from the start, empty, and takes its text when the
+             script does not load. The lines in the box are the eye's copy. --}}
+        <span class="sr-only" role="status" x-text="phase === 'failed' ? {{ AlpinePayload::from(__('wirekit::The check did not load. Reload the page to try again.')) }} : ''"></span>
+        {{-- The provider draws into this element, and a Livewire render leaves it alone. It takes
+             the focus from the box above once the widget is drawn. --}}
+        <div wire:ignore data-wk-captcha-widget x-ref="widget" tabindex="-1" class="focus:outline-hidden"></div>
         {{-- The token's field, outside `wire:ignore`, so the server can empty it. It is empty until
              the provider's check in the browser gives a token, which the server never holds first. --}}
         <input type="hidden" name="{{ $fieldName }}" value="" data-wk-captcha-field x-ref="field" {{ $attributes->whereStartsWith(['wire:model', 'x-wk-model']) }}>

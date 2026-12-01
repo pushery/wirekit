@@ -16,7 +16,7 @@
 --size-wk-shell-bar
 --wk-strip-inset
 --z-wk-sticky
--m-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
+-mx-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))]
 -my-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
 @endif
 @endphp
@@ -95,6 +95,7 @@ below
 beneath
 beside
 between
+beyond
 bleed
 bleeding
 bleeds
@@ -136,6 +137,7 @@ check
 child
 chrome
 class
+clear
 client-only
 clip
 clipped
@@ -167,11 +169,14 @@ costs
 cover
 crossing
 cut
+cuts
 dark
 data-wk-bleed
 data-wk-rule-top
 data-wk-scroll-inset
 data-wk-shell-bar
+data-wk-shell-bar-end
+data-wk-shell-bar-wraps
 dead
 debug
 default
@@ -219,6 +224,7 @@ falls
 false
 far
 farthest
+fill
 fills
 filter
 first
@@ -233,6 +239,7 @@ focus
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-ring)]
+focus-visible:ring-inset
 focusable
 fold
 foot
@@ -252,6 +259,7 @@ given
 gives
 gray
 group
+grows
 h-[var(--size-wk-shell-bar,3.5rem)]
 had
 hairline
@@ -274,6 +282,8 @@ holds
 horizontal
 horizontally
 host
+hover
+icon
 if
 imports
 in
@@ -304,6 +314,7 @@ keeps
 keyboard
 keypress
 kind
+kit
 label
 land
 lands
@@ -333,8 +344,10 @@ load-bearing
 long
 longer
 looks
+lose
 lost
 main
+make
 makes
 map
 margin
@@ -366,10 +379,12 @@ moment
 more
 morph
 most
+moves
 must
 name
 named
 names
+narrow
 narrower
 navigation
 need
@@ -387,6 +402,7 @@ of
 off
 omit
 on
+once
 one
 only
 opposite
@@ -406,7 +422,6 @@ overflow-x-auto
 overflowing
 overshoots
 own
-p-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
 padding
 pads
 page
@@ -439,6 +454,8 @@ pulls
 push
 pushes
 put
+puts
+px-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))]
 px-[var(--padding-wk-x-lg)]
 px-[var(--padding-wk-x-md)]
 px-[var(--padding-wk-x-sm)]
@@ -447,6 +464,7 @@ px-[var(--padding-wk-x-xs)]
 py-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
 qualified
 question
+quiet
 rail
 rather
 re-points
@@ -474,6 +492,7 @@ row
 rows
 rule
 rung
+runs
 s
 same
 say
@@ -481,7 +500,7 @@ says
 scanner
 scope
 scroll
-scroll-p-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
+scroll-px-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))]
 scroll-py-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
 scrollable
 scrollbar
@@ -520,6 +539,7 @@ slightly
 slivers
 slot
 sm
+smallest
 so
 something
 sorts
@@ -584,12 +604,14 @@ together
 token
 tone
 toned
+tooltip
 top
 top-[var(--wk-strip-inset,0px)]
 track
 trade
 trailing
 transform
+trigger
 true
 truncate
 truthy

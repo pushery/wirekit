@@ -16,7 +16,9 @@ use Pushery\WireKit\Support\BladeParser;
 use Pushery\WireKit\Support\PropsParser;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:icons')]
 class ListIconsCommand extends Command
 {
     protected $signature = 'wirekit:icons

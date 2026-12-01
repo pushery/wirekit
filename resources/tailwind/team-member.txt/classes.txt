@@ -125,6 +125,7 @@ cx
 cy
 dashed
 data-size
+data-wk-avatar
 data-wk-prose-skip
 data-wk-status-shape
 data-wk-team-member
@@ -159,6 +160,7 @@ else
 emitted
 empty
 end-0
+entry
 escaped
 every
 everyone
@@ -179,6 +181,7 @@ flips
 flush
 focus
 focusable
+folded
 font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
@@ -193,6 +196,7 @@ gap
 gap-[var(--gap-wk-sm)]
 genuinely
 gets
+gives
 glance
 goes
 group
@@ -219,6 +223,7 @@ here
 hid
 hides
 hiding
+holds
 hollow
 how
 icon
@@ -344,6 +349,7 @@ provide
 put
 px
 qualified
+rail
 rather
 reach
 reached
@@ -400,6 +406,7 @@ show
 shown
 shows
 shrink-0
+sidebar
 sighted
 silence
 silhouette
@@ -410,6 +417,7 @@ sizing
 slot
 sm
 small
+smaller
 smallest
 so
 solid

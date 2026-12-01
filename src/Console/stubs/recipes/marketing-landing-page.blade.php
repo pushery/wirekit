@@ -69,9 +69,9 @@
                             <x-wirekit::sparkline :data="[20, 16, 18, 12, 14, 10, 8, 6, 4]" trend="up" aria-hidden="true" />
                         </x-slot:sparkline>
                     </x-wirekit::stat>
-                    <x-wirekit::stat animateIn="slide-up" animate label="Uptime" value="99.99" description="%" trend="up" change="+0.03">
+                    <x-wirekit::stat animateIn="slide-up" animate label="Edge locations" value="14" trend="up" change="+2">
                         <x-slot:sparkline>
-                            <x-wirekit::sparkline :data="[18, 19, 17, 20, 21, 19, 21, 22, 22]" aria-hidden="true" />
+                            <x-wirekit::sparkline :data="[8, 8, 9, 10, 10, 11, 12, 13, 14]" aria-hidden="true" />
                         </x-slot:sparkline>
                     </x-wirekit::stat>
                     <x-wirekit::stat animateIn="slide-up" animate label="Deploys per day" value="12400" change="+8" trend="up">
@@ -137,7 +137,7 @@
                                     <x-wirekit::list type="none" spacing="sm">
                                         <x-wirekit::list.item>Unlimited bandwidth</x-wirekit::list.item>
                                         <x-wirekit::list.item>Single sign-on and provisioning</x-wirekit::list.item>
-                                        <x-wirekit::list.item>99.99% uptime commitment</x-wirekit::list.item>
+                                        <x-wirekit::list.item>Priority incident response</x-wirekit::list.item>
                                     </x-wirekit::list>
                                     <x-wirekit::button intent="neutral" href="/contact">Talk to sales</x-wirekit::button>
                                 </x-wirekit::stack>

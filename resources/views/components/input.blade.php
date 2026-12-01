@@ -561,6 +561,10 @@
                 {{-- The kit draws its own clear button, so on a field of type search the browser's
                      is hidden through this marker (dist/wirekit.css) and the field shows one. --}}
                 @if($clearable) data-wk-clearable @endif
+                {{-- Marks a field beside a prefix or a suffix. On a touch screen the stylesheet hands
+                     its minimum width back to its classes through this marker (dist/wirekit.css), so
+                     it keeps the half of the frame the classes below give it there too. --}}
+                @if($prefix || $suffix) data-wk-affixed @endif
                 @if($required) required @elseif($fieldRequired) aria-required="true" @endif
                 @if($disabled) disabled @endif
                 @if($readonly) readonly @endif

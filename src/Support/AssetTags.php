@@ -20,8 +20,8 @@ final class AssetTags
     /**
      * Resolve the absolute path of an asset file inside the package's dist/ directory at runtime.
      *
-     * Read for (a) the current `filemtime()` behind the cache-busting query string and (b) the
-     * comparison with the published copy, which falls back to the route when that copy is stale.
+     * Read for (a) the digest of its content behind the version query and (b) the comparison with
+     * the published copy, which falls back to the route when that copy is stale.
      *
      * Resolved from this file's own location at call time, so the path is right wherever the
      * caller sits. That matters because a directive's PHP code is compiled into a cached view under
@@ -39,7 +39,9 @@ final class AssetTags
 
     /**
      * The URL of a dist file, with a version query: the published copy when it is current, the
-     * package's asset route when that copy is missing or stale.
+     * package's asset route when that copy is missing or stale. The version is a digest of the
+     * file's content, so one file has one URL on every server and after every publish, and a file
+     * with other bytes has another.
      *
      * Every tag this class prints decides through this one method, so the stylesheet and the
      * scripts cannot disagree about which copy is current. The staleness check exists so a
@@ -52,12 +54,34 @@ final class AssetTags
         $dist = self::distPath($file);
 
         if (self::publishedIsStale($published, $dist)) {
-            $version = $dist ? filemtime($dist) : time();
+            $version = $dist ? self::version($dist) : (string) time();
 
             return url('/wirekit/'.$file).'?v='.$version;
         }
 
-        return asset('vendor/wirekit/'.$file).'?v='.filemtime($published);
+        return asset('vendor/wirekit/'.$file).'?v='.self::version($published);
+    }
+
+    /**
+     * The version a URL names a file by: the first sixteen hex digits of its content's `xxh128`.
+     * The asset route compares a request's `v` with it.
+     */
+    public static function version(string $path): string
+    {
+        return substr(self::contentHash($path), 0, 16);
+    }
+
+    /**
+     * The `xxh128` of a file's content, memoized per process and keyed by the file's own mtime and
+     * size, so a file published again in a long-lived worker is read again.
+     */
+    private static function contentHash(string $path): string
+    {
+        static $memo = [];
+
+        $key = $path.'|'.filemtime($path).'|'.filesize($path);
+
+        return $memo[$key] ??= (string) hash_file('xxh128', $path);
     }
 
     /**
@@ -246,6 +270,6 @@ final class AssetTags
         $distSize = filesize($dist);
 
         return $memo[$key] = $publishedSize !== $distSize
-            || hash_file('xxh128', $published) !== hash_file('xxh128', $dist);
+            || self::contentHash($published) !== self::contentHash($dist);
     }
 }

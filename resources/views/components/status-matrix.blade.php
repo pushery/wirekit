@@ -405,8 +405,11 @@
                                     @case('heat')
                                         @php
                                             // A value that is no finite number holds no share of the scale, so the cell
-                                            // paints and reads as an empty one.
-                                            $val = is_float($val) && ! is_finite($val) ? null : $val;
+                                            // paints and reads as an empty one, and so does a text that reads as one,
+                                            // such as "1e999", which the label below would write as infinity.
+                                            $val = (is_float($val) && ! is_finite($val))
+                                                || (is_string($val) && is_numeric(trim($val)) && ! is_finite((float) trim($val)))
+                                                ? null : $val;
                                             $ratio = $heatRatio($val);
                                             // A number is written in the application's locale, as WireKit writes its
                                             // own numbers, and a text that holds none as it comes.

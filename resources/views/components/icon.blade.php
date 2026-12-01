@@ -8,8 +8,18 @@
 
 @php
     use Pushery\WireKit\Icons\IconResolver;
+    use Pushery\WireKit\Support\BlazeRender;
     use Pushery\WireKit\Support\UtilityClasses;
     use Pushery\WireKit\WireKit;
+
+    // Under Blaze, which an application may let compile this view into a function, no composer
+    // runs for it, and it does the composers' work on its bag and on its two props here
+    // (Support\BlazeRender).
+    if (BlazeRender::active($attributes)) {
+        BlazeRender::normalize($attributes);
+        $name = BlazeRender::prop($name);
+        $size = BlazeRender::prop($size);
+    }
 
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
     // auto-derived from this component's @props. Fully qualified: this view's

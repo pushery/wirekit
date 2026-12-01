@@ -1,5 +1,6 @@
 !showPassword
 --border-wk-width
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-border
@@ -50,6 +51,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -strength
 -tooltip
@@ -573,6 +575,7 @@ holds
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--color-wk-text-muted)]
@@ -637,6 +640,7 @@ key
 keyboard
 keys
 kinds
+kit
 knows
 label
 label-after
@@ -673,6 +677,7 @@ listens
 lists
 lit
 literal
+little
 live
 lives
 load-bearing
@@ -903,6 +908,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 quoting
 race
 racing

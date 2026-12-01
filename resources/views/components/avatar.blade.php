@@ -176,7 +176,9 @@
     // color pair into one style attribute.
     $avatarStyle = trim(implode(' ', array_filter([$fromInitialsStyle, $statusRingStyle ? $statusRingStyle.';' : ''])));
 @endphp
-<span {{ $attributes->merge($avatarStyle ? ['style' => $avatarStyle] : [])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$baseClasses, $sizeClasses, $shapeClasses])) }}
+{{-- `data-wk-avatar`: a box that holds an avatar to a smaller size than its own, as the icon slot
+     of a rail entry or of a folded sidebar does, gives its initials a font of that size. --}}
+<span data-wk-avatar {{ $attributes->merge($avatarStyle ? ['style' => $avatarStyle] : [])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$baseClasses, $sizeClasses, $shapeClasses])) }}
 >
     @if($src)
         <img data-wk-prose-skip src="{{ $src }}" alt="{{ \Pushery\WireKit\Support\SlotContent::textOf($alt) }}" class="w-full h-full object-cover" />

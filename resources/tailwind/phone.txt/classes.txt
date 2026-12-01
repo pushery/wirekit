@@ -69,6 +69,7 @@
 -key
 -label
 -list
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required
 -sized
@@ -502,6 +503,7 @@ deciding
 declarations
 declared
 declaring
+decoration-[color:var(--color-wk-border)]
 decorative
 default
 defaults
@@ -710,6 +712,7 @@ floor
 flow
 fn
 focus
+focus-visible:decoration-current
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-danger-text)]
@@ -848,6 +851,7 @@ hover
 hover:bg-[var(--color-wk-bg-active)]
 hover:bg-[var(--color-wk-bg-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-danger-text)]
 hover:text-[color:var(--color-wk-text)]
@@ -987,12 +991,14 @@ lg
 li
 license
 light
+lighter
 like
 line
 lines
 link
 link-styled
 linked
+links
 list
 list-none
 list-style
@@ -1004,6 +1010,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 loaded
@@ -1698,6 +1705,7 @@ text-[length:var(--text-wk-sm)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs)]
 text-[length:var(--text-wk-xs,0.75rem)]
+text-decoration-color
 text-ellipsis
 text-level
 text-overflow
@@ -1850,6 +1858,7 @@ w-full
 w-max
 waits
 walk
+wants
 warning
 was
 way

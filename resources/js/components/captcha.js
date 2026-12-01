@@ -23,6 +23,12 @@
  * where no form holds it, starts the check, once. A focus does not: a reader who moves through the
  * page with Tab focuses every field on the way.
  *
+ * Until the provider's widget is drawn, a box of the kit's own stands in its place, and `phase` says
+ * what it shows: `waiting` (with `defer`, the button that starts the check), `loading`, `failed`
+ * (the script did not load) and `drawn`, when the widget stands there and the box leaves. A focus in
+ * the box moves to the widget's element once the widget is drawn, so a reader on the keyboard goes
+ * on from where the check now stands.
+ *
  * A token can be checked once. After the server has checked it, `wirekit:captcha-reset` on
  * `window`, with `{ name }` for one captcha or without a name for every one, starts a new check
  * and empties the field. A name sent as a number names the field of the same digits.
@@ -100,6 +106,7 @@ function usesTheForm(event) {
  * @param {Object} config
  * @param {'turnstile'|'altcha'} config.provider
  * @param {string} config.script       the address of the provider's script
+ * @param {string} [config.integrity]  ALTCHA: the hash its script must match, `sha384-…`; empty checks nothing
  * @param {string} [config.name]       the field's name, which `wirekit:captcha-reset` can name
  * @param {string} [config.siteKey]    Turnstile: the widget's site key
  * @param {string} [config.challenge]  ALTCHA: the address of a challenge, or the challenge as JSON
@@ -111,6 +118,7 @@ function usesTheForm(event) {
 export default function wirekitCaptcha(config = {}) {
     return {
         provider: config.provider === 'altcha' ? 'altcha' : 'turnstile',
+        phase: config.defer ? 'waiting' : 'loading',
         _widgetId: null,
         _widget: null,
         _onReset: null,
@@ -199,6 +207,25 @@ export default function wirekitCaptcha(config = {}) {
             }
         },
 
+        /**
+         * The button of the box, with `defer`: the reader asks for the check. The focus goes to
+         * the box, since the button leaves it while the check loads.
+         */
+        startNow() {
+            if (this.phase !== 'waiting') {
+                return;
+            }
+
+            const standIn = this.$refs?.standIn;
+
+            if (standIn && typeof standIn.contains === 'function' && standIn.contains(document.activeElement)) {
+                standIn.focus?.({ preventScroll: true });
+            }
+
+            this._stopWaiting();
+            this._start();
+        },
+
         _stopWaiting() {
             if (! this._readerScope) {
                 return;
@@ -213,11 +240,14 @@ export default function wirekitCaptcha(config = {}) {
         },
 
         async _start() {
+            this.phase = 'loading';
+
             if (! providerIsThere(this.provider, window)) {
                 try {
-                    await loadScriptOnce(config.script, { module: this.provider === 'altcha' });
+                    await loadScriptOnce(config.script, { module: this.provider === 'altcha', integrity: config.integrity ?? '' });
                 } catch (error) {
                     console.error('[wirekit] the captcha script did not load, so this captcha gives no token.', error);
+                    this.phase = 'failed';
 
                     return;
                 }
@@ -239,6 +269,8 @@ export default function wirekitCaptcha(config = {}) {
             const turnstile = window.turnstile;
 
             if (typeof turnstile?.render !== 'function') {
+                this.phase = 'failed';
+
                 return;
             }
 
@@ -263,6 +295,7 @@ export default function wirekitCaptcha(config = {}) {
 
             this._theme = options.theme;
             this._widgetId = turnstile.render(this.$refs.widget, options);
+            this._drawn();
             this._watchTheme();
         },
 
@@ -323,6 +356,19 @@ export default function wirekitCaptcha(config = {}) {
 
             this.$refs.widget.appendChild(widget);
             this._widget = widget;
+            this._drawn();
+        },
+
+        /** The widget stands in its place: the box leaves, and a focus in it goes to the widget. */
+        _drawn() {
+            const standIn = this.$refs?.standIn;
+            const focused = Boolean(standIn && typeof standIn.contains === 'function' && standIn.contains(document.activeElement));
+
+            this.phase = 'drawn';
+
+            if (focused) {
+                this.$refs.widget?.focus?.({ preventScroll: true });
+            }
         },
 
         /** A new check, and an empty field until it gives a token. */

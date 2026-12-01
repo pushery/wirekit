@@ -70,12 +70,18 @@
          break at, and `min-w-0` gives that break room to happen: a flex item is never narrower
          than its min-content width, which `break-words` does not lower, so without it the word
          keeps its full width and runs past the column. With `truncate` the same `min-w-0`
-         bounds the box the ellipsis needs; the text stays whole for a screen reader, and the
-         `title` gives it back to a pointer. A row whose tooltip shares the page's panel names the
-         label by its id, and the panel shows the label's words. Both stand after the class, in one
-         chain: a second `@if` right after an `@endif` is no directive to Blade, and one before the
-         class left two spaces in the tag. --}}
-    <span class="min-w-0 flex-1 {{ $truncate ? 'truncate' : 'break-words' }} wk-rail-hide"@if($truncate && isset($labelId)) id="{{ $labelId }}" title="{{ \Pushery\WireKit\Support\SlotContent::textOf($slot) }}"@elseif($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($slot) }}"@elseif(isset($labelId)) id="{{ $labelId }}"@endif>{{ $slot }}</span>
+         bounds the box the ellipsis needs, and the label is a `text` with `truncate="tooltip"`
+         that inherits the row's type: the kit's tooltip shows the whole name while it is cut, on
+         hover and on the focus of the link, and the text stays whole for a screen reader.
+         `wk-cut-label` cuts it only under a pointer that can hover, and the tooltip steps aside
+         while the column is folded, where the row's own tooltip names the entry. A row whose
+         tooltip shares the page's panel names the label by its id, and the panel shows the
+         label's words. --}}
+    @if($truncate)
+        <x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" :id="$labelId ?? null" class="min-w-0 flex-1 wk-cut-label wk-rail-hide" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $slot }}</x-wirekit::text>
+    @else
+        <span class="min-w-0 flex-1 break-words wk-rail-hide"@if(isset($labelId)) id="{{ $labelId }}"@endif>{{ $slot }}</span>
+    @endif
     {{-- Trailing counter (an unread badge). Rendered outside the label span so a long
          name wraps beside it rather than pushing it out, and pushed to the end with ms-auto.
 

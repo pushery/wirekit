@@ -7,7 +7,9 @@ namespace Pushery\WireKit\Console;
 use Illuminate\Console\Command;
 use Pushery\WireKit\ComponentRegistry;
 use Pushery\WireKit\Support\SuggestSimilar;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:list')]
 class ListComponentsCommand extends Command
 {
     protected $signature = 'wirekit:list

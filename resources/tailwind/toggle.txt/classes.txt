@@ -2,6 +2,7 @@
 --color-wk-accent
 --color-wk-accent-text
 --color-wk-bg
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-border-strong
@@ -43,6 +44,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -translate-y-1/2
@@ -254,6 +256,7 @@ classic
 clearTimeout
 clears
 click
+clickable
 client-only
 climbs
 clipping
@@ -346,6 +349,7 @@ delivers
 depends
 descendant
 descendants
+descenders
 described
 describes
 description
@@ -428,6 +432,7 @@ fallback
 falls
 false
 feature
+few
 field
 field-help
 fields
@@ -499,6 +504,7 @@ grammar
 gray
 greater
 green
+grew
 grid
 group
 groupError
@@ -524,6 +530,7 @@ head
 hear
 hears
 height
+held
 help
 helpButton
 helpField
@@ -544,6 +551,7 @@ hold
 holds
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -636,6 +644,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 ll
@@ -825,6 +834,7 @@ per-instance
 personalization
 phrasing
 physical
+pixels
 place
 placement
 placements
@@ -874,6 +884,7 @@ qualified
 question
 queue
 queueing
+quiet
 race
 racing
 rack
@@ -929,6 +940,7 @@ rides
 right
 role
 roll
+room
 root
 rounded
 rounded-[var(--radius-wk-sm)]
@@ -1186,6 +1198,7 @@ w-3
 w-4
 w-5
 w-8
+w-fit
 w-max
 waits
 walk
@@ -1208,7 +1221,9 @@ while
 who
 whole
 whose
+wide
 widening
+wider
 width
 width/height
 will

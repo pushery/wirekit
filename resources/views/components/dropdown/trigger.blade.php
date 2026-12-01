@@ -9,6 +9,13 @@
     // aria-labelledby on the inner button or an sr-only span both win
     // over this fallback — see x-init below.
     'ariaLabelFallback' => null,
+    // The name of a shared dropdown this trigger opens: the `name` of the dropdown with `shared`,
+    // written once beside the list. The trigger then stands alone in its row, and the panel moves
+    // to it when it opens.
+    'for' => null,
+    // The values this trigger hands the entries of the shared panel, as `['line' => $line->id]`.
+    // The entries read them as names, as in a `wire:click` that calls `discount(line)`.
+    'with' => [],
 ])
 
 @php
@@ -20,9 +27,20 @@
     // A caller's `x-ref` is filed above the parent component, whose root is the boundary.
     $attributes = \Pushery\WireKit\Support\CallerRef::forward($attributes);
 
+    // The trigger of a shared dropdown stands outside it and answers its own keys as well.
+    $sharedFor = is_string($for) ? trim($for) : '';
+
     // A caller's listener for an event this view listens to on the element the bag lands on
     // goes in the other spelling, so both run (Support\CallerListeners).
-    $attributes = \Pushery\WireKit\Support\CallerListeners::beside($attributes, ['x-on:click']);
+    $attributes = \Pushery\WireKit\Support\CallerListeners::beside($attributes, $sharedFor !== '' ? ['x-on:click', 'x-on:keydown'] : ['x-on:click']);
+
+    // Values reach entries of a shared panel only, so on any other trigger they would be dropped
+    // without a word: development refuses them.
+    $sharedValues = $sharedFor !== '' ? \Pushery\WireKit\Support\DropdownValues::accepted($with, 'dropdown.trigger') : [];
+
+    if ($sharedFor === '' && $with !== [] && $with !== null) {
+        \Pushery\WireKit\Support\StrictnessGate::reject('dropdown.trigger', 'with', 'without for', 'values on the trigger of a shared dropdown, which names it in for="..."', '');
+    }
 
     // Resolved here rather than in @props, because a literal there is frozen for every
     // locale: this string becomes the accessible name of every icon-only dropdown trigger
@@ -51,6 +69,22 @@
      hidden below the `sm` breakpoint. Explicit developer-side labels on
      the inner button always win — the auto-inject only fires on the
      empty-name path. --}}
+@if($sharedFor !== '')
+{{-- The trigger of a shared dropdown, in a row of a list. It stands outside the dropdown, so it
+     answers its own click and its own keys and asks for the dropdown by the name in
+     `data-wk-dropdown-for`, which also tells the panel's click outside that this trigger answers
+     the click itself (components/dropdown-trigger.js). --}}
+<div
+    data-wk-dropdown-trigger
+    data-wk-dropdown-for="{{ $sharedFor }}"
+    x-on:click="toggle()"
+    x-on:keydown="handleKeydown"
+    x-data="wirekitDropdownTrigger({ labelFallback: {{ \Pushery\WireKit\Support\AlpinePayload::from($ariaLabelFallback) }}, shared: {{ \Pushery\WireKit\Support\AlpinePayload::string($sharedFor) }}, values: {{ \Pushery\WireKit\Support\AlpinePayload::from(\Pushery\WireKit\Support\DropdownValues::data($sharedValues)) }} })"
+    {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
+>
+    {{ $slot }}
+</div>
+@else
 <div
     {{-- A DOM marker, because `x-ref` alone does not reach the dropdown.
 
@@ -75,3 +109,4 @@
 >
     {{ $slot }}
 </div>
+@endif

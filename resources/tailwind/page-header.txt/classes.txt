@@ -1,6 +1,7 @@
 --border-wk-width
 --color-wk-accent-text
 --color-wk-bg
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
@@ -57,6 +58,7 @@
 --wk-strip-inset
 --z-wk-sticky
 --z-wk-tooltip
+-mx-[var(--padding-wk-x-xs)]
 -mx-[var(--wk-page-header-bleed,0px)]
 -my-1
 -tooltip
@@ -608,6 +610,7 @@ honest
 hook
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -726,6 +729,7 @@ listeners
 listens
 lists
 literal
+little
 live
 lives
 logs
@@ -939,6 +943,7 @@ py-[var(--wk-page-header-rest-gap,var(--padding-wk-y-md))]
 q
 qualified
 question
+quiet
 race
 racing
 raises
@@ -1334,6 +1339,7 @@ wide
 widen
 widening
 widens
+wider
 width
 widths
 window

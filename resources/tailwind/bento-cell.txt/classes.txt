@@ -3,6 +3,7 @@
 --color-wk-bg-elevated
 --color-wk-bg-subtle
 --color-wk-border
+--color-wk-text
 --padding-wk-x-lg
 --radius-wk-lg
 @2xl/bento:col-span-1
@@ -38,6 +39,7 @@ border
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-accent)]
 border-[var(--color-wk-border)]
+both
 call
 can
 cannot
@@ -48,6 +50,8 @@ class
 classes
 col-span-3
 collapses
+color
+colors
 column
 columns
 compiles
@@ -80,6 +84,7 @@ for
 from
 full
 gate
+gets
 gradient
 grid
 has
@@ -122,6 +127,8 @@ own
 p-0
 p-[var(--padding-wk-x-lg)]
 padded
+page
+part
 per
 presentational
 prop
@@ -150,6 +157,7 @@ safe
 scope
 see
 separate
+sets
 should
 shown
 single
@@ -163,8 +171,11 @@ squeezes
 stacked
 statically
 strictness
+surface
 survive
 tall
+text
+text-[color:var(--color-wk-text)]
 than
 that
 the
@@ -196,4 +207,5 @@ whose
 wide
 width
 would
+writes
 written

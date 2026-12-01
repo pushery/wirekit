@@ -91,8 +91,20 @@
 ])
 
 @php
+    use Pushery\WireKit\Support\BlazeRender;
     use Pushery\WireKit\Support\BooleanProp;
     use Pushery\WireKit\WireKit;
+
+    // Under Blaze, which an application may let compile this view into a function, no composer
+    // runs for it, and it does the composers' work on its bag and on the props it reads as words
+    // or as text here (Support\BlazeRender).
+    if (BlazeRender::active($attributes)) {
+        BlazeRender::normalize($attributes);
+        [$intent, $surface, $size, $type, $href, $iconOnlyBelow, $loadingTarget, $scope] = array_map(
+            BlazeRender::prop(...),
+            [$intent, $surface, $size, $type, $href, $iconOnlyBelow, $loadingTarget, $scope],
+        );
+    }
 
     // Blade compiles an unbound attribute to a string, and 'false' is truthy — so
     // `prop="false"` would otherwise mean the opposite of what the call site reads as, silently.
@@ -304,6 +316,27 @@
     if (($iconOnly || $iconOnlyBelow !== null) && trim(strip_tags((string) $slot)) === '' && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby')) {
         $message = 'icon-only needs an accessible name: put the label in the default slot (it is '
             .'rendered visually hidden), or pass aria-label / aria-labelledby.';
+
+        if (\Pushery\WireKit\Support\StrictnessGate::shouldThrowOnInvalid()) {
+            throw new \InvalidArgumentException('wirekit::button: '.$message);
+        }
+
+        if (function_exists('logger')) {
+            logger()->warning('[WireKit] button: '.$message);
+        }
+    }
+
+    /*
+     * The default slot of an icon-only button is its label, rendered visually hidden, and the glyph
+     * comes from `iconLeft` or `iconRight`. An icon written into the default slot is hidden with the
+     * label, so the button draws an empty box. The person who wrote it reads the icon in the source
+     * and sees nothing wrong, so the mistake is named where it can be fixed, the same way as above.
+     * An icon in a comment is no icon, so the markup is read without its comments.
+     */
+    if (($iconOnly || $iconOnlyBelow !== null) && preg_match('/<svg\b/i', (string) \Pushery\WireKit\Support\SlotContent::withoutComments($slot)) === 1) {
+        $message = 'icon-only renders the default slot as the visually hidden label, so an icon '
+            .'there is never seen: put the icon in <x-slot:iconLeft> or <x-slot:iconRight> and the '
+            .'label in the default slot.';
 
         if (\Pushery\WireKit\Support\StrictnessGate::shouldThrowOnInvalid()) {
             throw new \InvalidArgumentException('wirekit::button: '.$message);
@@ -675,8 +708,13 @@
      honors on a button and ignores on an <a>, where the link would stay navigable for the whole
      request, the one moment a second click does the most damage. Same classes as
      $linkDisabledClasses above, so the two disabled states look identical and
-     `pointer-events-none` is what actually stops the click. --}}
-<{{ $tag }} data-wk-prose-skip data-wk-sr-host @if($href !== null && ! $linkDisabled) href="{{ $href }}" @endif @if($tag === 'button') type="{{ $type }}" @endif @if($linkDisabled) role="link" aria-disabled="true" @endif @disabled($tag === 'button' && $isDisabled) @if($emitAriaBusy) aria-busy="true" @endif @if($announceBusy) x-wk-announce-busy @unless($attributes->has('data-wk-busy-text')) data-wk-busy-text="{{ __('wirekit::Loading') }}" @endunless @endif @if($computedRel) rel="{{ $computedRel }}" @endif {{ $buttonBag->class($rootClasses) }} @if($loading && ! $declarativeLoading) @if($tag === 'button') wire:loading.attr="{{ $disableOnLoading ? 'disabled' : 'aria-busy' }}" @else wire:loading.class="opacity-[var(--opacity-wk-disabled)] pointer-events-none" @endif @if($loadingTarget) wire:target="{{ $loadingTarget }}" @endif @endif>{{--
+     `pointer-events-none` is what actually stops the click.
+
+     `data-wk-icon-only` marks a button that shows no label at any width, so a container can tell
+     it from a labeled one: an `item` keeps an icon button at the end of a narrow row and moves a
+     labeled button under its text. `icon-only-below` writes no marker, because its label is
+     shown above its width. --}}
+<{{ $tag }} data-wk-prose-skip data-wk-sr-host @if($iconOnly) data-wk-icon-only @endif @if($href !== null && ! $linkDisabled) href="{{ $href }}" @endif @if($tag === 'button') type="{{ $type }}" @endif @if($linkDisabled) role="link" aria-disabled="true" @endif @disabled($tag === 'button' && $isDisabled) @if($emitAriaBusy) aria-busy="true" @endif @if($announceBusy) x-wk-announce-busy @unless($attributes->has('data-wk-busy-text')) data-wk-busy-text="{{ __('wirekit::Loading') }}" @endunless @endif @if($computedRel) rel="{{ $computedRel }}" @endif {{ $buttonBag->class($rootClasses) }} @if($loading && ! $declarativeLoading) @if($tag === 'button') wire:loading.attr="{{ $disableOnLoading ? 'disabled' : 'aria-busy' }}" @else wire:loading.class="opacity-[var(--opacity-wk-disabled)] pointer-events-none" @endif @if($loadingTarget) wire:target="{{ $loadingTarget }}" @endif @endif>{{--
     The parts of the button touch: no text of this template stands between them. A `<button>`
     keeps a run of white space as a flex item in Blink and WebKit, where another flex container
     drops it, and the gap then stands beside an empty item: after a label that ends in a visually

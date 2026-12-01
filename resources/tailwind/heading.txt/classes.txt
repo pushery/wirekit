@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-accent-text
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-ring
@@ -36,6 +37,7 @@
 --wk-fill-ink
 --wk-fit-floor
 --z-wk-tooltip
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -words
@@ -337,6 +339,7 @@ fewest
 field
 field-help
 fields
+fill
 filled
 find
 finds
@@ -430,6 +433,7 @@ hold
 holds
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -516,6 +520,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 logs
@@ -687,6 +692,7 @@ py-[var(--padding-wk-y-xs)]
 q
 qualified
 question
+quiet
 race
 racing
 raises
@@ -961,6 +967,7 @@ whole
 whose
 wide
 widening
+wider
 width
 window
 wins

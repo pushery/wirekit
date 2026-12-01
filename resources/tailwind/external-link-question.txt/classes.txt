@@ -107,6 +107,7 @@
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -own
 -prefix
@@ -552,11 +553,14 @@ compact
 compared
 comparison
 compete
+compile
 compiled
 compiles
 component
 components
 composed
+composer
+composers
 compound
 computed
 concern
@@ -643,6 +647,7 @@ data-[wk-counter-over]:text-[color:var(--color-wk-danger-text)]
 data-orientation
 data-reduce-motion
 data-stack-below
+data-wk-affixed
 data-wk-alert-cancel
 data-wk-alert-confirm
 data-wk-alert-dialog-description
@@ -674,6 +679,7 @@ data-wk-fill
 data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
+data-wk-icon-only
 data-wk-indeterminate
 data-wk-insert-for
 data-wk-insert-token
@@ -754,6 +760,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 describedby
@@ -1216,8 +1223,10 @@ iOS-zoom
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1391,6 +1400,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 ll
@@ -1522,6 +1532,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1775,6 +1786,7 @@ picked
 picker
 picks
 pill
+pixels
 place
 placed
 placeholder
@@ -1872,6 +1884,7 @@ query
 question
 queue
 queueing
+quiet
 quietly
 race
 racing
@@ -2056,6 +2069,7 @@ second
 see
 seed
 seeds
+seen
 sees
 select
 select-none
@@ -2512,6 +2526,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait

@@ -37,6 +37,7 @@
     use Pushery\WireKit\Fonts\FontCss;
     use Pushery\WireKit\Fonts\FontPreset;
     use Pushery\WireKit\Fonts\FontRegistry;
+    use Pushery\WireKit\Support\AssetTags;
 
     $fontConfig = config('wirekit.fonts', []);
 
@@ -129,16 +130,17 @@
     };
 
     // The URL to load a preset's CSS from: the published copy when it exists,
-    // otherwise the package route. Cache-busted by the file's own mtime so a
-    // `composer update` invalidates it rather than serving last month's CSS from
-    // a one-year immutable cache.
+    // otherwise the package route. Its version is a digest of the file's content,
+    // so a `composer update` that changes the file gives it a new URL rather than
+    // serving last month's CSS from a one-year immutable cache, and one file has
+    // one URL on every server and after every publish.
     //
     // On the route the font-display joins that cache key, because the route
-    // substitutes it while serving: same file, same mtime, different bytes.
+    // substitutes it while serving: same file, same digest, different bytes.
     // Without it the immutable cache would keep answering with the previous
     // choice for a year, and the config would look like it did nothing. The
     // published path needs no such suffix — there the value is baked into the
-    // file, so a re-publish changes the mtime on its own.
+    // file, so a re-publish with another value changes its digest on its own.
     /*
      * The primary weight's URL, for a preload — or null when there is nothing safe to
      * preload.
@@ -190,13 +192,13 @@
         $published = public_path($preset->publishedCssPath());
 
         if (! $wkFromPackage && file_exists($published)) {
-            return asset($preset->publishedCssPath()).'?v='.filemtime($published);
+            return asset($preset->publishedCssPath()).'?v='.AssetTags::version($published);
         }
 
-        // The bundled file's own mtime. A key that changed per render would give every page a
-        // new URL, and the year-long cache of the route would never be reused.
+        // The bundled file's own content, the version the route keeps for a year. A key that
+        // changed per render would give every page a new URL, and that cache would never be reused.
         $source = $preset->sourceCssPath();
-        $version = is_file($source) ? filemtime($source) : 0;
+        $version = is_file($source) ? AssetTags::version($source) : '0';
 
         return url('wirekit/fonts/'.$preset->cssFile).'?v='.$version.'-'.$fontDisplay;
     };

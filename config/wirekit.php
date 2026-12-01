@@ -399,12 +399,14 @@ return [
         // from its address the first time a captcha needs it. Cloudflare asks that Turnstile's
         // `api.js` be loaded from its own address, never copied or cached; ALTCHA's can be a copy
         // the application serves. `defer`: load nothing from the provider until the reader uses
-        // the form around a captcha; a captcha's own `defer` prop wins.
+        // the form around a captcha; a captcha's own `defer` prop wins. `altcha.integrity`: the hash
+        // ALTCHA's script must match, `sha384-…`; null gives the hash of the default file while
+        // `script` is the default address, so a copy of your own names its own hash here.
         'captcha' => [
             'provider' => 'turnstile',
             'defer' => false,
             'turnstile' => ['script' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'],
-            'altcha' => ['script' => 'https://unpkg.com/altcha@3.5.0/dist/main/altcha.min.js'],
+            'altcha' => ['script' => 'https://unpkg.com/altcha@3.5.0/dist/main/altcha.min.js', 'integrity' => null],
         ],
         // The first day of the week, 0 (Sunday) to 6 (Saturday); null follows the application's
         // locale. A calendar's own `week-starts-on` prop wins.
@@ -549,6 +551,8 @@ return [
         'rating' => ['size' => 'md', 'max' => 5],
         'callout' => ['variant' => 'info'],
         'data-list' => ['layout' => 'horizontal'],
+        // `outline` or `ghost`, for an item that stands alone and for an `item.group`.
+        'item' => ['surface' => 'outline'],
         'segmented-control' => ['size' => 'md'],
         // `lazy`: the panel waits out of the page until the pointer or the focus reaches the
         // trigger, or the popover opens. Off by default.
@@ -1056,17 +1060,20 @@ return [
     |
     | With livewire/blaze installed, a switch here lets it compile a family of
     | WireKit's views into PHP functions, which skips most of the work Blade does
-    | around every component a long table draws. `table` is the cells of a table
-    | with their stand-ins, `text` the text component; the table and its rows
-    | stay Blade components. Each family renders the same markup as under Blade.
-    | Without Blaze, or with a switch off, nothing changes. Clear the compiled
-    | views (`php artisan view:clear`) after turning one on or off.
+    | around every component a long table or a busy screen draws. `table` is the
+    | cells of a table with their stand-ins, `text` the text component, `button`
+    | the button and `icon` the icon; the table and its rows stay Blade
+    | components. Each family renders the same markup as under Blade. Without
+    | Blaze, or with a switch off, nothing changes. Clear the compiled views
+    | (`php artisan view:clear`) after turning one on or off.
     |
     */
 
     'blaze' => [
         'table' => false,
         'text' => false,
+        'button' => false,
+        'icon' => false,
     ],
 
     /*

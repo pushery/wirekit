@@ -5,7 +5,8 @@
 {{-- The rail module's link, factored out because the item renders it either inside a
      tooltip or bare, and the two branches must not become two copies of the same anchor.
      Every variable it reads ($linkAttributes, $linkDescribedBy, $icon, $iconClasses, $labelClasses,
-     $labelText, $truncate, $badge, $badgeSentence, $liveBadge, $opensNewTab) is resolved in the including view —
+     $labelText, $truncate, $labelsTooltip, $badge, $badgeSentence, $liveBadge, $opensNewTab) is resolved in the
+     including view —
      @include shares the including scope, so nothing has to be passed.
 
      `$linkAttributes` in particular is resolved there so both branches take the same
@@ -43,7 +44,7 @@
              it, a smaller one keeps its size. The box takes the icon's classes, so a theme that
              sizes the icon sizes it too. --}}
         @php($iconIsName = is_string($icon) && ! str_contains($icon, '<'))
-        <span class="{{ $iconIsName ? 'shrink-0' : 'flex shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full '.$iconClasses }}" aria-hidden="true">
+        <span class="{{ $iconIsName ? 'shrink-0' : 'flex shrink-0 items-center justify-center [&>*]:max-h-full [&>*]:max-w-full [&>[data-wk-avatar]]:text-[length:calc(var(--size-wk-rail-icon)*0.4)] '.$iconClasses }}" aria-hidden="true">
             @wirekitLast($iconIsName)
                 {{ \Pushery\WireKit\Support\IconSvg::html($icon, ['class' => $iconClasses], navigation: true) }}
             @else
@@ -51,7 +52,22 @@
             @endwirekitLast
         </span>
     @endif
-    <span data-wk-rail-label class="{{ $labelClasses }}" @if($truncate) title="{{ $labelText }}" @endif>{{ $labelText }}</span>
+    {{-- With `truncate` the name is a `text` with `truncate="tooltip"` that inherits the entry's type: the
+         kit's tooltip shows it whole while it is cut, on hover and on the focus of the entry. It stays
+         quiet while a rail that names its entries in a tooltip is narrow, where the entry's own tooltip
+         names it.
+
+         Beside a counter's sentence the entry's own tooltip never goes quiet, so a tooltip of the name
+         would open a second panel beside it. There the cut name leads that tooltip's panel instead
+         (`data-wk-tooltip-cut`, tooltip.js). In a rail that names its entries in a tooltip the mark
+         holds only while the rail is expanded: while it is narrow, the panel's first line is the name. --}}
+    @if($truncate && $badgeSentence !== null)
+        <span data-wk-rail-label data-wk-tooltip-cut @if($labelsTooltip) x-bind:data-wk-tooltip-cut="expanded ? '' : null" @endif class="{{ $labelClasses }}">{{ $labelText }}</span>
+    @elseif($truncate)
+        <x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" data-wk-rail-label class="{{ $labelClasses }}" x-bind:data-wk-tooltip-disabled="{{ $labelsTooltip ? '! $data.expanded' : 'false' }}">{{ $labelText }}</x-wirekit::text>
+    @else
+        <span data-wk-rail-label class="{{ $labelClasses }}">{{ $labelText }}</span>
+    @endif
     @php($badgeText = \Pushery\WireKit\Support\LocalizedNumber::countOrNull($badge))
     @if($badgeText !== null || $liveBadge !== null)
         {{-- Going `absolute` in the icon-only rail is what keeps the lone glyph centered —

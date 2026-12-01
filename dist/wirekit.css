@@ -1,5 +1,5 @@
 /*!
- * WireKit CSS v2.74.1 — MIT License
+ * WireKit CSS v2.75.0 — MIT License
  * https://github.com/pushery/wirekit
  * https://wirekit.app
  *
@@ -1731,6 +1731,15 @@
         align-self: center;
     }
 
+    /* As a flex column it is as tall as its label. In a block, the line box around the label is */
+    /* taller than the label, which would set the child's middle under the control's. A child  */
+    /* the `hidden` attribute hides keeps `display: none`.                                     */
+    .wk-form-row:not([data-wk-form-row-wrap]) > [data-wk-label-beside]:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
     /* Above the support baseline, so it is additive polish behind a feature test.      */
     /* `subgrid` is Chrome 117 / Safari 16 / Firefox 71 against a floor of Chrome 111,  */
     /* so a reader on an older Chromium gets the row without it: the controls           */
@@ -1760,6 +1769,17 @@
             display: grid;
             grid-row: 1 / -1;
             grid-template-rows: subgrid;
+        }
+
+        /* A part on a shared track keeps no margin below it. A field spaces its parts with       */
+        /* margins, and on a track a margin is height: the control track would hold the margin    */
+        /* under the input, its middle would stand below the input's, and a checkbox centered on */
+        /* it would stand off the input's midline. The row's gap spaces the tracks, and the label */
+        /* keeps its margin above the control.                                                   */
+        .wk-form-row > [data-wk-field] > :not(:first-child),
+        .wk-form-row > [data-wk-field] > [data-wk-field-body] > *,
+        .wk-form-row > [data-wk-field] > [data-wk-field] > :not(:first-child) {
+            margin-block-end: 0;
         }
     }
 }
@@ -1859,6 +1879,34 @@
     min-inline-size: clamp(0px, calc((0.5px - (100cqi - 100%)) * 99999), 100%);
 }
 
+/* ─── Item: a labeled button moves under the text of a narrow item ───────────
+   An item lays out the parts it has in a grid, and the view writes its columns and areas.
+   Below 24rem of item, the item's own width and not the window's, a labeled button takes a
+   line of its own under the text, so the title keeps its width; a toggle, a badge, a value,
+   a menu and an icon button stay at the end of the row, where they fit beside a short title.
+
+   Which actions the row holds is a question only a selector can answer. A labeled button is a
+   `button` or an `a` directly in the actions without `data-wk-icon-only`, the marker `button`
+   writes on an icon button; a menu's trigger sits inside the menu, so a menu stays at the end
+   whatever its trigger says. With media the media keeps its cell beside the title, and the
+   actions start under the text rather than under the media. The rules are unlayered and so
+   decide over the row's own utilities, which is what they are for. */
+@container wk-item (width < 24rem) {
+    [data-wk-item] > [data-wk-item-row]:has(> [data-wk-item-actions] > :is(button, a):not([data-wk-icon-only])) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "content" "actions";
+    }
+
+    [data-wk-item] > [data-wk-item-row]:has(> [data-wk-item-media]):has(> [data-wk-item-actions] > :is(button, a):not([data-wk-icon-only])) {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "media content" ". actions";
+    }
+
+    [data-wk-item] > [data-wk-item-row]:has(> [data-wk-item-actions] > :is(button, a):not([data-wk-icon-only])) > [data-wk-item-actions] {
+        justify-content: flex-start;
+    }
+}
+
 /* ─── The rail scroller has one scroll axis, and it has to say so ─────────── */
 /* A navigation rail scrolls vertically when its modules outgrow the column,   */
 /* and it never scrolls sideways — there is no horizontal affordance to reach. */
@@ -1902,6 +1950,17 @@
 [data-wk-rail][data-expanded] [data-wk-rail-foot-rows] > :last-child,
 [data-wk-rail][data-expanded] [data-wk-rail-foot-rows] > [data-wk-rail-item-outer]:last-child > * {
     max-width: calc(100% - var(--size-wk-sm, 2rem) - var(--space-wk-nav-gap));
+}
+
+/* An expandable rail without a footer holds nothing in its foot but the expand toggle, and      */
+/* below `lg`, where the rail is the strip of a drawer, the toggle is hidden. The foot is        */
+/* hidden with it there, rather than standing under the last entry as an empty band with a       */
+/* separator. A rule rather than a `max-lg:hidden` on the foot, because the foot's own           */
+/* `display` in this file outranks every utility.                                                */
+@media (width < 64rem) {
+    [data-wk-rail] .wk-shell-foot:has([data-wk-sidebar-collapse]):not(:has([data-wk-rail-foot-rows])) {
+        display: none;
+    }
 }
 
 [data-wk-rail-scroller] {
@@ -2484,18 +2543,22 @@ input.wk-field::-webkit-search-cancel-button {
 }
 
 /* Where the words would move the field, or run past the edge of the label's line beside a last word
-   that stands alone on it, `x-wk-unsaved` measures the label and draws less: a dot in the color of the
-   unsaved line, with the words as the label's title, and where even the dot does not fit, nothing,
+   that stands alone on it, `x-wk-unsaved` measures the label and draws less: a dot in the warning's
+   text tone, with the words as the label's title, and where even the dot does not fit, nothing,
    and the line says it alone. A label beside its control, the one around a
    switch or a single checkbox or one in a toolbar, takes nothing either, since words in its line
-   push what stands beside it. The field's description names the words in every form. */
+   push what stands beside it. The field's description names the words in every form.
+
+   The dot shows the state on its own where it stands, so it takes the warning's text tone, which
+   holds 3:1 against the surfaces a label stands on in either mode (WCAG 1.4.11). The line keeps the
+   milder fill: it stands beside the words or the dot, never alone. */
 [data-wk-unsaved-note][data-wk-unsaved-form="dot"]::after {
     content: "";
     display: inline-block;
     inline-size: 0.5em;
     block-size: 0.5em;
     border-radius: var(--radius-wk-full, 9999px);
-    background-color: var(--color-wk-border-unsaved);
+    background-color: var(--color-wk-warning-text);
     vertical-align: middle;
 }
 
@@ -2595,8 +2658,8 @@ input.wk-field::-webkit-search-cancel-button {
 /* A language of a translatable-input whose field is unsaved: the field's label is visually hidden,
    and its code stands where the label would, beside the field. Words there would push the field,
    so the code takes the dot, at its top corner, outside the flow, as large as the dot a label in
-   the label's size takes. The field's description names the words, as every unsaved field's
-   does. */
+   the label's size takes, and in its tone, the warning's text tone: the dot shows the state on its
+   own. The field's description names the words, as every unsaved field's does. */
 [data-wk-translation-row]:has([data-wk-unsaved]) [data-wk-translation-code] {
     position: relative;
 }
@@ -2609,7 +2672,7 @@ input.wk-field::-webkit-search-cancel-button {
     inline-size: calc(var(--text-wk-md, 0.875rem) * 0.5);
     block-size: calc(var(--text-wk-md, 0.875rem) * 0.5);
     border-radius: var(--radius-wk-full, 9999px);
-    background-color: var(--color-wk-border-unsaved);
+    background-color: var(--color-wk-warning-text);
     box-shadow: 0 0 0 var(--ring-wk-offset, 2px) var(--color-wk-bg);
 }
 
@@ -2965,6 +3028,17 @@ input.wk-field::-webkit-search-cancel-button {
         min-width: 0;
     }
 
+    /* A field beside a prefix or a suffix keeps the minimum width its classes give it: half of the
+       frame from the input (`min-w-1/2`), or a caller's own. The floor and the reset above are
+       unlayered, and an unlayered rule wins over every utility, so the field would give its half
+       up on a touch screen, and a long prefix, such as the host before a path, would leave it a
+       sliver to type in while keeping its own whole width. `revert-layer` takes this stylesheet's
+       declarations of the width back for that field, and its utilities decide. (0,3,2) beats the
+       reset in any order. */
+    div.wk-field-frame input.wk-field[data-wk-affixed] {
+        min-width: revert-layer;
+    }
+
     /* The clear and copy buttons inside a field frame take the touch target too. They draw a
        24px chip, which meets WCAG 2.2 AA under a mouse and is too small for a finger at a till or
        on a phone. The frame reaches 44px through the rule above, so a button of the same height
@@ -3125,6 +3199,15 @@ input.wk-field::-webkit-search-cancel-button {
     [data-wk-tire-label],
     [data-wk-energy-label] {
         row-gap: calc(var(--size-wk-touch-target) / 2);
+    }
+
+    /* A single-line item is as tall as a small button, and on a touch screen a small button is as
+       tall as the touch target. The row of an item takes the same floor, so a row with a button
+       and a row without one still stand at the same height. This sheet is unlayered, so the rule
+       beats the row's own minimum height whatever order the developer's build emits, and it
+       reads the row's marker rather than a class a configured row could leave out. */
+    [data-wk-item-row] {
+        min-height: var(--size-wk-touch-target);
     }
 }
 
@@ -3289,6 +3372,10 @@ input.wk-field::-webkit-search-cancel-button {
     min-width: 0;
 }
 
+:where([data-wk-touch]) div.wk-field-frame input.wk-field[data-wk-affixed] {
+    min-width: revert-layer;
+}
+
 :where([data-wk-touch]) button.wk-field-affordance {
     min-width: var(--size-wk-touch-target);
     min-height: var(--size-wk-touch-target);
@@ -3360,6 +3447,10 @@ input.wk-field::-webkit-search-cancel-button {
 :where([data-wk-touch]) [data-wk-tire-label],
 :where([data-wk-touch]) [data-wk-energy-label] {
     row-gap: calc(var(--size-wk-touch-target) / 2);
+}
+
+:where([data-wk-touch]) [data-wk-item-row] {
+    min-height: var(--size-wk-touch-target);
 }
 
 /* touch-surface: generated section ends ─────────────────────────── */
@@ -3458,6 +3549,17 @@ input.wk-field::-webkit-search-cancel-button {
            fallback only fires where the stylesheet is not loaded. */
         width: var(--size-wk-rail, 3.3125rem);
     }
+
+    /* A sidebar whose width the reader sets (`resizable`) writes that width onto itself, and a
+       custom property reaches only the elements inside the one that carries it, so the column
+       around the sidebar went on reading the default and the content beside it stayed where it
+       was. Such a column is as wide as the sidebar it holds, open or folded: it follows a drag,
+       the keys and the fold as the sidebar's own width moves. The second selector outranks the
+       folded rule above, whose fixed width would end the fold a transition before the sidebar. */
+    aside.wk-app-shell-aside:has([data-wk-sidebar-width]),
+    aside.wk-app-shell-aside:has([data-wk-sidebar-width]):has(.group\/wk-sidebar[data-collapsed]) {
+        width: auto;
+    }
 }
 
 /* Below `lg` the rail and the menu share the navigation drawer, side by side, and the drawer is
@@ -3476,11 +3578,20 @@ input.wk-field::-webkit-search-cancel-button {
         width: var(--wk-sidebar-w);
     }
 
+    /* In the drawer the rail stands below the row of the close button, so a height of its own,
+       one a page or a preview sets on it, would reach past the end of the drawer and out from
+       under its backdrop. It ends with the drawer, and its scroller takes the entries that do
+       not fit. A rail without a height of its own fills the drawer as it does anyway. */
+    .wk-app-shell-nav > .wk-app-shell-rail > [data-wk-rail] {
+        max-height: 100%;
+    }
+
     /* A sidebar in the drawer shows its names whatever the reader chose at the desktop, so its
        collapse control would change nothing on screen here, only the choice the next desktop
        reads: a button that does nothing, as far as anyone looking can tell. It leaves the drawer
-       the way the rail's expander does, and comes back at the breakpoint. A sidebar outside the
-       shell keeps its control at every width. */
+       the way the rail's expander does, and comes back at the breakpoint. A sidebar with a drawer
+       of its own does the same in that drawer (`wk-sidebar-drawer`); any other sidebar keeps its
+       control at every width. */
     aside.wk-app-shell-aside .wk-sidebar [data-wk-sidebar-collapse] {
         display: none;
     }
@@ -3490,6 +3601,29 @@ input.wk-field::-webkit-search-cancel-button {
        The handle comes back at the breakpoint, with the width the reader left. */
     aside.wk-app-shell-aside .wk-sidebar [data-wk-sidebar-width] {
         display: none;
+    }
+
+    /* The drawer is never wider than its shell less the strip every drawer of the kit leaves
+       beside it, `--size-wk-drawer-inset`, the room a tap beside the drawer closes it in. With a
+       rail and a menu side by side it would otherwise be as wide as the two together, about
+       312px, and a shell narrower than that, on a small phone or inside a padded page, cut the
+       menu off at its own edge. `100%` is the width of the shell the drawer stands in, which is
+       narrower than `100vw` wherever the shell does not fill the screen. The menu gives way and
+       the rail keeps its width, as with names below the rail above. */
+    .wk-app-shell-nav,
+    :not(.wk-app-shell-nav) > aside.wk-app-shell-aside {
+        max-width: calc(100% - var(--size-wk-drawer-inset));
+    }
+
+    .wk-app-shell-nav > aside.wk-app-shell-aside {
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    /* The menu fills its column in the drawer. Sized by its own width it would bring a width a
+       reader dragged at the desktop into the drawer, and stand past a column that gave way. */
+    aside.wk-app-shell-aside > .wk-sidebar {
+        width: 100%;
     }
 }
 
@@ -5063,6 +5197,44 @@ dl[data-layout="grid"] > .wk-data-list-item:nth-last-child(2):nth-child(odd)::af
 @media (max-width: 40rem) {
     dl[data-layout="grid"] > .wk-data-list-item:nth-last-child(2):nth-child(odd)::after {
         content: "";
+    }
+}
+
+/* On a phone a label stands above its value in the two layouts that set them side by side,
+   `horizontal` and `detail`. Beside each other in a column a phone wide, the label keeps a third
+   of the row or up to 10rem of it, and the value breaks a host name or a sentence into a narrow
+   column against the far edge; above it the label leaves the value the whole row. The width is the
+   screen's, as for the columns of `grid` above: a container query would make the list a size
+   container, and a list in a parent that sizes to its content would collapse. The side-by-side
+   layout sits in inline styles, so the rules that undo it carry `!important`. */
+@media (max-width: 40rem) {
+    dl[data-layout="horizontal"] > .wk-data-list-item {
+        flex-direction: column;
+        align-items: stretch !important;
+        row-gap: var(--gap-wk-xs, 0.25rem) !important;
+    }
+
+    dl[data-layout="horizontal"] > .wk-data-list-item > dt {
+        width: auto !important;
+    }
+
+    dl[data-layout="horizontal"] > .wk-data-list-item > dd {
+        text-align: start !important;
+    }
+
+    dl[data-layout="detail"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    dl[data-layout="detail"] > .wk-data-list-item > dt,
+    dl[data-layout="detail"] > .wk-data-list-item > dd {
+        grid-column: 1 !important;
+    }
+
+    /* The items of `detail` lend their cells to the list's grid, whose row gap is the one between a
+       label and its value; a pair after the first stands that much further from the one above. */
+    dl[data-layout="detail"] > .wk-data-list-item:not(:first-child) > dt {
+        margin-block-start: var(--gap-wk-md, 0.75rem);
     }
 }
 
@@ -6948,6 +7120,67 @@ dl[data-layout="grid"] {
 
 .wk-shell-bar-strip::-webkit-scrollbar {
     display: none;
+}
+
+/* ── A shell bar on a narrow screen gives its trailing cluster a row of its own ──
+   The trailing cluster keeps its size, so on a phone a button beside the strip took the room
+   the strip's first item needed, and a title or a first section stood cut beside it. Below
+   `lg`, where the columns beside the bar are in the drawer and no rule has to meet another, a
+   bar with a trailing cluster wraps: the strip takes the width its items need, and the cluster
+   moves under it once both do not fit side by side. A bar that fits keeps its single row and
+   its height.
+
+   The strip may take the row less the width of a menu button and a gap, so a leading menu
+   button and the strip always stay on the first row; a strip wider than that scrolls there.
+   The cluster's block margins keep it off the bar's bottom edge on its own row, and within the
+   bar's height on a shared one. */
+@media (width < 64rem) {
+    [data-wk-shell-bar-wraps] {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: var(--size-wk-shell-bar, 3.5rem);
+    }
+
+    [data-wk-shell-bar-wraps] > .wk-shell-bar-strip {
+        flex: 1 1 auto;
+        max-width: calc(100% - var(--size-wk-touch-target, 2.75rem) - var(--gap-wk-sm, 0.5rem));
+    }
+
+    [data-wk-shell-bar-wraps] > [data-wk-shell-bar-end] {
+        margin-inline-start: auto;
+        margin-block: var(--padding-wk-y-sm, 0.375rem);
+    }
+}
+
+/* ── On a phone a shell bar stands its section links one under the other ──
+   Beside a menu button, a strip of section links has room for two short ones on a phone. In a
+   strip that scrolls without a scrollbar the rest would wait out of sight, and a two-word link
+   would break onto a second line. Below `sm` a leading cluster that holds navbar entries lays
+   them out as a column, each link on a line of its own with the cluster's width for its label,
+   so every section is in sight. The bar grows with the column. Its clusters align to its top,
+   so the menu button stands level with the first link, its block padding holds the column off
+   the bar's edges, and the trailing cluster takes the row under the column, its controls at the
+   row's end. The column is narrow enough for the cluster to fit beside it, so the cluster takes
+   the whole row rather than waiting for the row to run out of room. */
+@media (width < 40rem) {
+    .wk-shell-bar:has(> .wk-shell-bar-strip > [data-wk-navbar-item]) {
+        height: auto;
+        min-height: var(--size-wk-shell-bar, 3.5rem);
+        align-items: flex-start;
+        padding-block: var(--padding-wk-y-sm, 0.375rem);
+    }
+
+    .wk-shell-bar:has(> .wk-shell-bar-strip > [data-wk-navbar-item]) > [data-wk-shell-bar-end] {
+        flex-basis: 100%;
+        justify-content: flex-end;
+        margin-block: 0;
+    }
+
+    .wk-shell-bar-strip:has(> [data-wk-navbar-item]) {
+        flex-direction: column;
+        align-items: flex-start;
+        row-gap: 0;
+    }
 }
 
 /* ── Carousel ────────────────────────────────────────────────────────────────
@@ -10726,7 +10959,9 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
    writes out, since a table whose display changes stops being one to some browsers. A head that
    holds sort controls stands in sight above the cards as a row of them, each the head's own
    button, so a table that sorts on a desktop sorts on a phone, and only the heads that do not sort
-   leave the eye. A control in a head that leaves the eye leaves the tab order with it. */
+   leave the eye. A control in a head that leaves the eye leaves the tab order with it. The table
+   is the box that head is positioned in, so the head stays inside the table wherever the table
+   stands, in prose as well, where nothing around it is positioned. */
 
 /* A column that `hide-below` or `hide-below-container` takes off the screen carries Tailwind's
    `hidden` on its cells, and a details row of `table.row` carries it outside its range. Tailwind's
@@ -10740,6 +10975,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @media (width < 40rem) {
     table[data-wk-table-stack="sm"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -10800,7 +11036,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -10810,6 +11047,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack="sm"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack="sm"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack="sm"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -10861,9 +11104,19 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     }
 }
 
+/* A table of prose stacks the same way (Support\ProseTables). Prose draws a rule under every cell,
+   which parts the lines of one block; the last line of a block leaves it out, since the block's
+   own border closes it there. */
+@media (width < 40rem) {
+    table[data-wk-prose-stack] > :is(tbody, tfoot) > tr > :last-child {
+        border-bottom-width: 0;
+    }
+}
+
 @media (width < 48rem) {
     table[data-wk-table-stack="md"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -10924,7 +11177,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -10934,6 +11188,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack="md"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack="md"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack="md"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -10986,6 +11246,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @media (width < 64rem) {
     table[data-wk-table-stack="lg"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11046,7 +11307,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11056,6 +11318,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack="lg"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack="lg"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack="lg"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11108,6 +11376,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @media (width < 80rem) {
     table[data-wk-table-stack="xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11168,7 +11437,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11178,6 +11448,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack="xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack="xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack="xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11230,6 +11506,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @media (width < 96rem) {
     table[data-wk-table-stack="2xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11290,7 +11567,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11300,6 +11578,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack="2xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack="2xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack="2xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11359,6 +11643,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 24rem) {
     table[data-wk-table-stack-container="sm"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11419,7 +11704,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11429,6 +11715,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="sm"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="sm"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="sm"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11481,6 +11773,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 28rem) {
     table[data-wk-table-stack-container="md"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11541,7 +11834,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11551,6 +11845,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="md"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="md"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="md"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11603,6 +11903,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 32rem) {
     table[data-wk-table-stack-container="lg"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11663,7 +11964,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11673,6 +11975,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="lg"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="lg"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="lg"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11725,6 +12033,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 36rem) {
     table[data-wk-table-stack-container="xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11785,7 +12094,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11795,6 +12105,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11847,6 +12163,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 42rem) {
     table[data-wk-table-stack-container="2xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -11907,7 +12224,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -11917,6 +12235,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="2xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="2xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="2xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -11969,6 +12293,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 48rem) {
     table[data-wk-table-stack-container="3xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -12029,7 +12354,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -12039,6 +12365,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="3xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="3xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="3xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -12091,6 +12423,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 56rem) {
     table[data-wk-table-stack-container="4xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -12151,7 +12484,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -12161,6 +12495,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="4xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="4xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="4xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -12213,6 +12553,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 @container wk-table (width < 64rem) {
     table[data-wk-table-stack-container="5xl"] {
         display: block;
+        position: relative;
         width: 100%;
         min-width: 0;
     }
@@ -12273,7 +12614,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         column-gap: var(--gap-wk-md);
         align-items: baseline;
         /* An item of a line, a badge or a code, keeps the width of its content, as it does in
-           a row of the table; a block and a field fill the column (the rule below). */
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
         justify-items: start;
         text-align: start;
         /* A value that is one long word, an address or an identifier, breaks inside its column
@@ -12283,6 +12625,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     :where(table[data-wk-table-stack-container="5xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
         justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="5xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
     }
 
     table[data-wk-table-stack-container="5xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
@@ -12649,6 +12997,21 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
    body above it, the footer keeps its line between the two. */
 [data-wk-card-content] > [data-wk-card-footer]:first-child {
     border-top-width: 0;
+}
+
+/* `<x-wirekit::card.body justify>`: the body lays its content out as a column over the height the
+   card leaves it, so the card lays its parts out as a column and the body grows into the room its
+   head and foot leave. A card with a minimum height, or one its grid row stretches, then holds the
+   first part of the body at the top and the last at the bottom. Beside a chevron the column of the
+   content does the same, at the full height of the card. */
+[data-wk-card]:has(> [data-wk-card-body-justify]),
+[data-wk-card-column]:has(> [data-wk-card-body-justify]) {
+    display: flex;
+    flex-direction: column;
+}
+
+[data-wk-card-column]:has(> [data-wk-card-body-justify]) {
+    align-self: stretch;
 }
 
 /* `<x-wirekit::brand>` — defensive `text-decoration: none` against
@@ -13566,6 +13929,63 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 }
 
 /*
+ * `wk-cut-label` — a sidebar name that `truncate` cuts, cut only under a pointer that can hover.
+ * The kit's tooltip shows the whole name while it is cut, and a touch screen has nothing to hover
+ * to show it, so there the name wraps as it does without `truncate`. Unlayered, so it decides over
+ * the `truncate` utility the label carries; the folded column's rule above is more specific and
+ * keeps hiding the name there.
+ */
+.wk-cut-label {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wk-cut-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+/*
+ * In a rail that hides its names the label rests `sr-only`. Its clip keeps a cut label out of
+ * sight, and this keeps the text inside that one-pixel box, so a name that `.wk-cut-label` lets
+ * wrap on a touch screen adds nothing to the rail's scroll area.
+ */
+[data-wk-rail]:not([data-wk-names]) .wk-cut-label {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/*
+ * `wk-sidebar-drawer` — the panel of a sidebar with `drawer`. From `lg` up it is `display: contents`,
+ * and the column stands in its row. Below that it is the drawer: hidden until it opens, so a first
+ * paint before the script shows the content alone, and the column in it fills the panel's width
+ * and height. The width handle has nothing to set in a drawer and steps aside. So does the collapse
+ * control: in the drawer the column shows its names whatever the reader chose at the desktop, so
+ * the control would change nothing on screen, only the choice the next desktop reads. What closes
+ * the drawer is its own button, on the spot of the floating button that opened it.
+ */
+@media (width < 64rem) {
+    .wk-sidebar-drawer:not([data-open]) {
+        display: none;
+    }
+
+    .wk-sidebar-drawer > .wk-sidebar {
+        width: 100%;
+        min-height: 100%;
+    }
+
+    .wk-sidebar-drawer [data-wk-sidebar-width],
+    .wk-sidebar-drawer [data-wk-sidebar-collapse] {
+        display: none;
+    }
+}
+
+/*
  * `data-wk-rail-gone` — a part of a sidebar row that leaves the folded column altogether: the trigger
  * of a group or a nested section, its arrow, the control beside a heading, the arrow of an entry
  * with a submenu. It goes while the column is folded and while it widens back, as the names do,
@@ -13595,6 +14015,11 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 .wk-sidebar[data-collapsed] [data-wk-sidebar-slot-icon] > * {
     max-width: 100%;
     max-height: 100%;
+}
+
+/* An avatar held to that size takes initials of that size too, so a wide pair stays on its disc. */
+.wk-sidebar[data-collapsed] [data-wk-sidebar-slot-icon] > [data-wk-avatar] {
+    font-size: calc(var(--size-wk-rail-icon) * 0.4);
 }
 
 /*
@@ -13860,11 +14285,25 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * Folded, a bar in the foot is as tall as what it still shows. Its words hide with the fold, and
  * often everything else in it does too, yet it kept its own height of 56px: an empty band above
  * the control that unfolds the column. Now a bar with nothing left to show keeps only its rule,
- * and one that keeps a badge or an avatar is as tall as that.
+ * and one that keeps a badge or an avatar is as tall as that. It takes no floor either: below `lg`
+ * a bar that wraps keeps a shell bar's height as its minimum, which a folded foot bar does not
+ * want, since there it is a rule, not a row.
  */
 .wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar],
 .wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] {
     height: auto;
+    min-height: 0;
+}
+
+/*
+ * Nor does its trailing cluster keep a block margin there. Below `lg` a bar that wraps holds the
+ * cluster off its edges with block margins, and in a folded foot bar whose badge hides with the
+ * words those margins alone would stand as an empty band above the control. Without them the
+ * cluster is as tall as what it still shows: nothing, or the badge that stays.
+ */
+.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] > [data-wk-shell-bar-end],
+.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] > [data-wk-shell-bar-end] {
+    margin-block: 0;
 }
 
 /*

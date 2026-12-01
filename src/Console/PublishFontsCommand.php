@@ -10,6 +10,7 @@ use Pushery\WireKit\Fonts\FontPreset;
 use Pushery\WireKit\Fonts\FontRegistry;
 use Pushery\WireKit\Support\DirectoryHash;
 use Pushery\WireKit\Support\FileWrite;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Publish exactly the font families the app has configured.
@@ -33,6 +34,7 @@ use Pushery\WireKit\Support\FileWrite;
  *     php artisan wirekit:publish-fonts --all      # the whole tree
  *     php artisan wirekit:publish-fonts --prune    # …and remove families no longer configured
  */
+#[AsCommand(name: 'wirekit:publish-fonts')]
 class PublishFontsCommand extends Command
 {
     protected $signature = 'wirekit:publish-fonts

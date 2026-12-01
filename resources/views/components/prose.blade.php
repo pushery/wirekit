@@ -196,24 +196,35 @@
         // Below 80rem a cell may break a long word anywhere, which lowers its minimum width: a
         // table rendered without attributes, by a Markdown pipeline that strips them, then fits
         // its column on a phone or a tablet instead of pushing the page sideways. `break-word` on
-        // the root does not lower the minimum of a table cell. A scroller around the table was the
-        // other way, and a table set to `display: block` loses its table semantics in some engines
-        // and cannot take the tab stop and name a scrolling region needs. The lowered minimum also
+        // the root does not lower the minimum of a table cell. prose does not make a table scroll
+        // on its own: a table set to `display: block` loses its table semantics in some engines and
+        // cannot take the tab stop and name a scrolling region needs. The lowered minimum also
         // lets the table layout share the width by how long each column's text is, so a column of
         // short words in a table with one column of sentences would break its words although it
         // had room for them. From 80rem on a cell keeps its words whole, and a table whose longest
         // words are wider together than its column runs past that column.
-        '[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:max-xl:[overflow-wrap:anywhere] [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:max-xl:[overflow-wrap:anywhere]',
-        // On a phone a table of three or more columns shares its width evenly. Every cell there may
-        // break a word anywhere, so the automatic layout gave the width by how long each column's text
-        // is, and a column of names beside a column of sentences kept three to five letters of each
-        // word. Even columns leave each of four columns room for a word of six or seven letters on a
-        // phone of 375px, and the page still does not scroll sideways, since a cell still breaks a
-        // longer word. Where the browser can hyphenate the page's language, a word breaks at a
-        // syllable first. Two columns keep the automatic layout, which gives a column of sentences
-        // the room beside a column of terms.
-        '[&_table:has(>*>tr>:nth-child(3)):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:max-md:table-fixed',
-        '[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:max-md:hyphens-auto [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:max-md:hyphens-auto',
+        '[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td,[tabindex]>table>*>tr>td))]:max-xl:[overflow-wrap:anywhere] [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th,[tabindex]>table>*>tr>th))]:max-xl:[overflow-wrap:anywhere]',
+        // On a phone a table of two or more columns sets the width of its columns itself. Every cell
+        // there may break a word anywhere, so the automatic layout gave the width by how long each
+        // column's text is: a column of names beside a column of sentences kept three to five letters
+        // of each word, and a column of terms beside one column of sentences one to three. Three or
+        // more columns share the width evenly, which leaves each of four columns room for a word of
+        // six or seven letters on a phone of 375px. Of two columns the first takes two fifths, since
+        // the first column of such a table most often names what the second explains, and the second
+        // keeps the room its sentences need. The page still does not scroll sideways, since a cell
+        // still breaks a longer word, and where the browser can hyphenate the page's language, a word
+        // breaks at a syllable first.
+        '[&_table:has(>*>tr>:nth-child(2)):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],[tabindex]>table))]:max-md:table-fixed',
+        // The fixed layout reads the widths of its first row, so the first cell of that row sets
+        // the first column; a later row, which the layout does not read, takes the same width.
+        '[&_table:has(>*>tr>:nth-child(2)):not(:has(>*>tr>:nth-child(3))):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],[tabindex]>table))>*>tr:first-child>:first-child]:max-md:w-2/5',
+        '[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td,[tabindex]>table>*>tr>td))]:max-md:hyphens-auto [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th,[tabindex]>table>*>tr>th))]:max-md:hyphens-auto',
+        // A caller who wants a wide table to scroll rather than fit the column authors the region
+        // around it, as for a code block: `<div tabindex="0" role="region" aria-label="…">`. A
+        // table whose parent is reachable that way keeps the automatic layout and its whole words,
+        // the rules above leave it out, and the parent scrolls. Scrolling is again granted to exactly
+        // the markup a keyboard reaches.
+        '[&_[tabindex]:has(>table):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:overflow-x-auto',
         // Horizontal rule
         '[&_hr:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:border-[var(--color-wk-border)] [&_hr:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:my-[var(--padding-wk-y-xl)]',
         // Images
@@ -245,7 +256,12 @@
     // held to the character after them, as in a code block with `wrap`, and inline code holds its
     // operators: `->` never ends one line and starts the next (Support\CodeWrapJoins). A body
     // without code is echoed as it came.
-    $body = new \Illuminate\Support\HtmlString(\Pushery\WireKit\Support\CodeWrapJoins::inProse((string) $slot));
+    //
+    // A table of three or more columns stacks its rows below 40rem, every cell under the name of
+    // its column, as a table with `stack-below` does (Support\ProseTables). A table of two columns,
+    // one without a head and one marked `data-wk-table-stack="off"` keep their form, and a body
+    // without a table is echoed as it came.
+    $body = new \Illuminate\Support\HtmlString(\Pushery\WireKit\Support\ProseTables::stack(\Pushery\WireKit\Support\CodeWrapJoins::inProse((string) $slot)));
 @endphp
 
 <div @if($measureAttr) data-measure="{{ $measureAttr }}" @endif @if($densityAttr) data-density="{{ $densityAttr }}" @endif @if($presetValue) data-preset="{{ $presetValue }}" @endif @if($container) data-container @endif {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, $sizeClasses, $variantClasses])) }}>

@@ -11,6 +11,7 @@
 --color-wk-accent-text
 --color-wk-bg
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -102,6 +103,7 @@
 -ms-0.5
 -ms-1
 -mt-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -my-[var(--space-wk-xs,0.25rem)]
 -text
@@ -582,6 +584,7 @@ data-wk-button-group
 data-wk-cut-tip
 data-wk-fill
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-kbd-guess
 data-wk-kbd-platform
 data-wk-kbd-shortcut
@@ -763,6 +766,7 @@ exactly
 exhausting
 exist
 exists
+explains
 explanation
 explicit
 explicitly
@@ -1010,6 +1014,7 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
 hover:bg-[var(--color-wk-accent-hover)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
 hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
@@ -1025,8 +1030,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1304,6 +1311,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mix
 mixed
 modal
@@ -1570,6 +1578,7 @@ py-[var(--space-wk-sm,0.5rem)]
 qualified
 query
 question
+quiet
 quietly
 race
 racing
@@ -1716,6 +1725,7 @@ second
 section
 see
 seem
+seen
 sees
 select
 selected
@@ -1851,6 +1861,7 @@ step
 steps
 sticky-panel
 still
+stood
 stop
 stops
 straight
@@ -2165,6 +2176,7 @@ why
 wide
 widening
 widens
+wider
 widest
 width
 win

@@ -465,12 +465,14 @@ commit
 common
 compact
 comparison
+compile
 compiled
 compiles
 component
 components
 composed
 composer
+composers
 composes
 composition
 computed
@@ -544,10 +546,14 @@ data-variant
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
+data-wk-dropdown-for
 data-wk-dropdown-indicator
 data-wk-dropdown-panel
+data-wk-dropdown-shared
 data-wk-dropdown-trigger
+data-wk-dropdown-values
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-panel-id
@@ -658,6 +664,7 @@ dropdown
 dropdown/item.blade.php
 dropdown/item.blade.php.
 dropdowns
+dropped
 dropping
 drops
 duplicate-id
@@ -974,8 +981,10 @@ icon-off
 icon-on
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1702,6 +1711,7 @@ seam
 second
 section
 see
+seen
 sees
 segmented-control
 select

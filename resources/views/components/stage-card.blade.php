@@ -22,6 +22,9 @@
     // imports may live in a later @php block, which does not reach this one.
     \Pushery\WireKit\WireKit::warnUnknownProps('stage-card', $attributes->getAttributes());
 
+    // A count that is a float with no number, NAN or INF, is no count, and drawn it read as NAN or INF.
+    $count = is_float($count) && ! is_finite($count) ? null : $count;
+
     // Validate the intent first (reported through the strictness gate, which falls back to
     // 'primary' where it does not throw), then
     // map to its color token. Mirrors stat / badge: info+primary share

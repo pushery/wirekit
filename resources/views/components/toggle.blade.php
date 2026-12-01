@@ -349,7 +349,12 @@
     @if($helpId || $labelAfterGiven)
     <div data-wk-label-row class="{{ $labelAfterGiven ? 'flex flex-wrap items-center gap-x-[var(--gap-wk-sm)] gap-y-[var(--gap-wk-xs)]' : 'flex items-center gap-[var(--gap-wk-xs)]' }}">@if($labelAfterGiven)<span class="inline-flex min-w-0 items-center gap-[var(--gap-wk-xs)]">@endif
     @endif
-    <label for="{{ $id }}" class="{{ $rowMarker }}inline-flex items-center gap-[var(--gap-wk-md)] cursor-pointer">
+    {{-- `flex w-fit`, not `inline-flex`: an inline box in this block root stands in a line of
+         text, on its baseline, with room for descenders below it, so the root grew taller than
+         the switch and held it at its top. A row that centers the toggle beside a word then put
+         the switch a few pixels above the word's middle. As a block that is only as wide as its
+         content, the label keeps its clickable width and the root is exactly its height. --}}
+    <label for="{{ $id }}" class="{{ $rowMarker }}flex w-fit items-center gap-[var(--gap-wk-md)] cursor-pointer">
         {{-- Switch visual: wrapper contains input (.peer), track, and knob as siblings --}}
         {{-- so peer-checked:* selectors resolve correctly (peer-checked targets siblings only). --}}
         <span class="{{ $wrapperClasses }}">

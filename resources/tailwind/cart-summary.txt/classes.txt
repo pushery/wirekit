@@ -320,6 +320,7 @@ fewer
 field
 figure
 file
+finite
 first
 fit
 fit-content
@@ -333,6 +334,7 @@ flex-direction
 flex-shrink
 flex-wrap
 flips
+float
 floats
 floor
 flush
@@ -395,6 +397,7 @@ helper
 here
 hidden
 hides
+hold
 holds
 horizontal
 identical
@@ -609,6 +612,7 @@ popover
 positive
 pre-line
 precious
+precision
 prefix
 presentational
 preset
@@ -665,6 +669,7 @@ rest
 result
 retail
 return
+returns
 rhythm
 right
 role
@@ -880,6 +885,7 @@ volume
 w-full
 wants
 warning
+warns
 was
 way
 ways

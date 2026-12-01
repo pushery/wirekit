@@ -1,4 +1,5 @@
 --border-wk-width
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
@@ -29,6 +30,7 @@
 --transition-wk-duration
 --wk-fill-ink
 --z-wk-tooltip
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -words
@@ -310,6 +312,7 @@ feature
 field
 field-help
 fields
+fill
 filled
 find
 finds
@@ -401,6 +404,7 @@ holds
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -449,6 +453,7 @@ key
 keyboard
 keys
 kinds
+kit
 knows
 label
 label-after
@@ -478,6 +483,7 @@ list
 listener
 listens
 lists
+little
 live
 lives
 logs
@@ -644,6 +650,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 raises

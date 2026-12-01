@@ -1,4 +1,5 @@
 --color-wk-accent-text
+--color-wk-border
 --color-wk-ring
 --color-wk-text
 --color-wk-text-muted
@@ -75,6 +76,7 @@ before
 behavior
 behind
 belongs
+below
 beside
 best
 between
@@ -82,6 +84,7 @@ black
 block
 blunt
 body
+border
 both
 branch
 breadcrumb
@@ -133,6 +136,7 @@ data-wk-prose-skip
 data-wk-sr-host
 database
 debug
+decoration-[color:var(--color-wk-border)]
 default
 defined
 developer
@@ -197,6 +201,7 @@ flex-wrap
 flips
 floor
 focus
+focus-visible:decoration-current
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-ring)]
@@ -232,6 +237,7 @@ here
 hero
 hint
 hover
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--wk-fill-ink,var(--color-wk-text))]
 hover:underline
@@ -275,6 +281,7 @@ leaves
 left
 let
 lg
+lighter
 line
 lines
 link
@@ -289,6 +296,7 @@ lose
 loss
 lowering
 ltr
+many
 map
 marker
 marks
@@ -376,6 +384,7 @@ prose
 put
 puts
 qualified
+quiet
 raises
 range
 rather
@@ -453,6 +462,7 @@ stand-in
 standing
 stands
 states
+still
 stop
 straight
 string
@@ -488,6 +498,7 @@ text-[length:var(--text-wk-xl)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs)]
 text-[length:var(--text-wk-xs,0.75rem)]
+text-decoration-color
 than
 that
 the
@@ -505,6 +516,7 @@ tokens
 too
 touch
 trailing
+transition
 transition-[color,text-decoration-color,opacity]
 transition-colors
 treats
@@ -532,6 +544,7 @@ view
 viewBox
 vocabulary
 w-3.5
+wants
 was
 we
 what

@@ -60,7 +60,10 @@
         // `min-w-0` itself).
         '[&>[data-wk-brand-truncate]]:basis-0 [&>[data-wk-brand-truncate]]:grow-[999] [&>[data-wk-brand-truncate]]:max-w-max',
         'min-h-16',
+        // The bar writes in the text color of the surface it paints, so a part of the page that
+        // sets its own colors gets both from its own tokens.
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'px-[var(--padding-wk-x-lg)]',
         'py-[var(--padding-wk-y-sm)]',

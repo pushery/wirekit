@@ -59,6 +59,7 @@ and
 animateIn
 animation
 any
+application
 are
 aria-hidden
 aria-label
@@ -74,6 +75,7 @@ auto-switching
 axe
 back-compat
 badge
+bag
 baked
 bakes
 base
@@ -132,9 +134,11 @@ close
 closing
 collapsed
 color
+compile
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -299,6 +303,7 @@ layout
 leading-relaxed
 leave
 leaves
+let
 level
 lg
 like
@@ -432,6 +437,7 @@ row
 rule
 run
 running
+runs
 s
 same
 scope
@@ -569,6 +575,7 @@ win
 wins
 with
 without
+work
 working
 works
 worse

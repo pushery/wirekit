@@ -44,6 +44,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -strong
 -tooltip
@@ -539,6 +540,7 @@ holding
 holds
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -598,6 +600,7 @@ keyboard
 keys
 kills
 kinds
+kit
 knows
 label
 label-after
@@ -633,6 +636,7 @@ list
 listener
 listens
 lists
+little
 live
 lives
 loading-target
@@ -867,6 +871,7 @@ py-[var(--padding-wk-y-md)]
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 radio
@@ -1193,6 +1198,7 @@ who
 whole
 whose
 widening
+wider
 width
 will
 window
