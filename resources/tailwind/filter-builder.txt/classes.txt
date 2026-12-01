@@ -352,10 +352,13 @@ comment
 commit
 common
 compact
+compile
 compiled
 compiles
 component
 components
+composer
+composers
 concatenated
 concern
 condition
@@ -399,6 +402,7 @@ data-wk-busy-text
 data-wk-button-group
 data-wk-filter-builder-start
 data-wk-filter-remove
+data-wk-icon-only
 data-wk-lazy-panel-host
 data-wk-prose-skip
 data-wk-server-value
@@ -693,8 +697,10 @@ i
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -775,6 +781,7 @@ leave
 leaves
 left
 length
+let
 lets
 lg
 lg:flex-wrap
@@ -877,6 +884,7 @@ mirrored
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1184,6 +1192,7 @@ searchPlaceholder
 searchable
 second
 see
+seen
 sees
 select
 selected
@@ -1333,6 +1342,7 @@ technology
 teleport
 teleported
 teleporting
+tell
 tells
 template
 templates
@@ -1527,6 +1537,7 @@ wk-touch-target
 wk-touch-text-floor
 word
 words
+work
 working
 worse
 worth

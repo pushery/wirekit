@@ -71,6 +71,7 @@
 -hint
 -label
 -month
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -presets-label
 -required
@@ -885,6 +886,7 @@ keyboard
 keydown
 keys
 kinds
+kit
 knowing
 knows
 l
@@ -937,6 +939,7 @@ listens
 lists
 literal
 literals
+little
 live
 lives
 loads
@@ -1260,6 +1263,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 query
 question
+quiet
 quoted
 quotes
 race
@@ -1460,7 +1464,7 @@ sm:border-e-[length:var(--border-wk-width)]
 sm:flex
 sm:flex-row
 sm:hidden
-sm:items-start
+sm:items-stretch
 sm:pe-[var(--padding-wk-x-md)]
 small
 snapping
@@ -1507,6 +1511,7 @@ steps
 still
 stood
 stop
+stopping
 stops
 straight
 strategy

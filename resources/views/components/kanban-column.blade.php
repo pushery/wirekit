@@ -52,6 +52,10 @@
         default => WireKit::validateProp('kanban-column', 'intent', $intent, ['neutral', 'primary', 'success', 'warning', 'danger', 'info']),
     };
 
+    // A count that is a float with no number, NAN or INF, is no count: drawn, it read as NAN or INF,
+    // and INF stood over every limit.
+    $count = is_float($count) && ! is_finite($count) ? null : $count;
+
     $isOverLimit = $limit !== null && $count !== null && $count > $limit;
 
     // Whether a limit is shown beside the count: a number other than zero, read as a number so

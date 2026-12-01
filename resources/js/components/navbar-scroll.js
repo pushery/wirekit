@@ -21,7 +21,13 @@
  * follows every scroll, whether by touch, wheel, Tab or `reveal()`, and is absent when the row
  * fits.
  *
- * Cleanup: two observers and one scroll listener, each held under a `_` field, released in
+ * A mouse wheel turns vertically, and a row that scrolls sideways does not move under it: only a
+ * trackpad, a tilted wheel or Shift sends a horizontal turn. So a vertical turn over the row moves
+ * the row while it can still move that way, and passes to the page once the row is at its end. A
+ * reader scrolling the page with the pointer resting on the bar is held up by the row's own length
+ * at most, and a turn with Ctrl (a pinch) or Shift is left to the browser.
+ *
+ * Cleanup: two observers and two listeners, each held under a `_` field, released in
  * `destroy()`, and null-checked in the callbacks that can still arrive after it.
  */
 export default function wirekitNavbarScroll() {
@@ -29,6 +35,7 @@ export default function wirekitNavbarScroll() {
         _resize: null,
         _mutations: null,
         _scroll: null,
+        _wheel: null,
 
         init() {
             const update = () => {
@@ -62,6 +69,14 @@ export default function wirekitNavbarScroll() {
             };
             this.$el?.addEventListener?.('scroll', this._scroll, { passive: true });
 
+            // Not passive: a turn the row takes is the row's, and the page must not move with it.
+            this._wheel = (event) => {
+                if (this._wheel) {
+                    this.wheel(event);
+                }
+            };
+            this.$el?.addEventListener?.('wheel', this._wheel, { passive: false });
+
             update();
         },
 
@@ -73,9 +88,47 @@ export default function wirekitNavbarScroll() {
                 this.$el?.removeEventListener?.('scroll', this._scroll);
             }
 
+            if (this._wheel) {
+                this.$el?.removeEventListener?.('wheel', this._wheel);
+            }
+
             this._resize = null;
             this._mutations = null;
             this._scroll = null;
+            this._wheel = null;
+        },
+
+        /**
+         * Move the row by a vertical wheel turn while it can still move that way. A turn that is
+         * mostly horizontal already moves it, and one the row cannot follow any further belongs
+         * to the page. `deltaMode` 1 counts lines and 2 pages, so both become pixels first. The
+         * offset is logical, as in `fade()`: a right-to-left row scrolls from 0 into the negatives,
+         * so a turn towards its end lowers `scrollLeft` there.
+         */
+        wheel(event) {
+            const row = this.$el;
+
+            if (! row || ! event || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+                return;
+            }
+
+            const hidden = row.scrollWidth - row.clientWidth;
+
+            if (hidden <= 1) {
+                return;
+            }
+
+            const step = event.deltaY * (event.deltaMode === 1 ? 16 : (event.deltaMode === 2 ? row.clientWidth : 1));
+            const offset = Math.abs(row.scrollLeft);
+
+            if ((step > 0 && offset >= hidden - 1) || (step < 0 && offset <= 1)) {
+                return;
+            }
+
+            const rtl = typeof getComputedStyle === 'function' && getComputedStyle(row).direction === 'rtl';
+
+            event.preventDefault?.();
+            row.scrollLeft += rtl ? -step : step;
         },
 
         /**

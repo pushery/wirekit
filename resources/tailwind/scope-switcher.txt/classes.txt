@@ -427,6 +427,7 @@ complete
 component
 components
 composer
+composers
 composing
 concatenation
 concern
@@ -485,6 +486,7 @@ data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-indicator
 data-wk-lazy-panel-host
 data-wk-popover
@@ -818,8 +820,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idPrefix
@@ -920,6 +924,7 @@ least
 leave
 leaves
 left
+let
 lets
 letter
 lg
@@ -1042,6 +1047,7 @@ minimum
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1413,6 +1419,7 @@ search
 searchPlaceholder
 second
 see
+seen
 sees
 select
 selected
@@ -1585,6 +1592,7 @@ teaches
 technology
 teleport
 teleported
+tell
 tells
 template
 templates
@@ -1822,6 +1830,7 @@ wk-touch-row
 wk-touch-target
 wk-touch-text-floor
 word
+words
 work
 working
 worse

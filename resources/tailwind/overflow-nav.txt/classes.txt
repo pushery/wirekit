@@ -11,6 +11,7 @@
 --color-wk-bg
 --color-wk-bg-active
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -95,6 +96,7 @@
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -tooltip
 -variant
 -variants
@@ -502,6 +504,7 @@ data-wk-button-group
 data-wk-cut-tip
 data-wk-fill
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-kbd-guess
 data-wk-kbd-platform
 data-wk-kbd-shortcut
@@ -677,6 +680,7 @@ exactly
 exhausting
 exist
 exists
+explains
 explicit
 explicitly
 expression
@@ -899,6 +903,7 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
 hover:bg-[var(--color-wk-accent-hover)]
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
 hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
@@ -914,8 +919,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1070,6 +1077,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 loading
@@ -1180,6 +1188,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1448,6 +1457,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 query
 question
+quiet
 quietly
 race
 racing
@@ -1584,6 +1594,7 @@ second
 section
 see
 seem
+seen
 sees
 select
 selected
@@ -1773,6 +1784,7 @@ teaches
 technology
 teleport
 teleported
+tell
 tells
 template
 templates

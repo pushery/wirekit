@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
@@ -45,6 +46,7 @@
 -hint
 -me-px
 -ms-px
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -words
@@ -442,6 +444,7 @@ few
 field
 field-help
 fields
+fill
 filled
 fills
 find
@@ -560,6 +563,7 @@ honest
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
@@ -906,6 +910,7 @@ py-[var(--padding-wk-y-sm)]
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 radio

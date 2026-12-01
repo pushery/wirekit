@@ -80,6 +80,28 @@ export default function wirekitMultiSelect(config = {}) {
         // Copy the array (don't alias config) so splice/push never mutate it.
         selected: Array.isArray(config.value) ? [...config.value] : [],
 
+        /**
+         * The choice as a list: `selected`, or none while it holds anything else.
+         *
+         * `x-modelable` hands `selected` whatever the binding reads, and a `wire:model` on a
+         * property that holds null, or on a key the component's state does not have, reads null
+         * or undefined. That counts as nothing chosen, as a seed that is no list does. Every read
+         * of the choice goes through here, so `selected` keeps the binding's value until the
+         * reader changes the choice, and the component writes nothing back on its own.
+         */
+        get selection() {
+            return Array.isArray(this.selected) ? this.selected : [];
+        },
+
+        /** The list a change of the choice writes into: `selected`, made a list first if it is none. */
+        _choice() {
+            if (! Array.isArray(this.selected)) {
+                this.selected = [];
+            }
+
+            return this.selected;
+        },
+
         // markMediaBroken() and showsInitials(), for an avatar whose photo fails to load.
         ...optionMediaState(),
         // notePress() and keepFocusOnPress(): a press on the list with a mouse or a pen leaves
@@ -145,7 +167,7 @@ export default function wirekitMultiSelect(config = {}) {
                 }
             }
 
-            this._resetValue = [...this.selected];
+            this._resetValue = [...this.selection];
 
             if (! Array.isArray(config.options) && ! this._server) {
                 const options = readAttribute(OPTIONS_ATTRIBUTE);
@@ -202,7 +224,7 @@ export default function wirekitMultiSelect(config = {}) {
 
             // The root carries the binding, and the selection travels as the event's detail.
             const root = this.$root;
-            this._modelEvents = watchModelEvents(root, () => root, { detail: () => [...this.selected] });
+            this._modelEvents = watchModelEvents(root, () => root, { detail: () => [...this.selection] });
 
             // A selection the server changed reaches the pills. One that holds the same values as
             // the pills on screen, such as the reader's own picks coming back, needs nothing done.
@@ -217,7 +239,7 @@ export default function wirekitMultiSelect(config = {}) {
 
                 this._resetValue = [...next];
 
-                if (next.length === this.selected.length && next.every((v) => this.isChosen(v))) {
+                if (next.length === this.selection.length && next.every((v) => this.isChosen(v))) {
                     return;
                 }
 
@@ -272,7 +294,7 @@ export default function wirekitMultiSelect(config = {}) {
 
         /** What the required check reads: empty exactly while nothing is chosen. */
         get requiredValue() {
-            return this.selected.length > 0 ? String(this.selected.length) : '';
+            return this.selection.length > 0 ? String(this.selection.length) : '';
         },
 
         /** The field a reader types into, focused without opening the list. */
@@ -341,9 +363,9 @@ export default function wirekitMultiSelect(config = {}) {
             const idx = this._indexOf(value);
 
             if (idx >= 0) {
-                this.selected.splice(idx, 1);
+                this._choice().splice(idx, 1);
             } else {
-                this.selected.push(value);
+                this._choice().push(value);
             }
 
             this._modelEvents?.commit();
@@ -363,7 +385,7 @@ export default function wirekitMultiSelect(config = {}) {
                 return;
             }
 
-            this.selected.splice(idx, 1);
+            this._choice().splice(idx, 1);
             this._modelEvents?.commit();
             this._focusAfterListRemoval(idx);
         },
@@ -421,7 +443,7 @@ export default function wirekitMultiSelect(config = {}) {
 
         /** The heading over the list layout's selection: "2 selected". */
         get selectionHeading() {
-            const count = this.selected.length;
+            const count = this.selection.length;
             const template = String(count === 1 ? config.selectedOne ?? '' : config.selectedMany ?? '');
 
             return template.replace('__COUNT__', String(count));
@@ -432,7 +454,7 @@ export default function wirekitMultiSelect(config = {}) {
          * of ids bound with `wire:model` arrives, while an option carries its value as text.
          */
         _indexOf(value) {
-            return this.selected.findIndex((v) => sameValue(v, value));
+            return this.selection.findIndex((v) => sameValue(v, value));
         },
 
         /** Whether a value is chosen, a number and its text naming the same option. */
@@ -522,7 +544,7 @@ export default function wirekitMultiSelect(config = {}) {
          * returns visibly at the same moment.
          */
         get selectionAnnouncement() {
-            return this.selected.map((value) => this.getLabel(value)).join(', ');
+            return this.selection.map((value) => this.getLabel(value)).join(', ');
         },
 
         /** The text field, which a `search-change` starts from (see utils/server-search.js). */
@@ -761,10 +783,10 @@ export default function wirekitMultiSelect(config = {}) {
             const idx = this._indexOf(value);
 
             if (idx >= 0) {
-                return this.selected.filter((v) => ! sameValue(v, value));
+                return this.selection.filter((v) => ! sameValue(v, value));
             }
 
-            return this.selected.concat([value]);
+            return this.selection.concat([value]);
         },
 
         /**
@@ -803,9 +825,9 @@ export default function wirekitMultiSelect(config = {}) {
 
             const idx = this._indexOf(value);
             if (idx >= 0) {
-                this.selected.splice(idx, 1);
+                this._choice().splice(idx, 1);
             } else {
-                this.selected.push(value);
+                this._choice().push(value);
             }
             this._modelEvents?.commit();
             this._afterToggle();
@@ -831,7 +853,7 @@ export default function wirekitMultiSelect(config = {}) {
 
             if (idx < 0) return;
 
-            this.selected.splice(idx, 1);
+            this._choice().splice(idx, 1);
             this._modelEvents?.commit();
             this._focusAfterRemoval(idx);
         },
@@ -949,8 +971,8 @@ export default function wirekitMultiSelect(config = {}) {
                 return;
             }
 
-            if (event.target.value === '' && this.selected.length > 0) {
-                this.selected.pop();
+            if (event.target.value === '' && this.selection.length > 0) {
+                this._choice().pop();
             }
         },
 

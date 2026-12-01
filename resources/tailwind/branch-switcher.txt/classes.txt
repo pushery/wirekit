@@ -39,6 +39,7 @@ answer
 answers
 any
 anywhere
+application
 are
 aria-disabled
 aria-disabled:cursor-not-allowed
@@ -118,9 +119,11 @@ client-only
 close
 closing
 collapsed
+compile
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -295,6 +298,7 @@ layout
 leads
 leave
 legitimately
+let
 lets
 lg
 like
@@ -582,6 +586,7 @@ with
 without
 wk-touch-target
 wk-transition
+work
 would
 wrap-around
 written

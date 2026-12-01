@@ -111,6 +111,7 @@ bg-[color-mix(in_srgb,var(--color-wk-success)_12%,var(--color-wk-bg-elevated))]
 bg-[color-mix(in_srgb,var(--color-wk-warning)_12%,var(--color-wk-bg-elevated))]
 bg-[oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))]
 bg-[var(--color-wk-accent)]
+bg-[var(--color-wk-bg-elevated)]
 bg-[var(--color-wk-danger)]
 bg-[var(--color-wk-info-tone)]
 bg-[var(--color-wk-success)]
@@ -251,6 +252,7 @@ folds
 follows
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
+footer
 for
 foreground
 forgetfulness
@@ -359,9 +361,11 @@ must
 muted
 name
 names
+navbar
 nearest
 needs
 neither
+neutral
 never
 next
 no
@@ -397,8 +401,10 @@ padding
 page
 page-chrome
 paging
+paint
 paints
 pair
+part
 passthrough
 persist
 persistKey
@@ -423,6 +429,7 @@ prose
 px-[var(--padding-wk-x-lg)]
 py-[var(--padding-wk-x-lg)]
 qualified
+raised
 rather
 raw
 re-mount

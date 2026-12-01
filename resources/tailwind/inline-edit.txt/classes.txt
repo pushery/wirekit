@@ -108,6 +108,7 @@
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -own
 -prefix
@@ -542,6 +543,7 @@ clearable
 clearable/copyable
 clears
 click
+clickable
 clicking
 client-only
 client-side
@@ -585,6 +587,7 @@ compare
 compares
 comparison
 compete
+compile
 compiled
 compiles
 complete
@@ -592,6 +595,7 @@ component
 components
 composed
 composer
+composers
 computed
 computing
 concern
@@ -688,6 +692,7 @@ data-loss
 data-orientation
 data-reduce-motion
 data-stack-below
+data-wk-affixed
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
@@ -708,6 +713,7 @@ data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -770,6 +776,7 @@ declaring
 decline
 declining
 decoration
+decoration-[color:var(--color-wk-border)]
 decorative
 decrease
 decrease/increase
@@ -802,6 +809,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 described-by
@@ -1079,6 +1087,7 @@ fn
 focus
 focus-only
 focus-ring
+focus-visible:decoration-current
 focus-visible:opacity-100
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
@@ -1320,6 +1329,7 @@ hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-danger-text)]
 hover:text-[color:var(--color-wk-text)]
@@ -1339,8 +1349,10 @@ iOS-zoom
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1514,6 +1526,7 @@ library
 lift
 lifts
 light
+lighter
 like
 limit
 limits
@@ -1530,6 +1543,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 ll
@@ -1671,6 +1685,7 @@ mismatch
 miss
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1945,6 +1960,7 @@ pill
 ping
 pinned
 pins
+pixels
 place
 placed
 placeholder
@@ -2267,6 +2283,7 @@ second
 see
 seeded
 seeds
+seen
 sees
 select
 select-arrow
@@ -2554,6 +2571,7 @@ text-[length:var(--text-wk-sm)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs,0.75rem)]
 text-center
+text-decoration-color
 text-end
 text-level
 text-only
@@ -2773,6 +2791,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait
@@ -2876,6 +2895,7 @@ wkFieldSet
 word
 wording
 words
+work
 worked
 working
 works

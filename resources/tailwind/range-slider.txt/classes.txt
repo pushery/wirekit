@@ -2,6 +2,7 @@
 --color-wk-accent
 --color-wk-accent-text
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-border-strong
@@ -39,6 +40,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -top-8
@@ -639,6 +641,7 @@ horizontal
 horizontally
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -711,6 +714,7 @@ keyed
 keypress
 keys
 kinds
+kit
 knows
 label
 label-after
@@ -750,6 +754,7 @@ list
 listener
 listens
 lists
+little
 live
 lives
 load-bearing
@@ -1036,6 +1041,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 radiogroup

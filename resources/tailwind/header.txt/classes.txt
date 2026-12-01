@@ -1,6 +1,7 @@
 --border-wk-width
 --color-wk-bg-elevated
 --color-wk-border
+--color-wk-text
 --gap-wk-md
 --padding-wk-x-lg
 --padding-wk-y-sm
@@ -47,6 +48,7 @@ beside
 bg-[var(--color-wk-bg-elevated)]
 border-[var(--color-wk-border)]
 border-b-[length:var(--border-wk-width)]
+both
 brand
 break
 breakpoint
@@ -68,6 +70,8 @@ class
 classes
 cluster
 collided
+color
+colors
 come
 comes
 compiles
@@ -105,6 +109,7 @@ full
 full-width
 gap
 gap-[var(--gap-wk-md)]
+gets
 gives
 grows
 h-16
@@ -183,6 +188,7 @@ page-edge
 painted
 panel
 parent
+part
 past
 phone
 php
@@ -211,6 +217,7 @@ same
 scanned
 scope
 second
+sets
 shared
 shown
 single
@@ -225,9 +232,12 @@ still
 strip
 style
 stylesheet
+surface
 t
 takes
 teleported
+text
+text-[color:var(--color-wk-text)]
 that
 the
 them
@@ -271,4 +281,5 @@ would
 wrap
 wrapped
 wrapper
+writes
 z-[var(--z-wk-chrome)]

@@ -29,9 +29,10 @@
  *     destroy(). A visual clock does not need a server round-trip, so this ticks
  *     client-side rather than polling.
  *   - _expiryTimer (setTimeout, fires `sync()` at the deadline) — cleared in destroy().
+ *   - _stopTarget (follows `data-wk-target`, the deadline a render moves) — released in destroy().
  *
  * @param {Object} config
- * @param {number}  config.target        deadline as a unix timestamp in ms
+ * @param {number}  config.target        deadline as a unix timestamp in ms, where the root carries no `data-wk-target`
  * @param {?number} config.warnSeconds   seconds before the deadline that count as urgent
  * @param {Array}   config.activeUnits   units to display, largest first
  * @param {boolean} config.autoMode      drop leading zero-units
@@ -49,16 +50,35 @@ import { focusTargetAround } from '../utils/focus-around.js';
 import { formatDecimal } from '../utils/locale-number.js';
 import { pauseWhileHidden } from '../utils/page-visibility.js';
 import { pluralize } from '../utils/plural.js';
+import { observeServerValue } from '../utils/server-value.js';
 import { watchCurrent } from '../utils/watch-current.js';
 
 // How long after it appears a countdown plays its change animation, in ms.
 const CHANGE_ANIMATION_MS = 4300;
+
+/**
+ * The deadline the server rendered on the root, as a unix timestamp in ms, or null where it rendered
+ * none. It travels on `data-wk-target` rather than in `x-data`: a render that moves it then leaves
+ * the expression as it was, where a new expression would start the component again, with `done`
+ * back at false, and `x-modelable` would send that false to the binding though the countdown had
+ * neither run out nor been touched.
+ *
+ * @param {?Element} root
+ * @returns {?number}
+ */
+function renderedTarget(root) {
+    const raw = root && typeof root.getAttribute === 'function' ? root.getAttribute('data-wk-target') : null;
+    const ms = raw === null || raw === '' ? NaN : Number(raw);
+
+    return Number.isFinite(ms) ? ms : null;
+}
 
 export default function wirekitCountdown(config = {}) {
     return {
         // Handles set while the component runs, declared so that they are its own: Alpine stores a
         // property no scope declares on the outermost scope around the component.
         _visibility: null,
+        _stopTarget: null,
 
         target: Number(config.target || 0),
         warnSeconds: config.warnSeconds ?? null,
@@ -110,6 +130,13 @@ export default function wirekitCountdown(config = {}) {
         now: Date.now(),
 
         init() {
+            const root = this.$root;
+            const rendered = renderedTarget(root);
+
+            if (rendered !== null) {
+                this.target = rendered;
+            }
+
             this._setNow(Date.now());
 
             if (! this.static) {
@@ -177,6 +204,36 @@ export default function wirekitCountdown(config = {}) {
                     this.done = true;
                 }
             });
+
+            // A render that moves the deadline sets the clock again without starting the component
+            // again. A deadline ahead of the clock runs the countdown once more: the expiry event
+            // fires again at it, and `done` falls back to false where it was true, the one write
+            // that tells the binding of a change. A binding that never ran out keeps what it holds.
+            this._stopTarget = observeServerValue(root, () => {
+                const next = renderedTarget(root);
+
+                if (next === null || next === this.target) {
+                    return;
+                }
+
+                this.target = next;
+                this._setNow(Date.now());
+
+                if (! this.expired) {
+                    this._fired = false;
+
+                    if (this.done === true) {
+                        this.done = false;
+                    }
+
+                    if (! this.static && ! this.paused) {
+                        this._startTicking();
+                    }
+                }
+
+                this._armExpiry(sync);
+                sync();
+            }, 'data-wk-target');
         },
 
         _startTicking() {
@@ -248,6 +305,9 @@ export default function wirekitCountdown(config = {}) {
                 clearTimeout(this._expiryTimer);
                 this._expiryTimer = null;
             }
+
+            this._stopTarget?.();
+            this._stopTarget = null;
         },
 
         /**

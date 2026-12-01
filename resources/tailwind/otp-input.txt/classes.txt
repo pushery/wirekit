@@ -1,4 +1,5 @@
 --border-wk-width
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-border
@@ -51,6 +52,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required
 -tooltip
@@ -533,6 +535,7 @@ field
 field-help
 fields
 files
+fill
 filled
 fills
 filter
@@ -675,6 +678,7 @@ hooks
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -753,6 +757,7 @@ keys
 keystroke
 kinds
 kiosk
+kit
 knows
 label
 label-after
@@ -799,6 +804,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 logs
@@ -1053,6 +1059,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 raises

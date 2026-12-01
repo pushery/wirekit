@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-bg-active
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-bg-subtle
@@ -48,6 +49,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -prefix
 -suffix
@@ -129,6 +131,7 @@ appear
 appeared
 appears
 appended
+application
 applies
 arams
 are
@@ -301,10 +304,12 @@ comment
 commit
 compact
 compete
+compile
 compiles
 component
 components
 composer
+composers
 condition
 conditional
 config/wirekit.php
@@ -655,6 +660,7 @@ horizontal
 host
 hover
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
@@ -732,6 +738,7 @@ keyboard
 keys
 kill
 kinds
+kit
 know
 knows
 label
@@ -768,6 +775,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 locale
@@ -1034,6 +1042,7 @@ qty
 qualified
 quantity
 question
+quiet
 race
 racing
 raises
@@ -1115,6 +1124,7 @@ rtl
 rule
 run
 running
+runs
 s
 safe
 safety
@@ -1465,6 +1475,7 @@ wkFieldSet
 word
 wording
 words
+work
 working
 works
 would

@@ -81,11 +81,12 @@ final class TablistStyles
      * A bare `wrap` arrives as `true` and an unbound `wrap="false"` as a string, so a switch
      * written as text reads as the switch, in every spelling BooleanProp reads (`off` and `no` as
      * off); anything else names a breakpoint. A list or an object is neither: it is reported, and
-     * the bar keeps to one line.
+     * the bar wraps, as without the prop.
      *
-     * A float that is no number says neither, and the bar keeps to one line, as without the prop:
-     * written as a text it would be the width "NAN", which PHP 8.5 warns on. Any other float reads
-     * as a whole number where it is one, and as its text otherwise.
+     * A float that is no number says neither, and neither does a bound `null`: the bar wraps, as
+     * without the prop. Written as a text a float that is no number would be the width "NAN", which
+     * PHP 8.5 warns on. Any other float reads as a whole number where it is one, and as its text
+     * otherwise.
      *
      * @param  array<array-key, mixed>|object|bool|int|float|string|null  $wrap  whatever the tag carried
      * @param  string  $component  the component whose prop it is, for the error message
@@ -95,22 +96,22 @@ final class TablistStyles
         if (is_array($wrap) || is_object($wrap)) {
             StrictnessGate::reject($component, 'wrap', is_array($wrap) ? 'array' : class_basename($wrap), 'a switch or a width such as "md", not a list or an object', '');
 
-            return false;
+            return true;
         }
 
         if (is_float($wrap)) {
             if (is_nan($wrap)) {
-                return false;
+                return true;
             }
 
             $wrap = floor($wrap) === $wrap && abs($wrap) < 2 ** 53 ? (int) $wrap : (string) $wrap;
         }
 
-        if ($wrap === null || $wrap === false || $wrap === 0) {
+        if ($wrap === false || $wrap === 0) {
             return false;
         }
 
-        if ($wrap === true || $wrap === 1 || (is_string($wrap) && trim($wrap) === '')) {
+        if ($wrap === null || $wrap === true || $wrap === 1 || (is_string($wrap) && trim($wrap) === '')) {
             return true;
         }
 

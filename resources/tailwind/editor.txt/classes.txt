@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-bg-active
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-bg-subtle
@@ -46,6 +47,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -required
 -tooltip
@@ -659,6 +661,7 @@ host
 hover
 hover/focus
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
@@ -731,6 +734,7 @@ keydown
 keys
 kills
 kinds
+kit
 know
 knows
 label
@@ -775,6 +779,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 locale
@@ -1025,6 +1030,7 @@ py-[var(--padding-wk-y-sm)]
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 quote
 race
 racing

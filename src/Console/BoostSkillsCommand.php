@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Pushery\WireKit\Boost\BoostManifest;
 use Pushery\WireKit\Support\VersionResolver;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * `wirekit:boost-skills` — write a JSON manifest of the installed package.
@@ -32,6 +33,7 @@ use Pushery\WireKit\Support\VersionResolver;
  * was to regenerate and read the diff, which destroys the artifact you were
  * asking about.
  */
+#[AsCommand(name: 'wirekit:boost-skills')]
 final class BoostSkillsCommand extends Command
 {
     /**

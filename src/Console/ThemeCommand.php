@@ -11,7 +11,9 @@ use Pushery\WireKit\Theming\AccentLadder;
 use Pushery\WireKit\Theming\Oklch;
 use Pushery\WireKit\Theming\ThemePresetRegistry;
 use Pushery\WireKit\Theming\WcagContrast;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:theme')]
 class ThemeCommand extends Command
 {
     protected $signature = 'wirekit:theme {preset : Theme preset name — see ThemePresetRegistry::keys() for the canonical list (default, minimal, soft, material, brutalist, retro-terminal, cupertino, aurora; downstream packages may register additional presets via ThemePresetRegistry::register()).}

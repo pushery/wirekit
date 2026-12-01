@@ -115,6 +115,7 @@
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -own
 -prefix
@@ -582,6 +583,7 @@ clearable
 clearable/copyable
 clears
 click
+clickable
 clicking
 client-only
 client-side
@@ -734,6 +736,7 @@ data-[wk-counter-over]:text-[color:var(--color-wk-danger-text)]
 data-orientation
 data-reduce-motion
 data-stack-below
+data-wk-affixed
 data-wk-alert-cancel
 data-wk-alert-confirm
 data-wk-alert-dialog-description
@@ -776,6 +779,7 @@ data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -871,6 +875,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 describedby
@@ -1407,6 +1412,7 @@ icon-only-below
 iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1633,6 +1639,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 ll
@@ -1798,6 +1805,7 @@ mismatch
 misses
 missing
 missing-accessible-name
+mistake
 mixed
 ml
 modal
@@ -2084,6 +2092,7 @@ pictures
 piece
 pill
 pin
+pixels
 place
 placed
 placeholder
@@ -2202,6 +2211,7 @@ question
 queue
 queueing
 quick
+quiet
 quietly
 race
 racing
@@ -2422,6 +2432,7 @@ seed
 seeded
 seeds
 seem
+seen
 sees
 select
 select-none
@@ -2969,6 +2980,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait

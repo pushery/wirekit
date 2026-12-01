@@ -32,9 +32,10 @@
     // that changes the reader's view unasked is a surprise. Only where the engine supports it.
     'findable' => config('wirekit.components.tabs.findable', false),
     // A horizontal bar too long for its row wraps its tabs onto further lines instead of
-    // scrolling: `wrap` at every width, or `wrap="md"` (or `sm`, `lg`, `xl`) from that width up,
-    // so a phone keeps the bar that scrolls. The arrow keys move along the tabs in either form.
-    'wrap' => false,
+    // scrolling, at every width: a bar that scrolls sideways hides tabs behind a scrollbar on a
+    // phone. `wrap="md"` (or `sm`, `lg`, `xl`) wraps from that width up and scrolls below it, and
+    // `:wrap="false"` keeps the bar that scrolls. The arrow keys move along the tabs in either form.
+    'wrap' => true,
     'scope' => null,
 ])
 

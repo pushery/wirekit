@@ -49,6 +49,7 @@ announce
 announces
 any
 appears
+application
 applied
 are
 aria-busy
@@ -68,6 +69,7 @@ attribute
 auditor
 auto-derived
 background-clip:text
+bag
 baked
 bakes
 base
@@ -133,10 +135,12 @@ close
 closing
 collapsed
 color
+compile
 compiles
 component
 components
 composer
+composers
 condition
 conditionally
 configured
@@ -317,6 +321,7 @@ layout
 leading
 leave
 left
+let
 letterforms
 lg
 like
@@ -452,6 +457,7 @@ rows
 rule
 rules
 run
+runs
 s
 same
 say

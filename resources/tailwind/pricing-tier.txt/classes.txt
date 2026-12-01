@@ -6,6 +6,7 @@
 --color-wk-accent-text
 --color-wk-bg
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -73,6 +74,7 @@
 --z-wk-tooltip
 -me-1.5
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -text
 -tooltip
@@ -577,6 +579,7 @@ every
 exactly
 exhausting
 exist
+explains
 explanation
 explicitly
 exposes
@@ -615,6 +618,7 @@ filter
 find
 finds
 finish
+finite
 fire
 fires
 first
@@ -767,6 +771,7 @@ hook
 host
 hover
 hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:underline
 hoverable
 how
@@ -1180,6 +1185,7 @@ pre-checking
 pre-line
 pre-wrap
 precious
+precision
 prefix
 present
 presentational
@@ -1221,6 +1227,7 @@ py-0.5
 py-[var(--padding-wk-y-sm)]
 py-[var(--padding-wk-y-xs)]
 qualified
+quiet
 race
 racing
 radius
@@ -1679,6 +1686,7 @@ waits
 walk
 wants
 warning
+warns
 was
 way
 ways

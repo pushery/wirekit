@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\View;
 use Pushery\WireKit\Support\AlpineRegistrations;
 use Pushery\WireKit\Support\BladeParser;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -49,6 +50,7 @@ use Symfony\Component\Process\Process;
  *
  * @phpstan-type CspVerdict array{ok: bool, error: string|null, globals: array<int, string>, warnings?: array<int, string>}
  */
+#[AsCommand(name: 'wirekit:csp-audit')]
 class CspAuditCommand extends Command
 {
     protected $signature = 'wirekit:csp-audit

@@ -8,9 +8,12 @@
 --color-wk-text-muted
 --font-wk-mono
 --gap-wk-sm
+--padding-wk-x-md
+--padding-wk-y-xs
 --radius-wk-md
 --radius-wk-sm
 --ring-wk-width
+--size-wk-touch-target
 --space-wk-md
 --space-wk-xs
 --text-wk-sm
@@ -24,6 +27,7 @@
 a
 about
 above
+absolute
 actual
 actually
 adds
@@ -82,6 +86,7 @@ branches
 breaks
 browser
 build
+but
 button
 by
 call
@@ -115,6 +120,7 @@ continues
 copied
 copiedMessage
 copy
+corner
 could
 css
 cue
@@ -122,6 +128,7 @@ currentColor
 cursor-pointer
 cut
 data-language
+data-wk-code-copy-corner
 data-wk-code-filename
 data-wk-prose-skip
 data-wk-wrap
@@ -147,6 +154,7 @@ edge
 element
 else
 empty
+end-0
 endShadow
 ends
 entries
@@ -181,6 +189,7 @@ follows
 font-[family-name:var(--font-wk-mono,ui-monospace,monospace)]
 for
 frame
+free
 from
 full
 gap-[var(--gap-wk-sm)]
@@ -225,6 +234,7 @@ itself
 js
 jump
 justify-between
+keeps
 keyboard
 keyboard-only
 keyboard-reachable
@@ -308,13 +318,16 @@ overflow-x-auto
 overflows
 own
 p-0
+p-[var(--padding-wk-y-xs)]
 p-[var(--space-wk-md,1rem)]
 p-[var(--space-wk-xs)]
 padding
 page
 parent
 parses
+passes
 path
+pe-[calc(var(--padding-wk-x-md)_+_var(--size-wk-touch-target,2.75rem))]
 per
 phone
 php
@@ -367,6 +380,7 @@ rotor
 round
 rounded-[var(--radius-wk-md)]
 rounded-[var(--radius-wk-sm)]
+rounded-es-[var(--radius-wk-sm)]
 rounded-none
 row
 rtl
@@ -386,6 +400,7 @@ scrollbar
 scroller
 scrolling
 scrolls
+second
 sees
 sentinel
 sentinels
@@ -463,6 +478,8 @@ to
 toggles
 token
 toolbar
+top
+top-0
 transition-colors
 trick
 true
@@ -473,6 +490,7 @@ two
 type
 unbound
 unclipped
+under
 unicode-bidi
 unknown
 unlock
@@ -500,6 +518,7 @@ white
 whitespace-nowrap
 whitespace-pre-wrap
 whole
+width
 wiring
 with
 without
@@ -523,3 +542,4 @@ x-ref
 x-show
 x-text
 xmlns
+z-[1]

@@ -183,6 +183,10 @@
          the stylesheet cannot tell them apart from position alone: in a collapsible column the
          foot zone is not the last child — the fold control is. --}}
     @if($ruleOnTop) data-wk-rule-top @endif
+    {{-- Below `lg` a bar with a trailing cluster puts that cluster on a row of its own once the
+         strip and the cluster do not fit side by side, and grows by that row (dist/wirekit.css).
+         A centered bar keeps its single row: its cluster is narrower than the bar by design. --}}
+    @if(\Pushery\WireKit\Support\SlotContent::given($end ?? null) && $align !== 'center') data-wk-shell-bar-wraps @endif
     {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, $paddingClasses, $alignClasses, $ruleClasses, $stickyClasses, $bleedClasses])) }}
 >
     {{-- min-w-0 is load-bearing: a flex item's automatic minimum size is its content, so a
@@ -271,8 +275,12 @@
             // and the last link. Padding as wide as the farthest a ring reaches (its width plus its
             // offset, which the ring of a button has), given back by the negative margin, keeps every
             // control where it was and shows its whole ring; the scroll padding stops a control the
-            // focus scrolls into view that far short of the edge.
-            '-m-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] p-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] scroll-p-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))]' => $paddingClasses !== '',
+            // focus scrolls into view that far short of the edge. Along the strip the room is also as
+            // wide as the hover fill of a quiet control: the trigger of a tooltip around a text or an
+            // icon reaches `--padding-wk-x-xs` past its words, so at either end of the strip it would
+            // otherwise make the strip scroll and lose the edge of its fill. The smallest padding of
+            // a bar, `xs`, is that width, so the bar takes the margin.
+            '-my-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] py-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] scroll-py-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] -mx-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))] px-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))] scroll-px-[max(calc(var(--ring-wk-width)_+_var(--ring-wk-offset)),var(--padding-wk-x-xs))]' => $paddingClasses !== '',
             // The inline padding of the bar itself absorbs the margin at the two ends of the strip. A bar
             // without padding has none, so there the strip keeps the room above and below only and
             // ends where the bar ends, rather than reaching past both of its edges.
@@ -280,7 +288,12 @@
             // The strip is a tab stop, so it must show that it has focus. Behind the
             // same gate as the `tabindex` above: a ring on something nothing can focus is
             // dead CSS, and keeping the two together means one condition to read.
-            'focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]' => $slot->hasActualContent(),
+            // The ring runs inside the strip, as on the kit's other scroll regions. The strip
+            // reaches past the bar's content into its padding, at the smallest padding as far
+            // as the bar's edge, so a ring outside it would lie beyond the bar, where a column
+            // that clips its overflow cuts it. Inside, the strip's own padding holds it clear
+            // of the controls.
+            'focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-inset focus-visible:ring-[var(--color-wk-ring)]' => $slot->hasActualContent(),
             // Grows to fill, so a child that asks for the full width gets it — a workspace
             // brand in the head of a rail is the case. NOT applied under `align="center"`, where
             // the whole point is that the cluster is narrower than the bar and sits in the
@@ -304,8 +317,10 @@
              title gives way first — the opposite is a bar whose buttons squash
              into unreadable slivers while a heading nobody needs in full stays
              intact. Its attributes reach the wrapper for the same reason the leading
-             cluster's do — the two halves of one bar should not answer differently. --}}
-        <div {{ \Pushery\WireKit\Support\SlotAttributes::of($end)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($end), 'flex shrink-0 items-center gap-[var(--gap-wk-sm,0.5rem)]')) }}>
+             cluster's do — the two halves of one bar should not answer differently.
+             `data-wk-shell-bar-end` is what the stylesheet moves to a row of its own on a
+             narrow screen, where keeping its size would cut the strip's first item. --}}
+        <div data-wk-shell-bar-end {{ \Pushery\WireKit\Support\SlotAttributes::of($end)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($end), 'flex shrink-0 items-center gap-[var(--gap-wk-sm,0.5rem)]')) }}>
             {{ $end }}
         </div>
     @endwirekitLast

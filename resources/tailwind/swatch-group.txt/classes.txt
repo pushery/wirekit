@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-accent-text
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-border-strong
@@ -46,6 +47,7 @@
 -help
 -hint
 -label
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -tooltip
 -words
@@ -505,6 +507,7 @@ holds
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
@@ -562,6 +565,7 @@ key
 keyboard
 keys
 kinds
+kit
 knows
 label
 label-after
@@ -599,6 +603,7 @@ list
 listener
 listens
 lists
+little
 live
 lives
 load
@@ -811,6 +816,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 quoted
 race
 racing

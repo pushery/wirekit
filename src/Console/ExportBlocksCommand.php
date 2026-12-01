@@ -9,6 +9,7 @@ use Pushery\WireKit\Support\BlueprintSections;
 use Pushery\WireKit\Support\DocsVisibility;
 use Pushery\WireKit\Support\VersionResolver;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Emits a `/blocks.json` machine-readable manifest of every
@@ -34,6 +35,7 @@ use Pushery\WireKit\WireKit;
  * values containing `</script>` cannot break out of a consuming
  * `<script>` block.
  */
+#[AsCommand(name: 'wirekit:export-blocks')]
 class ExportBlocksCommand extends Command
 {
     protected $signature = 'wirekit:export-blocks

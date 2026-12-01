@@ -302,7 +302,7 @@
             </span>
         @endif
         {{-- Wraps unless `truncate` asks otherwise — see the sidebar's prop for the rule. --}}
-        <span class="min-w-0 flex-1 {{ $truncate ? 'truncate' : 'break-words' }} text-start wk-rail-hide"@if($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}"@endif>{{ $label }}</span>
+        @if($truncate)<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0 flex-1 wk-cut-label text-start wk-rail-hide" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $label }}</x-wirekit::text>@else<span class="min-w-0 flex-1 break-words text-start wk-rail-hide">{{ $label }}</span>@endif
         @if(\Pushery\WireKit\Support\SlotContent::given($trailing ?? null))
             {{-- Anything the caller wants at the end of the trigger.
                  A group is collapsed to keep the list short — and if it contains items with
@@ -383,7 +383,7 @@
             </span>
         @endif
         {{-- Wraps unless `truncate` asks otherwise — see the sidebar's prop for the rule. --}}
-        <span class="min-w-0 flex-1 {{ $truncate ? 'truncate' : 'break-words' }} text-start"@if($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}"@endif>{{ $label }}</span>
+        @if($truncate)<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0 flex-1 wk-cut-label text-start" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $label }}</x-wirekit::text>@else<span class="min-w-0 flex-1 break-words text-start">{{ $label }}</span>@endif
         @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($trailing ?? null))
             {{-- Always shown: a section that does not fold never hides the entries it would sum. --}}
             <span class="shrink-0">{{ $trailing }}</span>

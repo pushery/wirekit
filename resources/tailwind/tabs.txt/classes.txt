@@ -11,6 +11,7 @@
 --color-wk-accent-text
 --color-wk-bg
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -90,6 +91,7 @@
 -me-1.5
 -me-[length:var(--border-wk-width)]
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -text
 -tooltip
@@ -687,6 +689,7 @@ exhausting
 exist
 exists
 exotic
+explains
 explanation
 explicit
 explicitly
@@ -898,6 +901,7 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
 hover:bg-[var(--color-wk-accent-hover)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
 hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
@@ -1397,6 +1401,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 question
 queued
+quiet
 quietly
 race
 racing
@@ -1532,7 +1537,6 @@ scroll-area
 scroll-region
 scrollable
 scrollbar
-scrolling
 scrolls
 seam
 seams
@@ -1587,6 +1591,7 @@ siblings
 side
 sidebar
 sides
+sideways
 sign
 silent
 silent-breakage

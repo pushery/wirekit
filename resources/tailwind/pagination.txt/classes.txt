@@ -4,6 +4,7 @@
 --color-wk-accent-text
 --color-wk-bg-active
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-bg-subtle
@@ -64,6 +65,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -success
 -tooltip
@@ -429,6 +431,7 @@ decision
 declarations
 declared
 declaring
+decoration-[color:var(--color-wk-border)]
 default
 defaultSimpleView
 defect
@@ -609,6 +612,7 @@ flow
 fn
 focus
 focus-ring
+focus-visible:decoration-current
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-danger-text)]
@@ -741,8 +745,10 @@ host
 host-qualifies
 hover
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:border-[var(--color-wk-border-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hover:text-[color:var(--wk-fill-ink,var(--color-wk-text))]
@@ -868,6 +874,7 @@ lg
 library
 lifts
 light
+lighter
 like
 line
 lines
@@ -882,6 +889,7 @@ listener
 listens
 lists
 literal
+little
 live
 lives
 livewire
@@ -1206,6 +1214,7 @@ py-[var(--padding-wk-y-xs)]
 qualified
 query
 question
+quiet
 quote
 race
 racing
@@ -1504,6 +1513,7 @@ text-[length:var(--text-wk-md)]
 text-[length:var(--text-wk-sm)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs,0.75rem)]
+text-decoration-color
 text-level
 textFrom
 than
@@ -1647,6 +1657,7 @@ w-full
 w-max
 waits
 walk
+wants
 warning
 was
 way

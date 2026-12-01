@@ -189,6 +189,8 @@ closes
 coarse
 collapse
 collapsible
+color
+colors
 combination
 comes
 comma
@@ -352,6 +354,7 @@ gap-[var(--padding-wk-x-md)]
 gap-[var(--padding-wk-y-sm)]
 gapped
 generic
+gets
 global
 goes
 grammar
@@ -555,6 +558,7 @@ panel
 panels
 paper
 parent
+part
 pass
 passed
 past
@@ -677,6 +681,7 @@ separated
 serializes
 server
 set
+sets
 several
 shapes
 shared-axis

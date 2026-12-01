@@ -176,6 +176,7 @@ return [
     'image-compare' => ['category' => 'Display', 'description' => 'Before/after image comparison slider'],
     'image-hotspots' => ['category' => 'Display', 'description' => 'Image with markers that name what it shows, each a button that hands its target to the page, and a strip of the targets on the phone'],
     'image-gallery' => ['category' => 'Display', 'description' => 'Responsive image grid with an accessible, keyboard-navigable lightbox'],
+    'item' => ['category' => 'Display', 'description' => 'A row of a title, a line of text under it, media before it and actions after it, alone or in a bordered group'],
     'live-list' => ['category' => 'Display', 'description' => 'A list the server re-renders while it is read — keeps the reader\'s place when entries arrive above, and points to new entries out of sight'],
     'product-card' => ['category' => 'Display', 'description' => 'Ecommerce product card — image, price with compare-at, rating, stock state, CTA'],
     'energy-label' => ['category' => 'Display', 'description' => 'EU energy label arrow beside a price — the class in its color, the scale, links to the label and the product information sheet'],

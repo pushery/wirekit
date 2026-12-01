@@ -4,6 +4,9 @@
 @props([
     // A sentence under the heading. A `description` slot takes markup.
     'description' => null,
+    // The element of the head. Unset, it is a span in a card whose element holds phrasing content
+    // only, `as="button"` among them, and a div everywhere else; the boxes inside follow it.
+    'as' => null,
     'scope' => null,
 ])
 
@@ -13,7 +16,15 @@
     // imports may live in a later @php block, which does not reach this one.
     \Pushery\WireKit\WireKit::warnUnknownProps('card.header', $attributes->getAttributes());
 
+    use Pushery\WireKit\Support\PhrasingContent;
     use Pushery\WireKit\WireKit;
+
+    // `as` is written into the opening tag, and Blade's escape stops neither a space nor an `=`,
+    // so `tagName()` admits a tag name and nothing else. A head in a button holds phrasing content
+    // only, so it is a span there, and so is every box inside it: each is a flex item, or a block
+    // where it stands in one.
+    $tag = filled($as) ? WireKit::tagName('card.header', (string) $as) : PhrasingContent::inCard();
+    $box = PhrasingContent::only($tag) ? 'span' : 'div';
 
     // Header section — title area with bottom border separator
     $classes = WireKit::resolveClasses('card.header', 'base', implode(' ', [
@@ -44,15 +55,10 @@
     // the card renders as an `<a>`, with `as="button"` as a `<button>`, and `role="button"` makes it
     // one: a button inside is a control inside a control, which HTML does not allow, and a screen
     // reader reads what a button holds as its name, so the buttons inside are not reached as
-    // controls of their own. Read from this head's own card, the address as the card reads it, and
-    // reported as `collapsible` is on a card with `href`: the card stays the one control it was
-    // written as. A heading that links gives such a card its destination and keeps the buttons.
-    $cardHref = \Pushery\WireKit\Support\AwareProp::read('href', ['card']);
-    $cardHref = is_int($cardHref) || is_float($cardHref) ? (string) $cardHref : $cardHref;
-    $cardAs = \Pushery\WireKit\Support\AwareProp::read('as', ['card']);
-    $cardIsControl = ((is_string($cardHref) || $cardHref instanceof \Stringable || $cardHref instanceof \BackedEnum) && \Pushery\WireKit\Support\UrlProp::text($cardHref) !== null)
-        || (is_string($cardAs) && $cardAs === 'button')
-        || \Pushery\WireKit\Support\AwareProp::read('role', ['card']) === 'button';
+    // controls of their own. The card is read by Support\CardContext, and the buttons are reported
+    // as `collapsible` is on a card with `href`: the card stays the one control it was written as.
+    // A heading that links gives such a card its destination and keeps the buttons.
+    $cardIsControl = \Pushery\WireKit\Support\CardContext::isControl();
 
     if ($hasActions && $cardIsControl) {
         \Pushery\WireKit\Support\StrictnessGate::reject('card.header', 'actions', 'a slot', 'a card without href and not a button: such a card is one control, and a button inside it would be a control inside a control', '');
@@ -79,28 +85,29 @@
 
 @if($laidOut)
     {{-- With a sentence under the heading, the buttons keep to the top of the column; with the
-         heading alone, to its middle. --}}
-    <div data-wk-card-header {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex flex-wrap justify-between gap-[var(--gap-wk-sm)]', $hasDescription ? 'items-start' : 'items-center'])) }}>
-        <div class="flex min-w-0 grow basis-[16rem] items-center gap-[var(--gap-wk-card-header-icon)]">
+         heading alone, to its middle. The heading and the sentence stand in a box that is no flex
+         container, so as spans they are laid out as blocks. --}}
+    <{{ $tag }} data-wk-prose-skip data-wk-card-header {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex flex-wrap justify-between gap-[var(--gap-wk-sm)]', $hasDescription ? 'items-start' : 'items-center'])) }}>
+        <{{ $box }} data-wk-prose-skip class="flex min-w-0 grow basis-[16rem] items-center gap-[var(--gap-wk-card-header-icon)]">
             @if($hasIconSlot)
-                <div class="shrink-0">{{ $iconSlot }}</div>
+                <{{ $box }} data-wk-prose-skip class="shrink-0">{{ $iconSlot }}</{{ $box }}>
             @endif
-            <div class="min-w-0 flex-1">
-                <div>{{ $slot }}</div>
+            <{{ $box }} data-wk-prose-skip class="min-w-0 flex-1">
+                <{{ $box }} data-wk-prose-skip class="block">{{ $slot }}</{{ $box }}>
                 @wirekitLast($hasDescription)
-                    <div data-wk-card-header-description class="{{ $descriptionClasses }}">{{ $description }}</div>
+                    <{{ $box }} data-wk-prose-skip data-wk-card-header-description class="{{ $box === 'span' ? 'block ' : '' }}{{ $descriptionClasses }}">{{ $description }}</{{ $box }}>
                 @endwirekitLast
-            </div>
-        </div>
+            </{{ $box }}>
+        </{{ $box }}>
         @wirekitLast($hasActions)
-            <div data-wk-card-header-actions class="{{ $actionsClasses }}">{{ $actions }}</div>
+            <{{ $box }} data-wk-prose-skip data-wk-card-header-actions class="{{ $actionsClasses }}">{{ $actions }}</{{ $box }}>
         @endwirekitLast
-    </div>
+    </{{ $tag }}>
 @else
-    <div {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex items-center gap-[var(--gap-wk-card-header-icon)]'])) }}>
+    <{{ $tag }} data-wk-prose-skip {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex items-center gap-[var(--gap-wk-card-header-icon)]'])) }}>
         @if($hasIconSlot)
-            <div class="shrink-0">{{ $iconSlot }}</div>
+            <{{ $box }} data-wk-prose-skip class="shrink-0">{{ $iconSlot }}</{{ $box }}>
         @endif
-        <div class="flex-1 min-w-0">{{ $slot }}</div>
-    </div>
+        <{{ $box }} data-wk-prose-skip class="flex-1 min-w-0">{{ $slot }}</{{ $box }}>
+    </{{ $tag }}>
 @endif

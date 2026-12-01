@@ -592,7 +592,7 @@
         @endif
 
         {{-- Hidden inputs for form submission --}}
-        <template x-for="(val, i) in selected" :key="i">
+        <template x-for="(val, i) in selection" :key="i">
             {{-- A disabled field is left out of the form data, as a native one is. --}}
             {{-- The name ends in `[]` once, whether the caller wrote `skills` or `skills[]`, the way a
                  native multiple select is written. Twice, PHP reads a list of one-item lists. --}}
@@ -695,7 +695,7 @@
                  keeps its name here after the results move on to another search. Without a choice
                  it waits under `x-cloak`, as the script hides it, so its spacing does not stand
                  under the list until Alpine starts. --}}
-            <div x-show="selected.length > 0" @if($selectedValues === []) x-cloak @endif class="mt-[var(--space-wk-sm)] space-y-[var(--space-wk-xs)]">
+            <div x-show="selection.length > 0" @if($selectedValues === []) x-cloak @endif class="mt-[var(--space-wk-sm)] space-y-[var(--space-wk-xs)]">
                 <p data-wk-prose-skip class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]" x-text="selectionHeading">{{ $startHeading }}</p>
                 <ul data-wk-prose-skip role="list" class="m-0 p-0 list-none flex flex-col gap-[var(--gap-wk-xs)]" style="list-style: none; margin: 0; padding: 0;">
                     {{-- The choice as the page loads, as the pills of the dropdown: hidden by the
@@ -703,7 +703,7 @@
                     @foreach($startEntries as $startEntry)
                         <li data-wk-prose-skip data-wk-multi-select-start x-show="false" class="{{ $listChosenClasses }}"><span class="min-w-0" @if($startEntry['lang'] !== null) lang="{{ $startEntry['lang'] }}" @endif>{{ $startEntry['text'] }}</span></li>
                     @endforeach
-                    <template x-for="(val, i) in selected" :key="'chosen-'+val">
+                    <template x-for="(val, i) in selection" :key="'chosen-'+val">
                         <li data-wk-prose-skip class="{{ $listChosenClasses }}">
                             <span class="min-w-0" x-text="pillLabel(val)"@if($optionsCarryLang) :lang="getLang(val)"@endif></span>
                             {{-- runListRemoval() under the optimistic layer, for the same reason as
@@ -751,7 +751,7 @@
                 </div>
             @endif
             {{-- Selected value pills --}}
-            <template x-for="(val, i) in selected" :key="'pill-'+val">
+            <template x-for="(val, i) in selection" :key="'pill-'+val">
                 <span class="{{ $pillClasses }}">
                     {{-- The medium in a pill is smaller than in a row, since a pill is one short line. --}}
                     @if($optionUses['media'])
@@ -852,7 +852,7 @@
                 {{-- Written by the server too while nothing is chosen, so the empty field asks for a
                      choice before the script starts and on a page that runs none. --}}
                 @if($selectedValues === []) placeholder="{{ \Pushery\WireKit\Support\SlotContent::textOf($placeholder) }}" @endif
-                :placeholder="selected.length === 0 ? {{ \Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\SlotContent::textOf($placeholder)) }} : ''"
+                :placeholder="selection.length === 0 ? {{ \Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\SlotContent::textOf($placeholder)) }} : ''"
                 {{-- `w-0`: the input grows into the row through `flex-1`, and asks for no more than its
                      minimum. Without it WebKit takes a text input's default width as its minimum, and
                      a framed field 258px wide would stand 13px past its container. --}}

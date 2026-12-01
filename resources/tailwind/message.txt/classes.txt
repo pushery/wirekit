@@ -7,6 +7,7 @@
 --color-wk-accent-text
 --color-wk-bg
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -77,6 +78,7 @@
 -header
 -me-1.5
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -text
 -tooltip
@@ -470,6 +472,7 @@ data
 data-replayable
 data-size
 data-status
+data-wk-avatar
 data-wk-badge-after
 data-wk-badge-dismiss
 data-wk-check-double
@@ -637,6 +640,7 @@ exactly
 exhausting
 existed
 exists
+explains
 explanation
 explicit
 explicitly
@@ -709,6 +713,7 @@ focus-within:opacity-100
 focusable
 focusable-trigger
 focusableTrigger
+folded
 follow
 followed
 follows
@@ -843,6 +848,7 @@ hour
 hover
 hover/focus
 hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:underline
 hoverable
 how
@@ -1279,9 +1285,11 @@ py-[var(--padding-wk-y-xs)]
 py-[var(--space-wk-sm,0.5rem)]
 qualified
 query
+quiet
 race
 racing
 radius
+rail
 raises
 range
 rare
@@ -1469,6 +1477,7 @@ sizing
 slot
 sm
 small
+smaller
 smallest
 so
 soft
@@ -1800,6 +1809,7 @@ wide
 widen
 widening
 widens
+wider
 widest
 width
 widths

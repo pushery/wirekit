@@ -856,6 +856,7 @@ text
 text-[color:var(--color-wk-danger-fg)]
 text-[color:var(--color-wk-danger-text)]
 text-[color:var(--color-wk-success-text)]
+text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-tooltip-text)]
 text-[color:var(--color-wk-warning-text)]
 text-[color:var(--wk-fill-ink,var(--color-wk-accent-text))]

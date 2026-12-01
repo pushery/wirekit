@@ -11,14 +11,22 @@ import { isRendered } from '../utils/rendered.js';
 import { withOpenAlias } from '../utils/open-alias.js';
 import { buildLazyPanel, lazyPanelTemplate } from '../utils/lazy-panel.js';
 import { keepLazyEntriesThroughRenders } from '../utils/lazy-entries.js';
+import { registerSharedDropdown } from '../utils/shared-dropdowns.js';
 
 import { watchCurrent } from '../utils/watch-current.js';
 /**
  * @param {Object} config - Dropdown configuration from Blade
  * @param {string} config.placement - Floating UI placement
  * @param {number} config.offset - Distance between trigger and panel in px
+ * @param {string} [config.shared] - The name a shared dropdown answers to: it draws no trigger,
+ *     and the triggers of a list's rows open it by this name (utils/shared-dropdowns.js)
  */
 export default function wirekitDropdown(config = {}) {
+    // The scope of the trigger a shared panel stands at, which its `aria-expanded` follows. Held
+    // here, outside the component's data: that scope is an Alpine proxy itself, and the data's
+    // reactive form would wrap it a second time on every read.
+    let openerScope = null;
+
     return withOpenAlias({
         isOpen: false,
         // Read by the panel through the scope chain, which survives its teleport.
@@ -44,6 +52,13 @@ export default function wirekitDropdown(config = {}) {
         // timeout fires into a closed menu.
         _typeAheadBuffer: '',
         _typeAheadTimer: null,
+
+        // A shared dropdown: its name, the trigger that opened it, the values it brought, and the
+        // function that takes the name back in destroy().
+        _sharedName: typeof config.shared === 'string' ? config.shared : '',
+        _opener: null,
+        _values: {},
+        _stopShared: null,
 
         init() {
             // The panel's id is written here rather than bound in the template.
@@ -80,8 +95,19 @@ export default function wirekitDropdown(config = {}) {
                 this._keepPanelId();
             });
 
-            // Cleanup on Livewire SPA navigation
-            this._navCleanup = () => { this.isOpen = false; };
+            // A shared dropdown answers to its name, which its triggers ask for when they are used.
+            if (this._sharedName !== '') {
+                this._stopShared = registerSharedDropdown(this._sharedName, this);
+            }
+
+            // Cleanup on Livewire SPA navigation, the trigger of a shared panel with it.
+            this._navCleanup = () => {
+                this.isOpen = false;
+
+                if (openerScope) {
+                    openerScope.isOpen = false;
+                }
+            };
             // Not `once`: a component inside `@persist` is carried to the next page without a new
             // `init()`, and still has to close on every page change after the first.
             document.addEventListener('livewire:navigating', this._navCleanup);
@@ -166,8 +192,15 @@ export default function wirekitDropdown(config = {}) {
          *
          * `$root`, not `$el`: `close()` also runs from a handler on the panel, and the panel does
          * not contain the trigger.
+         *
+         * A shared dropdown has no trigger of its own: its trigger is the one that opened it, and
+         * none while a Livewire render has taken that one off the page.
          */
         _triggerElement() {
+            if (this._sharedName !== '') {
+                return this._opener && this._opener.isConnected !== false ? this._opener : null;
+            }
+
             return this.$refs.trigger ?? this.$root?.querySelector('[data-wk-dropdown-trigger]') ?? null;
         },
 
@@ -196,6 +229,8 @@ export default function wirekitDropdown(config = {}) {
             this._stopAutoUpdate = null;
             this._panelIdObserver?.disconnect();
             this._panelIdObserver = null;
+            this._stopShared?.();
+            this._stopShared = null;
         },
 
         /**
@@ -207,6 +242,99 @@ export default function wirekitDropdown(config = {}) {
             } else {
                 this.show();
             }
+        },
+
+        /**
+         * Open a shared dropdown at one of its triggers, with the values that trigger brings.
+         *
+         * Opened from another trigger, the panel moves to the new one: the trigger it stood at is
+         * told it is closed, and the entries read the new values. `scope` is the trigger's own
+         * Alpine scope, whose `isOpen` its `aria-expanded` follows.
+         *
+         * @param {Element} trigger the trigger's root, the element the panel is placed against
+         * @param {Record<string, unknown>} values the names and values the entries read
+         * @param {?object} scope the trigger's scope
+         * @returns {Promise<void>|undefined}
+         */
+        openFrom(trigger, values = {}, scope = null) {
+            if (this._sharedName === '' || ! trigger) {
+                return undefined;
+            }
+
+            if (openerScope && openerScope !== scope) {
+                openerScope.isOpen = false;
+            }
+
+            this._opener = trigger;
+            openerScope = scope;
+            this._values = values && typeof values === 'object' ? values : {};
+
+            if (scope) {
+                scope.isOpen = true;
+            }
+
+            return this.show();
+        },
+
+        /**
+         * Close a shared panel on a click beside it.
+         *
+         * The panel listens itself: the root of a shared dropdown draws nothing, and Alpine's
+         * `click.outside` ignores an element without a size. A click on a trigger of this dropdown
+         * is that trigger's to answer, which moves the panel or closes it.
+         *
+         * @param {Event} event
+         */
+        closeOutside(event) {
+            const target = event?.target;
+            const trigger = target && typeof target.closest === 'function'
+                ? target.closest('[data-wk-dropdown-for]')
+                : null;
+
+            if (trigger && trigger.getAttribute('data-wk-dropdown-for') === this._sharedName) {
+                return;
+            }
+
+            this.close();
+        },
+
+        /**
+         * Close a shared panel on the click of one of its entries, as a menu closes when an entry
+         * is chosen.
+         *
+         * A dropdown of its own closes then because its panel is teleported out of its root, so a
+         * click on an entry counts as a click outside the root. A shared root draws nothing and
+         * hears no click outside it, so the panel closes itself. An entry that opens a submenu
+         * keeps the menu open.
+         *
+         * @param {Event} event
+         */
+        closeOnEntry(event) {
+            const target = event?.target;
+            const entry = target && typeof target.closest === 'function'
+                ? target.closest('[role=menuitem]:not([aria-disabled=true]), [role=menuitemradio]:not([aria-disabled=true]), [role=menuitemcheckbox]:not([aria-disabled=true])')
+                : null;
+
+            if (entry && ! entry.hasAttribute('aria-haspopup')) {
+                this.close();
+            }
+        },
+
+        /**
+         * Hand the values of the trigger that opened a shared panel to the scope its entries read
+         * (components/dropdown-values.js).
+         */
+        _handValues() {
+            const holder = this.$refs.panel?.querySelector?.('[data-wk-dropdown-values]') ?? null;
+
+            if (! holder) {
+                return;
+            }
+
+            const alpine = globalThis.Alpine;
+            const values = alpine && typeof alpine.$data === 'function' ? alpine.$data(holder) : holder._x_dataStack?.[0];
+
+            values?._wkTake?.(this._values);
         },
 
         /**
@@ -225,6 +353,11 @@ export default function wirekitDropdown(config = {}) {
             // Closed inside the tick: `close()` found no observer then, so one started from
             // here would follow a hidden panel.
             if (! this.isOpen) return;
+
+            // After the tick: a lazy panel is built by now, its scope of values with it.
+            if (this._sharedName !== '') {
+                this._handValues();
+            }
 
             const trigger = this._triggerElement();
             const panel = this.$refs.panel;
@@ -336,6 +469,11 @@ export default function wirekitDropdown(config = {}) {
             this.isOpen = false;
             this._stopAutoUpdate?.();
             this._stopAutoUpdate = null;
+
+            // The trigger of a shared panel follows it shut, with its `aria-expanded`.
+            if (openerScope) {
+                openerScope.isOpen = false;
+            }
         },
 
         /**

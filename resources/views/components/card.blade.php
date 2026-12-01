@@ -418,6 +418,10 @@
     // Render as <a> when href given, otherwise use $as tag (default: div)
     $tag = $href !== null ? 'a' : $as;
 
+    // A button holds phrasing content only, so the column beside the chevron is a span there. As a
+    // flex item of the card it is laid out as the div is.
+    $columnTag = \Pushery\WireKit\Support\PhrasingContent::only($tag) ? 'span' : 'div';
+
     // The other half of the `overflow="auto"` contract: the tab stop.
     //
     // Deliberately not the shape attachment-group uses (`tabindex="{{ $isRow ? '0' : '-1' }}"`,
@@ -592,7 +596,7 @@
     @elseif($showChevron)
         {{-- The content takes the column that can shrink and the chevron the one that cannot, so no
              text ever runs under it. Decorative: the link's own text already names where it goes. --}}
-        <div class="flex-1 min-w-0">{{ $slot }}</div>
+        <{{ $columnTag }} data-wk-prose-skip data-wk-card-column class="flex-1 min-w-0">{{ $slot }}</{{ $columnTag }}>
         <span data-wk-card-chevron aria-hidden="true" class="shrink-0 inline-flex text-[color:var(--color-wk-text-muted)] rtl:-scale-x-100">
             <x-wirekit::icon name="chevron-right" size="sm" />
         </span>

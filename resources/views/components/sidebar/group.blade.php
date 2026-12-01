@@ -209,7 +209,7 @@
             data-wk-rail-gone class="wk-touch-row {{ $triggerClasses }}"
         >
             {{-- Wraps unless `truncate` asks otherwise — see the sidebar's prop for the rule. --}}
-            <span class="{{ $truncate ? 'min-w-0 truncate' : 'break-words' }}"@if($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}"@endif>{{ $label }}</span>
+            @if($truncate)<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0 wk-cut-label" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $label }}</x-wirekit::text>@else<span class="break-words">{{ $label }}</span>@endif
             {{-- Chevron rotates when open; hidden in the collapsed icon rail (no room). --}}
             <svg
                 {{-- Turned in the markup when the server renders the section open, so the arrow of an open
@@ -266,14 +266,14 @@
         @if(\Pushery\WireKit\Support\SlotContent::given($action ?? null))
             <div class="flex items-center justify-between gap-[var(--padding-wk-x-xs)]">
                 @if($label)
-                    <div class="{{ $labelClasses }} min-w-0 {{ $truncate ? 'truncate' : 'break-words' }} wk-rail-hide"@if($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}"@endif>{{ $label }}</div>
+                    @if($truncate)<x-wirekit::text as="div" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="{{ $labelClasses }} min-w-0 wk-cut-label wk-rail-hide" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $label }}</x-wirekit::text>@else<div class="{{ $labelClasses }} min-w-0 break-words wk-rail-hide">{{ $label }}</div>@endif
                 @endif
                 <div data-wk-rail-gone class="shrink-0">{{ $action }}</div>
             </div>
         @elseif($label)
             {{-- Visible label; also the accessible name via aria-label above.
                  We render it visually because sighted users benefit from the grouping too. --}}
-            <div class="{{ $labelClasses }}{{ $truncate ? ' truncate' : '' }} wk-rail-hide"@if($truncate) title="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}"@endif>{{ $label }}</div>
+            @if($truncate)<x-wirekit::text as="div" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="{{ $labelClasses }} wk-cut-label wk-rail-hide" x-bind:data-wk-tooltip-disabled="$data.collapsed">{{ $label }}</x-wirekit::text>@else<div class="{{ $labelClasses }} wk-rail-hide">{{ $label }}</div>@endif
         @endif
         {{ $slot }}
     </div>

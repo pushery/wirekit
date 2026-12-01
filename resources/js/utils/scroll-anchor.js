@@ -11,6 +11,11 @@
  *
  * So each of them takes a snapshot of its anchor when it opens, and a scroll closes the panel
  * only once the anchor has moved since.
+ *
+ * A resize is read by the same rule. WebKit delivers one late after a page changed its viewport,
+ * and a phone fires one when its keyboard comes up for a field in the panel, while the anchor
+ * stands where it stood: closing on any resize shut the panel that had just opened, or the one
+ * the reader was typing in.
  */
 
 /**

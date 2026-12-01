@@ -326,7 +326,7 @@ final class SandboxSchemaRegistry
             'announceNewTab' => ['type' => 'bool', 'default' => true],
             // Changes the render once `href` is cleared, which is the case it is for.
             'plainWithoutHref' => ['type' => 'bool', 'default' => false],
-            'underline' => ['type' => 'string', 'default' => 'always', 'allowed_values' => ['always', 'hover', 'none']],
+            'underline' => ['type' => 'string', 'default' => 'always', 'allowed_values' => ['always', 'hover', 'none', 'quiet']],
             'body' => ['type' => 'string', 'default' => 'Link'],
         ]);
     }

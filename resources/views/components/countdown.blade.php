@@ -258,13 +258,16 @@
 @endphp
 
 <{{ $as }} data-wk-prose-skip
+    {{-- The deadline travels here rather than in `x-data`, so a render that moves it keeps the
+         expression the same and sets the clock without starting the component again; the factory
+         follows this attribute. --}}
+    data-wk-target="{{ $targetMs }}"
     x-modelable="done"
     {{-- The clock, the unit ladder, the expiry event and the screen-reader text
          live in the factory (resources/js/components/countdown.js). Getters and
          method shorthand do not parse under Alpine's CSP build, so the object
          failed to build and the timer rendered once and then stood still. --}}
     x-data="wirekitCountdown({
-        target: {{ \Pushery\WireKit\Support\AlpinePayload::from($targetMs) }},
         warnSeconds: {{ \Pushery\WireKit\Support\AlpinePayload::from($warnSeconds) }},
         activeUnits: {{ \Pushery\WireKit\Support\AlpinePayload::from($activeUnits) }},
         autoMode: {{ \Pushery\WireKit\Support\AlpinePayload::from($autoMode) }},

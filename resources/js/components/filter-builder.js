@@ -375,7 +375,13 @@ export default function wirekitFilterBuilder(config = {}) {
                     this.close();
                 };
                 window.addEventListener('scroll', this._onScroll, { passive: true, capture: true });
-                this._onResize = () => { if (this.isOpen) this.close(); };
+                // A resize by the same rule. A browser delivers it late as well, and a phone fires one
+                // when its keyboard comes up for the value field: a resize that left the trigger where
+                // it stood stranded nothing, and closing then shut the panel the reader was typing in,
+                // or the one that had just opened.
+                this._onResize = () => {
+                    if (this.isOpen && anchorMoved(this._anchorAt, this.$refs.trigger)) this.close();
+                };
                 window.addEventListener('resize', this._onResize, { passive: true });
             }
 

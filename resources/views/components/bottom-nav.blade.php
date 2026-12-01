@@ -46,7 +46,10 @@
         'fixed inset-x-0 bottom-0 z-[var(--z-wk-sticky)]',
         'flex items-stretch justify-around',
         'border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
+        // The bar writes in the text color of the surface it paints, so a part of the page that
+        // sets its own colors gets both from its own tokens.
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'font-[family-name:var(--font-wk-sans)]',
         $mobileOnly ? 'md:hidden' : '',
     ]), $scope);

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Pushery\WireKit\ComponentRegistry;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Scaffold a custom component derived from a WireKit base.
@@ -37,6 +38,7 @@ use Pushery\WireKit\WireKit;
  *   php artisan wirekit:component button --force
  *     -> overwrite existing file (safe-by-default refuses without --force)
  */
+#[AsCommand(name: 'wirekit:component')]
 class ComponentMakeCommand extends Command
 {
     // No braces inside A description. Laravel's signature parser closes an option at the

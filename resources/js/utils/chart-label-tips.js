@@ -13,6 +13,8 @@
  * data table (`table`), not here.
  */
 
+import { visibleWidth } from './visible-width.js';
+
 const LABEL = '.apexcharts-xaxis-label, .apexcharts-yaxis-label';
 const ELLIPSIS = /(?:\.\.\.|…)$/;
 // The distance between the label and the tip, and the least distance from the viewport's edge.
@@ -22,7 +24,7 @@ const EDGE = 4;
 const isTitle = (node) => String(node?.nodeName ?? '').toLowerCase() === 'title';
 
 /** The text a label draws: its own text, without the `<title>` that carries it in full. */
-function drawnText(label) {
+export function drawnText(label) {
     let text = '';
 
     for (const node of label?.childNodes ?? []) {
@@ -37,18 +39,29 @@ function drawnText(label) {
 /**
  * The full text of a label ApexCharts shortened, or null for one it drew whole.
  *
- * A drawn text that ends in an ellipsis and with which the full text begins is a shortening. The
- * full text drawn as it is, or a label whose own words end in dots, is not.
+ * A drawn text that ends in an ellipsis and with which the full text begins is a shortening, and
+ * so is a label that carries its full text in `data-wk-full-label`: the chart writes it onto a
+ * name it shortened itself, which may show where two names part, after an ellipsis. The full text
+ * drawn as it is, or a label whose own words end in dots, is not.
  *
  * @param {Element} label  the `<text>` of an axis label
  * @returns {string|null}
  */
 export function shortenedLabelText(label) {
     const title = [...(label?.childNodes ?? [])].find(isTitle);
-    const full = String(label?.dataset?.wkFullLabel ?? title?.textContent ?? '').trim();
+    const own = label?.dataset?.wkFullLabel;
+    const full = String(own ?? title?.textContent ?? '').trim();
     const drawn = drawnText(label);
 
-    if (full === '' || drawn === full || ! ELLIPSIS.test(drawn)) {
+    if (full === '' || drawn === full) {
+        return null;
+    }
+
+    if (own !== undefined) {
+        return full;
+    }
+
+    if (! ELLIPSIS.test(drawn)) {
         return null;
     }
 
@@ -82,16 +95,30 @@ export function watchLabelTips(mount, tip) {
     };
 
     // Above the label and centered on it, below it where the viewport has no room above, and never
-    // past either side of the viewport. The tip is `fixed`, so the label's box is all it needs.
+    // past either side of the viewport or under its scrollbar. The tip is `fixed`, so the label's
+    // box is all it needs, as long as the tip stands against the window. An ancestor with a
+    // transform, a filter or `contain: paint`, as a panel that slides in has, holds a `fixed`
+    // element instead and moves it by its own place, so the tip is moved back by the difference
+    // between where it was put and where it landed.
     const place = (label) => {
         const box = label.getBoundingClientRect();
         const width = tip.offsetWidth;
         const height = tip.offsetHeight;
-        const left = Math.min(Math.max(EDGE, box.left + (box.width - width) / 2), Math.max(EDGE, view.innerWidth - width - EDGE));
+        const left = Math.round(Math.min(Math.max(EDGE, box.left + (box.width - width) / 2), Math.max(EDGE, visibleWidth(view) - width - EDGE)));
         const above = box.top - height - GAP;
+        const top = Math.round(above >= EDGE ? above : box.bottom + GAP);
 
-        tip.style.left = `${Math.round(left)}px`;
-        tip.style.top = `${Math.round(above >= EDGE ? above : box.bottom + GAP)}px`;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+
+        const landed = tip.getBoundingClientRect();
+        const dx = left - landed.left;
+        const dy = top - landed.top;
+
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            tip.style.left = `${Math.round(left + dx)}px`;
+            tip.style.top = `${Math.round(top + dy)}px`;
+        }
     };
 
     const show = (label, full) => {

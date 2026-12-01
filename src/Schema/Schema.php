@@ -139,7 +139,11 @@ final class Schema
      * A unit is `mg`, `g`, `kg`, `ml`, `cl`, `l`, `cm` or `m`, or its UN/CEFACT code,
      * and is written as that code, the form Google reads a unit price in. A quantity
      * with more than two decimals moves to the next smaller unit until it has two or
-     * fewer, as Merchant Center asks: `0.125` kg is written as `125` g.
+     * fewer, as Merchant Center asks: `0.125` kg is written as `125` g. A quantity that
+     * keeps more than two decimals in `mg`, `ml` or `cm`, the smallest units, is one
+     * Merchant Center does not read: it is reported through the strictness gate, which
+     * throws in a test and on the console, and in a request the price is written without
+     * its unit price.
      *
      * The price is a number of zero or more and each quantity a number above zero, each
      * written with a full stop for the decimal point, as schema.org reads them; a value
@@ -148,7 +152,8 @@ final class Schema
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
      *
-     * @throws \InvalidArgumentException for a unit outside that list, and for a price or a quantity in another form
+     * @throws \InvalidArgumentException for a unit outside that list, for a price or a quantity in another form, and
+     *                                   where the gate throws, for a quantity with more than two decimals in the smallest unit
      */
     public static function unitPrice(
         float|int|string $price,
@@ -159,18 +164,20 @@ final class Schema
         ?string $referenceUnit = null,
         array $extra = [],
     ): array {
-        [$contentValue, $contentCode] = self::unitQuantity($content, $contentUnit);
-        [$referenceValue, $referenceCode] = self::unitQuantity($reference, $referenceUnit ?? $contentUnit);
+        $contentQuantity = self::unitQuantity($content, $contentUnit, 'content');
+        $referenceQuantity = self::unitQuantity($reference, $referenceUnit ?? $contentUnit, 'reference');
 
         return self::node('UnitPriceSpecification', [
             'price' => self::priceText($price, 'unitPrice'),
             'priceCurrency' => $priceCurrency,
-            'referenceQuantity' => self::node('QuantitativeValue', [
-                'value' => $contentValue,
-                'unitCode' => $contentCode,
+            // Without a quantity it can write, the node holds the price alone, and the offer
+            // names its price without a unit price.
+            'referenceQuantity' => $contentQuantity === null || $referenceQuantity === null ? null : self::node('QuantitativeValue', [
+                'value' => $contentQuantity[0],
+                'unitCode' => $contentQuantity[1],
                 'valueReference' => self::node('QuantitativeValue', [
-                    'value' => $referenceValue,
-                    'unitCode' => $referenceCode,
+                    'value' => $referenceQuantity[0],
+                    'unitCode' => $referenceQuantity[1],
                 ]),
             ]),
         ], $extra);
@@ -216,11 +223,12 @@ final class Schema
 
     /**
      * A quantity as the value and the UN/CEFACT code a unit price is written in, moved to
-     * the next smaller unit while it has more than two decimals.
+     * the next smaller unit while it has more than two decimals; null for one that keeps
+     * more than two in the smallest unit, once the strictness gate has reported it.
      *
-     * @return array{0: string, 1: string}
+     * @return array{0: string, 1: string}|null
      */
-    private static function unitQuantity(float|int|string $value, string $unit): array
+    private static function unitQuantity(float|int|string $value, string $unit, string $key): ?array
     {
         $codes = ['mg' => 'MGM', 'g' => 'GRM', 'kg' => 'KGM', 'ml' => 'MLT', 'cl' => 'CLT', 'l' => 'LTR', 'cm' => 'CMT', 'm' => 'MTR'];
         // Each code's next smaller unit, and how many of it one of the larger makes.
@@ -252,6 +260,14 @@ final class Schema
         while (isset($smaller[$code]) && abs(round($number, 2) - $number) > 1e-9) {
             [$code, $factor] = $smaller[$code];
             $number = round($number * $factor, 6);
+        }
+
+        // No smaller unit is left, and Merchant Center reads no quantity with more than two
+        // decimals, so this one cannot be written as a unit price it would read.
+        if (abs(round($number, 2) - $number) > 1e-9) {
+            StrictnessGate::reject('Schema::unitPrice()', $key, $written.' '.$unit, 'a quantity with two decimals or fewer once it is in mg, ml or cm', '');
+
+            return null;
         }
 
         // Written as text, as a price is: no exponent, no trailing zeros, a full stop for the point.

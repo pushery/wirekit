@@ -12,6 +12,7 @@ use Pushery\WireKit\Mcp\McpCatalog;
 use Pushery\WireKit\Mcp\McpServer;
 use Pushery\WireKit\Mcp\Sdk\WireKitMcpServer;
 use Pushery\WireKit\Support\VersionResolver;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * `wirekit:mcp-serve` — a local Model Context Protocol server over stdio.
@@ -27,6 +28,7 @@ use Pushery\WireKit\Support\VersionResolver;
  * revision 2025-06-18 only. Both answer from the same
  * definitions, so an assistant hears the same thing either way.
  */
+#[AsCommand(name: 'wirekit:mcp-serve')]
 final class McpServeCommand extends Command
 {
     protected $signature = 'wirekit:mcp-serve';

@@ -431,9 +431,12 @@ comment
 commit
 common
 compact
+compile
 compiled
 compiles
 component
+composer
+composers
 concern
 config
 configuration
@@ -482,6 +485,7 @@ data-wk-chosen-check
 data-wk-date
 data-wk-day-markers
 data-wk-events
+data-wk-icon-only
 data-wk-print-expand
 data-wk-prose-skip
 data-wk-scroll-inset
@@ -838,8 +842,10 @@ hyphens-auto
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -934,6 +940,7 @@ leave
 leaves
 left
 length
+let
 lets
 letter
 level
@@ -1058,6 +1065,7 @@ mirrors
 mislabel
 missing
 missing-accessible-name
+mistake
 mixed
 mode
 model
@@ -1390,6 +1398,7 @@ seam
 second
 secondary
 see
+seen
 sees
 segmented-control
 select
@@ -1573,6 +1582,7 @@ tall
 taller
 target
 technology
+tell
 tells
 template
 templates
@@ -1815,6 +1825,7 @@ wk-touch-target
 wk-touch-text-floor
 word
 words
+work
 working
 worse
 worth

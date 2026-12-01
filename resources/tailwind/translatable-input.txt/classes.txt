@@ -102,6 +102,7 @@
 -me-[length:var(--border-wk-width)]
 -ms-1
 -mt-[var(--space-wk-sm)]
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -own
 -prefix
@@ -501,6 +502,7 @@ clearable/copyable
 cleared
 clears
 click
+clickable
 client-only
 client-side
 climbs
@@ -539,6 +541,7 @@ commit
 common
 compact
 compete
+compile
 compileString
 compiled
 compiles
@@ -546,6 +549,7 @@ complete
 component
 components
 composer
+composers
 computed
 concern
 condition
@@ -631,6 +635,7 @@ data-orientation
 data-reduce-motion
 data-stack-below
 data-state
+data-wk-affixed
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
@@ -651,6 +656,7 @@ data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -738,6 +744,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 describes
@@ -1198,8 +1205,10 @@ iOS-zoom
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1369,6 +1378,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 ll
@@ -1505,6 +1515,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1741,6 +1752,7 @@ physical
 picked
 picks
 pill
+pixels
 place
 placed
 placeholder
@@ -1838,6 +1850,7 @@ query
 question
 queue
 queueing
+quiet
 quietly
 quirk
 race
@@ -2019,6 +2032,7 @@ search
 second
 see
 seeds
+seen
 sees
 select
 select-none
@@ -2461,6 +2475,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait
@@ -2552,6 +2567,7 @@ wkFieldSet
 word
 wording
 words
+work
 worked
 working
 works

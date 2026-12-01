@@ -113,6 +113,7 @@
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -own
 -prefix
@@ -547,6 +548,7 @@ clearable
 clearable/copyable
 clears
 click
+clickable
 clicked
 clicking
 client-only
@@ -592,12 +594,15 @@ compact
 compared
 comparison
 compete
+compile
 compiled
 compiles
 complete
 component
 components
 composed
+composer
+composers
 computed
 concern
 condition
@@ -688,6 +693,7 @@ data-[wk-counter-over]:text-[color:var(--color-wk-danger-text)]
 data-orientation
 data-reduce-motion
 data-stack-below
+data-wk-affixed
 data-wk-alert-cancel
 data-wk-alert-confirm
 data-wk-alert-dialog-description
@@ -713,6 +719,7 @@ data-wk-fill
 data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
+data-wk-icon-only
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -769,6 +776,7 @@ declares
 decline
 declining
 decoration
+decoration-[color:var(--color-wk-border)]
 decorative
 deep
 default
@@ -797,6 +805,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 describedby
@@ -1043,6 +1052,7 @@ focus
 focus-return-to
 focus-ring
 focus-trap
+focus-visible:decoration-current
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-danger-text)]
@@ -1260,6 +1270,7 @@ hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-danger-text)]
 hover:text-[color:var(--color-wk-text)]
@@ -1279,8 +1290,10 @@ iOS-zoom
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1445,6 +1458,7 @@ lift
 lifted
 lifts
 light
+lighter
 like
 likely
 limit
@@ -1461,6 +1475,7 @@ lists
 literal
 literally
 literals
+little
 live
 lives
 ll
@@ -1598,6 +1613,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mixed
 mobile
 modal
@@ -1863,6 +1879,7 @@ picked
 picks
 pill
 ping
+pixels
 place
 placed
 placeholder
@@ -1964,6 +1981,7 @@ query
 question
 queue
 queueing
+quiet
 quietly
 race
 racing
@@ -2155,6 +2173,7 @@ see
 seed
 seeded
 seeds
+seen
 sees
 select
 select-none
@@ -2431,6 +2450,7 @@ text-[length:var(--text-wk-sm)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs,0.75rem)]
 text-[var(--color-wk-text)]
+text-decoration-color
 text-end
 text-level
 text-only
@@ -2633,6 +2653,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait

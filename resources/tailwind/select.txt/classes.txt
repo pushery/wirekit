@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-accent-text
+--color-wk-bg-hover
 --color-wk-bg-input
 --color-wk-bg-muted
 --color-wk-border
@@ -55,6 +56,7 @@
 -error
 -help
 -hint
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -success
 -tooltip
@@ -374,6 +376,7 @@ decided
 declarations
 declared
 declaring
+decoration-[color:var(--color-wk-border)]
 default
 defect
 defined
@@ -526,6 +529,7 @@ flow
 fn
 focus
 focus-ring
+focus-visible:decoration-current
 focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-danger-text)]
@@ -633,7 +637,9 @@ holds
 horizontal
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hover:text-[color:var(--wk-fill-ink,var(--color-wk-text))]
@@ -738,6 +744,7 @@ level
 lg
 lifts
 light
+lighter
 like
 line
 lines
@@ -749,6 +756,7 @@ list
 listener
 listens
 lists
+little
 live
 lives
 logs
@@ -995,6 +1003,7 @@ py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
 question
+quiet
 race
 racing
 radius
@@ -1247,6 +1256,7 @@ text-[length:var(--text-wk-md)]
 text-[length:var(--text-wk-sm)]
 text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs,0.75rem)]
+text-decoration-color
 text-level
 textFrom
 than
@@ -1356,6 +1366,7 @@ w-full
 w-max
 waits
 walk
+wants
 warning
 was
 way

@@ -102,6 +102,17 @@ final class FlagPackage
     }
 
     /**
+     * The key a flag's URL carries, the first sixteen digits of its file's checksum, or null when
+     * the package has no such flag. The flag route compares a request's `v` with it.
+     */
+    public static function key(string $code, string $format): ?string
+    {
+        $checksum = self::checksum($code, $format);
+
+        return $checksum === null ? null : substr($checksum, 0, 16);
+    }
+
+    /**
      * The file behind a flag, or null when the manifest does not name it.
      *
      * The manifest decides which names exist. The path check after it only confirms that the file
@@ -139,13 +150,11 @@ final class FlagPackage
      */
     public static function url(string $code, string $format): ?string
     {
-        $checksum = self::checksum($code, $format);
+        $key = self::key($code, $format);
 
-        if ($checksum === null) {
+        if ($key === null) {
             return null;
         }
-
-        $key = substr($checksum, 0, 16);
 
         if (self::publishedCopyIsCurrent()) {
             return asset('vendor/wirekit/flags/'.$format.'/'.$code.'.svg').'?v='.$key;

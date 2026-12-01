@@ -13,6 +13,7 @@
 --color-wk-bg
 --color-wk-bg-active
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-bg-subtle
@@ -124,6 +125,7 @@
 -me-[length:var(--border-wk-width)]
 -ms-0.5
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -panel
 -text
@@ -146,6 +148,7 @@
 @php
 @source
 @tailwindcss/typography
+[&_[tabindex]:has(>table):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:overflow-x-auto
 [&_a:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:focus-visible:outline-hidden
 [&_a:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:focus-visible:ring-[length:var(--ring-wk-width)]
 [&_a:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:focus-visible:ring-[var(--color-wk-ring)]
@@ -205,24 +208,25 @@
 [&_pre_code:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:bg-transparent
 [&_pre_code:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:p-0
 [&_strong:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:font-[number:var(--font-wk-heading-weight)]
-[&_table:has(>*>tr>:nth-child(3)):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:max-md:table-fixed
+[&_table:has(>*>tr>:nth-child(2)):not(:has(>*>tr>:nth-child(3))):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],[tabindex]>table))>*>tr:first-child>:first-child]:max-md:w-2/5
+[&_table:has(>*>tr>:nth-child(2)):not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],[tabindex]>table))]:max-md:table-fixed
 [&_table:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:border-collapse
 [&_table:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:mb-[var(--padding-wk-y-md)]
 [&_table:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:w-full
 [&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:border-[var(--color-wk-border-subtle)]
 [&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:border-b
-[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:max-md:hyphens-auto
-[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:max-xl:[overflow-wrap:anywhere]
 [&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:px-[var(--padding-wk-x-sm)]
 [&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td))]:py-[var(--padding-wk-y-sm)]
+[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td,[tabindex]>table>*>tr>td))]:max-md:hyphens-auto
+[&_td:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>td,[tabindex]>table>*>tr>td))]:max-xl:[overflow-wrap:anywhere]
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:border-[var(--color-wk-border)]
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:border-b-2
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:font-[number:var(--font-wk-heading-weight)]
-[&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:max-md:hyphens-auto
-[&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:max-xl:[overflow-wrap:anywhere]
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:px-[var(--padding-wk-x-sm)]
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:py-[var(--padding-wk-y-sm)]
 [&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th))]:text-start
+[&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th,[tabindex]>table>*>tr>th))]:max-md:hyphens-auto
+[&_th:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip],table[data-wk-prose-skip]>*>tr>th,[tabindex]>table>*>tr>th))]:max-xl:[overflow-wrap:anywhere]
 [&_ul:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:list-disc
 [&_ul:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:mb-[var(--padding-wk-y-md)]
 [&_ul:not(:where(.not-wk-prose,.not-wk-prose_*:not(.not-wk-prose_.wk-prose_*),.not-wk-prose_.wk-prose_.not-wk-prose_*:not(.not-wk-prose_.wk-prose_.not-wk-prose_.wk-prose_*),[data-wk-prose-skip]))]:ps-[var(--padding-wk-x-lg)]
@@ -380,6 +384,7 @@ attributes
 audit
 auditor
 authoring
+authors
 auto
 auto-derived
 auto-injection
@@ -784,6 +789,7 @@ data-wk-assistant-footer
 data-wk-assistant-message
 data-wk-assistant-meta
 data-wk-assistant-reasoning
+data-wk-avatar
 data-wk-badge-after
 data-wk-badge-dismiss
 data-wk-busy-spinner
@@ -793,6 +799,7 @@ data-wk-cut-tip
 data-wk-fill
 data-wk-fold-chevron
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-kbd-guess
 data-wk-kbd-platform
 data-wk-kbd-shortcut
@@ -803,6 +810,7 @@ data-wk-print-open
 data-wk-prose-skip
 data-wk-sr-host
 data-wk-status-shape
+data-wk-table-stack
 data-wk-tint
 data-wk-tip
 data-wk-tip-delay-hide
@@ -833,6 +841,7 @@ declared
 declares
 declaring
 decoration
+decoration-[color:var(--color-wk-border)]
 decorative
 decoratively
 deduper
@@ -1017,6 +1026,7 @@ existing
 exists
 expanding
 experience
+explains
 explanation
 explicit
 explicitly
@@ -1107,6 +1117,7 @@ flush
 fn
 focus
 focus-trapped
+focus-visible:decoration-current
 focus-visible:outline-[color:var(--color-wk-ring)]
 focus-visible:outline-[length:var(--ring-wk-width)]
 focus-visible:outline-hidden
@@ -1124,6 +1135,7 @@ focusable-trigger
 focusableTrigger
 focused
 focuses
+folded
 follow
 followed
 follows
@@ -1267,6 +1279,7 @@ hash
 hatch
 have
 having
+head
 header
 heading
 hear
@@ -1317,10 +1330,12 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
 hover:bg-[var(--color-wk-accent-hover)]
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
 hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
+hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--wk-fill-ink,var(--color-wk-text))]
@@ -1338,8 +1353,10 @@ hyphens
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -2008,6 +2025,7 @@ quietly
 race
 racing
 radius
+rail
 raises
 random
 range
@@ -2172,7 +2190,6 @@ screen-reader-skipping
 script
 scroll
 scrollbar
-scroller
 scrolling
 scrolls
 seam
@@ -2185,6 +2202,7 @@ see
 seeded
 seeds
 seem
+seen
 sees
 select
 select-none
@@ -2323,6 +2341,7 @@ src
 src/VariantResolver.php
 stable
 stack
+stack-below
 stackBelow
 stacking
 stacking-context
@@ -2436,9 +2455,11 @@ teaches
 technology
 teleport
 teleported
+tell
 tells
 template
 templates
+terms
 test
 tests
 text
@@ -2468,6 +2489,7 @@ text-[length:var(--text-wk-xl,1.25rem)]
 text-[length:var(--text-wk-xs)]
 text-[length:var(--text-wk-xs,0.75rem)]
 text-center
+text-decoration-color
 text-end
 text-left
 text-level

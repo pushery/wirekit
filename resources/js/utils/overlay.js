@@ -107,6 +107,97 @@ function readsFromTheLeft(root) {
 }
 
 /**
+ * The body's first child that stands in its flow, or null.
+ *
+ * Its top is where the page's content starts. A child that is hidden, floated or positioned out of
+ * the flow is passed over, and so is a sticky one, which stands where the scroll put it rather than
+ * where the flow did, and an empty one, through which the margins around it collapse.
+ *
+ * @param {HTMLElement} body
+ * @returns {Element|null}
+ */
+function firstChildInTheFlow(body) {
+    for (const child of Array.from(body.children ?? [])) {
+        if (typeof child.getBoundingClientRect !== 'function') {
+            continue;
+        }
+        const style = window.getComputedStyle(child);
+        if (style.display !== 'none' && style.display !== 'contents' && style.float === 'none'
+            && (style.position === 'static' || style.position === 'relative')
+            && child.getBoundingClientRect().height > 0) {
+            return child;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * What the flow gives the body, read before the lock takes the body out of it.
+ *
+ * A fixed body keeps its place on the inline axis and nothing else of what the flow gave it. A
+ * width of 100% counts from the viewport rather than from the root's content box, so the root's
+ * padding and the body's own margins would add to it; an automatic margin resolves to zero, so a
+ * body centered by its margins would move to the start of the line; and the root's padding no longer
+ * stands above it, nor does the body's top margin still collapse with its first child's. So the lock
+ * reads, while the body stands in the flow, its width, its margins as lengths, and where its content
+ * starts. Where an engine answers none of this, as outside a browser, there is nothing to read, and
+ * the lock gives the body the width of the viewport.
+ *
+ * @param {HTMLElement} body
+ * @returns {{ width: number, marginLeft: number, marginRight: number, paddingRight: number, anchor: Element, anchorTop: number }|null}
+ */
+function bodyInTheFlow(body) {
+    if (typeof window.getComputedStyle !== 'function' || typeof body.getBoundingClientRect !== 'function') {
+        return null;
+    }
+    const style = window.getComputedStyle(body);
+    const [marginLeft, marginRight, paddingRight] = [style.marginLeft, style.marginRight, style.paddingRight].map(parseFloat);
+    const width = body.getBoundingClientRect().width;
+    if (! [width, marginLeft, marginRight, paddingRight].every(Number.isFinite)) {
+        return null;
+    }
+    const anchor = firstChildInTheFlow(body) ?? body;
+
+    return { width, marginLeft, marginRight, paddingRight, anchor, anchorTop: anchor.getBoundingClientRect().top };
+}
+
+/**
+ * Give the fixed body back what the flow gave it, so the page stands where it stood.
+ *
+ * The lock does not model the cascade: it reads where the fixed body went and moves it back by the
+ * difference, once, while it pins the page.
+ *
+ * @param {HTMLElement} body
+ * @param {NonNullable<ReturnType<typeof bodyInTheFlow>>} flow
+ * @param {number} lent The padding the lock added at the end of the line for a scrollbar it hid.
+ */
+function keepTheBodyInPlace(body, flow, lent) {
+    // A fixed box resolves an automatic margin to zero, so a body centered by its margins keeps them
+    // as the lengths the flow gave them.
+    if (flow.marginLeft !== 0) {
+        body.style.marginLeft = `${flow.marginLeft}px`;
+    }
+    if (flow.marginRight !== 0) {
+        body.style.marginRight = `${flow.marginRight}px`;
+    }
+    // The body keeps its width, and takes in the padding lent for a hidden scrollbar on top of it.
+    // What it gained over that comes off a percentage, so it still follows the viewport while the lock
+    // holds, as a turned phone resizes it.
+    const gained = body.getBoundingClientRect().width - (flow.width + lent);
+    if (Math.abs(gained) > 0.01) {
+        body.style.width = gained > 0 ? `calc(100% - ${gained}px)` : `calc(100% + ${-gained}px)`;
+    }
+    // Where the content starts depends on what stands above the body and on whether its top margin
+    // collapsed with its first child's, which a fixed body no longer does. The body moves back by as
+    // much as its content moved.
+    const moved = flow.anchor.getBoundingClientRect().top - flow.anchorTop;
+    if (Math.abs(moved) > 0.01) {
+        body.style.top = `${parseFloat(body.style.top) - moved}px`;
+    }
+}
+
+/**
  * Engage scroll lock on <body>.
  *
  * Two compounding browser quirks force this to be more than a one-line
@@ -130,6 +221,14 @@ function readsFromTheLeft(root) {
  *     This pins the document at its current scroll position; on unlock
  *     we restore both the inline styles and scroll back to the captured
  *     position so the page reads as if nothing happened.
+ *
+ *  3. **A fixed body leaves the flow.** It keeps its place on the inline
+ *     axis and loses the rest of what the flow gave it: its width counts
+ *     from the viewport, an automatic margin turns to zero, and the root's
+ *     padding no longer stands above it. Fix: the lock reads the body in
+ *     the flow before it pins it, and gives that back (`bodyInTheFlow`,
+ *     `keepTheBodyInPlace`), so a page whose root carries padding or whose
+ *     body keeps a margin stands where it stood.
  */
 /*
  * Exported so a component with its own overlay machinery can still share this counter.
@@ -152,6 +251,8 @@ export function lockScroll() {
         // Kept by the browser, the gutter stays where the scrollbar stood, so nothing on the page
         // moves and no pinned surface needs `--wk-scrollbar-inset`.
         const keepGutter = scrollbarWidth > 0 && keepsGutter();
+        // Read before anything below changes the page.
+        const flow = bodyInTheFlow(document.body);
 
         scrollLockSnapshot = {
             scrollY,
@@ -160,6 +261,8 @@ export function lockScroll() {
             bodyTop: document.body.style.top,
             bodyWidth: document.body.style.width,
             bodyPaddingRight: document.body.style.paddingRight,
+            bodyMarginLeft: document.body.style.marginLeft,
+            bodyMarginRight: document.body.style.marginRight,
             // Whether the gutter below was published, and what the root carried inline before.
             publishedInset: false,
             rootInset: root.style.getPropertyValue?.('--wk-scrollbar-inset') ?? '',
@@ -180,8 +283,10 @@ export function lockScroll() {
         document.body.style.position = 'fixed';
         document.body.style.top = `-${scrollY}px`;
         document.body.style.width = '100%';
-        if (scrollbarWidth > 0 && ! keepGutter) {
-            document.body.style.paddingRight = `${scrollbarWidth}px`;
+        const lent = scrollbarWidth > 0 && ! keepGutter ? scrollbarWidth : 0;
+        if (lent > 0) {
+            // On top of the body's own padding, which the content keeps.
+            document.body.style.paddingRight = `${(flow?.paddingRight ?? 0) + lent}px`;
             // A pinned surface is laid out against the viewport, and a classic scrollbar on the
             // document sits outside that box. With the scrollbar gone the box widens by the gutter,
             // and every surface pinned to the inline end would move toward the edge for as long as
@@ -194,6 +299,9 @@ export function lockScroll() {
                 scrollLockSnapshot.publishedInset = true;
             }
         }
+        if (flow) {
+            keepTheBodyInPlace(document.body, flow, lent);
+        }
     }
     scrollLockCount++;
 }
@@ -201,7 +309,7 @@ export function lockScroll() {
 export function unlockScroll() {
     scrollLockCount = Math.max(0, scrollLockCount - 1);
     if (scrollLockCount === 0 && scrollLockSnapshot) {
-        const { scrollY, bodyOverflow, bodyPosition, bodyTop, bodyWidth, bodyPaddingRight, publishedInset, rootInset, reservedGutter, rootGutter } = scrollLockSnapshot;
+        const { scrollY, bodyOverflow, bodyPosition, bodyTop, bodyWidth, bodyPaddingRight, bodyMarginLeft, bodyMarginRight, publishedInset, rootInset, reservedGutter, rootGutter } = scrollLockSnapshot;
         // Restore the inline-style values we captured at lock time. Setting
         // them back to '' (empty string) where the developer had no inline
         // style preserves the cascade — class-based overrides keep working.
@@ -210,6 +318,8 @@ export function unlockScroll() {
         document.body.style.top = bodyTop;
         document.body.style.width = bodyWidth;
         document.body.style.paddingRight = bodyPaddingRight;
+        document.body.style.marginLeft = bodyMarginLeft;
+        document.body.style.marginRight = bodyMarginRight;
         // The root's own inline value comes back, or none: a gutter an application published for
         // an inner scroll container is its answer, and the lock only lent the token.
         if (publishedInset) {

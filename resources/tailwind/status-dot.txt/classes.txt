@@ -1,5 +1,6 @@
 --border-wk-width
 --color-wk-accent-text
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
@@ -30,6 +31,7 @@
 --text-wk-xs
 --wk-fill-ink
 --z-wk-tooltip
+-mx-[var(--padding-wk-x-xs)]
 -tooltip
 -words
 @else
@@ -290,6 +292,7 @@ events
 ever
 every
 exactly
+explains
 expression
 extra
 factory
@@ -380,6 +383,7 @@ hold
 holds
 host
 hover
+hover:bg-[var(--color-wk-bg-hover)]
 hoverable
 how
 however
@@ -428,6 +432,7 @@ key
 keyboard
 keys
 kinds
+kit
 knows
 label
 labeled
@@ -454,6 +459,7 @@ linked
 list
 listener
 listens
+little
 live
 lives
 logs
@@ -611,6 +617,7 @@ px-[var(--padding-wk-x-xs)]
 py-0.5
 py-[var(--padding-wk-y-xs)]
 qualified
+quiet
 race
 racing
 raises
@@ -842,6 +849,7 @@ while
 whole
 whose
 widening
+wider
 width
 window
 wins

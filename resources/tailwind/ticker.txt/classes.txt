@@ -133,6 +133,7 @@ font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-body-weight)]
 font-[number:var(--font-wk-heading-weight)]
 for
+formatter
 foundation
 fragments
 free
@@ -278,6 +279,7 @@ show
 shown
 sign
 signed-string
+since
 six
 size
 skip
@@ -369,6 +371,7 @@ words
 worse
 would
 wrapper
+write
 writes
 written
 zeros

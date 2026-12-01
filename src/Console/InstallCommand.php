@@ -20,7 +20,9 @@ use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\Support\TailwindVersion;
 use Pushery\WireKit\Theming\ThemePresetRegistry;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:install')]
 class InstallCommand extends Command
 {
     protected $signature = 'wirekit:install

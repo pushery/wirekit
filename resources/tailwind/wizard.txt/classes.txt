@@ -372,12 +372,15 @@ commit
 common
 communicated
 compact
+compile
 compiled
 compiles
 complete
 completed
 component
 components
+composer
+composers
 computed
 computes
 concern
@@ -426,6 +429,7 @@ data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
 data-wk-form-row-wrap
+data-wk-icon-only
 data-wk-prose-skip
 data-wk-sr-host
 data-wk-step-complete
@@ -758,8 +762,10 @@ hyphens-auto
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 idea
 identical
@@ -851,6 +857,7 @@ leave
 leaves
 left
 length
+let
 lets
 letters
 lg
@@ -965,6 +972,7 @@ minimum
 mirrors
 missing
 missing-accessible-name
+mistake
 mix
 mixed
 mode
@@ -1281,6 +1289,7 @@ scroll
 seam
 second
 see
+seen
 sees
 select
 selected
@@ -1655,6 +1664,8 @@ wk-touch-row
 wk-touch-target
 wk-touch-text-floor
 word
+words
+work
 working
 works
 worse

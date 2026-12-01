@@ -37,9 +37,9 @@
     // drawn from Support\TablistStyles, so a variant set for tabs means the same in either.
     'variant' => config('wirekit.components.tabs.variant', 'underline'),
     'orientation' => 'horizontal',
-    // Wrap the tabs onto further lines instead of scrolling, at every width or from a
-    // breakpoint up, as on `tabs`.
-    'wrap' => false,
+    // Wrap the tabs onto further lines instead of scrolling, at every width by default or from a
+    // breakpoint up, as on `tabs`; `:wrap="false"` keeps the bar that scrolls.
+    'wrap' => true,
     'scope' => null,
 ])
 

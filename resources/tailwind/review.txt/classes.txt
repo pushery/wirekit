@@ -5,6 +5,7 @@
 --color-wk-accent-fg
 --color-wk-accent-text
 --color-wk-bg
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -82,6 +83,7 @@
 -label
 -me-1.5
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -my-[3px]
 -reply
@@ -897,6 +899,7 @@ host
 hover
 hover/keyboard
 hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text-muted)]
 hover:underline
 hoverable
@@ -1391,6 +1394,7 @@ q
 qualified
 question
 queued
+quiet
 race
 racing
 radio

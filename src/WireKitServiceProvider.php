@@ -35,6 +35,7 @@ use Pushery\WireKit\Support\CompactClassAttributes;
 use Pushery\WireKit\Support\ContainedFile;
 use Pushery\WireKit\Support\FlagPackage;
 use Pushery\WireKit\Support\LogThrottle;
+use Pushery\WireKit\Support\PageScripts;
 use Pushery\WireKit\Support\PropText;
 use Pushery\WireKit\Support\SharedViewData;
 use Pushery\WireKit\Support\UnboundModel;
@@ -499,7 +500,7 @@ class WireKitServiceProvider extends ServiceProvider
         //      which reads straight from the package's own dist/ directory and is therefore
         //      guaranteed fresh after every `composer update`.
         //
-        // The generated URL is cache-busted with `?v={filemtime}` so browsers
+        // The generated URL is cache-busted with `?v=` and a digest of the content, so browsers
         // automatically pick up new content instead of serving a stale cached
         // copy forever. Since the URL changes whenever the file changes, the
         // asset route serves with `Cache-Control: public, max-age=31536000,
@@ -964,11 +965,21 @@ class WireKitServiceProvider extends ServiceProvider
 
                 $headers = [
                     'Content-Type' => $type,
-                    // Same one-year immutable policy as the other assets. The URL
-                    // carries a ?v={filemtime} from the component, so new content
-                    // is a new URL.
+                    // Same one-year immutable policy as the other assets. The fonts
+                    // component names a stylesheet with `?v=` and a digest of this
+                    // file's content, so new content is a new URL.
                     'Cache-Control' => 'public, max-age=31536000, immutable',
                 ];
+
+                // A stylesheet keeps that promise only at the version the component names: the
+                // digest of this file and the `font-display` written into it above. Any other `v`,
+                // from a page of another release on a server of an application that rolls out in
+                // steps, or none, gets the stylesheet kept by nobody: the bytes at that URL are not
+                // the ones its key names.
+                if ($type === 'text/css; charset=utf-8'
+                    && request()->query('v') !== AssetTags::version($file).'-'.FontCss::display()) {
+                    $headers['Cache-Control'] = 'no-cache';
+                }
 
                 // A browser fetches a font of `@font-face` in CORS mode, so a document with an
                 // opaque origin, a frame with `sandbox` and no `allow-same-origin` or its
@@ -1000,13 +1011,24 @@ class WireKitServiceProvider extends ServiceProvider
                     abort(404);
                 }
 
-                return response((string) file_get_contents($file), 200, [
+                $headers = [
                     'Content-Type' => $type,
                     'X-Content-Type-Options' => 'nosniff',
                     // A chunk is named by its content and an entry carries the manifest's `?v=`, so
                     // new bytes are a new URL and the year-long promise holds.
                     'Cache-Control' => 'public, max-age=31536000, immutable',
-                ]);
+                ];
+
+                // An entry keeps that promise only at the build the page names: its name holds
+                // another build's bytes on a server of another release, as in a rollout over several
+                // servers, so any other `v`, or none, gets it kept by nobody. A chunk carries its
+                // content in its name and needs no version. Read from the file the path resolved
+                // to, so a path that only begins with `chunks/` is not taken for one.
+                if (basename(dirname($file)) !== 'chunks' && request()->query('v') !== PageScripts::build()) {
+                    $headers['Cache-Control'] = 'no-cache';
+                }
+
+                return response((string) file_get_contents($file), 200, $headers);
             })->where('path', '[A-Za-z0-9_./-]+');
         });
 
@@ -1027,14 +1049,23 @@ class WireKitServiceProvider extends ServiceProvider
                     abort(404);
                 }
 
-                return response((string) file_get_contents($file), 200, [
+                $headers = [
                     'Content-Type' => 'image/svg+xml',
                     'X-Content-Type-Options' => 'nosniff',
                     'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
                     // The component keys the URL with this file's own checksum, so a changed flag
                     // is a new URL and the year-long promise holds.
                     'Cache-Control' => 'public, max-age=31536000, immutable',
-                ]);
+                ];
+
+                // Only at the key the component names: on a server of another release, as in a
+                // rollout over several servers, the same name holds another file. Any other `v`, or
+                // none, gets the flag kept by nobody.
+                if (request()->query('v') !== FlagPackage::key($code, $format)) {
+                    $headers['Cache-Control'] = 'no-cache';
+                }
+
+                return response((string) file_get_contents($file), 200, $headers);
             })->where(['format' => '4x3|1x1', 'code' => '[a-z]{2,6}(?:-[a-z]{2,3})?']);
         });
 
@@ -1050,15 +1081,18 @@ class WireKitServiceProvider extends ServiceProvider
                         abort(404);
                     }
 
-                    // 1-year immutable cache — safe because the @wirekitStyles
-                    // and @wirekitScripts directives append a `?v={filemtime}`
-                    // query string to every URL they generate, so any content
-                    // change produces a new URL and the browser fetches fresh
-                    // content automatically. This matches standard practice
-                    // for fingerprinted assets (Vite, Mix, webpack, etc.).
+                    // A year-long immutable cache for the version the @wirekitStyles
+                    // and @wirekitScripts directives name, `?v=` and a digest of this
+                    // file's content, so any content change produces a new URL and
+                    // the browser fetches fresh content automatically. Any other `v`,
+                    // from a page of another release on a server of an application
+                    // that rolls out in steps, or none, gets this file kept by nobody:
+                    // the bytes at that URL are not the ones its key names.
+                    $named = request()->query('v') === AssetTags::version($path);
+
                     return response(file_get_contents($path), 200, [
                         'Content-Type' => $meta['type'],
-                        'Cache-Control' => 'public, max-age=31536000, immutable',
+                        'Cache-Control' => $named ? 'public, max-age=31536000, immutable' : 'no-cache',
                     ]);
                 });
             }

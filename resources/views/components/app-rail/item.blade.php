@@ -368,7 +368,9 @@
         ...($truncate ? [
             'group-data-[wk-names]/wk-rail:min-w-0',
             ...($labelsTooltip ? ['group-data-[labels=tooltip]/wk-rail:flex-1'] : []),
-            'group-data-[wk-names]/wk-rail:truncate',
+            // Cut only under a pointer that can hover, where the label's tooltip shows the name
+            // whole; on a touch screen it wraps (`wk-cut-label` in the stylesheet).
+            'wk-cut-label',
         ] : []),
     ]), $scope);
 

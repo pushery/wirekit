@@ -15,6 +15,7 @@ use Pushery\WireKit\Support\PublicCssClassInventory;
 use Pushery\WireKit\Support\VersionResolver;
 use Pushery\WireKit\Theming\ThemePresetRegistry;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Emits a hierarchical AI-friendly site sitemap covering
@@ -67,6 +68,7 @@ use Pushery\WireKit\WireKit;
  * Code-only groups (themes, fonts, icons, commands, helpers) describe
  * shipped public API and are never filtered.
  */
+#[AsCommand(name: 'wirekit:export-api-map')]
 class ExportApiMapCommand extends Command
 {
     protected $signature = 'wirekit:export-api-map

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Pushery\WireKit\Support;
 
+use BackedEnum;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Stringable;
 use Illuminate\View\ComponentAttributeBag;
 use Livewire\Blaze\BlazeManager;
+use UnitEnum;
 
 /**
  * A component view of the kit that livewire/blaze compiled into a PHP function.
@@ -22,7 +25,8 @@ use Livewire\Blaze\BlazeManager;
  * the cells and their stand-ins are the family `table`. The table and its rows stay Blade
  * components on the factory's stack, which is where a cell finds the table it belongs to, in a
  * table inside a cell too: Blaze's own `@aware` reads the attributes the callers wrote, and passes
- * a table that did not write the key on to a table further out.
+ * a table that did not write the key on to a table further out. A button and an icon read nothing
+ * from the components around them, so each is a family of its own.
  *
  * @internal Called from the component views and the service provider; not a developer-facing API.
  */
@@ -38,6 +42,8 @@ final class BlazeRender
     public const FAMILIES = [
         'table' => ['table/td', 'table/stand-in'],
         'text' => ['text'],
+        'button' => ['button'],
+        'icon' => ['icon'],
     ];
 
     /** Whether the view this bag was handed to runs as a function Blaze compiled. */
@@ -55,6 +61,26 @@ final class BlazeRender
     {
         CallerAttribute::normalize($attributes);
         ValuelessDirectives::normalize($attributes);
+    }
+
+    /**
+     * A prop the caller wrote on the tag, read as the composers read the props of a view for a
+     * render that passes no view through the factory (Support\PropText): an enum as its value or
+     * its name, a fluent string as its text, and a text that holds one of the references Blade's
+     * escape writes as the text it stands for. A prop is whatever the caller wrote or bound, which
+     * is why the parameter and the return are `mixed`; anything else comes back as it is.
+     */
+    public static function prop(mixed $value): mixed
+    {
+        if ($value instanceof UnitEnum) {
+            return $value instanceof BackedEnum ? $value->value : $value->name;
+        }
+
+        if ($value instanceof Stringable) {
+            $value = $value->toString();
+        }
+
+        return PropText::text($value);
     }
 
     /**

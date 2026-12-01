@@ -7,6 +7,7 @@
 --color-wk-accent-fg
 --color-wk-accent-text
 --color-wk-bg
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-bg-subtle
@@ -62,6 +63,7 @@
 --size-wk-badge-max
 --size-wk-target-min
 --size-wk-tooltip-max
+--size-wk-touch-target
 --space-wk-md
 --space-wk-sm
 --space-wk-xs
@@ -77,6 +79,7 @@
 --z-wk-tooltip
 -me-1.5
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -panel
 -text
@@ -103,6 +106,7 @@ able
 about
 above
 absence
+absolute
 accent
 accent-fg
 accept
@@ -477,6 +481,7 @@ data-replayable
 data-status
 data-wk-badge-after
 data-wk-badge-dismiss
+data-wk-code-copy-corner
 data-wk-code-filename
 data-wk-cut-tip
 data-wk-fill
@@ -619,6 +624,7 @@ empty
 empty-state
 encoded
 end
+end-0
 endShadow
 ends
 engine
@@ -646,6 +652,7 @@ except
 exhausting
 exists
 expanding
+explains
 explanation
 explicit
 explicitly
@@ -753,6 +760,7 @@ four
 fragment
 frame
 framework
+free
 fresh
 from
 front
@@ -852,6 +860,7 @@ hook
 host
 hover
 hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:text-[color:var(--color-wk-text)]
 hover:underline
 hoverable
@@ -1223,6 +1232,7 @@ own
 owns
 p
 p-0
+p-[var(--padding-wk-y-xs)]
 p-[var(--space-wk-md,1rem)]
 p-[var(--space-wk-xs)]
 package
@@ -1251,6 +1261,7 @@ patches
 path
 pattern
 pay
+pe-[calc(var(--padding-wk-x-md)_+_var(--size-wk-touch-target,2.75rem))]
 pending
 per
 per-instance
@@ -1338,6 +1349,7 @@ py-[var(--padding-wk-y-sm)]
 py-[var(--padding-wk-y-xs)]
 py-[var(--space-wk-xs,0.25rem)]
 qualified
+quiet
 race
 racing
 radius
@@ -1432,6 +1444,7 @@ rounded
 rounded-[var(--radius-wk-full)]
 rounded-[var(--radius-wk-md)]
 rounded-[var(--radius-wk-sm)]
+rounded-es-[var(--radius-wk-sm)]
 rounded-full
 rounded-none
 row
@@ -1738,6 +1751,7 @@ tooltip-root
 tooltip-words
 tooltips
 top
+top-0
 top-left
 touch
 touches
@@ -1946,5 +1960,6 @@ xs
 yes
 yet
 yields
+z-[1]
 z-[var(--z-wk-tooltip)]
 zero

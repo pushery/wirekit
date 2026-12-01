@@ -6,6 +6,7 @@ namespace Pushery\WireKit\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Copies the package's `.cursor/rules/wirekit.mdc` file
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\File;
  * The `.mdc` format is Cursor's native rules format — globs in the
  * frontmatter scope the rules to specific filetypes (Blade / CSS).
  */
+#[AsCommand(name: 'wirekit:cursor-rules')]
 class CursorRulesCommand extends Command
 {
     protected $signature = 'wirekit:cursor-rules

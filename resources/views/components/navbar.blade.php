@@ -76,10 +76,13 @@
 
     // Navbar — opinionated top navigation bar with responsive mobile menu.
     // Variants: default (with bottom border), bordered, transparent, sticky.
+    // The bar writes in the text color of the surface it paints, as the footer does, so a part of
+    // the page that sets its own colors gets both from its own tokens.
     $navClasses = WireKit::resolveClasses('navbar', 'base', implode(' ', [
         'w-full',
         'font-[family-name:var(--font-wk-sans)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
     ]), $scope);
 
     $variantClasses = match ($variant) {
@@ -92,11 +95,12 @@
     // setting `bg-transparent` beside it: two background colors on one element are decided by
     // the stylesheet's order, and this pair only came out right because `bg-transparent` sorts
     // after the arbitrary-value background class. A personalized base block loses its
-    // background color here too.
+    // background color here too. Without a surface of its own it takes its text color from
+    // what it stands on, as a bar over a dark hero does.
     if ($variant === 'transparent') {
         $navClasses = \Pushery\WireKit\Support\UtilityClasses::without(
-            $navClasses,
-            \Pushery\WireKit\Support\UtilityClasses::BACKGROUND_COLOR,
+            \Pushery\WireKit\Support\UtilityClasses::without($navClasses, \Pushery\WireKit\Support\UtilityClasses::BACKGROUND_COLOR),
+            \Pushery\WireKit\Support\UtilityClasses::TEXT_COLOR,
         );
     }
 
@@ -143,11 +147,13 @@
         // row itself gives way. The gap keeps it off the brand and the actions it sits between.
         $scroll ? 'flex flex-nowrap items-center justify-between gap-[var(--gap-wk-md)]' : 'flex flex-wrap items-center justify-between',
         'px-[var(--padding-wk-x-lg)]',
-        // `min-h` below the breakpoint, a fixed height above it. The navigation list is one
-        // node now and becomes a full-width second line when the disclosure opens, so the row
-        // has to be able to grow — while a bar with a closed disclosure is the same 64px it
-        // has always been.
-        'min-h-16 md:h-16',
+        // `min-h` wherever the list opens as a second line, a fixed height where it stands in the
+        // row. The navigation list is one node and becomes a full-width second line when the
+        // disclosure opens, so the row has to be able to grow there: below the breakpoint, and at
+        // every width under `force-mobile`, whose list never joins the row. A fixed height there
+        // would leave the open list hanging out of the bar, over whatever follows it. A bar with
+        // a closed disclosure is the same 64px either way.
+        $forceMobile ? 'min-h-16' : 'min-h-16 md:h-16',
         $maxClass,
     ])), $scope);
 
@@ -186,8 +192,14 @@
     // One render avoids both. An action cluster is icon-sized by convention — that is
     // what an actions slot in a bar is for — and beside the hamburger it fits the narrowest
     // supported width with room to spare.
-    $actionsClasses = 'flex items-center gap-[var(--gap-wk-sm)]';
-    $hamburgerClasses = $forceMobile ? '' : 'md:hidden';
+    //
+    // `ms-auto` keeps it there. Where the list stands in the row, the list takes the free space
+    // and the margin resolves to nothing. Where the list is the second line (below the breakpoint,
+    // and at every width under `force-mobile`), the row holds only the brand, this cluster and the
+    // menu button, and `justify-between` would share the free space between the three and leave
+    // the cluster in the middle of the bar. The menu button keeps a gap's distance from it.
+    $actionsClasses = 'flex items-center gap-[var(--gap-wk-sm)] ms-auto';
+    $hamburgerClasses = $forceMobile ? 'ms-[var(--space-wk-sm)]' : 'ms-[var(--space-wk-sm)] md:hidden';
 
     // What only the menu carries, after the entries: what a narrow bar gives up beside the menu
     // button, the links to sign in say, whose counterpart the developer keeps in `actions` for a

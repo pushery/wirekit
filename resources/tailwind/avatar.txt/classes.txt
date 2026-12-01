@@ -117,6 +117,7 @@ cx
 cy
 dashed
 data-size
+data-wk-avatar
 data-wk-prose-skip
 data-wk-status-shape
 debug
@@ -142,6 +143,7 @@ else
 emitted
 empty
 end-0
+entry
 escaped
 every
 exact
@@ -158,6 +160,7 @@ flags
 flips
 flush
 focus
+folded
 font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
@@ -171,6 +174,7 @@ fully
 gap
 genuinely
 gets
+gives
 glance
 goes
 group
@@ -196,6 +200,7 @@ height
 here
 hid
 hides
+holds
 hollow
 how
 icon
@@ -310,6 +315,7 @@ props
 provide
 px
 qualified
+rail
 rather
 reach
 reached
@@ -363,6 +369,7 @@ show
 shown
 shows
 shrink-0
+sidebar
 sighted
 silence
 site
@@ -372,6 +379,7 @@ sizing
 slot
 sm
 small
+smaller
 smallest
 so
 solid

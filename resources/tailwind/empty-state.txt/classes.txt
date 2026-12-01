@@ -43,6 +43,7 @@ animateIn
 animation
 any
 anywhere
+application
 are
 aria-hidden
 aria-label
@@ -54,6 +55,7 @@ at
 attempted
 attribute
 auto-derived
+bag
 baked
 bakes
 base
@@ -109,9 +111,11 @@ closing
 collapsed
 colors
 column
+compile
 component
 components
 composer
+composers
 con
 condition
 configured
@@ -257,6 +261,7 @@ last
 later
 layout
 leave
+let
 lets
 level
 lg
@@ -394,6 +399,7 @@ rounded
 rounded-[var(--radius-wk-lg)]
 rounded-full
 row
+runs
 s
 same
 scope
@@ -525,6 +531,7 @@ wk-lines-balanced
 wk-lines-pretty
 word
 words
+work
 worse
 would
 wrap

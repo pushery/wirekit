@@ -37,6 +37,7 @@ use Pushery\WireKit\Console\Verify\VerifyContext;
 use Pushery\WireKit\Console\Verify\VerifyReport;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Verifies that WireKit is correctly integrated into the host application.
@@ -51,6 +52,7 @@ use Pushery\WireKit\WireKit;
  * Returns exit code 1 on failure — can be wired into CI or a pre-commit hook.
  * Reference: https://docs.wirekit.app/getting-started/integration
  */
+#[AsCommand(name: 'wirekit:verify|wirekit:doctor')]
 class VerifyInstallationCommand extends Command
 {
     protected $signature = 'wirekit:verify
@@ -91,7 +93,9 @@ class VerifyInstallationCommand extends Command
      * the de-facto Laravel ecosystem norm for diagnostic commands.
      *
      * CI scripts and docs that reference `wirekit:doctor` work unchanged:
-     * Symfony Console routes an alias to the canonical command.
+     * Symfony Console routes an alias to the canonical command. The attribute
+     * on the class names the alias as well, since an application defers the
+     * command under the names it carries and builds it only when one is called.
      */
     protected function configure(): void
     {

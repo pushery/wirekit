@@ -131,9 +131,12 @@
     // included, which a cast to int warns about.
     $matchCount = \Pushery\WireKit\Support\NumericProp::orNull($total, 'data-table', 'total');
     $total = $matchCount !== null && $matchCount >= 0 && $matchCount == floor($matchCount) ? \Pushery\WireKit\Support\NumericProp::intOrNull($matchCount) : null;
-    // Compared as text, so a list, a Collection or a number names a filter as well as a string does.
+    // Compared as text, as `bulk-selection` compares it, so a list, a Collection or a number names a
+    // filter as well as a string does. A list is written by AlpinePayload::json(): a number JSON has
+    // no form for becomes null and text that is not UTF-8 gets U+FFFD, so such a filter still reads
+    // as itself and never as the empty text of no filter.
     $filter = \Pushery\WireKit\Support\ListProp::from($filter);
-    $filter = is_array($filter) ? (string) json_encode($filter) : \Pushery\WireKit\Support\NumericProp::text($filter ?? '');
+    $filter = is_array($filter) ? \Pushery\WireKit\Support\AlpinePayload::json($filter) : \Pushery\WireKit\Support\NumericProp::text($filter ?? '');
     // A list of row keys, an array or a Collection, or nothing handed over: null leaves the
     // selection to the reader.
     $selected = \Pushery\WireKit\Support\ListProp::renumbered($selected);

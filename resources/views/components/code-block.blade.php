@@ -77,9 +77,17 @@
         'text-[color:var(--color-wk-text)]',
     ]);
 
-    $codeWrapClasses = 'block whitespace-pre-wrap [overflow-wrap:anywhere] '.$codeSharedClasses;
+    // Without a file name the copy button stands in the top corner of the code, on the code's own
+    // background, instead of in a row of its own over it: a row that holds nothing but the button is
+    // a second header above the code. The button stands on the code's background, so a line that
+    // scrolls passes under it rather than through it, and the code keeps the button's width free at
+    // its end, so a line that wraps ends before it.
+    $copyInCorner = $copy && ! $filename;
+    $codeCornerClasses = $copyInCorner ? ' pe-[calc(var(--padding-wk-x-md)_+_var(--size-wk-touch-target,2.75rem))]' : '';
 
-    $codeScrollClasses = 'wk-scrollbar relative block overflow-x-auto '.$codeSharedClasses;
+    $codeWrapClasses = 'block whitespace-pre-wrap [overflow-wrap:anywhere] '.$codeSharedClasses.$codeCornerClasses;
+
+    $codeScrollClasses = 'wk-scrollbar relative block overflow-x-auto '.$codeSharedClasses.$codeCornerClasses;
 @endphp
 
 @php
@@ -93,7 +101,12 @@
              srMessage is the SR-only announcement; copied drives the icon swap.
              Symmetric success/failure announcements: success path sets both; error path sets only srMessage. --}}
         <div
-            class="flex items-center justify-between gap-[var(--gap-wk-sm)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)] px-[var(--space-wk-md,1rem)] py-[var(--space-wk-xs,0.25rem)]"
+            @class([
+                'flex items-center justify-between gap-[var(--gap-wk-sm)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)] px-[var(--space-wk-md,1rem)] py-[var(--space-wk-xs,0.25rem)]' => ! $copyInCorner,
+                // Over the code's top corner and above its scroll shadows, on the code's background.
+                'absolute top-0 end-0 z-[1] flex items-center p-[var(--padding-wk-y-xs)] bg-[var(--color-wk-bg-muted)] rounded-es-[var(--radius-wk-sm)]' => $copyInCorner,
+            ])
+            @if($copyInCorner) data-wk-code-copy-corner @endif
             {{-- The copy lives in resources/js/components/code-block.js: a promise
                  chain with two arrow-function callbacks, which Alpine's CSP build
                  parses none of. Unlike clipboard-button this one waits for the
@@ -120,7 +133,7 @@
                     data-wk-code-filename
                     title="{{ \Pushery\WireKit\Support\SlotContent::textOf($filename) }}"
                 ><span style="unicode-bidi: plaintext;">{{ $filename }}</span></span>
-            @else
+            @elseif(! $copyInCorner)
                 <span class="flex-1"></span>
             @endif
 

@@ -42,6 +42,7 @@ an
 anchored
 and
 any
+application
 are
 aria-hidden
 aria-label
@@ -55,6 +56,7 @@ attempted
 attribute
 auto-derived
 background
+bag
 baked
 bakes
 base
@@ -108,9 +110,11 @@ close
 closing
 collapsed
 color
+compile
 component
 components
 composer
+composers
 condition
 configured
 console
@@ -246,6 +250,7 @@ ladder
 later
 layout
 leave
+let
 lg
 like
 line
@@ -357,6 +362,7 @@ rounded-[var(--radius-wk-md)]
 rounded-[var(--radius-wk-sm)]
 rounded-full
 row
+runs
 s
 same
 says
@@ -477,6 +483,7 @@ win
 wins
 with
 without
+work
 would
 written
 xl

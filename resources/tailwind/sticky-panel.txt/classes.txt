@@ -2,6 +2,7 @@
 --color-wk-bg-elevated
 --color-wk-border
 --color-wk-ring
+--color-wk-text
 --font-wk-sans
 --padding-wk-x-md
 --radius-wk-lg
@@ -84,6 +85,8 @@ cleanly
 client-only
 collapse
 collapses
+color
+colors
 column
 compiles
 complementary
@@ -238,6 +241,7 @@ painted
 panel
 panels
 paper
+part
 per
 percentage
 pinned
@@ -284,6 +288,7 @@ self-start
 sentinel
 sentinels
 server
+sets
 shadow
 shadow-[var(--shadow-wk-md)]
 shadows
@@ -309,10 +314,13 @@ still
 stops
 stuck
 style
+surface
 switch
 t
 tabindex
 tell
+text
+text-[color:var(--color-wk-text)]
 than
 that
 the
@@ -365,6 +373,7 @@ wk-scrollbar
 worse
 would
 wrapper
+writes
 wrong
 x-cloak
 x-data

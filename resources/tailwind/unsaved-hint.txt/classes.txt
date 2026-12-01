@@ -119,6 +119,7 @@
 -me-[length:var(--border-wk-width)]
 -ms-0.5
 -ms-1
+-mx-[var(--padding-wk-x-xs)]
 -my-1
 -my-[3px]
 -own
@@ -572,6 +573,7 @@ clearable
 clearable/copyable
 clears
 click
+clickable
 clicking
 client-only
 client-side
@@ -711,6 +713,7 @@ data-orientation
 data-reduce-motion
 data-replayable
 data-stack-below
+data-wk-affixed
 data-wk-alert-cancel
 data-wk-alert-confirm
 data-wk-alert-dialog-description
@@ -739,6 +742,7 @@ data-wk-format-hint
 data-wk-grouped-locale
 data-wk-grouped-marks
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -836,6 +840,7 @@ derived
 derives
 descendant
 descendants
+descenders
 describe
 described
 describedby
@@ -1332,8 +1337,10 @@ iOS-zoom
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1673,6 +1680,7 @@ mirrors
 mismatch
 missing
 missing-accessible-name
+mistake
 mix
 mixed
 modal
@@ -1925,6 +1933,7 @@ physical
 picked
 picks
 pill
+pixels
 place
 placed
 placeholder
@@ -2022,6 +2031,7 @@ query
 question
 queue
 queueing
+quiet
 quietly
 race
 racing
@@ -2218,6 +2228,7 @@ see
 seed
 seeds
 seem
+seen
 sees
 select
 select-none
@@ -2729,6 +2740,7 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-fit
 w-full
 w-max
 wait

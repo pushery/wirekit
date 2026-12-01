@@ -19,6 +19,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionParameter;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 use Throwable;
 
@@ -51,6 +52,7 @@ use Throwable;
  * command already asks — what will this template do when it renders — over the same files in
  * the same walk.
  */
+#[AsCommand(name: 'wirekit:doctor:props')]
 class DoctorPropsCommand extends Command
 {
     /**

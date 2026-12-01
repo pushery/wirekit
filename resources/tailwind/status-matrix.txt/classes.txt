@@ -7,6 +7,7 @@
 --color-wk-bg
 --color-wk-bg-active
 --color-wk-bg-elevated
+--color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-bg-soft
 --color-wk-border
@@ -76,6 +77,7 @@
 --z-wk-tooltip
 -me-1.5
 -ms-0.5
+-mx-[var(--padding-wk-x-xs)]
 -my-[3px]
 -text
 -tooltip
@@ -631,6 +633,7 @@ exhausting
 exist
 existing
 exists
+explains
 explanation
 explicitly
 exposing
@@ -832,6 +835,7 @@ house
 hover
 hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]
 hover:bg-[var(--color-wk-bg-active)]
+hover:bg-[var(--color-wk-bg-hover)]
 hover:underline
 hoverable
 how
@@ -1266,6 +1270,7 @@ py-[var(--padding-wk-y-sm)]
 py-[var(--padding-wk-y-xl)]
 py-[var(--padding-wk-y-xs)]
 qualified
+quiet
 race
 racing
 radius
@@ -1778,6 +1783,7 @@ why
 wide
 widening
 widens
+wider
 widest
 widget
 width

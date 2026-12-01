@@ -321,9 +321,12 @@ comment
 commit
 common
 compact
+compile
 compiled
 compiles
 component
+composer
+composers
 concern
 conditional
 conditionally
@@ -364,6 +367,7 @@ data-stack-below
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
+data-wk-icon-only
 data-wk-lazy-panel-host
 data-wk-placement
 data-wk-prose-skip
@@ -446,6 +450,7 @@ emitted
 empty
 enabled
 enclosing
+end
 ending
 ends
 enough
@@ -628,8 +633,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -809,6 +816,7 @@ minimum
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1095,6 +1103,7 @@ scrolls
 seam
 second
 see
+seen
 sees
 select
 selected
@@ -1241,6 +1250,7 @@ taller
 target
 technology
 teleport
+tell
 telling
 tells
 template
@@ -1436,6 +1446,8 @@ wk-touch-row
 wk-touch-target
 wk-touch-text-floor
 word
+words
+work
 working
 worse
 worth

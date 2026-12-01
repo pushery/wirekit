@@ -93,7 +93,10 @@
             'divide-y-[length:var(--border-wk-width)]',
             'divide-[var(--color-wk-border)]',
             'overflow-hidden',
+            // The card writes in the text color of the surface it paints, so a part of the page
+            // that sets its own colors gets both from its own tokens.
             'bg-[var(--color-wk-bg-elevated)]',
+            'text-[color:var(--color-wk-text)]',
         ]),
     };
 

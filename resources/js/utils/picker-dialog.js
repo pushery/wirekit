@@ -130,8 +130,10 @@ export function pickerDialogState(options) {
             };
             window.addEventListener('scroll', this._onScroll, { passive: true, capture: true });
 
+            // A resize by the same rule: a browser delivers it late, and a phone fires one when its
+            // keyboard comes up, while the field stands where it stood.
             this._onResize = () => {
-                if (this.isOpen && ! this.dialogModal) {
+                if (this.isOpen && ! this.dialogModal && anchorMoved(this._anchorAt, this._anchor())) {
                     this.closePanel();
                 }
             };

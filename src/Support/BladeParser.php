@@ -612,6 +612,10 @@ final class BladeParser
      * The exact answer would need the component's own runtime state and would have to be
      * wired per component. That is the right shape for a component that genuinely wants it,
      * and the wrong price for every component that does not.
+     *
+     * One condition is read through: an `@if … @else … @endif` at the top whose every branch
+     * sets the attribute on its own level renders it every time, as `dropdown` does with one
+     * root for a shared panel and another for its own.
      */
     public static function setsAttributeUnconditionally(string $contents, string $attribute): bool
     {
@@ -625,6 +629,12 @@ final class BladeParser
 
         $depth = 0;
 
+        // An `@if` or `@unless` at the top whose every branch sets the attribute, an `@else`
+        // among them, sets it as surely as a line outside any condition: one branch always
+        // renders. A branch counts only where it sets the attribute at its own level, never
+        // inside a condition opened within it, and without an `@else` no branch has to render.
+        $block = null;
+
         foreach (preg_split('/\R/', $contents) ?: [] as $line) {
             // The depth before this line is what governs the line itself — an `@if` and the
             // attribute on the same line means the attribute is inside it, and an `@endif`
@@ -633,10 +643,41 @@ final class BladeParser
                 return true;
             }
 
+            if ($block !== null && $depth === 1) {
+                if (preg_match('/(?<!@)@else(?:if\s*\(|\b)/', $line) === 1) {
+                    $block['every'] = $block['every'] && $block['this'];
+                    $block['this'] = false;
+                    $block['else'] = $block['else'] || preg_match('/(?<!@)@else\b(?!if)/', $line) === 1;
+                } elseif (preg_match($needle, $line) === 1 && ! self::opensACondition($line)) {
+                    $block['this'] = true;
+                }
+            }
+
+            $before = $depth;
             $depth += self::conditionalDepthDelta($line);
+
+            if ($before === 0 && $depth === 1 && preg_match('/(?<!@)@(?:if|unless)\s*\(/', $line) === 1) {
+                $block = ['this' => false, 'every' => true, 'else' => false];
+            } elseif ($before === 1 && $depth === 0 && $block !== null) {
+                if ($block['else'] && $block['every'] && $block['this']) {
+                    return true;
+                }
+
+                $block = null;
+            }
         }
 
         return false;
+    }
+
+    /**
+     * Whether a line opens a condition anywhere in it, also one it closes again on the same
+     * line: an attribute written there belongs to that condition, not to the branch around it.
+     */
+    private static function opensACondition(string $line): bool
+    {
+        return preg_match('/(?<!@)@(?:if|unless|isset|switch|forelse|foreach|for|while|auth|guest|env|production'
+            .'|hasSection|sectionMissing|can|cannot|canany|error|once|empty|wirekitLast)\b/', $line) === 1;
     }
 
     /**
@@ -652,11 +693,16 @@ final class BladeParser
      *
      * `@empty` is the ambiguous one and is split by its parentheses: `@empty($x)` is a block
      * with an `@endempty`, the bare `@empty` inside a `@forelse` is not.
+     *
+     * `@wirekitLast` is the `@if` of a block that stands last in its element: it compiles to the
+     * same `if`, under a name Livewire does not wrap in morph markers. It opens a level, and
+     * `@endwirekitLast` closes it, as `@if` and `@endif` do, so an `@else` inside it belongs to
+     * it and not to a condition around it.
      */
     private static function conditionalDepthDelta(string $line): int
     {
         $withArgs = 'if|unless|isset|switch|forelse|foreach|for|while|auth|guest|env|production'
-            .'|hasSection|sectionMissing|can|cannot|canany|error|once|empty';
+            .'|hasSection|sectionMissing|can|cannot|canany|error|once|empty|wirekitLast';
 
         $opens = preg_match_all('/(?<!@)@('.$withArgs.')\s*\(/', $line);
 
@@ -666,7 +712,7 @@ final class BladeParser
         $closes = preg_match_all(
             '/(?<!@)@(endif|endunless|endisset|endempty|endswitch|endforelse|endforeach|endfor'
             .'|endwhile|endauth|endguest|endenv|endproduction|endcan|endcannot|endcanany'
-            .'|enderror|endonce)\b/',
+            .'|enderror|endonce|endwirekitLast)\b/',
             $line
         );
 

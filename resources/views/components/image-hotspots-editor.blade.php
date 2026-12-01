@@ -176,7 +176,7 @@
                     @endforeach
                 </span>
             @endif
-            <template x-for="(point, index) in points" x-bind:key="index">
+            <template x-for="(point, index) in pointList" x-bind:key="index">
                 <button
                     type="button"
                     class="wk-touch-target {{ $pointClasses }}"
@@ -196,14 +196,14 @@
         <div class="grid gap-[var(--gap-wk-sm)]">
             {{-- `role="list"`: WebKit reads a list without numbers as plain text. An empty list is
                  hidden, so a screen reader meets no named list with nothing in it. --}}
-            <ol data-wk-prose-skip role="list" aria-label="{{ $label }}" class="m-0 p-0 list-none grid gap-[var(--gap-wk-xs)]" style="list-style: none; margin: 0; padding: 0;" x-show="points.length" @if($startPoints === []) x-cloak @endif>
+            <ol data-wk-prose-skip role="list" aria-label="{{ $label }}" class="m-0 p-0 list-none grid gap-[var(--gap-wk-xs)]" style="list-style: none; margin: 0; padding: 0;" x-show="pointList.length" @if($startPoints === []) x-cloak @endif>
                 {{-- The points as the page loads, by number and name, as the rows below name them:
                      hidden by the script as it starts, text only. Without points the list waits
                      under `x-cloak`, as the script hides it. --}}
                 @foreach($startPoints as $startIndex => $startPoint)
                     <li data-wk-prose-skip data-wk-image-hotspots-editor-start x-show="false" class="{{ $rowClasses }}"><span class="basis-full min-w-0 text-start text-[length:var(--text-wk-sm)]">{{ ($startIndex + 1).'. '.$startPoint['name'] }}</span></li>
                 @endforeach
-                <template x-for="(point, index) in points" x-bind:key="index">
+                <template x-for="(point, index) in pointList" x-bind:key="index">
                     <li data-wk-prose-skip class="{{ $rowClasses }}" x-bind:data-wk-hotspots-row="index" x-bind:data-wk-selected="isSelected(index)">
                         <button type="button" class="{{ $nameClasses }}" data-wk-row-control="name" x-on:click="select(index, $el)" x-text="(index + 1) + '. ' + nameOf(point, index)"></button>
                         <label class="{{ $axisClasses }}">
@@ -217,7 +217,7 @@
                             <span aria-hidden="true">%</span>
                         </label>
                         <button type="button" class="{{ $rowButtonClasses }}" data-wk-row-control="up" x-bind:aria-label="labelFor('up', point, index)" x-bind:disabled="index === 0" x-on:click="moveUp(index)"><x-wirekit::icon name="arrow-up" size="sm" aria-hidden="true" /></button>
-                        <button type="button" class="{{ $rowButtonClasses }}" data-wk-row-control="down" x-bind:aria-label="labelFor('down', point, index)" x-bind:disabled="index === points.length - 1" x-on:click="moveDown(index)"><x-wirekit::icon name="arrow-down" size="sm" aria-hidden="true" /></button>
+                        <button type="button" class="{{ $rowButtonClasses }}" data-wk-row-control="down" x-bind:aria-label="labelFor('down', point, index)" x-bind:disabled="index === pointList.length - 1" x-on:click="moveDown(index)"><x-wirekit::icon name="arrow-down" size="sm" aria-hidden="true" /></button>
                         <button type="button" class="{{ $rowButtonClasses }}" data-wk-row-control="remove" x-bind:aria-label="labelFor('remove', point, index)" x-on:click="remove(index, 'list')"><x-wirekit::icon name="trash" size="sm" aria-hidden="true" /></button>
                     </li>
                 </template>

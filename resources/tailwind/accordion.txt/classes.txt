@@ -161,6 +161,8 @@ closes
 coarse
 collapse
 collapsible
+color
+colors
 combination
 comes
 compact
@@ -286,6 +288,7 @@ gap-[var(--padding-wk-x-md)]
 gap-[var(--padding-wk-y-sm)]
 gapped
 generic
+gets
 global
 goes
 grammar
@@ -449,6 +452,7 @@ panel
 panels
 paper
 parent
+part
 pass
 paths
 payload
@@ -540,6 +544,7 @@ see
 separated
 server
 set
+sets
 several
 sheet
 shipped
@@ -586,6 +591,7 @@ sub-component
 substring
 support
 supports
+surface
 survives
 swaps
 switch

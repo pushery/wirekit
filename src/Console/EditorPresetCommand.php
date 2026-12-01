@@ -7,6 +7,7 @@ namespace Pushery\WireKit\Console;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Pushery\WireKit\Support\SuggestSimilar;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Scaffold the `window.wirekitEditor(config)` factory snippet that
@@ -38,6 +39,7 @@ use Pushery\WireKit\Support\SuggestSimilar;
  * opens a link on click inside the editor. `basic` switches Underline off, as its
  * toolbar has no button for it. The snippet says what differs on Tiptap 2.
  */
+#[AsCommand(name: 'wirekit:editor-preset')]
 class EditorPresetCommand extends Command
 {
     protected $signature = 'wirekit:editor-preset

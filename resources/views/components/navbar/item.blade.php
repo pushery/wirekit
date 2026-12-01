@@ -40,7 +40,9 @@
     $attributes = $attributes->except(['density', 'trackCurrent', 'track-current']);
     $compact = $density === 'compact';
 
-    // Navbar item — navigation link with active state indicator.
+    // Navbar item — navigation link with active state indicator. `data-wk-navbar-item` names it
+    // for the stylesheet: a shell bar on a phone stands the entries of its leading cluster one
+    // under the other.
     $classes = WireKit::resolveClasses('navbar.item', 'base', implode(' ', [
         'inline-flex items-center',
         $compact ? 'px-[var(--padding-wk-x-xs)]' : 'px-[var(--padding-wk-x-sm)]',
@@ -88,6 +90,7 @@
 @endphp
 
 <a data-wk-prose-skip
+    data-wk-navbar-item
     href="{{ $href }}"
     @if($active) aria-current="page" @endif
     @if($computedRel) rel="{{ $computedRel }}" @endif

@@ -24,6 +24,10 @@
 --space-wk-md
 --space-wk-sm
 --transition-wk-duration
+--wk-drawer-close-h
+--wk-drawer-close-inset
+--wk-drawer-close-top
+--wk-drawer-head
 --wk-shell-height
 --wk-sidebar-w
 --wk-strip-inset
@@ -54,10 +58,12 @@ adds
 admin
 admin-shell
 afresh
+after
 again
 against
 agree
 all
+alone
 already
 also
 always
@@ -107,11 +113,13 @@ automatically
 available
 away
 axe
+axis
 back
 backdrop
 background
 bag
 bags
+bar
 bare
 base
 be
@@ -186,6 +194,7 @@ clipped
 clips
 close
 closed
+closes
 closest
 closing
 coincide
@@ -213,7 +222,6 @@ contain
 container
 containing
 content
-content-placed
 contents
 context
 continuous
@@ -237,6 +245,8 @@ data-variant
 data-wk-app-shell
 data-wk-content-panel
 data-wk-drawer-close
+data-wk-drawer-close-row
+data-wk-drawer-side
 data-wk-nav-gutter
 data-wk-panel
 data-wk-print-expand
@@ -267,6 +277,7 @@ different
 differs
 dims
 direct
+direction
 directive
 disabled
 disables
@@ -286,6 +297,7 @@ drawer
 drawerBackdrop
 drawerId
 drawn
+draws
 drew
 dropped
 drops
@@ -309,6 +321,7 @@ emission
 emitted
 empty
 end
+end-0
 engage
 engages
 entering
@@ -354,6 +367,7 @@ flex
 flex-1
 flex-col
 flip
+flips
 floating
 flush
 focus
@@ -381,6 +395,7 @@ generated
 generates
 generic
 genuinely
+gesture
 get
 gets
 give
@@ -396,7 +411,7 @@ grow
 grows
 gutter
 h-5
-h-[var(--size-wk-shell-bar,3.5rem)]
+h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))]
 h-[var(--wk-shell-height,calc(100dvh-var(--wk-strip-inset,0px)))]
 halves
 hamburger
@@ -475,6 +490,7 @@ items-center
 its
 itself
 justify-center
+justify-end
 keep
 keeps
 kept
@@ -498,7 +514,6 @@ leave
 leaves
 leaving
 left
-left-0
 legitimately
 less
 lets
@@ -530,6 +545,7 @@ literals
 live
 lives
 load-bearing
+logical
 lone
 long
 look
@@ -550,15 +566,20 @@ matchMedia
 matching
 matters
 max-lg
+max-lg:[&>*]:border-0
 max-lg:[&>*]:h-full
 max-lg:[&>*]:rounded-none
 max-lg:bg-[var(--color-wk-bg-elevated)]
 max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))]
-max-lg:pt-[var(--size-wk-shell-bar,3.5rem)]
+max-lg:overflow-x-clip
+max-lg:pt-[var(--wk-drawer-head,var(--size-wk-shell-bar,3.5rem))]
+max-lg:rtl:-translate-x-full
+max-lg:rtl:translate-x-full
 may
 means
 meant
 measure
+measures
 meeting
 meets
 menu
@@ -572,6 +593,7 @@ mirroring
 missing
 misuse
 mobile
+mobileSide
 modal
 mode
 module
@@ -589,6 +611,7 @@ named
 names
 naming
 narrow
+narrower
 navigation
 nearest
 needs
@@ -609,6 +632,7 @@ of
 off
 off-SCREEN
 off-canvas
+offset
 offsets
 on
 once
@@ -619,6 +643,7 @@ opacity-0
 opacity-100
 opaque
 open
+opened
 opener
 opening
 opens
@@ -658,6 +683,7 @@ parent
 parked
 part
 past
+pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]
 perfectly
 perspective
 phone
@@ -681,6 +707,7 @@ prop
 property
 props
 prose
+ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]
 purpose
 push
 put
@@ -743,6 +770,7 @@ rounded-[var(--radius-wk-sm)]
 routes
 routing
 row
+rtl
 rule
 rules
 run
@@ -767,6 +795,7 @@ seeded
 seen
 semantics
 sentence
+separates
 server
 set
 sets
@@ -775,7 +804,6 @@ share
 shared
 sheet
 shell
-shell-bar
 shells
 shipped
 ships
@@ -822,8 +850,11 @@ squares
 squeeze
 stable
 standing
+stands
 start
+start-0
 starting
+starts
 state
 states
 stays
@@ -851,8 +882,10 @@ sum
 surface
 survives
 swallow
+swipe
 switch
 sync
+system
 tab
 tabbable
 tabindex
@@ -895,6 +928,7 @@ those
 three
 through
 throws
+thumb
 time
 to
 toggle
@@ -907,7 +941,7 @@ tones
 too
 toolbar
 top
-top-0
+top-[var(--wk-drawer-close-top,0px)]
 topbar
 touches
 tracks
@@ -918,7 +952,9 @@ transition-[translate,transform,visibility]
 transition-[width]
 transition-colors
 translatable
+translate
 translate-x-0
+translate-x-full
 translated
 transparent
 trap
@@ -940,6 +976,7 @@ unique
 unknown
 unnamed
 unreachable
+unscoped
 unset
 until
 untoned
@@ -1029,3 +1066,4 @@ x-transition:leave-start
 your
 z-[calc(var(--z-wk-sticky)+1)]
 z-[calc(var(--z-wk-sticky)+2)]
+zero

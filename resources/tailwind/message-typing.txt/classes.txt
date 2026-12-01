@@ -139,6 +139,7 @@ cy
 dashed
 data-side
 data-size
+data-wk-avatar
 data-wk-message-typing
 data-wk-prose-skip
 data-wk-sr-host
@@ -174,6 +175,7 @@ emitted
 empty
 end
 end-0
+entry
 escaped
 every
 exact
@@ -196,6 +198,7 @@ flips
 floating
 flush
 focus
+folded
 font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
@@ -211,6 +214,7 @@ gap-[var(--space-wk-sm,0.5rem)]
 gap-[var(--space-wk-xs,0.25rem)]
 genuinely
 gets
+gives
 glance
 goes
 group
@@ -237,6 +241,7 @@ height
 here
 hid
 hides
+holds
 hollow
 how
 hug
@@ -376,6 +381,7 @@ px
 px-[var(--space-wk-md,1rem)]
 py-[var(--space-wk-sm,0.5rem)]
 qualified
+rail
 rather
 reach
 reached
@@ -438,6 +444,7 @@ shown
 shows
 shrink-0
 side
+sidebar
 sides
 sighted
 silence
@@ -448,6 +455,7 @@ sizing
 slot
 sm
 small
+smaller
 smallest
 so
 solid

@@ -349,11 +349,13 @@ comment
 commit
 common
 compact
+compile
 compiled
 compiles
 component
 components
 composer
+composers
 concern
 condition
 config
@@ -403,6 +405,7 @@ data-wk-busy-text
 data-wk-button-group
 data-wk-hotspots-add
 data-wk-icon-missing
+data-wk-icon-only
 data-wk-image-hotspots-editor
 data-wk-image-hotspots-editor-start
 data-wk-prose-skip
@@ -491,6 +494,7 @@ emitted
 empty
 empty-state
 enabled
+end
 ending
 ends
 enough
@@ -683,8 +687,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -771,6 +777,7 @@ leave
 leaves
 left
 length
+let
 lets
 lg
 lg:flex-wrap
@@ -873,6 +880,7 @@ minimum
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 modal
 mode
@@ -1015,6 +1023,7 @@ places
 plain
 plus
 point
+pointList
 pointName
 pointer
 pointer-events-none
@@ -1164,6 +1173,7 @@ scroll
 seam
 second
 see
+seen
 sees
 select
 select-none
@@ -1309,6 +1319,7 @@ taller
 target
 teaches
 technology
+tell
 tells
 template
 templates
@@ -1508,6 +1519,8 @@ wk-touch-row
 wk-touch-target
 wk-touch-text-floor
 word
+words
+work
 working
 worse
 worth

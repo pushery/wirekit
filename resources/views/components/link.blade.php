@@ -90,10 +90,15 @@
     // `text`'s `inherit` family emits no class either.
     $familyClasses = $sizeClasses === '' ? '' : 'font-[family-name:var(--font-wk-sans)]';
 
-    $underlineClasses = match (WireKit::validateProp('link', 'underline', $underline, ['always', 'hover', 'none'])) {
+    // `quiet` keeps the line, so the words still read as a link without their color, and draws it
+    // in the border color: lighter than the text, as a line under many links on a screen wants to
+    // be. Under the pointer and on focus the line takes the link's own color, through the
+    // `text-decoration-color` the transition below already names.
+    $underlineClasses = match (WireKit::validateProp('link', 'underline', $underline, ['always', 'hover', 'none', 'quiet'])) {
         'always' => 'underline underline-offset-2',
         'hover' => 'hover:underline underline-offset-2',
         'none' => 'no-underline',
+        'quiet' => 'underline underline-offset-2 decoration-[color:var(--color-wk-border)] hover:decoration-current focus-visible:decoration-current',
     };
 
     // `array_filter` because `size` and the family default to no class at all: an

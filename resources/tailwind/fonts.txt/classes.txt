@@ -114,6 +114,7 @@ developer
 did
 different
 differently-keyed
+digest
 direction
 directive
 discard
@@ -178,6 +179,7 @@ generated
 gets
 give
 given
+gives
 go
 gradual
 guessed
@@ -206,7 +208,6 @@ integration
 inter
 interactive
 into
-invalidates
 invented
 ireKit
 is
@@ -259,7 +260,6 @@ mistake
 mono
 month
 moves
-mtime
 must
 name
 named
@@ -465,6 +465,7 @@ validated
 value
 values
 vendor:publish
+version
 view
 waiting
 was
@@ -492,5 +493,4 @@ would
 writes
 written
 wrong
-year-long
 yet

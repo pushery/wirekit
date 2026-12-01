@@ -136,8 +136,16 @@ export default function wirekitNavigationMenu() {
             };
             window.addEventListener('scroll', this._onScroll, { passive: true, capture: true });
 
-            // A viewport resize invalidates the one-shot fixed position.
-            this._onResize = () => { if (this.activeItem) this.closeAll(); };
+            // A resize by the same rule: only one that moved the open item's trigger has stranded
+            // the panel. One that left the trigger where it stood is a window that grew or shrank
+            // around it, and the panel's own placement measures the new room (utils/floating.js).
+            // Closing on every resize shut a flyout the reader had just opened wherever the
+            // window changes as it opens, such as an embedded frame that grows to fit its content.
+            this._onResize = () => {
+                if (!this.activeItem) return;
+                if (!anchorMoved(this._anchorAt, this._getTrigger(this.activeItem))) return;
+                this.closeAll();
+            };
             window.addEventListener('resize', this._onResize, { passive: true });
 
             // Outside tap/click closes the flyout. Essential on touch devices,

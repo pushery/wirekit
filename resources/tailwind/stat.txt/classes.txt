@@ -104,6 +104,7 @@ back
 background
 background-color
 badge
+bag
 baked
 bakes
 balanced
@@ -184,10 +185,12 @@ collapsed
 color
 come
 competing
+compile
 compiles
 component
 components
 composer
+composers
 concatenating
 condition
 configured
@@ -466,6 +469,7 @@ learns
 leave
 leaves
 length
+let
 lets
 lg
 like
@@ -894,6 +898,7 @@ wk-state-button
 wk-touch-row
 word
 words
+work
 would
 wrap
 wrapped

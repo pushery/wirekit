@@ -162,6 +162,7 @@ data-wk-countdown-pause
 data-wk-countdown-start
 data-wk-prose-skip
 data-wk-sr-host
+data-wk-target
 date
 datetime
 days
@@ -215,6 +216,7 @@ expired
 expiredText
 expiry
 explicit
+expression
 factory
 failed
 false
@@ -239,6 +241,7 @@ fn
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-ring)]
 focus:outline-hidden
+follows
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-heading-weight)]
 for
@@ -359,6 +362,7 @@ mode
 moment
 more
 motion
+moves
 mt-[var(--space-wk-xs)]
 must
 name
@@ -489,6 +493,7 @@ sentence
 separators
 served
 server
+sets
 shape
 shorthand
 showSeconds
@@ -521,6 +526,7 @@ stand
 standalone
 stands
 start
+starting
 starts
 state
 static
@@ -593,6 +599,7 @@ transition
 translatable
 trap
 travel
+travels
 tri-state
 true
 truthy

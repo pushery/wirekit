@@ -69,6 +69,15 @@
     // It is the same token set on purpose: three components that must agree about a
     // color should not each own a copy of it.
     'tone' => 'default',
+    // The edge the navigation drawer slides in from below `lg`. `start` is the edge a line of
+    // text begins at, so the drawer follows the page's direction; `end` is the opposite edge.
+    // Above the breakpoint nothing changes: the column stands where the sidebar puts it.
+    //
+    // The toggle that opens the drawer belongs at the same edge of the header, so the panel
+    // arrives where the reader's thumb already is, and the drawer's own close button sits on
+    // the toggle's spot at that edge. There is no swipe to open it: the system's back gesture
+    // already starts at the edge of a phone's screen.
+    'mobileSide' => 'start',
 ])
 
 @php
@@ -101,6 +110,28 @@
     // how every reference console is built: the colored surface is the rail, and the chrome
     // around it is neutral or dark.
     $tone = WireKit::validateProp('app-shell', 'tone', $tone, ['default', 'muted', 'inverse']);
+
+    // An unknown `mobileSide` is reported and renders as `start`; a bound `null` or empty string
+    // is `start` without a word, as for `headerPlacement`.
+    $mobileSide = WireKit::validateProp('app-shell', 'mobileSide', \Pushery\WireKit\Support\NumericProp::text($mobileSide ?: 'start'), ['start', 'end']);
+
+    // Where the drawer stands below `lg`, as a logical edge: `start` is the right edge on a page
+    // read from the right. Above the breakpoint the column is in the flow, and a zero offset on it
+    // moves nothing.
+    $drawerEdge = match ($mobileSide) {
+        'end' => 'end-0',
+        default => 'start-0',
+    };
+
+    // Where the closed drawer is parked: one width past its own edge. A logical edge alone is not
+    // enough, because a translate is physical, so the direction flips under `rtl`. The flip only
+    // applies below `lg`. Tailwind writes the `rtl` rules after the breakpoint's, so an unscoped
+    // one would win over `lg:translate-x-0` and push the in-flow column off a wide screen on a
+    // page read from the right.
+    $drawerParked = match ($mobileSide) {
+        'end' => 'translate-x-full max-lg:rtl:-translate-x-full',
+        default => '-translate-x-full max-lg:rtl:translate-x-full',
+    };
 
     // The inset, as two utilities behind a name. Only at lg+:
     // on mobile the sidebar is an off-canvas overlay anchored flush from the top, so
@@ -321,7 +352,7 @@
     @if($tone !== 'default') data-wk-tone="{{ $tone }}" @endif
     @if($panel) data-wk-panel @endif
     @if($navTakesPanelGutter) data-wk-nav-gutter @endif
-    {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
+    {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'relative max-lg:overflow-x-clip'])) }}
 >
     @if($headerPlacement === 'shell')
         @isset($header)
@@ -329,14 +360,18 @@
         @endisset
     @endif
 
-    {{-- `relative` makes this the containing block for the overlay layer below.
-         Without it the drawer and its backdrop measure themselves against
-         whatever ancestor happens to be one — the viewport in a full-page app,
-         but any element with `contain`, `transform`, `filter` or `perspective`
-         when the shell is embedded, and the drawer would then sit against that
-         ancestor and take its height instead of the shell's. Owning the
-         context makes the two coincide everywhere. --}}
-    <div data-wk-print-expand class="relative flex flex-1 overflow-hidden">
+    {{-- The containing block of the overlay layer below is the shell itself, `relative` on
+         its root, not this row. Without one the drawer and its backdrop would measure
+         themselves against whatever ancestor happens to be one: the viewport in a full-page
+         app, but any element with `contain`, `transform`, `filter` or `perspective` when the
+         shell is embedded. Owning the context makes the two coincide everywhere.
+
+         The shell rather than the row, because the open drawer covers the shell's header too.
+         Its close button then stands on the spot of the menu button that opened it, and
+         nothing beside the drawer is left to use while it is open. This row's `overflow-hidden`
+         does not clip the drawer, whose containing block is above it; the root clips it on the
+         inline axis below the breakpoint, so a drawer parked past its edge paints nothing. --}}
+    <div data-wk-print-expand class="flex flex-1 overflow-hidden">
         @if(\Pushery\WireKit\Support\SlotContent::given($sidebar ?? null) || \Pushery\WireKit\Support\SlotContent::given($rail ?? null))
             {{-- Mobile backdrop.
 
@@ -387,7 +422,7 @@
                      there to be opaque.
                      The single-column branch below carries the same background for the same
                      reason. --}}
-                class="wk-app-shell-nav max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))] max-lg:pt-[var(--size-wk-shell-bar,3.5rem)] absolute inset-y-0 left-0 z-[calc(var(--z-wk-sticky)+2)] flex transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:contents"
+                class="wk-app-shell-nav max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))] max-lg:pt-[var(--wk-drawer-head,var(--size-wk-shell-bar,3.5rem))] absolute inset-y-0 {{ $drawerEdge }} z-[calc(var(--z-wk-sticky)+2)] flex transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:contents"
                 {{-- Whether the rail has this drawer to itself. Only this template knows what else went
                      into it, and the rail has to: alone, it shows its names here, because a strip of
                      unnamed icons on a screen with no hover is no navigation at all. Beside a module
@@ -405,7 +440,7 @@
                      `visibility` is in the transition list so the slide-OUT is still seen —
                      when either end of the interpolation is `visible`, that value holds for
                      the whole duration. --}}
-                x-bind:class="sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible lg:visible'"
+                x-bind:class="sidebarOpen ? 'translate-x-0 visible' : {{ \Pushery\WireKit\Support\AlpinePayload::string($drawerParked.' invisible lg:visible') }}"
                 {{-- Dialog semantics, and only where it is a dialog. Below the breakpoint
                      this element slides over the page behind a backdrop; at and above it,
                      it is layout — `display: contents` for the group, an ordinary column
@@ -422,6 +457,9 @@
                 {{-- The hook the shipped stylesheet keeps this panel's foot above a home
                      indicator with, in a shell that fills the screen. --}}
                 data-wk-shell-drawer
+                {{-- The edge it opens from, which the factory reads to put the close button on
+                     the spot of the menu button. --}}
+                data-wk-drawer-side="{{ $mobileSide }}"
                 {{-- Written by the server, not bound through Alpine. The id is known at
                      render time, so a binding would only make it appear once Alpine has
                      initialized — and until then the toggle's `aria-controls` names an
@@ -444,16 +482,19 @@
                 {{-- The drawer's own close control. First in the panel, so first in its tab order,
                      which is where a dialog's close belongs, and where focus lands when it opens.
 
-                     One shell-bar high at the top of the drawer, with a shell-bar's inline inset, so
-                     it sits on the spot a header's navigation toggle occupies. A header placed in the
-                     content column puts that toggle under the open drawer, where a second tap would
-                     land on whatever the drawer drew in that corner, such as the rail's brand link.
-                     The columns start one shell-bar lower, so nothing of theirs sits under the
-                     button either.
+                     It stands on the spot of the menu button that opened the drawer: the drawer
+                     covers the shell from its top edge, header included, and the factory measures
+                     the menu button when the drawer opens and hands its box to this row and to the
+                     drawer's top inset. One control in one place opens and closes the navigation,
+                     and a second tap lands on the close button rather than on whatever the drawer
+                     drew in that corner, such as the rail's brand link. Without a menu button of
+                     the shell's own, the row is one shell bar high at the top of the drawer, with a
+                     shell bar's inline inset. The columns start below it, so nothing of theirs sits
+                     under the button either.
 
                      The colors are the rail's roles, because the surface under it is the rail's.
                      Gone at the breakpoint, where this panel is layout and has nothing to close. --}}
-                <div class="absolute inset-x-0 top-0 flex h-[var(--size-wk-shell-bar,3.5rem)] items-center px-[var(--padding-wk-x-lg)] lg:hidden">
+                <div data-wk-drawer-close-row @class(['absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
                     <button
                         type="button"
                         data-wk-drawer-close
@@ -492,8 +533,9 @@
                          a drawer, and a drawer is not a card: the `card` variant is
                          deliberately as tall as its content and rounded, which is right for
                          a padded column and reads as a floating sheet dropped on the page
-                         when it slides in over one. --}}
-                    <aside {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->merge(['role' => 'presentation'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none w-[var(--size-wk-sidebar-drawer)] shrink-0'])) }}>
+                         when it slides in over one. For the same reason it draws no border
+                         there: the drawer is the sheet. --}}
+                    <aside {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->merge(['role' => 'presentation'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 w-[var(--size-wk-sidebar-drawer)] shrink-0'])) }}>
                         {{ $sidebar }}
                     </aside>
                 @endwirekitLast
@@ -520,7 +562,7 @@
                      `visibility` is in the transition list so the slide-OUT is
                      still seen: when either end of the interpolation is
                      `visible`, that value holds for the whole duration. --}}
-                x-bind:class="sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible lg:visible'"
+                x-bind:class="sidebarOpen ? 'translate-x-0 visible' : {{ \Pushery\WireKit\Support\AlpinePayload::string($drawerParked.' invisible lg:visible') }}"
                 {{-- Dialog semantics, and only where it is a dialog. Below the breakpoint
                      this element slides over the page behind a backdrop; at and above it,
                      it is layout — `display: contents` for the group, an ordinary column
@@ -537,6 +579,9 @@
                 {{-- The hook the shipped stylesheet keeps this panel's foot above a home
                      indicator with, in a shell that fills the screen. --}}
                 data-wk-shell-drawer
+                {{-- The edge it opens from, which the factory reads to put the close button on
+                     the spot of the menu button. --}}
+                data-wk-drawer-side="{{ $mobileSide }}"
                 {{-- Written by the server, not bound through Alpine. The id is known at
                      render time, so a binding would only make it appear once Alpine has
                      initialized — and until then the toggle's `aria-controls` names an
@@ -588,6 +633,11 @@
                      breakpoint the card treatment is untouched rather than
                      overridden and restored.
 
+                     For the same reason the column draws no border in the drawer: the
+                     drawer is the sheet, and a rule at the edge of the window, or a
+                     line beside the backdrop with a strip of the sheet behind it when
+                     the column is narrower than the drawer, separates nothing.
+
                      `max-lg:bg-…`: the aside is a transparent container, so a
                      sidebar whose own variant paints nothing would make a drawer
                      the page shows through. `variant="flush"` is exactly that: no
@@ -604,12 +654,12 @@
                      nothing collides, and a lone complementary region beside the content is a
                      reasonable thing for an application to have; a `presentation` default would
                      take that landmark away from every sidebar-only shell. --}}
-                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:bg-[var(--color-wk-bg-elevated)] max-lg:pt-[var(--size-wk-shell-bar,3.5rem)] max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none absolute inset-y-0 left-0 z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
+                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:bg-[var(--color-wk-bg-elevated)] max-lg:pt-[var(--wk-drawer-head,var(--size-wk-shell-bar,3.5rem))] max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 absolute inset-y-0 '.$drawerEdge.' z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
                 x-cloak
             >
                 {{-- The drawer's own close control, for the reasons written on the console drawer
-                     above: first in the panel, on the spot a content-placed toggle occupies, with the
-                     column starting one shell-bar lower.
+                     above: first in the panel, on the spot of the menu button that opened it, with
+                     the column starting below it.
 
                      Wrapped in a box that generates no box of its own, and the wrapper is not
                      decoration. This aside sizes and squares every direct child below the breakpoint,
@@ -619,7 +669,7 @@
 
                      The colors are the page's, because the surface under it is the elevated one. --}}
                 <div class="contents">
-                    <div class="absolute inset-x-0 top-0 flex h-[var(--size-wk-shell-bar,3.5rem)] items-center px-[var(--padding-wk-x-lg)] lg:hidden">
+                    <div data-wk-drawer-close-row @class(['absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
                         <button
                             type="button"
                             data-wk-drawer-close

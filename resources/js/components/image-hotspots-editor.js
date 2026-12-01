@@ -134,6 +134,19 @@ export default function wirekitImageHotspotsEditor(config = {}) {
         // The points, which a binding may replace at any time: the markers and the rows are keyed by
         // their place in the list, so nothing else has to follow such a replacement.
         points: [],
+
+        /**
+         * The points as a list: `points`, or none while it holds anything else.
+         *
+         * `x-modelable` hands `points` whatever the binding reads, and a `wire:model` on a property
+         * that holds null, or on a key the component's state does not have, reads null or
+         * undefined. That counts as no point placed. Every read goes through here, so `points`
+         * keeps the binding's value until the editor writes a list of its own.
+         */
+        get pointList() {
+            return Array.isArray(this.points) ? this.points : [];
+        },
+
         variant: 'desktop',
         selected: null,
         announcement: '',
@@ -155,7 +168,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
                 this._replace(seed.map(pointFrom));
             }
 
-            this._modelEvents = watchModelEvents(root, () => root, { detail: () => this.points.map((point) => ({ ...point })) });
+            this._modelEvents = watchModelEvents(root, () => root, { detail: () => this.pointList.map((point) => ({ ...point })) });
 
             this._stopServerValue = observeServerValue(root, (raw) => {
                 const value = jsonValue(raw);
@@ -166,7 +179,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
                 }
 
                 this._replace(value.map(pointFrom));
-                this.selected = this.selected !== null && this.selected < this.points.length ? this.selected : null;
+                this.selected = this.selected !== null && this.selected < this.pointList.length ? this.selected : null;
             });
         },
 
@@ -259,7 +272,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
          * focus for the arrow keys.
          */
         select(index, el = null) {
-            if (index < 0 || index >= this.points.length) {
+            if (index < 0 || index >= this.pointList.length) {
                 return;
             }
 
@@ -283,7 +296,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
                 return;
             }
 
-            const point = this.points[index];
+            const point = this.pointList[index];
             const to = point ? nudged({ x: this.xOf(point, index), y: this.yOf(point, index) }, event.key, event.shiftKey) : null;
 
             if (! to) {
@@ -299,7 +312,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
 
         /** A number field of the list: X or Y of the edited image. */
         setAxis(index, axis, value) {
-            const point = this.points[index];
+            const point = this.pointList[index];
             const number = clampPercent(value);
 
             if (! point || number === null) {
@@ -323,15 +336,15 @@ export default function wirekitImageHotspotsEditor(config = {}) {
          * row, so the focus goes to the same kind of control that takes the deleted one's place.
          */
         remove(index, from = 'list') {
-            if (index < 0 || index >= this.points.length) {
+            if (index < 0 || index >= this.pointList.length) {
                 return;
             }
 
-            const name = this.nameOf(this.points[index], index);
+            const name = this.nameOf(this.pointList[index], index);
 
-            this._replace(this.points.filter((point, i) => i !== index));
+            this._replace(this.pointList.filter((point, i) => i !== index));
 
-            const next = this.points.length === 0 ? null : Math.min(index, this.points.length - 1);
+            const next = this.pointList.length === 0 ? null : Math.min(index, this.pointList.length - 1);
 
             this.selected = next;
             this._speak(fill(announcements.removed ?? 'Removed :name', { name }));
@@ -352,7 +365,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
          * written when the pointer is let go.
          */
         startDrag(index, event) {
-            if (event.button > 0 || ! this.points[index]) {
+            if (event.button > 0 || ! this.pointList[index]) {
                 return;
             }
 
@@ -365,7 +378,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
                 return;
             }
 
-            const point = this.points[index];
+            const point = this.pointList[index];
             const startX = event.clientX;
             const startY = event.clientY;
 
@@ -441,9 +454,9 @@ export default function wirekitImageHotspotsEditor(config = {}) {
             const point = this.variant === 'phone'
                 ? { x: at.x, y: at.y, phoneX: at.x, phoneY: at.y, label: '' }
                 : { x: at.x, y: at.y, label: '' };
-            const index = this.points.length;
+            const index = this.pointList.length;
 
-            this._replace([...this.points, point]);
+            this._replace([...this.pointList, point]);
             this.selected = index;
             this._say('added', index);
             this._commit();
@@ -453,7 +466,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
 
         /** Write the edited image's pair of point `index`, leaving every other key as it was. */
         _place(index, x, y) {
-            const point = { ...this.points[index] };
+            const point = { ...this.pointList[index] };
 
             if (this.variant === 'phone') {
                 point.phoneX = x;
@@ -463,25 +476,25 @@ export default function wirekitImageHotspotsEditor(config = {}) {
                 point.y = y;
             }
 
-            this._replace(this.points.map((p, i) => (i === index ? point : p)));
+            this._replace(this.pointList.map((p, i) => (i === index ? point : p)));
         },
 
         /** Swap two rows, and keep the focus on the arrow that moved the row, or on the other one. */
         _swap(from, to, arrow) {
-            if (from < 0 || to < 0 || from >= this.points.length || to >= this.points.length) {
+            if (from < 0 || to < 0 || from >= this.pointList.length || to >= this.pointList.length) {
                 return;
             }
 
-            const points = [...this.points];
+            const points = [...this.pointList];
 
             [points[from], points[to]] = [points[to], points[from]];
             this._replace(points);
             this.selected = to;
-            this._speak(fill(announcements.position ?? 'Position :position of :total.', { position: to + 1, total: this.points.length }));
+            this._speak(fill(announcements.position ?? 'Position :position of :total.', { position: to + 1, total: this.pointList.length }));
             this._commit();
 
             // An arrow at the end of the list is disabled, so the focus takes the other one there.
-            const atEnd = (arrow === 'up' && to === 0) || (arrow === 'down' && to === this.points.length - 1);
+            const atEnd = (arrow === 'up' && to === 0) || (arrow === 'down' && to === this.pointList.length - 1);
             const control = atEnd ? (arrow === 'up' ? 'down' : 'up') : arrow;
 
             this.$nextTick(() => this._focus(`[data-wk-hotspots-row="${to}"] [data-wk-row-control="${control}"]`));
@@ -496,7 +509,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
         },
 
         _say(kind, index) {
-            const point = this.points[index];
+            const point = this.pointList[index];
 
             if (! point) {
                 return;
@@ -522,7 +535,7 @@ export default function wirekitImageHotspotsEditor(config = {}) {
 
         /** Tell the page which point the reader is on, so it can offer that point's own fields. */
         _announceSelection(index) {
-            const point = this.points[index];
+            const point = this.pointList[index];
 
             if (point && rootEl) {
                 rootEl.dispatchEvent(new CustomEvent('wirekit:image-hotspots-editor-select', {

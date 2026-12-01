@@ -9,6 +9,7 @@ use Pushery\WireKit\Icons\IconResolver;
 use Pushery\WireKit\Icons\IconSourceLocator;
 use Pushery\WireKit\Support\FileWrite;
 use Pushery\WireKit\Support\SuggestSimilar;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * Publish a specific icon-set's blade-icons SVG directory
@@ -22,6 +23,7 @@ use Pushery\WireKit\Support\SuggestSimilar;
  * blade-ui-kit/blade-heroicons for heroicons). The command refuses if the
  * package is not installed and prints the exact composer require line.
  */
+#[AsCommand(name: 'wirekit:publish-icons')]
 class PublishIconsCommand extends Command
 {
     protected $signature = 'wirekit:publish-icons

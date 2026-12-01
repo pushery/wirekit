@@ -89,6 +89,14 @@ export const WK_UNSAVED_HINT_ATTRIBUTE = 'data-wk-unsaved-hint';
  * scope holds an unsaved field; a path names everything under it, as in `wirekit:saved`.
  */
 export const WK_UNSAVED_PATHS_ATTRIBUTE = 'data-wk-unsaved-paths';
+/**
+ * On an element that stands in for fields the page does not draw, such as the placeholder of a tab
+ * it leaves out, the property paths of those fields: a JSON object from each path to the name the
+ * question before leaving gives it, or a JSON list of paths, each its own name. The paths are
+ * tracked as if their fields stood there: an unsaved value under one keeps the scope unsaved and
+ * is named in the question, at the place of the element. The element itself is never marked.
+ */
+export const WK_UNSAVED_FIELDS_ATTRIBUTE = 'data-wk-unsaved-fields';
 export const WK_UNSAVED_SHOWN_ATTRIBUTE = 'data-wk-unsaved-shown';
 export const WK_UNSAVED_OFF_ATTRIBUTE = 'data-wk-unsaved-off';
 // A part of a scope that one button saves, where it is neither a form nor a card: a `wirekit:saved`
@@ -165,6 +173,7 @@ const CLICKS_KEY = '__wirekitUnsavedClicks';
 const TRIGGERS_KEY = '__wirekitUnsavedTriggers';
 const ENTRIES_KEY = '__wirekitUnsavedEntries';
 const FIELDS_KEY = '__wirekitUnsavedFields';
+const DEPARTURES_KEY = '__wirekitUnsavedDepartures';
 const NOTED_KEY = '__wirekitUnsavedNoted';
 const DESCRIBED_KEY = '__wirekitUnsavedDescribed';
 const DESCRIPTIONS_KEY = '__wirekitUnsavedDescriptions';
@@ -429,17 +438,22 @@ function settle(component) {
     const signals = signalsNamed(component.effects, (name) => name === 'wirekit:saved');
     const refusals = signalsNamed(component.effects, (name) => name === 'wirekit:not-saved');
     const fields = shared(FIELDS_KEY, () => new WeakMap()).get(component) ?? new Map();
+    const departures = shared(DEPARTURES_KEY, () => new WeakMap());
     const area = areaAround(request.sender ?? null);
 
     for (const path of Array.from(saved.keys())) {
         // The field last compared under this path, and the scope it answers to; none outside a
-        // registered scope, which counts like a scope without `.until-saved`.
+        // registered scope, which counts like a scope without `.until-saved`. A field the response
+        // took out of the page answers to the scope and the form it stood in as the request left.
         const el = fields.get(path) ?? null;
-        const entry = el ? entryOf(el) : null;
+        const left = el !== null && el.isConnected === false ? departures.get(el) ?? null : null;
+        const entry = left ? left.entry : (el ? entryOf(el) : null);
         const server = JSON.stringify(valueAt(component.canonical, path));
         const sent = request.sent.get(path);
         const wrote = sent !== undefined && ! sameJson(sent, server);
-        const submitted = request.form !== null && el !== null && typeof request.form.contains === 'function' && belongsThroughTeleports(el, request.form);
+        const submitted = request.form !== null && el !== null && (left
+            ? left.form === request.form
+            : typeof request.form.contains === 'function' && belongsThroughTeleports(el, request.form));
         const signaled = signals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, area, el));
         const refused = refusals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, area, el));
 
@@ -539,10 +553,41 @@ export function markSaved(detail, target = null) {
 }
 
 /**
- * Every tracked field in the scope, with the component that owns it.
+ * The paths an element stands in for (`data-wk-unsaved-fields`), each with the name the question
+ * gives it. Empty where the element carries none, or a value that is neither a JSON object nor a
+ * JSON list.
+ *
+ * @param {Element} el
+ * @returns {Array<[string, string]>}
+ */
+function standInPathsOf(el) {
+    if (typeof el.hasAttribute !== 'function' || ! el.hasAttribute(WK_UNSAVED_FIELDS_ATTRIBUTE)) {
+        return [];
+    }
+
+    let parsed;
+
+    try {
+        parsed = JSON.parse(el.getAttribute(WK_UNSAVED_FIELDS_ATTRIBUTE) ?? '');
+    } catch {
+        return [];
+    }
+
+    const pairs = Array.isArray(parsed)
+        ? parsed.map((path) => [path, path])
+        : (parsed !== null && typeof parsed === 'object' ? Object.entries(parsed) : []);
+
+    return pairs
+        .filter(([path]) => typeof path === 'string' && path.trim() !== '')
+        .map(([path, name]) => [path.trim(), typeof name === 'string' && name.trim() !== '' ? name.trim() : path.trim()]);
+}
+
+/**
+ * Every tracked field in the scope, with the component that owns it. An element that stands in for
+ * fields the page does not draw adds one entry per path, marked `standIn` and carrying its name.
  *
  * @param {Element} scope
- * @returns {Array<{el: Element, path: string, component: object}>}
+ * @returns {Array<{el: Element, path: string, component: object, standIn?: boolean, name?: string}>}
  */
 export function trackedFields(scope) {
     const fields = [];
@@ -560,6 +605,16 @@ export function trackedFields(scope) {
 
         if (component) {
             fields.push({ el, path, component });
+        }
+
+        // A stand-in counts where a field would: never inside a part that is switched off.
+        const standing = standInPathsOf(el);
+        const owner = standing.length > 0 && ! closestThroughTeleports(el, `[${WK_UNSAVED_OFF_ATTRIBUTE}]`) ? componentOf(el) : null;
+
+        if (owner) {
+            for (const [standInPath, name] of standing) {
+                fields.push({ el, path: standInPath, component: owner, standIn: true, name });
+            }
         }
     }
 
@@ -667,6 +722,11 @@ function speakingControl(field) {
  * @returns {Element|null}
  */
 function controlOf(field) {
+    // An element standing in for fields the page does not draw is no control, whatever it holds.
+    if (field.standIn) {
+        return null;
+    }
+
     if (field.el.labels) {
         return field.el;
     }
@@ -703,6 +763,10 @@ function spoken(el) {
  * @returns {string}
  */
 export function nameOf(field) {
+    if (field.standIn) {
+        return field.name || field.path;
+    }
+
     const control = controlOf(field) ?? field.el;
     const type = String(control.getAttribute('type') ?? '').toLowerCase();
     const grouped = type === 'radio' || (type === 'checkbox' && Array.isArray(valueAt(field.component.reactive, field.path)));
@@ -1244,7 +1308,10 @@ export function refreshScope(scope) {
     for (const field of trackedFields(scope)) {
         const differs = differsFromSaved(field.component, field.path, field.el);
 
-        flag(field.el, WK_UNSAVED_ATTRIBUTE, differs);
+        // A stand-in draws no field, so the frame of an unsaved field has nothing to go around.
+        if (! field.standIn) {
+            flag(field.el, WK_UNSAVED_ATTRIBUTE, differs);
+        }
         unsaved = unsaved || differs;
 
         if (differs) {
@@ -1899,9 +1966,19 @@ function install() {
 
             const saved = shared(SAVED_KEY, () => new WeakMap()).get(component);
             const sent = new Map();
+            const fields = shared(FIELDS_KEY, () => new WeakMap()).get(component) ?? new Map();
+            const departures = shared(DEPARTURES_KEY, () => new WeakMap());
 
             for (const path of saved ? saved.keys() : []) {
                 sent.set(path, JSON.stringify(valueAt(component.reactive, path)));
+
+                // Where the field stands as the request leaves. The response is weighed once the
+                // page has rendered it, and by then it may have taken the field out of the page.
+                const el = fields.get(path);
+
+                if (el && el.isConnected !== false) {
+                    departures.set(el, { entry: entryOf(el), form: closestThroughTeleports(el, 'form') });
+                }
             }
 
             const submits = shared(SUBMITS_KEY, () => new Map());

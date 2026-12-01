@@ -8,7 +8,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\WireKit;
+use Symfony\Component\Console\Attribute\AsCommand;
 
+#[AsCommand(name: 'wirekit:make')]
 class MakeCommand extends Command
 {
     // `docs.wirekit.app/blueprints/recipes`, not `/recipes`: there has never been a

@@ -9,6 +9,7 @@ use Pushery\WireKit\Support\BladeParser;
 use Pushery\WireKit\Support\SuggestSimilar;
 use Pushery\WireKit\Theming\ModeTokens;
 use Pushery\WireKit\Theming\WcagContrast;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
  * `wirekit:doctor:a11y` — static-analysis a11y linter for an app's
@@ -52,6 +53,7 @@ use Pushery\WireKit\Theming\WcagContrast;
  *      which carry the state (WCAG 1.4.1), so its light default sits under
  *      3:1 by design.
  */
+#[AsCommand(name: 'wirekit:doctor:a11y')]
 class DoctorA11yCommand extends Command
 {
     /**

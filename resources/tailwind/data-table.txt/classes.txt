@@ -333,6 +333,7 @@ built
 built-in
 bulk
 bulk-action
+bulk-selection
 bulkActionsLabel
 bundle
 busy
@@ -433,11 +434,15 @@ communicating
 compact
 company
 compared
+compares
 comparison
 competing
+compile
 compiled
 compiles
 component
+composer
+composers
 composition
 computed
 concept
@@ -497,6 +502,7 @@ data-wk-data-table
 data-wk-data-table-start
 data-wk-data-table-state
 data-wk-frozen
+data-wk-icon-only
 data-wk-indeterminate
 data-wk-prose-skip
 data-wk-select-all
@@ -853,8 +859,10 @@ hue
 icon
 icon-only
 icon-only-below
+iconLeft
 iconOnly
 iconOnlyBelow
+iconRight
 icons
 id
 idea
@@ -1095,6 +1103,7 @@ mirroring
 mirrors
 missing
 missing-accessible-name
+mistake
 mixed
 mode
 model
@@ -1468,6 +1477,7 @@ searchPlaceholder
 searchable
 second
 see
+seen
 sees
 selModel
 select
@@ -1929,6 +1939,7 @@ wk-touch-target
 wk-touch-text-floor
 word
 words
+work
 working
 works
 worn
