@@ -10,6 +10,14 @@ Browse it online — one page per version — at
 
 ---
 
+## [2.75.1] — 2026-12-13
+
+**Patch.** The two bundles that bring their own Alpine, `wirekit-alpine.js` and `wirekit-alpine.csp.js`, carry Alpine 3.17.6, which fixes two security issues.
+
+### Security
+
+- **The self-contained bundles carry Alpine 3.17.6, which fixes two security issues.** `wirekit-alpine.js` and `wirekit-alpine.csp.js` bring their own Alpine. In an `x-bind` object, an attribute that isn't a directive, such as `title`, now takes its value as plain text and never evaluates it. The CSP build's evaluator now refuses the names on its list, such as `constructor`, `__proto__` and `insertAdjacentHTML`, wherever they appear: as a variable, as a function it calls and as a computed key of any type. The plugin bundles use the application's Alpine and are unchanged apart from the collapse plugin's version, so an application that loads one of them updates its own Alpine. Livewire 4.4.11 brings 3.17.6.
+
 ## [2.75.0] — 2026-12-01
 
 **Minor.** A [captcha](https://docs.wirekit.app/components/captcha#altcha) runs ALTCHA's script only as the file its hash names. One new component: an [item](https://docs.wirekit.app/components/item), a row of a title, a line under it, media before it and controls at its end. A [sidebar](https://docs.wirekit.app/components/sidebar#on-a-phone-a-drawer) with `drawer` opens as a drawer below `lg`, an [app shell](https://docs.wirekit.app/components/app-shell#a-drawer-from-the-end) opens its navigation from the end of the line on a phone, and a [dropdown](https://docs.wirekit.app/components/dropdown#one-menu-for-many-rows) with `shared` draws one menu for the rows of a list. `@wirekitStyles` and `@wirekitScripts` version a file by a digest of its content. Most of the other entries are fixes: values that were lost or drawn wrong, a page that moved behind an overlay, panels that closed on a resize, and text in the color of the surface it stands on.
