@@ -249,7 +249,7 @@
     // hugs the text, so the hatch stays visible around it as the affordance.
     $markerChip = 'rounded-[var(--radius-wk-sm)] bg-[var(--color-wk-bg-elevated)] px-[var(--padding-wk-x-xs)]';
 
-    $base = WireKit::resolveClasses('event-calendar', 'base', 'w-full font-[family-name:var(--font-wk-sans)] space-y-[var(--space-wk-sm)]', $scope);
+    $base = WireKit::resolveClasses('event-calendar', 'base', 'w-full font-[family-name:var(--font-wk-sans)] text-[color:var(--color-wk-text)] space-y-[var(--space-wk-sm)]', $scope);
 
     // State styling, resolved here and interpolated into the `:class` ternaries below rather than
     // written into them. A literal inside `:class` is decided in the browser at runtime, where
@@ -264,6 +264,18 @@
     $dayNumberOutside = WireKit::resolveClasses('event-calendar', 'day-number-outside', 'text-[color:var(--color-wk-text-subtle)]', $scope);
     $categoryShown = WireKit::resolveClasses('event-calendar', 'category-shown', 'bg-[var(--color-wk-bg-active)] text-[color:var(--color-wk-text)]', $scope);
     $categoryHidden = WireKit::resolveClasses('event-calendar', 'category-hidden', 'text-[color:var(--color-wk-text-muted)] line-through', $scope);
+
+    // The disc of an attendee and of the count after them: its token, or two lines of its text where
+    // that is larger, the line set to the font size, as an avatar is. At the default type two lines
+    // stay below the token, and with a larger type, from the font scale or a browser's text zoom, the
+    // disc grows with its initials instead of cutting them. `lh` rather than `em`: a text zoom grows
+    // the font a box draws and leaves `em` as the page asks for it.
+    $attendeeDiscSize = 'w-[max(var(--size-wk-xs),2lh)] h-[max(var(--size-wk-xs),2lh)] leading-none';
+
+    // The padding and the type of an hour label in the week view. The unseen copies of the labels
+    // in the day-name header and the all-day band take both from here, so they are exactly as wide
+    // as the labels they stand for, and the first column of the three grids is one width.
+    $hourLabelBox = 'pe-1 text-[length:var(--text-wk-xs)]';
 
     $navBtn = 'inline-flex items-center justify-center h-[var(--size-wk-sm)] w-[var(--size-wk-sm)] rounded-[var(--radius-wk-md)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-text)] hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer transition-colors';
     $viewTab = 'px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-sm)] cursor-pointer focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] focus-visible:ring-inset transition-colors';
@@ -360,8 +372,10 @@
         </div>
         {{-- View switcher — a single-select radiogroup (not tabs: the buttons own
              no tabpanels; the views swap in place). aria-checked + roving tabindex
-             + arrows move-and-select via viewMove(), wrapping at the ends. --}}
-        <div class="inline-flex rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] overflow-hidden" role="radiogroup" aria-label="{{ __('wirekit::Calendar view') }}"
+             + arrows move-and-select via viewMove(), wrapping at the ends. Where a larger
+             type makes the three names wider than the calendar, the group takes a second
+             line, so no name is cut. --}}
+        <div class="inline-flex flex-wrap rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] overflow-hidden" role="radiogroup" aria-label="{{ __('wirekit::Calendar view') }}"
             @keydown.arrow-right.prevent="viewMove($wkInlineStep($event))"
             @keydown.arrow-down.prevent="viewMove(1)"
             @keydown.arrow-left.prevent="viewMove($wkInlineStep($event))"
@@ -401,72 +415,83 @@
     {{-- ── Month view ──────────────────────────────────────────────── --}}
     {{-- Each of the three views carries its start from the server, hidden unless it is the view
          the calendar opens in, so the frame of that view, and only that one, stands on the page
-         before the script runs and on a page that runs none. `x-show` takes over as it starts. --}}
+         before the script runs and on a page that runs none. `x-show` takes over as it starts.
+         What a view holds stands in templates that build the first time the view shows and stay
+         built after it (`hasShown()`), so a view the calendar never shows builds none of its days
+         and keeps none of them current. --}}
     <div x-show="view === 'month'" @unless($view === 'month') style="display: none" @endunless class="border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-lg)] overflow-hidden">
-        <div class="grid grid-cols-7 bg-[var(--color-wk-bg-elevated)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
-            <template x-for="wd in weekdayLabels" :key="wd">
-                <div class="px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text-muted)] text-center" x-text="wd"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
-            </template>
-        </div>
-        {{-- A week is a flex row of seven equal cells rather than a grid. A cell grows with its
-             markers, which wrap in a narrow column, and WebKit kept a grid row at the height it
-             had before its window narrowed, so the month view cut the markers of its last week. --}}
-        <template x-for="(week, wi) in monthWeeks" :key="wi">
-            <div class="flex">
-                <template x-for="day in week" :key="day.date.toISOString()">
-                    <div class="flex-1 basis-0 min-w-0 min-h-[5.5rem] p-[var(--space-wk-xs)] border-b-[length:var(--border-wk-width)] border-e-[length:var(--border-wk-width)] border-[var(--color-wk-border)]" :class="day.inMonth ? 'bg-[var(--color-wk-bg)]' : 'bg-[var(--color-wk-bg-subtle)]'">
-                        <div class="flex justify-end">
-                            @if($selectableDays)
-                                {{-- The day number is the button, not the cell: the cell also holds the event pills,
-                                     which are buttons of their own, and a button inside a button is neither valid
-                                     markup nor operable. Named with the full date, because "8" alone does not say
-                                     which month it belongs to. 24px rather than the plain number's 20px: it is a
-                                     target now, and the first pill sits too close for the spacing exception. --}}
-                                <button type="button" @click="selectDay(day.date)" :aria-label="longDate(day.date)" @if($dayDetail) :aria-pressed="isSelectedDay(day.date) ? 'true' : 'false'" @endif :aria-current="day.isToday ? 'date' : false" class="wk-state-button inline-flex items-center justify-center h-[var(--size-wk-target-min)] min-w-[var(--size-wk-target-min)] px-1 text-[length:var(--text-wk-xs)] rounded-[var(--radius-wk-full)] cursor-pointer hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]" :class="day.isToday ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberToday) }} : (isSelectedDay(day.date) ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberSelected) }} : (day.inMonth ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberInMonth) }} : {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberOutside) }}))" x-text="day.label"></button>
-                            @else
-                                <span class="inline-flex items-center justify-center h-5 min-w-5 px-1 text-[length:var(--text-wk-xs)] rounded-[var(--radius-wk-full)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberToday) }} : (day.inMonth ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberInMonth) }} : {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberOutside) }})" x-text="day.label"></span>
-                            @endif
-                        </div>
-                        {{-- Day-marker band: full-width label at the top of the cell, above
-                             the event pills. blocked → muted + hatch + sr-only "unavailable".
-                             The label wraps rather than being cut, here, in the week's all-day
-                             band and in the agenda: it is no control, so a tip on a cut label
-                             reached a pointer only, and a cell has a minimum height, not a fixed
-                             one, so a second line costs height and loses nothing. --}}
-                        <template x-for="(m, mi) in day.markers" :key="day.date.toISOString()+'-m'+mi">
-                            <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="mt-0.5 block w-full [overflow-wrap:anywhere] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span><span x-show="m.blocked" class="sr-only"> ({{ __('wirekit::unavailable') }})</span></div>
-                        </template>
-                        <div class="mt-0.5 space-y-0.5">
-                            <template x-for="ev in day.visibleEvents" :key="ev.id">
-                                <button type="button" @click="selectEvent(ev)" :aria-label="eventLabel(ev)" :data-wk-tip="ev.title" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[ev.intent || 'accent']" class="flex w-full items-baseline gap-[var(--gap-wk-xs)] max-sm:flex-col max-sm:items-start max-sm:gap-0 text-start px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-sm)] text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
-                                    {{-- The title is what truncates; `min-w-0` is what lets it,
-                                         because a flex child will not shrink below its content
-                                         without it and the pill would overflow instead. --}}
-                                    <span data-wk-truncates class="min-w-0 max-sm:w-full truncate" x-text="ev.title"></span>
-                                    {{-- Smaller rather than recolored. The pill's background comes
-                                         from the event's intent, so a muted foreground here would
-                                         be a new contrast pair per intent; the week view's
-                                         secondary time line solves it the same way — inherit the
-                                         color, drop a size.
+        <template x-if="hasShown('month')">
+            <div>
+                <div class="grid grid-cols-7 bg-[var(--color-wk-bg-elevated)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
+                    <template x-for="wd in weekdayLabels" :key="wd">
+                        <div class="px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text-muted)] text-center" x-text="wd"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
+                    </template>
+                </div>
+                {{-- A week is a flex row of seven equal cells rather than a grid. A cell grows with its
+                     markers, which wrap in a narrow column, and WebKit kept a grid row at the height it
+                     had before its window narrowed, so the month view cut the markers of its last week. --}}
+                <template x-for="(week, wi) in monthWeeks" :key="wi">
+                    <div class="flex">
+                        <template x-for="day in week" :key="day.date.toISOString()">
+                            <div class="flex-1 basis-0 min-w-0 min-h-[5.5rem] p-[var(--space-wk-xs)] border-b-[length:var(--border-wk-width)] border-e-[length:var(--border-wk-width)] border-[var(--color-wk-border)]" :class="day.inMonth ? 'bg-[var(--color-wk-bg)]' : 'bg-[var(--color-wk-bg-subtle)]'">
+                                <div class="flex justify-end">
+                                    @if($selectableDays)
+                                        {{-- The day number is the button, not the cell: the cell also holds the event pills,
+                                             which are buttons of their own, and a button inside a button is neither valid
+                                             markup nor operable. Named with the full date, because "8" alone does not say
+                                             which month it belongs to. 24px rather than the plain number's 20px: it is a
+                                             target now, and the first pill sits too close for the spacing exception. --}}
+                                        <button type="button" @click="selectDay(day.date)" :aria-label="longDate(day.date)" @if($dayDetail) :aria-pressed="isSelectedDay(day.date) ? 'true' : 'false'" @endif :aria-current="day.isToday ? 'date' : false" class="wk-state-button inline-flex items-center justify-center h-[var(--size-wk-target-min)] min-w-[var(--size-wk-target-min)] px-1 text-[length:var(--text-wk-xs)] rounded-[var(--radius-wk-full)] cursor-pointer hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]" :class="day.isToday ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberToday) }} : (isSelectedDay(day.date) ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberSelected) }} : (day.inMonth ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberInMonth) }} : {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberOutside) }}))" x-text="day.label"></button>
+                                    @else
+                                        <span class="inline-flex items-center justify-center h-5 min-w-5 px-1 text-[length:var(--text-wk-xs)] rounded-[var(--radius-wk-full)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberToday) }} : (day.inMonth ? {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberInMonth) }} : {{ \Pushery\WireKit\Support\AlpinePayload::string($dayNumberOutside) }})" x-text="day.label"></span>
+                                    @endif
+                                </div>
+                                {{-- Day-marker band: full-width label at the top of the cell, above
+                                     the event pills. blocked → muted + hatch + sr-only "unavailable".
+                                     The label wraps rather than being cut, here, in the week's all-day
+                                     band and in the agenda: it is no control, so a tip on a cut label
+                                     reached a pointer only, and a cell has a minimum height, not a fixed
+                                     one, so a second line costs height and loses nothing. --}}
+                                <template x-for="(m, mi) in day.markers" :key="day.date.toISOString()+'-m'+mi">
+                                    <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="mt-0.5 block w-full [overflow-wrap:anywhere] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span><span x-show="m.blocked" class="sr-only"> ({{ __('wirekit::unavailable') }})</span></div>
+                                </template>
+                                <div class="mt-0.5 space-y-0.5">
+                                    <template x-for="ev in day.visibleEvents" :key="ev.id">
+                                        {{-- At least the minimum target tall (WCAG 2.5.8). The padding and one line
+                                             of small text make 26px at a line height of 1.5, but the line height is
+                                             the page's: under a tighter one the pill would fall below 24px, and the
+                                             pills stand 2px apart, too close for the spacing exception. --}}
+                                        <button type="button" @click="selectEvent(ev)" :aria-label="eventLabel(ev)" :data-wk-tip="ev.title" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[ev.intent || 'accent']" class="flex w-full min-h-[var(--size-wk-target-min)] items-baseline gap-[var(--gap-wk-xs)] max-sm:flex-col max-sm:items-start max-sm:gap-0 text-start px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-sm)] text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
+                                            {{-- The title is what truncates; `min-w-0` is what lets it,
+                                                 because a flex child will not shrink below its content
+                                                 without it and the pill would overflow instead. --}}
+                                            <span data-wk-truncates class="min-w-0 max-sm:w-full truncate" x-text="ev.title"></span>
+                                            {{-- Smaller rather than recolored. The pill's background comes
+                                                 from the event's intent, so a muted foreground here would
+                                                 be a new contrast pair per intent; the week view's
+                                                 secondary time line solves it the same way — inherit the
+                                                 color, drop a size.
 
-                                         Below `sm` the time stands under the title: this is the one
-                                         child that cannot shrink, and a month cell on a phone is
-                                         about as wide as the time alone, so beside it the title would
-                                         collapse to nothing. On its own line each keeps the cell's
-                                         width, and the time a sighted reader looks for stays on the
-                                         pill. The button's aria-label, `eventLabel(ev)`, spells out
-                                         title, full date and time either way. --}}
-                                    <span x-show="pillTime(ev, day.date)" x-cloak class="shrink-0 tabular-nums text-[length:var(--text-wk-2xs)]" x-text="pillTime(ev, day.date)"@if($datesLang) lang="{{ $datesLang }}"@endif></span>
-                                </button>
-                            </template>
-                            {{-- "+N more" is actionable: it jumps to the week view focused on
-                                 that day so the hidden events become visible (showMore). A plain
-                                 span gave no affordance — the overflow count read as dead text.
-                                 It is the minimum target tall (WCAG 2.5.8): one line of small
-                                 text is 18px, and 2px under an event pill that is too small and
-                                 too close for the spacing exception. --}}
-                            <button type="button" x-show="day.overflow > 0" x-cloak @click="showMore(day.date)" data-wk-show-more :aria-label="moreName(day)" class="flex w-full items-center min-h-[var(--size-wk-target-min)] text-start px-1 text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] rounded-[var(--radius-wk-sm)] cursor-pointer"><span x-text="day.overflow"></span> <span x-text="moreWord(day)"></span></button>
-                        </div>
+                                                 Below `sm` the time stands under the title: this is the one
+                                                 child that cannot shrink, and a month cell on a phone is
+                                                 about as wide as the time alone, so beside it the title would
+                                                 collapse to nothing. On its own line each keeps the cell's
+                                                 width, and the time a sighted reader looks for stays on the
+                                                 pill. The button's aria-label, `eventLabel(ev)`, spells out
+                                                 title, full date and time either way. --}}
+                                            <span x-show="pillTime(ev, day.date)" x-cloak class="shrink-0 tabular-nums text-[length:var(--text-wk-2xs)]" x-text="pillTime(ev, day.date)"@if($datesLang) lang="{{ $datesLang }}"@endif></span>
+                                        </button>
+                                    </template>
+                                    {{-- "+N more" is actionable: it jumps to the week view focused on
+                                         that day so the hidden events become visible (showMore). A plain
+                                         span gave no affordance — the overflow count read as dead text.
+                                         It is the minimum target tall (WCAG 2.5.8): one line of small
+                                         text is 18px, and 2px under an event pill that is too small and
+                                         too close for the spacing exception. --}}
+                                    <button type="button" x-show="day.overflow > 0" x-cloak @click="showMore(day.date)" data-wk-show-more :aria-label="moreName(day)" class="flex w-full items-center min-h-[var(--size-wk-target-min)] text-start px-1 text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] rounded-[var(--radius-wk-sm)] cursor-pointer"><span x-text="day.overflow"></span> <span x-text="moreWord(day)"></span></button>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </template>
             </div>
@@ -483,22 +508,22 @@
             <h{{ $detailLevel }} data-wk-prose-skip class="mb-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]" x-text="selectedDayLabel"@if($datesLang) lang="{{ $datesLang }}"@endif></h{{ $detailLevel }}>
             <div class="flex flex-col gap-[var(--gap-wk-xs)]">
                 <template x-for="ev in selectedDayEvents" :key="'dd-' + ev.id">
-                    <button type="button" @click="selectEvent(ev)" :aria-label="rowLabel(ev)" :data-wk-tip="ev.title" class="wk-touch-row w-full flex items-center gap-[var(--gap-wk-sm)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-md)] text-start hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
+                    <button type="button" @click="selectEvent(ev)" :aria-label="rowLabel(ev)" :data-wk-tip="ev.title" class="wk-touch-row w-full flex flex-wrap items-center gap-[var(--gap-wk-sm)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-md)] text-start hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
                         <span class="shrink-0 w-2 h-2 rounded-full" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventDot) }}[ev.intent || 'accent']"></span>
                         <span class="shrink-0 text-end text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] tabular-nums" style="width: var(--wk-agenda-time, 5rem);" x-text="ev.timeLabel"@if($timeLangBinding !== null) x-bind:lang="{{ $timeLangBinding }}"@endif></span>
-                        <span data-wk-truncates class="min-w-0 flex-1 truncate text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]" x-text="ev.title"></span>
+                        <span data-wk-truncates class="min-w-[max(calc(6*var(--ch-wk-sans,1ch)),6ch)] flex-1 truncate text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]" x-text="ev.title"></span>
                         {{-- Attendees: at most three faces and a count. aria-hidden, because the row's own
                              name (`rowLabel`) already carries every name — the stack is the sighted half of
                              that, not a second announcement. `.wk-avatar-group` is the same overlap and ring
                              the avatar group component uses. --}}
-                        <span x-show="attendeeStack(ev).length > 0" aria-hidden="true" data-size="xs" class="wk-avatar-group shrink-0">
+                        <span x-show="attendeeStack(ev).length > 0" aria-hidden="true" data-size="xs" class="wk-avatar-group shrink-0 ms-auto">
                             <template x-for="(a, ai) in attendeeStack(ev)" :key="'at-' + ev.id + '-' + ai">
-                                <span class="inline-flex items-center justify-center shrink-0 w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] overflow-hidden rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text)]">
-                                    <template x-if="a.avatar"><img data-wk-prose-skip :src="a.avatar" alt="" class="w-full h-full object-cover"></template>
+                                <span class="inline-flex items-center justify-center shrink-0 {{ $attendeeDiscSize }} overflow-hidden rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text)]">
+                                    <template x-if="a.avatar"><img data-wk-prose-skip :src="a.avatar" alt="" loading="lazy" class="w-full h-full object-cover"></template>
                                     <span x-show="!a.avatar" x-text="a.initials"></span>
                                 </span>
                             </template>
-                            <template x-if="attendeeOverflow(ev) > 0"><span class="inline-flex items-center justify-center shrink-0 w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text-muted)]" x-text="'+' + attendeeOverflow(ev)"></span></template>
+                            <template x-if="attendeeOverflow(ev) > 0"><span class="inline-flex items-center justify-center shrink-0 {{ $attendeeDiscSize }} rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text-muted)]" x-text="'+' + attendeeOverflow(ev)"></span></template>
                         </span>
                     </button>
                 </template>
@@ -518,45 +543,59 @@
              scrolls underneath, and the region tells the scroller how much of its top
              it covers, so an event that takes the focus on the way up rests below it
              (WCAG 2.4.11). --}}
-        <div data-wk-scroll-inset="top" class="sticky top-0 z-[var(--z-wk-sticky)] bg-[var(--color-wk-bg-elevated)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
-            {{-- Day-name headers --}}
-            <div class="grid grid-cols-[3rem_repeat(7,minmax(5.5rem,1fr))]">
-                <div></div>
-                <template x-for="day in weekDays" :key="day.date.toISOString()">
-                    <div class="px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-center border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
-                        <div class="text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" x-text="day.weekday"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
-                        <div class="text-[length:var(--text-wk-sm)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? 'text-[color:var(--color-wk-accent-text)] font-[number:var(--font-wk-heading-weight)]' : 'text-[color:var(--color-wk-text)]'" x-text="day.label"></div>
+        <template x-if="hasShown('week')">
+            <div data-wk-scroll-inset="top" class="sticky top-0 z-[var(--z-wk-sticky)] bg-[var(--color-wk-bg-elevated)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
+                {{-- Day-name headers. The first column of the three grids of this view is as wide
+                     as the widest hour label and 3rem at least. The hour grid's labels size it
+                     there; here an unseen copy of them in the labels' type does, so the day columns
+                     of all three line up in any language and at any text size. --}}
+                <div class="grid grid-cols-[max-content_repeat(7,minmax(5.5rem,1fr))]">
+                    <div aria-hidden="true" class="min-w-[3rem] h-0 overflow-hidden invisible whitespace-pre {{ $hourLabelBox }}" x-text="hourLabelsText"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
+                    <template x-for="day in weekDays" :key="day.date.toISOString()">
+                        <div class="px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-center border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
+                            <div class="text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" x-text="day.weekday"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
+                            <div class="text-[length:var(--text-wk-sm)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? 'text-[color:var(--color-wk-accent-text)] font-[number:var(--font-wk-heading-weight)]' : 'text-[color:var(--color-wk-text)]'" x-text="day.label"></div>
+                        </div>
+                    </template>
+                </div>
+                {{-- All-day band: the _layoutDay overlap engine filters out events flagged
+                     allDay:true, which have no hour position, so they render here as
+                     full-width chips per day. The band is hidden when the focused week has neither
+                     all-day events nor day-markers. --}}
+                <div x-show="weekHasAllDay || weekHasMarkers" x-cloak class="grid grid-cols-[max-content_repeat(7,minmax(5.5rem,1fr))] border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
+                    {{-- The band shows for all-day events or day-markers. The "All day"
+                         axis label only applies to the former — when the band is present
+                         purely for markers, the label would mislabel the row, so it blanks.
+                         The axis column takes its width from the unseen hour labels, as the
+                         header's does, and the label adds nothing to it (`contain-inline-size`).
+                         A translation can be one word wider than the column ("Ganztägig"): the
+                         label breaks at a syllable where the document's `lang` says how, and
+                         anywhere in a word the browser cannot hyphenate, so it stays in its
+                         column instead of running into the first day's. --}}
+                    <div class="min-w-[3rem]">
+                        <div aria-hidden="true" class="h-0 overflow-hidden invisible whitespace-pre {{ $hourLabelBox }}" x-text="hourLabelsText"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
+                        <div class="contain-inline-size px-1 py-[var(--padding-wk-y-xs)] text-end text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-subtle)] hyphens-auto [overflow-wrap:anywhere]" x-text="weekHasAllDay ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::All day')) }} : ''"></div>
                     </div>
-                </template>
+                    <template x-for="day in weekDays" :key="'ad-'+day.date.toISOString()">
+                        <div class="min-h-[1.75rem] p-0.5 space-y-0.5 border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
+                            {{-- Day markers first (day-level context), then all-day events. --}}
+                            <template x-for="(m, mi) in day.markers" :key="'m-'+day.date.toISOString()+mi">
+                                <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="block w-full [overflow-wrap:anywhere] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span><span x-show="m.blocked" class="sr-only"> ({{ __('wirekit::unavailable') }})</span></div>
+                            </template>
+                            <template x-for="ev in day.allDay" :key="ev.id">
+                                {{-- The minimum target tall, as a pill of the month grid is: these stand
+                                     2px apart as well. --}}
+                                <button type="button" @click="selectEvent(ev)" :aria-label="eventLabel(ev)" :data-wk-tip="ev.title" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[ev.intent || 'accent']" data-wk-truncates class="block w-full min-h-[var(--size-wk-target-min)] truncate text-start px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-sm)] text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer" x-text="ev.title"></button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
             </div>
-            {{-- All-day band: the _layoutDay overlap engine filters out events flagged
-                 allDay:true, which have no hour position, so they render here as
-                 full-width chips per day. The band
-                 is hidden when the focused week has no all-day events. --}}
-            <div x-show="weekHasAllDay || weekHasMarkers" x-cloak class="grid grid-cols-[3rem_repeat(7,minmax(5.5rem,1fr))] border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
-                {{-- The band shows for all-day events or day-markers. The "All day"
-                     axis label only applies to the former — when the band is present
-                     purely for markers, the label would mislabel the row, so it blanks.
-                     The axis column is 3rem wide, shared with the hour grid below, and a
-                     translation can be one word wider than that ("Ganztägig"): the label
-                     breaks at a syllable where the document's `lang` says how, and anywhere
-                     in a word the browser cannot hyphenate, so it stays in its column
-                     instead of running into the first day's. --}}
-                <div class="px-1 py-[var(--padding-wk-y-xs)] text-end text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-subtle)] hyphens-auto [overflow-wrap:anywhere]" x-text="weekHasAllDay ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::All day')) }} : ''"></div>
-                <template x-for="day in weekDays" :key="'ad-'+day.date.toISOString()">
-                    <div class="min-h-[1.75rem] p-0.5 space-y-0.5 border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)]">
-                        {{-- Day markers first (day-level context), then all-day events. --}}
-                        <template x-for="(m, mi) in day.markers" :key="'m-'+day.date.toISOString()+mi">
-                            <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="block w-full [overflow-wrap:anywhere] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-xs)]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span><span x-show="m.blocked" class="sr-only"> ({{ __('wirekit::unavailable') }})</span></div>
-                        </template>
-                        <template x-for="ev in day.allDay" :key="ev.id">
-                            <button type="button" @click="selectEvent(ev)" :aria-label="eventLabel(ev)" :data-wk-tip="ev.title" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[ev.intent || 'accent']" data-wk-truncates class="block w-full truncate text-start px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-sm)] text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer" x-text="ev.title"></button>
-                        </template>
-                    </div>
-                </template>
-            </div>
-        </div>
-        {{-- Time grid: 3rem axis + 7 day columns; each hour row 2.5rem (60rem total).
+        </template>
+        {{-- Time grid: an hour axis as wide as its widest label and 3rem at least, + 7 day
+             columns; each hour row 2.5rem (60rem total). A label stands on one line, so at any
+             text size it keeps to its own hour instead of breaking into a second line that
+             reaches the labels above and below.
              The first grid row is an 8px breathing strip: the hour labels are centered
              on their gridlines, which lifts the first ("12 AM") label half a row up,
              and without this room it would hide behind the sticky day header. As a
@@ -565,60 +604,62 @@
              a break from the sticky header into the hour grid; padding has no
              children to carry them. Its border-b draws the 00:00 gridline the
              "12 AM" label sits on, matching every other hour label. --}}
-        <div class="grid grid-cols-[3rem_repeat(7,minmax(5.5rem,1fr))]">
-            <div class="h-2 bg-[var(--color-wk-bg-muted)]" aria-hidden="true"></div>
-            @for ($i = 0; $i < 7; $i++)
-                <div class="h-2 bg-[var(--color-wk-bg-muted)] border-s-[length:var(--border-wk-width)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]" aria-hidden="true"></div>
-            @endfor
-            {{-- Hour axis --}}
-            <div>
-                <template x-for="h in hours" :key="h">
-                    {{-- flex items-center centers the label in its 2.5rem row, and
-                         -translate-y-1/2 lifts it by exactly half a row so its
-                         vertical center lands on the hour gridline (robust to the
-                         text's line-height, unlike a fixed -translate-y-2). The
-                         breathing-strip row above keeps the first ("12 AM") label
-                         fully visible below the sticky day-header. --}}
-                    <div class="h-[2.5rem] flex items-center justify-end pe-1 text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-subtle)] -translate-y-1/2" x-text="hourLabel(h)"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
-                </template>
-            </div>
-            {{-- Day columns --}}
-            <template x-for="day in weekDays" :key="'col-'+day.date.toISOString()">
-                <div class="relative border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)] h-[60rem]">
-                    <template x-for="h in hours" :key="'g-'+h">
-                        <div class="h-[2.5rem] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]"></div>
-                    </template>
-                    {{-- Current-time line --}}
-                    <div x-show="day.isToday" x-cloak aria-hidden="true" class="absolute start-0 end-0 h-px bg-[var(--color-wk-danger-text)] z-10" :style="nowLineStyle()"></div>
-                    {{-- Event blocks --}}
-                    <template x-for="b in day.blocks" :key="b.event.id">
-                        {{-- The min-h floor keeps a block tall enough for title+time even
-                             for sub-30-minute events, which would otherwise clip under
-                             overflow-hidden. The vertical gutter is 5px on height with the
-                             floor at 2.1875rem (35px): the `% height` calc rounds up about 1px
-                             at this scale, and this pair lands a 1-hour block with a bottom
-                             inset that matches the +2px top, while back-to-back events keep a
-                             gap instead of merging edge to edge. The horizontal gutter is
-                             2px/-4px (left/right fit). The clipped line is the time (no
-                             descenders), so overflow-hidden costs nothing visible at the
-                             default spacing. When a reader enlarges line height or letter
-                             spacing (WCAG 1.4.12) the time runs past the bottom edge: a time
-                             with a descender ("p.m.", "μ.μ.") loses it. The shared tip then
-                             opens for the block and carries the time with the title
-                             (blockTip()). The event
-                             background ($eventClasses) is an opaque color-mix over
-                             var(--color-wk-bg), so the hour gridlines do not show through
-                             the block. --}}
-                        <button type="button" @click="selectEvent(b.event)" :aria-label="eventLabel(b.event)" :data-wk-tip="blockTip(b)" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[b.event.intent || 'accent']" :style="blockStyle(b)" class="absolute overflow-hidden min-h-[2.1875rem] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-start text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
-                            <span data-wk-truncates class="block font-[number:var(--font-wk-heading-weight)] leading-[var(--leading-wk-tight)] truncate" x-text="b.event.title"></span>
-                            {{-- Secondary line: a smaller (2xs) tight time so the title
-                                 leads and the two lines sit close in the compact block. --}}
-                            <span data-wk-truncates class="block text-[length:var(--text-wk-2xs)] leading-[var(--leading-wk-tight)] truncate" x-text="b.timeLabel"@if($datesLang) lang="{{ $datesLang }}"@endif></span>
-                        </button>
+        <template x-if="hasShown('week')">
+            <div class="grid grid-cols-[max-content_repeat(7,minmax(5.5rem,1fr))]">
+                <div class="h-2 bg-[var(--color-wk-bg-muted)]" aria-hidden="true"></div>
+                @for ($i = 0; $i < 7; $i++)
+                    <div class="h-2 bg-[var(--color-wk-bg-muted)] border-s-[length:var(--border-wk-width)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]" aria-hidden="true"></div>
+                @endfor
+                {{-- Hour axis --}}
+                <div class="min-w-[3rem]">
+                    <template x-for="h in hours" :key="h">
+                        {{-- flex items-center centers the label in its 2.5rem row, and
+                             -translate-y-1/2 lifts it by exactly half a row so its
+                             vertical center lands on the hour gridline (robust to the
+                             text's line-height, unlike a fixed -translate-y-2). The
+                             breathing-strip row above keeps the first ("12 AM") label
+                             fully visible below the sticky day-header. --}}
+                        <div class="h-[2.5rem] flex items-center justify-end whitespace-nowrap {{ $hourLabelBox }} text-[color:var(--color-wk-text-subtle)] -translate-y-1/2" x-text="hourLabel(h)"@if($datesLang) lang="{{ $datesLang }}"@endif></div>
                     </template>
                 </div>
-            </template>
-        </div>
+                {{-- Day columns --}}
+                <template x-for="day in weekDays" :key="'col-'+day.date.toISOString()">
+                    <div class="relative border-s-[length:var(--border-wk-width)] border-[var(--color-wk-border)] h-[60rem]">
+                        <template x-for="h in hours" :key="'g-'+h">
+                            <div class="h-[2.5rem] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]"></div>
+                        </template>
+                        {{-- Current-time line --}}
+                        <div x-show="day.isToday" x-cloak aria-hidden="true" class="absolute start-0 end-0 h-px bg-[var(--color-wk-danger-text)] z-10" :style="nowLineStyle()"></div>
+                        {{-- Event blocks --}}
+                        <template x-for="b in day.blocks" :key="b.event.id">
+                            {{-- The min-h floor keeps a block tall enough for title+time even
+                                 for sub-30-minute events, which would otherwise clip under
+                                 overflow-hidden. The vertical gutter is 5px on height with the
+                                 floor at 2.1875rem (35px): the `% height` calc rounds up about 1px
+                                 at this scale, and this pair lands a 1-hour block with a bottom
+                                 inset that matches the +2px top, while back-to-back events keep a
+                                 gap instead of merging edge to edge. The horizontal gutter is
+                                 2px/-4px (left/right fit). The clipped line is the time, which at
+                                 the default spacing ends above the bottom edge, so overflow-hidden
+                                 costs nothing visible there. When a reader enlarges line height or letter
+                                 spacing (WCAG 1.4.12) the time runs past the bottom edge: a time
+                                 with a descender ("p.m.", "μ.μ.") loses it. The shared tip then
+                                 opens for the block and carries the time with the title
+                                 (blockTip()). The event
+                                 background ($eventClasses) is an opaque color-mix over
+                                 var(--color-wk-bg), so the hour gridlines do not show through
+                                 the block. --}}
+                            <button type="button" @click="selectEvent(b.event)" :aria-label="eventLabel(b.event)" :data-wk-tip="blockTip(b)" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventClasses) }}[b.event.intent || 'accent']" :style="blockStyle(b)" class="absolute overflow-hidden min-h-[2.1875rem] rounded-[var(--radius-wk-sm)] px-[var(--padding-wk-x-xs)] py-[var(--padding-wk-y-xs)] text-start text-[length:var(--text-wk-xs)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
+                                <span data-wk-truncates class="block font-[number:var(--font-wk-heading-weight)] leading-[var(--leading-wk-tight)] truncate" x-text="b.event.title"></span>
+                                {{-- Secondary line: a smaller (2xs) tight time so the title
+                                     leads and the two lines sit close in the compact block. --}}
+                                <span data-wk-truncates class="block text-[length:var(--text-wk-2xs)] leading-[var(--leading-wk-tight)] truncate" x-text="b.timeLabel"@if($datesLang) lang="{{ $datesLang }}"@endif></span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
     </div>
 
     {{-- ── Agenda view ─────────────────────────────────────────────── --}}
@@ -629,58 +670,68 @@
          reason the week grid stays a non-landmark unless the developer names it: two
          calendars on a page would otherwise put two identically-named entries in the
          landmark rotor. It matches the root, which is `role="group"` as well. --}}
-    <div x-show="view === 'agenda'" @unless($view === 'agenda') style="display: none" @endunless role="group" aria-label="{{ __('wirekit::Agenda') }}" x-effect="measureAgendaOnChange()" class="relative overflow-hidden border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-lg)] divide-y-[length:var(--border-wk-width)] divide-[var(--color-wk-border)]">
+    <div x-show="view === 'agenda'" @unless($view === 'agenda') style="display: none" @endunless role="group" aria-label="{{ __('wirekit::Agenda') }}" x-effect="measureAgendaOnChange()" class="relative overflow-hidden border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-lg)]">
         {{-- No vertical spine: each day's events stack cleanly under their day
              heading, so a continuous rule between the time column and the titles
              read as visual noise. The time column's width still comes from its labels
              (_measureAgendaTime → --wk-agenda-time, via the x-effect above) so every
              row's time shares one width and the titles line up. --}}
-        <template x-for="day in agendaDays" :key="day.date.toISOString()">
-            <div class="px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-sm)]">
-                <p data-wk-prose-skip class="mb-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] font-[number:var(--font-wk-heading-weight)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? 'text-[color:var(--color-wk-accent-text)]' : 'text-[color:var(--color-wk-text)]'" x-text="day.label"@if($datesLang) lang="{{ $datesLang }}"@endif></p>
-                {{-- Day markers as their own labeled line, shaped like the holiday
-                     marker: the label leads and the type follows in parentheses.
-                     The type is shown as text; blocked adds an sr-only "unavailable". --}}
-                <template x-for="(m, mi) in day.markers" :key="'am-'+day.date.toISOString()+mi">
-                    <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="mb-[var(--space-wk-xs)] flex items-center gap-[var(--space-wk-sm)] rounded-[var(--radius-wk-md)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-sm)]">
-                        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span></span>
-                        <span class="shrink-0 text-[length:var(--text-wk-xs)]" :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="'(' + m.type + ')'"></span>
-                        <span x-show="m.blocked" class="sr-only">{{ __('wirekit::unavailable') }}</span>
+        {{-- The rules between the days come from the box the days stand in: a divider utility
+             draws between the children of the element that carries it, and the days are the
+             children of this box, the empty state last among them. --}}
+        <template x-if="hasShown('agenda')">
+            <div class="divide-y-[length:var(--border-wk-width)] divide-[var(--color-wk-border)]">
+                <template x-for="day in agendaDays" :key="day.date.toISOString()">
+                    <div class="px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-sm)]">
+                        <p data-wk-prose-skip class="mb-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] font-[number:var(--font-wk-heading-weight)]" :aria-current="day.isToday ? 'date' : false" :class="day.isToday ? 'text-[color:var(--color-wk-accent-text)]' : 'text-[color:var(--color-wk-text)]'" x-text="day.label"@if($datesLang) lang="{{ $datesLang }}"@endif></p>
+                        {{-- Day markers as their own labeled line, shaped like the holiday
+                             marker: the label leads and the type follows in parentheses.
+                             The type is shown as text; blocked adds an sr-only "unavailable". --}}
+                        <template x-for="(m, mi) in day.markers" :key="'am-'+day.date.toISOString()+mi">
+                            <div :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerBlocked) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from($markerClasses) }}[m.type]" class="mb-[var(--space-wk-xs)] flex items-center gap-[var(--space-wk-sm)] rounded-[var(--radius-wk-md)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-sm)]">
+                                <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"><span :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="m.label"></span></span>
+                                <span class="shrink-0 text-[length:var(--text-wk-xs)]" :class="m.blocked ? {{ \Pushery\WireKit\Support\AlpinePayload::from($markerChip) }} : ''" x-text="'(' + m.type + ')'"></span>
+                                <span x-show="m.blocked" class="sr-only">{{ __('wirekit::unavailable') }}</span>
+                            </div>
+                        </template>
+                        <div class="space-y-[var(--space-wk-xs)]">
+                            <template x-for="ev in day.events" :key="ev.id">
+                                <button type="button" @click="selectEvent(ev)" :aria-label="rowLabel(ev)" :data-wk-tip="ev.title" class="wk-touch-row w-full flex flex-wrap items-center gap-[var(--space-wk-sm)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-md)] text-start hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
+                                    <span class="shrink-0 w-2 h-2 rounded-full" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventDot) }}[ev.intent || 'accent']"></span>
+                                    {{-- Time column: aligned to the end + tabular-nums so the colon and
+                                         the AM/PM stack into vertical columns. Width is shared and
+                                         dynamic — _measureAgendaTime() measures the inner
+                                         data-agenda-time span (natural inline width) of every row
+                                         and sets --wk-agenda-time to the widest, so every row's
+                                         time shares one width and the titles align (5rem =
+                                         first-paint fallback). --}}
+                                    <span class="shrink-0 text-end text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] tabular-nums" style="width: var(--wk-agenda-time, 5rem);"><span data-agenda-time class="whitespace-nowrap" x-text="ev.timeLabel"@if($timeLangBinding !== null) x-bind:lang="{{ $timeLangBinding }}"@endif></span></span>
+                                    {{-- The start padding gives the title a small, even gap from the time
+                                         column. The title keeps six characters at least: where a larger
+                                         type or a narrow calendar leaves it less beside the time and the
+                                         attendees, they take a line of their own at the end of the row. --}}
+                                    <span data-wk-truncates class="min-w-[max(calc(6*var(--ch-wk-sans,1ch)),6ch)] flex-1 ps-[var(--space-wk-sm)] truncate text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]" x-text="ev.title"></span>
+                                    {{-- Attendees: at most three faces and a count. aria-hidden, because the row's own
+                                         name (`rowLabel`) already carries every name — the stack is the sighted half of
+                                         that, not a second announcement. `.wk-avatar-group` is the same overlap and ring
+                                         the avatar group component uses. --}}
+                                    <span x-show="attendeeStack(ev).length > 0" aria-hidden="true" data-size="xs" class="wk-avatar-group shrink-0 ms-auto">
+                                        <template x-for="(a, ai) in attendeeStack(ev)" :key="'at-' + ev.id + '-' + ai">
+                                            <span class="inline-flex items-center justify-center shrink-0 {{ $attendeeDiscSize }} overflow-hidden rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text)]">
+                                                <template x-if="a.avatar"><img data-wk-prose-skip :src="a.avatar" alt="" loading="lazy" class="w-full h-full object-cover"></template>
+                                                <span x-show="!a.avatar" x-text="a.initials"></span>
+                                            </span>
+                                        </template>
+                                        <template x-if="attendeeOverflow(ev) > 0"><span class="inline-flex items-center justify-center shrink-0 {{ $attendeeDiscSize }} rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text-muted)]" x-text="'+' + attendeeOverflow(ev)"></span></template>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </template>
-                <div class="space-y-[var(--space-wk-xs)]">
-                    <template x-for="ev in day.events" :key="ev.id">
-                        <button type="button" @click="selectEvent(ev)" :aria-label="rowLabel(ev)" :data-wk-tip="ev.title" class="wk-touch-row w-full flex items-center gap-[var(--space-wk-sm)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] rounded-[var(--radius-wk-md)] text-start hover:bg-[var(--color-wk-bg-active)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] cursor-pointer">
-                            <span class="shrink-0 w-2 h-2 rounded-full" :class="{{ \Pushery\WireKit\Support\AlpinePayload::from($eventDot) }}[ev.intent || 'accent']"></span>
-                            {{-- Time column: aligned to the end + tabular-nums so the colon and
-                                 the AM/PM stack into vertical columns. Width is shared and
-                                 dynamic — _measureAgendaTime() measures the inner
-                                 data-agenda-time span (natural inline width) of every row
-                                 and sets --wk-agenda-time to the widest, so every row's
-                                 time shares one width and the titles align (5rem =
-                                 first-paint fallback). --}}
-                            <span class="shrink-0 text-end text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] tabular-nums" style="width: var(--wk-agenda-time, 5rem);"><span data-agenda-time class="whitespace-nowrap" x-text="ev.timeLabel"@if($timeLangBinding !== null) x-bind:lang="{{ $timeLangBinding }}"@endif></span></span>
-                            {{-- pl gives the title a small, even gap from the time column. --}}
-                            <span data-wk-truncates class="min-w-0 flex-1 ps-[var(--space-wk-sm)] truncate text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]" x-text="ev.title"></span>
-                            {{-- Attendees: at most three faces and a count. aria-hidden, because the row's own
-                                 name (`rowLabel`) already carries every name — the stack is the sighted half of
-                                 that, not a second announcement. `.wk-avatar-group` is the same overlap and ring
-                                 the avatar group component uses. --}}
-                            <span x-show="attendeeStack(ev).length > 0" aria-hidden="true" data-size="xs" class="wk-avatar-group shrink-0">
-                                <template x-for="(a, ai) in attendeeStack(ev)" :key="'at-' + ev.id + '-' + ai">
-                                    <span class="inline-flex items-center justify-center shrink-0 w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] overflow-hidden rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text)]">
-                                        <template x-if="a.avatar"><img data-wk-prose-skip :src="a.avatar" alt="" class="w-full h-full object-cover"></template>
-                                        <span x-show="!a.avatar" x-text="a.initials"></span>
-                                    </span>
-                                </template>
-                                <template x-if="attendeeOverflow(ev) > 0"><span class="inline-flex items-center justify-center shrink-0 w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-full bg-[var(--color-wk-bg-muted)] text-[length:var(--text-wk-2xs)] text-[color:var(--color-wk-text-muted)]" x-text="'+' + attendeeOverflow(ev)"></span></template>
-                            </span>
-                        </button>
-                    </template>
-                </div>
+                <div x-show="agendaEmpty" x-cloak class="px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::No events in this range') }}</div>
             </div>
         </template>
-        <div x-show="agendaEmpty" x-cloak class="px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::No events in this range') }}</div>
     </div>
 
     {{-- Stepping to the next fortnight changes what is on screen without focus moving,

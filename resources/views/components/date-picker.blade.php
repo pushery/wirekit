@@ -151,8 +151,14 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'date-picker', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     use Illuminate\Support\Str;
     use Pushery\WireKit\WireKit;
@@ -247,6 +253,10 @@
     // A range is validated end by end, as `{name}.start` and `{name}.end` (FieldError::first()).
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error, $range ? ['start', 'end'] : []);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The paragraph and the idref pointing at it move together. `$hasError` can
     // be true with nothing to say (`error=""` plus a bag hit), and a described-by
@@ -277,6 +287,11 @@
         'rounded-[var(--radius-wk-md)]',
         'focus:outline-hidden',
         'focus:ring-[length:var(--ring-wk-width)]',
+        // A field marked `aria-invalid="true"` from outside, by a page that writes one message for
+        // the two dates of a range, draws the colors of `error` without a message of its own,
+        // also while it has the focus: these come after the focus colors in the stylesheet.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         'transition-colors',
@@ -409,7 +424,7 @@
         // on the row `form` joins nothing, `readonly` locks nothing, `autocomplete` offers nothing,
         // `step` sets no grid, `list` suggests no date, and the on-screen keyboard reads none of
         // it. `autofocus` goes to the start, the field a reader meets first.
-        foreach (['form', 'readonly', 'autocomplete', 'step', 'list', ...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD] as $fieldAttribute) {
+        foreach (['form', 'readonly', 'autocomplete', 'step', 'list', 'aria-errormessage', ...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD] as $fieldAttribute) {
             if ($attributes->has($fieldAttribute)) {
                 $startPairs[$fieldAttribute] = $attributes->get($fieldAttribute);
                 $endPairs[$fieldAttribute] = $attributes->get($fieldAttribute);
@@ -418,6 +433,14 @@
 
         if (\Pushery\WireKit\Support\FieldAttributes::autofocus($attributes)) {
             $startPairs['autofocus'] = true;
+        }
+
+        // `aria-invalid` from the page says the dates are wrong, so it goes onto both of them: on
+        // the row it marks nothing a screen reader reaches. While the range has an error of its
+        // own, both dates write the attribute themselves.
+        if (! $hasError && $attributes->has('aria-invalid')) {
+            $startPairs['aria-invalid'] = $attributes->get('aria-invalid');
+            $endPairs['aria-invalid'] = $attributes->get('aria-invalid');
         }
 
         $rangeStartAttributes = new \Illuminate\View\ComponentAttributeBag($startPairs);
@@ -429,7 +452,7 @@
         //    ever reached.
         $rangeWrapperAttributes = $attributes
             ->whereDoesntStartWith('wire:model')
-            ->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'form', 'readonly', 'autocomplete', 'step', 'list', 'autofocus', ...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD]);
+            ->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'form', 'readonly', 'autocomplete', 'step', 'list', 'autofocus', ...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD]);
 
         // 4. An `x-model` on the row would take the value of whichever date sent the last `input`
         //    event, one end of the range and never the range, so it is removed there
@@ -473,6 +496,12 @@
     $lazyPanelOpen = $lazy ? new \Illuminate\Support\HtmlString('<template data-wk-lazy-panel>') : '';
     $lazyPanelClose = $lazy ? new \Illuminate\Support\HtmlString('</template>') : '';
     $attributes = $modelScope ? \Pushery\WireKit\Support\CallerModel::onField($attributes) : $attributes;
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 @if($popover)
@@ -526,6 +555,7 @@
                  (the format text plus the picker button). Two of those plus the separator
                  exceed anything under roughly 330px, and a frame that does not scroll
                  clips the excess: the end date would become unreachable on a phone. --}}
+            @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
             {{ $rangeWrapperAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, 'flex items-center gap-[var(--padding-wk-x-sm)]')) }}
             {{-- `focus` and `blur` fire here as the reader enters and leaves the control as a whole, so a
                  listener written on the tag hears one field (utils/focus-unit.js). --}}
@@ -593,6 +623,7 @@
                 x-bind:aria-busy="isPending"
                 x-on:change="commitFromControl()"
             @endif
+            @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
             {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
             {{ $attributes->except('type')->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $inputClasses])) }}
             @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
@@ -627,9 +658,12 @@
         ></p>
     @endif
 
-    @if($showsError)
-        {{-- Error message linked via aria-describedby for assistive tech. --}}
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
+    @if($errorAwaited || $showsError)
+        {{-- Error message linked via aria-describedby for assistive tech. With `announce-error` it
+             stands in the field from the first render, empty while there is no error, so a message a
+             Livewire update brings changes a live region the page already has and is announced. Empty,
+             it takes no room (`data-wk-field-error`, dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $showsError ? $errorMessage : '' }}</p>
     @endif
     @if($inAlignedRow)
         </div>

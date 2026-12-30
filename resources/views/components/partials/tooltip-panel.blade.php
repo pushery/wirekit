@@ -90,12 +90,12 @@
         @if($hasContent)
             {{ $content }}
             @if($tipShortcutKeys !== null)
-                <span class="block mt-[var(--space-wk-xs)]"@if($tipShortcutKeys['single']) data-wk-kbd-single=""@endif><x-wirekit::kbd :shortcut="$tipShortcut" size="sm" :scope="$scope" /></span>
+                <span class="block mt-[var(--space-wk-xs)]"@if($tipShortcutKeys['single']) data-wk-kbd-single=""@endif data-wk-shortcut-hint><x-wirekit::kbd :shortcut="$tipShortcut" size="sm" :scope="$scope" /></span>
             @endif
         @else
             {{ $text }}
             @if($tipShortcutKeys !== null)
-                <x-wirekit::kbd :shortcut="$tipShortcut" size="sm" class="ms-[var(--space-wk-sm)]" :scope="$scope" />
+                <x-wirekit::kbd :shortcut="$tipShortcut" size="sm" class="ms-[var(--space-wk-sm)]" :scope="$scope" data-wk-shortcut-hint />
             @endif
         @endif
     </div>

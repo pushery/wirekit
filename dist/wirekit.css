@@ -1,5 +1,5 @@
 /*!
- * WireKit CSS v2.75.1 — MIT License
+ * WireKit CSS v2.76.0 — MIT License
  * https://github.com/pushery/wirekit
  * https://wirekit.app
  *
@@ -20,7 +20,7 @@
  *   dark` is delivered by path 2 only, so `.dark:` Tailwind variants
  *   compile there and nowhere else. WireKit's own `.dark` selector works
  *   either way, which is why the difference is easy to miss until a
- *   `dark:` utility in application markup quietly does nothing.
+ *   `dark:` utility in application markup does nothing.
  *
  * A subtree can switch as well: `.dark` on an element makes what is below it
  * dark, and `light` makes it light inside a dark page. Both scopes declare
@@ -198,32 +198,35 @@
     /* ─── Chart Palette (`palette="categorical"` on a chart) ───
        Eight pastels a chart's series take in order, each a fill and an edge. The edge carries
        the data, the line of a line chart and the outline of a bar or a slice, and stands at
-       3:1 or more on the page; the pastel fill does not have to. Every pair stays apart for
-       normal vision and under protanopia, deuteranopia and tritanopia, and the order keeps
-       the first colors far apart for a chart of few series: the first two and the first
-       four are the most distinct of their size. The label is the text on a fill, dark in
-       both modes because the fills are light in both. */
+       3:1 or more on the page; the pastel fill does not have to. The fills stay apart for
+       normal vision and under protanopia, deuteranopia and tritanopia, and so do the edges,
+       since a line is drawn in its edge alone. The order keeps the first fills far apart for a
+       chart of few series: the first two and the first four are the most distinct of their
+       size. The label is the text on a fill, dark in both modes because the fills are light in
+       both. */
     --color-wk-chart-1: oklch(76% 0.095 248);
-    --color-wk-chart-1-edge: oklch(64.5% 0.11 248);
+    --color-wk-chart-1-edge: oklch(65% 0.13 248);
     --color-wk-chart-2: oklch(91% 0.095 100);
-    --color-wk-chart-2-edge: oklch(64.5% 0.11 100);
+    --color-wk-chart-2-edge: oklch(64.5% 0.115 100);
     --color-wk-chart-3: oklch(91% 0.069 216);
-    --color-wk-chart-3-edge: oklch(64% 0.11 216);
+    --color-wk-chart-3-edge: oklch(53.5% 0.08 216);
     --color-wk-chart-4: oklch(76% 0.095 28);
-    --color-wk-chart-4-edge: oklch(66% 0.11 28);
+    --color-wk-chart-4-edge: oklch(60% 0.135 28);
     --color-wk-chart-5: oklch(81% 0.095 96);
-    --color-wk-chart-5-edge: oklch(64.5% 0.11 96);
+    --color-wk-chart-5-edge: oklch(55.5% 0.11 96);
     --color-wk-chart-6: oklch(81% 0.095 168);
-    --color-wk-chart-6-edge: oklch(63.5% 0.11 168);
+    --color-wk-chart-6-edge: oklch(60% 0.115 168);
     --color-wk-chart-7: oklch(86% 0.069 276);
-    --color-wk-chart-7-edge: oklch(65% 0.11 276);
+    --color-wk-chart-7-edge: oklch(59% 0.13 276);
     --color-wk-chart-8: oklch(76% 0.095 332);
-    --color-wk-chart-8-edge: oklch(66% 0.11 332);
+    --color-wk-chart-8-edge: oklch(66% 0.12 332);
     --color-wk-chart-label: oklch(20.5% 0 0);
     /* A neutral tone for what a chart draws beside its subject: the line of a comparison period,
-       the share of tax beside the net amount, the rest of a list. It carries no hue, so it stands
-       apart from every series and means nothing; its edge holds 3:1 on the page and the label
-       reads on its fill, as on the series'. */
+       the share of tax beside the net amount, the rest of a list. It carries no hue and means
+       nothing. For normal vision it stands apart from every series; under a color vision
+       deficiency a series can come close to it, so a dash or a place of its own tells it apart
+       as well. Its edge holds 3:1 on the page and the label reads on its fill, as on the
+       series'. */
     --color-wk-chart-neutral: oklch(88% 0 0);
     --color-wk-chart-neutral-edge: oklch(62% 0 0);
     /* The colors each service prescribes for its sign-in button (sign-in-button), from its own
@@ -281,7 +284,7 @@
        `reorder`. Mixed from the text color into the surface it stands on, so it stands apart
        from that surface whichever it is: light on the page and on a card, darker on a gray card
        footer or a muted band, in a preset as well, because both halves follow the theme. */
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     /* The background of an element one step from the surface it stands on: under the pointer or
        the keyboard, chosen, or open. On the page it is the palette's own hover, `bg-subtle`.
        Every surface WireKit paints sets it again for what it holds, as the text color mixed at 4%
@@ -1083,8 +1086,8 @@
     /* The hover and the current item's fill, mixed from the text into the column at 4% and 8%
        as the muted tone mixes its own: a fixed gray equals the column in some themes, and two
        shares keep the current item apart from the one under the pointer. */
-    --color-wk-rail-hover-bg: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-rail-active-bg: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-rail-hover-bg: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-rail-active-bg: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     --color-wk-rail-active-text: var(--color-wk-text);
     /* The foreground on a hover or active fill, as opposed to the foreground on the
        column. They are the same thing on a neutral surface and must not be on a colored
@@ -1363,21 +1366,21 @@
     --color-wk-warning-bg: oklch(96.4% 0.058 102.1);
     --color-wk-info: #0891b2;
     --color-wk-chart-1: oklch(76% 0.095 248);
-    --color-wk-chart-1-edge: oklch(64.5% 0.11 248);
+    --color-wk-chart-1-edge: oklch(65% 0.13 248);
     --color-wk-chart-2: oklch(91% 0.095 100);
-    --color-wk-chart-2-edge: oklch(64.5% 0.11 100);
+    --color-wk-chart-2-edge: oklch(64.5% 0.115 100);
     --color-wk-chart-3: oklch(91% 0.069 216);
-    --color-wk-chart-3-edge: oklch(64% 0.11 216);
+    --color-wk-chart-3-edge: oklch(53.5% 0.08 216);
     --color-wk-chart-4: oklch(76% 0.095 28);
-    --color-wk-chart-4-edge: oklch(66% 0.11 28);
+    --color-wk-chart-4-edge: oklch(60% 0.135 28);
     --color-wk-chart-5: oklch(81% 0.095 96);
-    --color-wk-chart-5-edge: oklch(64.5% 0.11 96);
+    --color-wk-chart-5-edge: oklch(55.5% 0.11 96);
     --color-wk-chart-6: oklch(81% 0.095 168);
-    --color-wk-chart-6-edge: oklch(63.5% 0.11 168);
+    --color-wk-chart-6-edge: oklch(60% 0.115 168);
     --color-wk-chart-7: oklch(86% 0.069 276);
-    --color-wk-chart-7-edge: oklch(65% 0.11 276);
+    --color-wk-chart-7-edge: oklch(59% 0.13 276);
     --color-wk-chart-8: oklch(76% 0.095 332);
-    --color-wk-chart-8-edge: oklch(66% 0.11 332);
+    --color-wk-chart-8-edge: oklch(66% 0.12 332);
     --color-wk-chart-label: oklch(20.5% 0 0);
     --color-wk-chart-neutral: oklch(88% 0 0);
     --color-wk-chart-neutral-edge: oklch(62% 0 0);
@@ -1459,7 +1462,7 @@
     --color-wk-info-fg: var(--color-wk-accent-fg);
     --color-wk-info-hover: var(--color-wk-accent-hover);
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     --color-wk-bg-hover: var(--color-wk-bg-subtle);
     --color-wk-bg-active: var(--color-wk-bg-muted);
     --color-wk-code: var(--color-wk-text);
@@ -1469,8 +1472,8 @@
     --color-wk-rail-bg: var(--color-wk-bg-elevated);
     --color-wk-rail-text: var(--color-wk-text);
     --color-wk-rail-muted: var(--color-wk-text-muted);
-    --color-wk-rail-hover-bg: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-rail-active-bg: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-rail-hover-bg: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-rail-active-bg: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     --color-wk-rail-active-text: var(--color-wk-text);
     --color-wk-rail-hover-fg: var(--color-wk-text);
     --color-wk-rail-active-fg: var(--color-wk-text);
@@ -1517,6 +1520,59 @@
 }
 /* mode-scopes: generated section ends ─────────────────────────────── */
 
+/* `data-wk-tokens="roles"` derives the roles as well that each mode sets to a fixed value: the
+   backgrounds of a bar, a panel and a field, the subtle text, the strong and the subtle border,
+   and the focus ring. Each takes one of the colors the part sets, so every pair the part draws
+   is a pair of its own colors: a contrast that holds between those holds for every pair. The
+   rule stands after the mode scopes, with the same weight, so it also wins on a part that
+   carries `light` or `dark`. A base color the part sets must not name one of these roles:
+   the two would refer to each other, and neither would resolve. */
+:where([data-wk-tokens="roles"]) {
+    --color-wk-bg-elevated: var(--color-wk-bg);
+    --color-wk-bg-subtle: var(--color-wk-bg);
+    --color-wk-bg-muted: var(--color-wk-bg);
+    --color-wk-bg-input: var(--color-wk-bg);
+    --color-wk-ring-offset: var(--color-wk-bg);
+    --color-wk-text-subtle: var(--color-wk-text-muted);
+    --color-wk-border-strong: var(--color-wk-text-muted);
+    --color-wk-border-subtle: var(--color-wk-border);
+    --color-wk-ring: var(--color-wk-text);
+}
+
+/* A fill the kit tints from the text color, the soft and the filled neutral fill, a hover and a
+   pressed row, a hover and a chosen item of the rail, mixes in `--wk-tint`, and the text color
+   where that is unset. On the page it is unset: the page's text stands far enough from its
+   surfaces that a tint toward it keeps the label readable, and it moves the fill away from the
+   surface in both modes.
+
+   A part that sets its own colors can stand on any color, and its text can be the lighter or the
+   darker of its pair. A tint toward the text then takes the label below the pair the part sets.
+   The part mixes away from its text instead: toward white when the text is the darker color,
+   toward black when it is the lighter, so the label keeps at least the contrast of the part's own
+   pair. A background near white leaves no room to lighten and one near black none to darken; there
+   the part mixes toward its text as the page does, and a background that close to either end
+   stands far from any text readable on it.
+
+   One color carries the decision. The partner away from the text, mixed half and half with the
+   background, has a lightness above one half when the partner is white and below it when the
+   partner is black, and the farther that lightness lies from one half, the closer the background
+   stands to the partner. Each test is a step from 0 to 1, and their sum is the lightness of the
+   partner the part mixes in.
+
+   Relative colors read the lightness on a scale from 0 to 1 in the browsers that also accept a
+   color function mixing numbers and percentages, and the second test asks for that. A browser
+   without both tints toward the text, as the page does. `light` and `dark` inside a part take the
+   page's colors back, and the tint toward the text with them. */
+:where(.light, .dark) {
+    --wk-tint: initial;
+}
+
+@supports (color: oklab(from white l a b)) and (color: rgb(0 0% 0)) {
+    :where([data-wk-tokens]) {
+        --wk-tint: oklab(from color-mix(in oklab, oklab(from var(--color-wk-text) clamp(0, (0.6 - l) * 10000, 1) 0 0), var(--color-wk-surface)) calc(clamp(0, (l - 0.5) * 10000, 1) - clamp(0, (l - 0.86) * 10000, 1) + 1 - clamp(0, (l - 0.185) * 10000, 1)) 0 0);
+    }
+}
+
 /* ─── Tooltip surface ────────────────────────────────────────── */
 /* `<x-wirekit::tooltip surface="elevated">` takes the surface menus and popovers use instead of
    the inverted default. The pair is set on the wrapper, where the component reads both values and
@@ -1532,6 +1588,8 @@
 .wk-tooltip-panel[data-wk-fill] {
     --wk-fill-ink: currentColor;
     --wk-fill-surface: transparent;
+    --wk-fill-control: var(--color-wk-tooltip-text);
+    --wk-fill-control-ink: var(--color-wk-tooltip-bg);
 }
 
 /* The page's shared tooltip panel in its default look. A shared tooltip whose trigger is one
@@ -1682,6 +1740,28 @@
     position: fixed;
 }
 
+/* ─── A field's error paragraph waits in the field, empty ────────────────── */
+/* With `announce-error` a form control renders its error paragraph from the first render on,
+   empty while there is no error, so that a message a Livewire update brings changes a live region
+   the page already has. Empty, it leaves the flow: it adds no height, no gap and no grid cell, and
+   a part that follows it, a hint or the spacer of an aligned row, keeps its place.
+   What it would still change is the margin of the part before it. A stack such as `space-y-1.5`
+   spaces every part but the last, and the empty paragraph is the last, so in such a stack the
+   rule below gives that part the margin it has as the last one. A bottom margin your own classes
+   set on the control is yours and stays: the field marks the control with
+   `data-wk-field-own-margin` then, and a `field` around markup of your own marks its paragraph
+   `data-wk-field-error="after-own-margin"` when the last element of that markup sets one.
+   With a message the paragraph stands in the flow, where the error always stood.
+   This sheet is unlayered, so these rules outrank the stack's utility; `:where()` keeps them at
+   zero specificity, so an unlayered rule of your own wins. */
+:where([data-wk-field-error]:empty) {
+    position: absolute;
+}
+
+:where([class*="space-y-"] > :not([data-wk-field-own-margin]):has(+ [data-wk-field-error]:not([data-wk-field-error="after-own-margin"]):empty:last-child)) {
+    margin-block-end: 0;
+}
+
 /* ─── A row of form controls lines up on the control, not on an edge ───────── */
 /* `<x-wirekit::row align-fields>`. A labeled field is taller than an unlabeled  */
 /* one and a field with a hint is taller still, so no single `align-items` value   */
@@ -1815,18 +1895,19 @@
 /* A field's `after` slot, content that follows the field in its cell (a button under a select), */
 /* takes a fourth track below the messages. The track exists only in a row that holds such a     */
 /* field: an empty fourth track would still add a row gap, and every other aligned row keeps the  */
-/* height it has. A field without the slot leaves the fourth track empty.                       */
+/* height it has. A field without the slot leaves the fourth track empty. The row says that it   */
+/* holds such a field with `data-wk-form-row-after`, read from the fields it renders.           */
 @media (min-width: 48rem) {
-    .wk-form-row:not([data-wk-form-row-wrap]):has(> [data-wk-field] > [data-wk-field-after]) {
+    .wk-form-row:not([data-wk-form-row-wrap])[data-wk-form-row-after] {
         grid-template-rows: auto auto auto auto;
     }
 
-    .wk-form-row[data-wk-form-row-wrap]:has(> [data-wk-field] > [data-wk-field-after]) > * {
+    .wk-form-row[data-wk-form-row-wrap][data-wk-form-row-after] > * {
         grid-row: span 4;
     }
 
     @supports (grid-template-rows: subgrid) {
-        .wk-form-row[data-wk-form-row-wrap]:has(> [data-wk-field] > [data-wk-field-after]) > [data-wk-field] {
+        .wk-form-row[data-wk-form-row-wrap][data-wk-form-row-after] > [data-wk-field] {
             grid-row: span 4;
         }
     }
@@ -1958,7 +2039,7 @@
 /* separator. A rule rather than a `max-lg:hidden` on the foot, because the foot's own           */
 /* `display` in this file outranks every utility.                                                */
 @media (width < 64rem) {
-    [data-wk-rail] .wk-shell-foot:has([data-wk-sidebar-collapse]):not(:has([data-wk-rail-foot-rows])) {
+    [data-wk-rail] .wk-shell-foot[data-wk-shell-foot-collapse]:not([data-wk-shell-foot-with-rows]) {
         display: none;
     }
 }
@@ -2310,10 +2391,11 @@
 
 /* A surface of its own takes the page back for what it holds. A filled surface (a filled
    announcement banner, a hero or CTA on the accent, a section on the accent or the inverse
-   background) hands its foreground to the words on it through `--wk-fill-ink` and points the
-   focus ring at it through `--color-wk-ring`. A card is a surface of its own, and so is every
-   element that paints one of the page's four gray surfaces, or a tint of its own: a tinted
-   alert, callout, banner or message names that with `data-wk-tint`.
+   background) hands its foreground to the words on it through `--wk-fill-ink`, to a filled
+   primary or info button through `--wk-fill-control`, and points the focus ring at it through
+   `--color-wk-ring`. A card is a surface of its own, and so is every element that paints one of
+   the page's four gray surfaces, or a tint of its own: a tinted alert, callout, banner or message
+   names that with `data-wk-tint`.
 
    The words take the page's colors on the surface itself. The ring comes back one level down,
    on what the surface holds: a control that paints a surface of its own, a neutral button or a
@@ -2333,6 +2415,19 @@
 :where([data-wk-card], [data-wk-tint], .bg-\[var\(--color-wk-bg\)\], .bg-\[var\(--color-wk-bg-elevated\)\], .bg-\[var\(--color-wk-bg-subtle\)\], .bg-\[var\(--color-wk-bg-muted\)\], .bg-\[color\:var\(--color-wk-bg\)\], .bg-\[color\:var\(--color-wk-bg-elevated\)\], .bg-\[color\:var\(--color-wk-bg-subtle\)\], .bg-\[color\:var\(--color-wk-bg-muted\)\]) {
     --wk-fill-ink: initial;
     --wk-fill-surface: initial;
+    --wk-fill-control: initial;
+    --wk-fill-control-ink: initial;
+    --wk-fill-control-ring: initial;
+}
+
+/* A filled primary or info button turns around on a filled surface: it fills with the surface's
+   foreground and writes its label in the surface's color, which the surface names in
+   `--wk-fill-control` and `--wk-fill-control-ink`. Under the pointer it keeps its fill and draws a
+   ring of the focus ring's width in the label's color inside its edge, beside its own shadow, so the
+   label keeps the contrast of the surface's own pair, which on a danger banner is 4.76:1. The rule
+   above takes all three back on a card, so a button there keeps its own colors. */
+:where([data-wk-fill]) {
+    --wk-fill-control-ring: inset 0 0 0 var(--ring-wk-width) var(--wk-fill-control-ink), var(--shadow-wk-sm);
 }
 
 :where([data-wk-fill]) :where([data-wk-card], [data-wk-tint], .bg-\[var\(--color-wk-bg\)\], .bg-\[var\(--color-wk-bg-elevated\)\], .bg-\[var\(--color-wk-bg-subtle\)\], .bg-\[var\(--color-wk-bg-muted\)\], .bg-\[color\:var\(--color-wk-bg\)\], .bg-\[color\:var\(--color-wk-bg-elevated\)\], .bg-\[color\:var\(--color-wk-bg-subtle\)\], .bg-\[color\:var\(--color-wk-bg-muted\)\]) > :where(:not([data-wk-fill], .light, .dark)) {
@@ -2397,6 +2492,22 @@
     right: 0;
     height: var(--size-wk-target-min);
     transform: translateY(-50%);
+}
+
+/* ─── Link standing on its own ───────────── */
+/* A link with a size of its own (`link` with `size`) stands on its own: in a footer, beside a
+   form, in a row of a settings page. There it is a target of its own, and WCAG 2.5.8 asks for
+   24x24 CSS pixels; a link inside a sentence takes its size from the line, which the criterion
+   allows. The block padding brings one line of the link to the minimum target with its text in
+   the middle, and the width floor holds a link of a word or two to the same; a line that is
+   already that tall takes no padding. The link is an inline block, through a utility in the
+   component, so a display of the developer's own replaces it: the padding makes room for itself
+   in the line or the row, and the text inside still wraps, cuts with `truncate` and ends on the
+   `external` icon. On a coarse pointer and inside `data-wk-touch` the same rule reaches the touch
+   target, further down. */
+.wk-link-target {
+    padding-block: max(0px, calc((var(--size-wk-target-min) - 1lh) / 2));
+    min-width: var(--size-wk-target-min);
 }
 
 /* Flag. A hairline just inside the flag's edge, so a white flag keeps its shape on a white page.
@@ -2515,6 +2626,41 @@ input.wk-field::-webkit-search-cancel-button {
 
 [data-wk-unsaved-hint]:not([data-wk-unsaved-shown]) [data-wk-unsaved-text] {
     display: none;
+}
+
+/* An unsaved hint in the head of a folding card moves nothing below the head when it comes and
+   goes. Beside the heading its badge takes no height of its own and stands centered on the line,
+   painted over it rather than adding to it. Where the hint would stand on a line of its own under
+   the heading, as on a phone, the hint's script draws a dot after the heading's last word instead,
+   or nothing, and the sentence stays in the page for the live region
+   and the trigger's description (`placeHeadHint()` in resources/js/utils/unsaved.js). The dot holds
+   the warning's text tone, which keeps 3:1 against the head in either mode, as the dot after a
+   field's label does. */
+[data-wk-card-head] [data-wk-unsaved-hint][data-wk-unsaved-shown] {
+    display: inline-flex;
+    align-items: center;
+    block-size: 0;
+}
+
+[data-wk-card-head] [data-wk-unsaved-hint][data-wk-unsaved-shown]:is([data-wk-unsaved-form="dot"], [data-wk-unsaved-form="none"]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The dot is drawn as a border rather than a fill: forced colors paint a border in the text color
+   of the page and a fill in its background, so the dot stays visible there without opting out. */
+[data-wk-unsaved-dot] {
+    display: inline-block;
+    inline-size: 0;
+    block-size: 0;
+    margin-inline-start: 0.5em;
+    border: 0.25em solid var(--color-wk-warning-text);
+    border-radius: var(--radius-wk-full, 9999px);
+    vertical-align: middle;
 }
 
 /* The words beside the label of a field whose value the server does not have yet. `x-wk-unsaved`
@@ -2636,6 +2782,18 @@ input.wk-field::-webkit-search-cancel-button {
 :root[data-wk-single-keys-off] [data-wk-kbd-single],
 :root:has([data-wk-single-keys="off"]) [data-wk-kbd-single] {
     display: none;
+}
+
+/* A shortcut drawn as a hint, at the end of a menu entry, in a tooltip or at the end of the
+   command palette's field, names a key nobody can press where no pointer hovers: on a phone, or
+   on a tablet without a keyboard. The binding stays, and `aria-keyshortcuts` still states it. A
+   narrow desktop window keeps its fine pointer, and a tablet with a trackpad has a pointer that
+   hovers, so both keep the hint. The `kbd` component itself is no hint: in a sentence it is a
+   word of the sentence, and it stays. */
+@media (pointer: coarse) and (any-hover: none) {
+    :root [data-wk-shortcut-hint] {
+        display: none;
+    }
 }
 
 /* A control in a tooltip's slot stands at the top of the trigger's line, not on its baseline. The
@@ -2936,6 +3094,15 @@ input.wk-field::-webkit-search-cancel-button {
        column's inset. Such an item reaches 44x44 through the hit area of `wk-touch-target`
        instead, which moves nothing. */
     .wk-touch-row:not(.wk-rail-item, .wk-sidebar-item) {
+        min-width: var(--size-wk-touch-target);
+    }
+
+    /* A link that stands on its own (`wk-link-target`) takes the touch target the way it takes the
+       minimum target on every pointer: block padding around its line, its text in the middle,
+       and the width floor. It grows rather than reaching past its box, so in a footer column or a
+       row of links each link keeps the taps meant for it, as the rows above do. */
+    .wk-link-target {
+        padding-block: max(0px, calc((var(--size-wk-touch-target) - 1lh) / 2));
         min-width: var(--size-wk-touch-target);
     }
 
@@ -3318,6 +3485,11 @@ input.wk-field::-webkit-search-cancel-button {
     min-width: var(--size-wk-touch-target);
 }
 
+:where([data-wk-touch]) .wk-link-target {
+    padding-block: max(0px, calc((var(--size-wk-touch-target) - 1lh) / 2));
+    min-width: var(--size-wk-touch-target);
+}
+
 :where([data-wk-touch]) label.wk-choice-row {
     position: relative;
 }
@@ -3625,6 +3797,83 @@ input.wk-field::-webkit-search-cancel-button {
     aside.wk-app-shell-aside > .wk-sidebar {
         width: 100%;
     }
+
+    /* The band of the drawer's close button. The button stands on the spot of the menu button, at
+       the edge the drawer opens from, and only the column at that edge starts below it, by
+       `--wk-drawer-head`: the button's top inset twice and its height, or one shell bar without a
+       menu button. A column beside that one starts at the top of the drawer. */
+    .wk-app-shell-nav[data-wk-drawer-side='start'] > aside:first-of-type,
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside:last-of-type,
+    aside.wk-app-shell-aside[data-wk-shell-drawer] {
+        padding-top: var(--wk-drawer-head, var(--size-wk-shell-bar, 3.5rem));
+    }
+
+    /* A head row at the top of that column stands beside the button instead, so no row of the
+       drawer goes to the button alone: the brand of a rail that has the drawer to itself, or the
+       head of a sidebar. The row is as tall as the band, so what it holds stands at the height of
+       the button, and it keeps clear of the button by `--wk-drawer-close-room`, the distance the
+       button reaches in from the drawer's edge, which the shell measures when the drawer opens.
+       A rail beside a menu is too narrow to hold its brand beside the button and keeps the band. */
+    .wk-app-shell-nav[data-wk-rail-only] > aside:has([data-wk-rail-brand]),
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type:has([data-wk-sidebar-head]),
+    aside.wk-app-shell-aside[data-wk-shell-drawer]:has([data-wk-sidebar-head]) {
+        padding-top: 0;
+    }
+
+    .wk-app-shell-nav[data-wk-rail-only] [data-wk-rail-brand] {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: var(--wk-drawer-head, var(--size-wk-shell-bar, 3.5rem));
+    }
+
+    /* The head of a sidebar is already a centered column, and its own `min-h-` utility reads this
+       variable before its usual height, so the head decides its size and takes the band's. */
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type [data-wk-sidebar-head],
+    aside.wk-app-shell-aside[data-wk-shell-drawer] [data-wk-sidebar-head] {
+        --wk-sidebar-head-min: var(--wk-drawer-head, var(--size-wk-shell-bar, 3.5rem));
+    }
+
+    /* The head of a sidebar stands inside the menu's own padding, which it gives back at the top
+       and at the button's edge, so the row starts at the drawer's corner like the band it
+       replaces. */
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type [data-wk-sidebar-head],
+    aside.wk-app-shell-aside[data-wk-shell-drawer] [data-wk-sidebar-head] {
+        margin-top: calc(var(--padding-wk-y-sm) * -1);
+    }
+
+    /* The room beside the button. A bar in the head row draws the column's rule, so there the bar
+       takes the room into itself, and its rule still runs over the whole column. */
+    .wk-app-shell-nav[data-wk-rail-only][data-wk-drawer-side='start'] [data-wk-rail-brand]:not([data-wk-zone-shell-bar]),
+    .wk-app-shell-nav[data-wk-rail-only][data-wk-drawer-side='start'] [data-wk-rail-brand][data-wk-zone-shell-bar] > [data-wk-shell-bar] {
+        padding-inline-start: calc(var(--wk-drawer-close-room, calc(var(--padding-wk-x-lg) + var(--size-wk-touch-target))) + var(--space-wk-sm));
+    }
+
+    .wk-app-shell-nav[data-wk-rail-only][data-wk-drawer-side='end'] [data-wk-rail-brand]:not([data-wk-zone-shell-bar]),
+    .wk-app-shell-nav[data-wk-rail-only][data-wk-drawer-side='end'] [data-wk-rail-brand][data-wk-zone-shell-bar] > [data-wk-shell-bar] {
+        padding-inline-end: calc(var(--wk-drawer-close-room, calc(var(--padding-wk-x-lg) + var(--size-wk-touch-target))) + var(--space-wk-sm));
+    }
+
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='start'] [data-wk-sidebar-head] {
+        margin-inline-start: calc(var(--padding-wk-y-sm) * -1);
+    }
+
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='start'] [data-wk-sidebar-head]:not([data-wk-zone-shell-bar][data-wk-zone-bleed]),
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='start'] [data-wk-sidebar-head][data-wk-zone-shell-bar][data-wk-zone-bleed] > [data-wk-shell-bar] {
+        padding-inline-start: calc(var(--wk-drawer-close-room, calc(var(--padding-wk-x-lg) + var(--size-wk-touch-target))) + var(--space-wk-sm));
+    }
+
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type [data-wk-sidebar-head],
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='end'] [data-wk-sidebar-head] {
+        margin-inline-end: calc(var(--padding-wk-y-sm) * -1);
+    }
+
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type [data-wk-sidebar-head]:not([data-wk-zone-shell-bar][data-wk-zone-bleed]),
+    .wk-app-shell-nav[data-wk-drawer-side='end'] > aside.wk-app-shell-aside:last-of-type [data-wk-sidebar-head][data-wk-zone-shell-bar][data-wk-zone-bleed] > [data-wk-shell-bar],
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='end'] [data-wk-sidebar-head]:not([data-wk-zone-shell-bar][data-wk-zone-bleed]),
+    aside.wk-app-shell-aside[data-wk-shell-drawer][data-wk-drawer-side='end'] [data-wk-sidebar-head][data-wk-zone-shell-bar][data-wk-zone-bleed] > [data-wk-shell-bar] {
+        padding-inline-end: calc(var(--wk-drawer-close-room, calc(var(--padding-wk-x-lg) + var(--size-wk-touch-target))) + var(--space-wk-sm));
+    }
 }
 
 /* An app shell that fills the screen (`viewport`) keeps its chrome out of the strips a notch,
@@ -3647,6 +3896,21 @@ input.wk-field::-webkit-search-cancel-button {
     }
 }
 
+/* An app shell that flows. Without `viewport` the shell grows with its content and the page
+   scrolls as a document, so the shell's row, its content column and `main` have nothing to scroll.
+   As scroll containers they would hold every sticky element inside them, a reading spine's rail, a
+   sticky panel or the head of a table, to a box that moves with the text. `overflow: clip` cuts
+   what runs past them as `hidden` does and makes none of them a scroll container, so those
+   elements stick to the window. The shell's script sets the marker while `main` shows all it
+   holds, and takes it off where the page gives the shell a height its content does not fit, or
+   the content runs wider than `main`: there `main` scrolls on its own
+   (`shellFlows()` in resources/js/components/app-shell.js). */
+[data-wk-app-shell][data-wk-shell-flows] > [data-wk-print-expand],
+[data-wk-app-shell][data-wk-shell-flows] [data-wk-content-panel],
+[data-wk-app-shell][data-wk-shell-flows] .wk-main {
+    overflow: clip;
+}
+
 /* ─── Navigation surface tones (app-rail, sidebar tone="…") ──── */
 /* Each tone re-points the same role variables declared in :root. That is
    the whole mechanism: every class inside the rail and the toned sidebar reads
@@ -3664,13 +3928,15 @@ input.wk-field::-webkit-search-cancel-button {
 
 /* muted — one step down from the page, still a light surface in light mode.
    hover/active are mixes of the tone's own text so the step is visible in both
-   modes; a fixed lighter/darker token only works in one of them. */
+   modes; a fixed lighter/darker token only works in one of them. Like every fill
+   the kit tints from the text, both mix in `--wk-tint` instead where a part that
+   sets its own colors provides one. */
 :where([data-wk-tone="muted"]) {
     --color-wk-rail-bg: var(--color-wk-bg-muted);
     --color-wk-rail-text: var(--color-wk-text);
     --color-wk-rail-muted: var(--color-wk-text-muted);
-    --color-wk-rail-hover-bg: color-mix(in oklab, var(--color-wk-text) 8%, transparent);
-    --color-wk-rail-active-bg: color-mix(in oklab, var(--color-wk-text) 12%, transparent);
+    --color-wk-rail-hover-bg: color-mix(in oklab, var(--wk-tint, var(--color-wk-text)) 8%, transparent);
+    --color-wk-rail-active-bg: color-mix(in oklab, var(--wk-tint, var(--color-wk-text)) 12%, transparent);
     --color-wk-rail-active-text: var(--color-wk-text);
     --color-wk-rail-hover-fg: var(--color-wk-text);
     --color-wk-rail-active-fg: var(--color-wk-text);
@@ -3823,82 +4089,82 @@ input.wk-field::-webkit-search-cancel-button {
 
 :where(.bg-\[color\:var\(--color-wk-bg\)\]) {
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[color\:var\(--color-wk-bg-active\)\]) {
     --color-wk-surface: var(--color-wk-bg-active);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[color\:var\(--color-wk-bg-elevated\)\]) {
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
 }
 
 :where(.bg-\[color\:var\(--color-wk-bg-hover\)\]) {
     --color-wk-surface: var(--color-wk-bg-hover);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[color\:var\(--color-wk-bg-muted\)\]) {
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
 }
 
 :where(.bg-\[color\:var\(--color-wk-bg-subtle\)\]) {
     --color-wk-surface: var(--color-wk-bg-subtle);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
 }
 
 :where(.bg-\[var\(--color-wk-bg\)\]) {
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[var\(--color-wk-bg-active\)\]) {
     --color-wk-surface: var(--color-wk-bg-active);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[var\(--color-wk-bg-elevated\)\]) {
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
 }
 
 :where(.bg-\[var\(--color-wk-bg-hover\)\]) {
     --color-wk-surface: var(--color-wk-bg-hover);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.bg-\[var\(--color-wk-bg-muted\)\]) {
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
 }
 
 :where(.bg-\[var\(--color-wk-bg-subtle\)\]) {
     --color-wk-surface: var(--color-wk-bg-subtle);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
 }
 
 @media not all and (width >= 64rem) {
     :where(.max-lg\:bg-\[var\(--color-wk-bg-elevated\)\]) {
         --color-wk-surface: var(--color-wk-bg-elevated);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     }
 }
 
@@ -3907,52 +4173,56 @@ input.wk-field::-webkit-search-cancel-button {
 @media (hover: hover) {
     :where(.group-hover\:bg-\[var\(--color-wk-bg-hover\)\]:is(:where(.group):hover *)) {
         --color-wk-surface: var(--color-wk-bg-hover);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where(.hover\:bg-\[color\:var\(--color-wk-bg-muted\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-muted);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
         --color-wk-bg-active: var(--color-wk-bg);
     }
 
     :where(.hover\:bg-\[color\:var\(--color-wk-bg-subtle\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 
     :where(.hover\:bg-\[var\(--color-wk-bg-active\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-active);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where(.hover\:bg-\[var\(--color-wk-bg-elevated\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-elevated);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     }
 
-    :where(.hover\:bg-\[var\(--color-wk-bg-hover\)\]:hover) {
+    /* The second is a row of `item` that links, under the pointer on its link and not chosen. */
+    :where(
+        .hover\:bg-\[var\(--color-wk-bg-hover\)\]:hover,
+        .not-\[\[data-wk-item-active\]\]\:hover\:has-\[\[data-wk-item-link\]\:hover\]\:bg-\[var\(--color-wk-bg-hover\)\]:not([data-wk-item-active]):hover:has([data-wk-item-link]:hover)
+    ) {
         --color-wk-surface: var(--color-wk-bg-hover);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where(.hover\:bg-\[var\(--color-wk-bg-muted\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-muted);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
         --color-wk-bg-active: var(--color-wk-bg);
     }
 
     :where(.hover\:bg-\[var\(--color-wk-bg-subtle\)\]:hover) {
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -3961,13 +4231,13 @@ input.wk-field::-webkit-search-cancel-button {
     .has-\[\:checked\]\:bg-\[var\(--color-wk-bg-hover\)\]:has(:checked)
 ) {
     --color-wk-surface: var(--color-wk-bg-hover);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.has-\[input\[readonly\]\]\:bg-\[var\(--color-wk-bg-muted\)\]:has(:is(input[readonly]))) {
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
 }
 
@@ -3975,21 +4245,22 @@ input.wk-field::-webkit-search-cancel-button {
     .aria-\[current\=page\]\:bg-\[var\(--color-wk-bg-active\)\][aria-current=page],
     .aria-checked\:bg-\[var\(--color-wk-bg-active\)\][aria-checked=true],
     .aria-pressed\:bg-\[var\(--color-wk-bg-active\)\][aria-pressed=true],
-    .data-\[active\]\:bg-\[var\(--color-wk-bg-active\)\][data-active]
+    .data-\[active\]\:bg-\[var\(--color-wk-bg-active\)\][data-active],
+    .data-\[wk-item-active\]\:bg-\[var\(--color-wk-bg-active\)\][data-wk-item-active]
 ) {
     --color-wk-surface: var(--color-wk-bg-active);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.data-\[active\=true\]\:bg-\[var\(--color-wk-bg-hover\)\][data-active=true]) {
     --color-wk-surface: var(--color-wk-bg-hover);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where(.\[\&\[readonly\]\]\:bg-\[var\(--color-wk-bg-muted\)\][readonly]) {
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
 }
 
@@ -4001,7 +4272,7 @@ input.wk-field::-webkit-search-cancel-button {
         .not-\[\[aria-selected\=true\]\]\:hover\:bg-\[var\(--color-wk-bg-active\)\]:not([aria-selected=true]):hover
     ) {
         --color-wk-surface: var(--color-wk-bg-active);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where(
@@ -4009,8 +4280,8 @@ input.wk-field::-webkit-search-cancel-button {
         .not-\[\[aria-selected\=true\]\]\:hover\:bg-\[var\(--color-wk-bg-muted\)\]:not([aria-selected=true]):hover
     ) {
         --color-wk-surface: var(--color-wk-bg-muted);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
         --color-wk-bg-active: var(--color-wk-bg);
     }
 
@@ -4019,9 +4290,9 @@ input.wk-field::-webkit-search-cancel-button {
         .not-\[\[aria-selected\=true\]\]\:hover\:bg-\[var\(--color-wk-bg-subtle\)\]:not([aria-selected=true]):hover
     ) {
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -4029,31 +4300,31 @@ input.wk-field::-webkit-search-cancel-button {
 
 :where([data-wk-surface="page"]) {
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where([data-wk-surface="active"]) {
     --color-wk-surface: var(--color-wk-bg-active);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where([data-wk-surface="elevated"]) {
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
 }
 
 :where([data-wk-surface="hover"]) {
     --color-wk-surface: var(--color-wk-bg-hover);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 :where([data-wk-surface="subtle"]) {
     --color-wk-surface: var(--color-wk-bg-subtle);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
 }
 
 :where(
@@ -4061,33 +4332,33 @@ input.wk-field::-webkit-search-cancel-button {
     [data-wk-tone="muted"]
 ) {
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
 }
 
 @media (hover: hover) {
     :where([data-wk-surface-hover="active"]:hover) {
         --color-wk-surface: var(--color-wk-bg-active);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where([data-wk-surface-hover="hover"]:hover) {
         --color-wk-surface: var(--color-wk-bg-hover);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     }
 
     :where([data-wk-surface-hover="subtle"]:hover) {
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 
     :where([data-wk-surface-hover="muted"]:hover) {
         --color-wk-surface: var(--color-wk-bg-muted);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
         --color-wk-bg-active: var(--color-wk-bg);
     }
 }
@@ -4310,13 +4581,14 @@ input.wk-field::-webkit-search-cancel-button {
    parent is at the mercy of every ancestor, and one with `overflow: hidden`, `contain: layout`,
    a transform or a filter clips it silently, while a zone that does not clip lets it overflow.
 
-   So the containers stand aside instead. `:has()` is what makes that expressible at all — a
-   parent reacting to a child — and it is inside the supported-browser baseline (Chrome 105 /
-   Safari 15.4 / Firefox 121, against a floor of 111 / 16.4 / 128), so nothing is owed.
+   So the containers stand aside instead. A zone reads the markers of a bar among the top-level
+   elements of what it holds as it renders (Support\ZoneBand) and writes them onto itself,
+   `data-wk-zone-shell-bar`, `data-wk-zone-bleed` and `data-wk-zone-rule-top`: the parent reacts
+   to its child, and the stylesheet reads the parent's own attributes.
 
-   Scoped to a direct child, so a bleeding bar nested deeper does not silently flatten a zone it
-   is not the head of. */
-:where(.wk-sidebar, .wk-rail) > :has(> [data-wk-shell-bar][data-wk-bleed]) {
+   Only a top-level element counts, so a bleeding bar nested deeper does not silently flatten a
+   zone it is not the head of. */
+:where(.wk-sidebar, .wk-rail) > [data-wk-zone-shell-bar][data-wk-zone-bleed] {
     /* The zone's own inset goes entirely — that is the layer the zone owns. */
     padding: 0;
 
@@ -4333,7 +4605,7 @@ input.wk-field::-webkit-search-cancel-button {
 
 /* A head bleeds upward, so its rule lands at the same height as the rules in the columns
    beside it. */
-:where(.wk-sidebar, .wk-rail) > :has(> [data-wk-shell-bar][data-wk-bleed]:not([data-wk-rule-top])) {
+:where(.wk-sidebar, .wk-rail) > [data-wk-zone-shell-bar][data-wk-zone-bleed]:not([data-wk-zone-rule-top]) {
     margin-block-start: calc(-1 * var(--wk-nav-pad, 0px));
 
     /* A sidebar's head keeps a padding between itself and the scrolling list, so a row scrolled
@@ -4346,7 +4618,7 @@ input.wk-field::-webkit-search-cancel-button {
    the bar's own marker rather than by `:last-child`: in a collapsible column the foot zone is
    not the last child, the fold control is, so a positional selector would miss it exactly where
    the column is most likely to have a foot band. */
-:where(.wk-sidebar, .wk-rail) > :has(> [data-wk-shell-bar][data-wk-bleed][data-wk-rule-top]) {
+:where(.wk-sidebar, .wk-rail) > [data-wk-zone-shell-bar][data-wk-zone-bleed][data-wk-zone-rule-top] {
     margin-block-end: calc(-1 * var(--wk-nav-pad, 0px));
 
     /* The head's gap, mirrored: the band's rule is the edge the list scrolls down to. */
@@ -4364,14 +4636,14 @@ input.wk-field::-webkit-search-cancel-button {
    The width as well as the margins, because a row rendered as a button is `width: 100%`, which
    negative margins would only move. A zone whose band bleeds has dropped its inset already, so
    there is nothing to give back. */
-.wk-sidebar > [data-wk-sidebar-zone-inset]:not(:has(> [data-wk-shell-bar][data-wk-bleed])) .wk-sidebar-item:not([data-wk-shell-bar] *) {
+.wk-sidebar > [data-wk-sidebar-zone-inset]:not([data-wk-zone-shell-bar][data-wk-zone-bleed]) .wk-sidebar-item:not([data-wk-shell-bar] *) {
     width: calc(100% + 2 * var(--padding-wk-x-sm));
     margin-inline: calc(-1 * var(--padding-wk-x-sm));
 }
 
 /* Beside the open column's fold control the foot is a row, and the entry ends where the gap before
    the control begins, so only its start side is given back. */
-.wk-sidebar:not([data-collapsed]):not([data-settling]) > .wk-shell-foot[data-wk-sidebar-zone-inset]:has([data-wk-sidebar-collapse]):not(:has(> [data-wk-shell-bar][data-wk-bleed])) .wk-sidebar-item:not([data-wk-shell-bar] *) {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) > .wk-shell-foot[data-wk-sidebar-zone-inset][data-wk-shell-foot-collapse]:not([data-wk-zone-shell-bar][data-wk-zone-bleed]) .wk-sidebar-item:not([data-wk-shell-bar] *) {
     width: calc(100% + var(--padding-wk-x-sm));
     margin-inline-end: 0;
 }
@@ -4564,13 +4836,14 @@ input.wk-field::-webkit-search-cancel-button {
    `[data-variant="flush"]` is what keeps a card out of it: a card brings its own surface,
    so remapping its contents would put chrome-colored text on a light panel — the same
    defect from the other side. */
-/* And never onto an element that switches mode itself. A `light` or `.dark` subtree
-   declares the roles again from its own tokens, so remapping that same element would make
-   each role and the token it reads refer to each other: a cycle, dropped at computed-value
-   time. Left out, the element keeps its own tokens and its descendants follow the roles it
-   computed, so a dark panel inside a rail is a dark panel. `:where()` keeps the exclusion
-   at specificity 0, like the rule it narrows. */
-:where(.wk-rail, .wk-sidebar[data-wk-tone], [data-wk-tone] .wk-sidebar[data-variant="flush"]) :where(:not(.light, .dark)) {
+/* And never onto an element that switches mode itself or derives the tokens from colors it
+   sets. A `light` or `.dark` subtree and a part with `data-wk-tokens` declare the roles again
+   from their own tokens, so remapping that same element would make each role and the token
+   it reads refer to each other: a cycle, dropped at computed-value time. Left out, the
+   element keeps its own tokens and its descendants follow the roles it computed, so a dark
+   panel inside a rail is a dark panel, and a part in colors of its own keeps them.
+   `:where()` keeps the exclusion at specificity 0, like the rule it narrows. */
+:where(.wk-rail, .wk-sidebar[data-wk-tone], [data-wk-tone] .wk-sidebar[data-variant="flush"]) :where(:not(.light, .dark, [data-wk-tokens])) {
     --color-wk-text: var(--color-wk-rail-text);
     --color-wk-text-muted: var(--color-wk-rail-muted);
     --color-wk-text-subtle: var(--color-wk-rail-muted);
@@ -4735,16 +5008,16 @@ table[data-wk-striped] > * > [data-wk-table-row]:nth-child(odd of [data-wk-table
 table[data-wk-striped] > * > [data-wk-table-row]:nth-child(odd of [data-wk-table-row]) + [data-wk-table-details] {
     background-color: var(--color-wk-bg-subtle);
     --color-wk-surface: var(--color-wk-bg-subtle);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
 }
 
 table[data-wk-hoverable] > * > [data-wk-table-row]:hover,
 table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(odd of [data-wk-table-row]):hover {
     background-color: var(--color-wk-bg-active);
     --color-wk-surface: var(--color-wk-bg-active);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 /* An edge-to-edge card body (padded=false) drops its own padding, so a raw
@@ -4752,6 +5025,42 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
 .wk-card-body[data-wk-padded="false"] > table > * > tr > td:not([data-wk-table-td]),
 .wk-card-body[data-wk-padded="false"] > table > * > tr > th:not([data-wk-table-th]) {
     padding: var(--padding-wk-y-sm) var(--padding-wk-x-md);
+}
+
+/* ─── A chart's data as a table ───────────────────────────────
+   The table a chart offers its data in (`table` on a chart) styles its cells
+   here rather than in classes on each cell, so a cell carries only its text
+   however many points the chart holds. The cells keep the compact inline
+   padding, as the table stands in the width of its chart; the empty corner
+   cell draws only the line under the head. Read through child combinators, as
+   a table's switches are. */
+.wk-chart-table > * > tr > th,
+.wk-chart-table > tbody > tr > td {
+    padding: var(--padding-wk-y-sm) var(--padding-wk-x-xs);
+}
+
+.wk-chart-table > * > tr > * {
+    border-bottom: var(--border-wk-width) solid var(--color-wk-border-subtle);
+}
+
+.wk-chart-table > thead > tr > * {
+    border-bottom-color: var(--color-wk-border);
+}
+
+.wk-chart-table > thead > tr > th {
+    text-align: end;
+    font-weight: var(--font-wk-heading-weight);
+    color: var(--color-wk-text-muted);
+}
+
+.wk-chart-table > tbody > tr > th {
+    text-align: start;
+    font-weight: var(--font-wk-body-weight);
+}
+
+.wk-chart-table > tbody > tr > td {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ─── A frozen first column on a table nobody built with the component ───────
@@ -4813,7 +5122,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
     z-index: 1;
     background-color: var(--color-wk-bg);
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     /* A cap rather than a width: a short label keeps its own, and the column
        wraps instead of eating the width the other columns need to appear. */
     max-inline-size: var(--size-wk-table-sticky-column-max);
@@ -4828,9 +5137,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
     z-index: 20;
     background-color: var(--color-wk-bg-subtle);
     --color-wk-surface: var(--color-wk-bg-subtle);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
 }
 
 /* A table the component did not draw gets three things the component's own tables get another
@@ -4852,7 +5161,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
 [data-wk-sticky-column]:not(.wk-table, [data-wk-data-table]) > :is(tbody, tfoot) > tr > :is(th, td):first-child {
     background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
     --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 
 /* The frozen cells of the component's own tables (`.wk-table`) leave the lines to the table, as
@@ -4952,7 +5261,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 1;
         background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
         --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
         max-inline-size: var(--size-wk-table-sticky-column-max);
         min-inline-size: min(var(--size-wk-table-sticky-column-min), var(--size-wk-table-sticky-column-max));
         white-space: normal;
@@ -4968,9 +5277,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 20;
         background-color: var(--color-wk-bg-subtle);
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -4986,7 +5295,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 1;
         background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
         --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
         max-inline-size: var(--size-wk-table-sticky-column-max);
         min-inline-size: min(var(--size-wk-table-sticky-column-min), var(--size-wk-table-sticky-column-max));
         white-space: normal;
@@ -5002,9 +5311,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 20;
         background-color: var(--color-wk-bg-subtle);
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -5020,7 +5329,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 1;
         background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
         --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
         max-inline-size: var(--size-wk-table-sticky-column-max);
         min-inline-size: min(var(--size-wk-table-sticky-column-min), var(--size-wk-table-sticky-column-max));
         white-space: normal;
@@ -5036,9 +5345,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 20;
         background-color: var(--color-wk-bg-subtle);
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -5054,7 +5363,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 1;
         background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
         --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
         max-inline-size: var(--size-wk-table-sticky-column-max);
         min-inline-size: min(var(--size-wk-table-sticky-column-min), var(--size-wk-table-sticky-column-max));
         white-space: normal;
@@ -5070,9 +5379,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 20;
         background-color: var(--color-wk-bg-subtle);
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -5088,7 +5397,7 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 1;
         background-color: var(--wk-sticky-column-bg, var(--color-wk-bg));
         --color-wk-surface: var(--wk-sticky-column-bg, var(--color-wk-bg));
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
         max-inline-size: var(--size-wk-table-sticky-column-max);
         min-inline-size: min(var(--size-wk-table-sticky-column-min), var(--size-wk-table-sticky-column-max));
         white-space: normal;
@@ -5104,9 +5413,9 @@ table[data-wk-striped][data-wk-hoverable] > * > [data-wk-table-row]:nth-child(od
         z-index: 20;
         background-color: var(--color-wk-bg-subtle);
         --color-wk-surface: var(--color-wk-bg-subtle);
-        --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-        --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-subtle));
-        --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-subtle));
+        --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+        --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-subtle));
+        --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-subtle));
     }
 }
 
@@ -5390,6 +5699,37 @@ dl[data-layout="grid"] {
     }
 }
 
+/* ─── Prose edges ──────────────────────────────────────────── */
+/* A prose block stands in its container with the container's own padding on both sides: the
+   element at its top has no top margin and the element at its bottom no bottom margin, so a
+   card, a dialog or a chat bubble keeps the same space whether the text starts with a heading
+   and ends with a list or starts and ends with a sentence. What goes is the margin prose gives,
+   on the elements it styles.
+   A margin reaches the edge through a box without padding of its own: from the first heading of
+   a `section`, from the last item of a list, from the last paragraph of a quote or of a list
+   item. The rules follow the first element three levels down and the last one four, which takes
+   a nested list as the last thing of the last item as well. Each step carries its own exclusion,
+   so a chain enters neither a `not-wk-prose` block nor an element a WireKit component renders,
+   and both keep their margins, as with every other prose rule.
+   Weight: the narrow scale of `container` above sets the margins of the headings and of a
+   paragraph at (0,2,1), unlayered like these rules, and the selectors qualified with
+   `[data-container]` outrank it at the first level, where the others only tie; every selector
+   here outranks Tailwind's variants, which live in `@layer utilities`. */
+.wk-prose > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose[data-container] > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose > :first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose > :first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):first-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) {
+    margin-top: 0;
+}
+
+.wk-prose > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose[data-container] > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img):last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img, li):last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img, li):last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])),
+.wk-prose > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) > :is(h1, h2, h3, h4, p, ul, ol, blockquote, pre, table, hr, img, li):last-child:not(:where(.not-wk-prose, [data-wk-prose-skip])) {
+    margin-bottom: 0;
+}
+
 /* Above-baseline progressive enhancement: feature-detected, purely additive, and
    nothing depends on it. A browser without `text-wrap` wraps normally — no shim,
    no fallback branch.
@@ -5450,7 +5790,8 @@ dl[data-layout="grid"] {
    read as a line of its own: in a `robots.txt`, an `.env` or a shell command the line is the
    unit. `hanging each-line` indents exactly the lines after a soft wrap, never the first line of
    the block or one after a line break of the source, so a line that fits stays at the edge. The
-   indent counts from the edge of the block, not from the indentation of its line. A column is
+   indent counts from the line's own text where the line starts with an indent of its own (the
+   `[data-wk-line]` rule below), and from the edge of the block otherwise. A column is
    the zero advance of the monospace face, `--ch-wk-mono` where a WireKit font sheet declares it,
    so the indent keeps its width when the web font replaces its fallback. Above-baseline
    progressive enhancement, with the same exclusion as every prose rule above: in a browser
@@ -5460,6 +5801,35 @@ dl[data-layout="grid"] {
     [data-wk-code-block] code[data-wk-wrap] {
         text-indent: calc(2 * var(--ch-wk-mono, 1ch)) hanging each-line;
     }
+}
+
+/* A line of code that wraps and starts with an indent keeps the indent for its whole length, so
+   the rest of a wrapped line stands under its own text, two columns in, instead of at the edge of
+   the block. `Support\CodeWrapJoins` writes such a line as `[data-wk-line]` with its indent in
+   columns as `--wk-code-indent`, and the indent's spaces and tabs into `[data-wk-indent]`, whose
+   font size and tab size are zero, so neither a space nor a tab of the indent takes any width (a
+   font size of zero alone leaves a tab its advance to the next tab stop in Chromium): the indent
+   is the padding of the line, drawn again before each row the line wraps onto
+   (`box-decoration-break: clone`). A column is at most an eightieth of the block, so on a narrow
+   block every level of a deep indent shrinks alike and the nesting stays readable, and no indent
+   takes more than 40 % of the block. The indent and the first character after it stand in
+   `[data-wk-lead]`, which does not wrap, so a line never starts with a row that holds nothing but
+   its indent. The spaces and tabs stay in the text, so a copy keeps them. Under a policy that
+   drops style attributes `--wk-code-indent` is missing, every declaration that reads it is
+   invalid, and the line keeps its indent and breaks as it did before. */
+[data-wk-line] {
+    padding-inline-start: min(calc(var(--wk-code-indent) * min(var(--ch-wk-mono, 1ch), 1.25%)), 40%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+[data-wk-lead] {
+    white-space: pre;
+}
+
+[data-wk-indent] {
+    font-size: calc(var(--wk-code-indent) * 0px);
+    tab-size: calc(var(--wk-code-indent) * 0px);
 }
 
 /* A run of hyphens inside a token of code stays with the character after it, so `->` or `--force`
@@ -5503,6 +5873,10 @@ dl[data-layout="grid"] {
    largest that fits, and never above it. `data-wk-fit-box="lines"` lets the text wrap: the first
    step counts the lines the floor needs, n, the second tries the text's own size, and the six
    after it halve the range, each keeping its candidate when the count does not exceed n.
+   `data-wk-fit-box="words"` wraps and searches the same way, but its copies count only the words,
+   each on a line of its own. The text keeps the lines it takes at its size and shrinks only as far
+   as a word of it needs: a text of several words still breaks between them at its own size, and
+   one with a word too wide for the line shrinks until that word fits.
 
    The counting rows are wider than any count they hold and the frame clips them; each copy hangs
    above its row, so it adds neither height nor scrollable overflow. */
@@ -5558,11 +5932,13 @@ dl[data-layout="grid"] {
    its min-content stays the longest word at the floor, and a flex line or a table column still
    makes that room. The floor copy's longest word is then wider than its column, and the clip keeps
    it from widening the page. */
-[data-wk-fit-box="lines"] {
+[data-wk-fit-box="lines"],
+[data-wk-fit-box="words"] {
     grid-template-columns: minmax(100%, auto);
 }
 
-[data-wk-fit-box="lines"]::before {
+[data-wk-fit-box="lines"]::before,
+[data-wk-fit-box="words"]::before {
     overflow: clip;
 }
 
@@ -5615,10 +5991,18 @@ dl[data-layout="grid"] {
     white-space: pre-line;
 }
 
+/* A text that keeps its lines counts its words alone, so a size is refused only when it breaks a
+   word the floor keeps whole, never because the text takes more lines than at the floor. */
+[data-wk-fit-box="words"] > [data-wk-fit-frame] [data-wk-fit-step]::after {
+    content: attr(data-wk-fit-words);
+    white-space: pre-line;
+}
+
 /* A candidate is counted a quarter pixel narrower than the text will stand: a line breaker may
    keep a line that overflows by less than its layout unit, and the text must not. The count of
    the floor's lines stands at the text's own width. */
-[data-wk-fit-box="lines"] > [data-wk-fit-frame] > [data-wk-fit-step="0"]::after {
+[data-wk-fit-box="lines"] > [data-wk-fit-frame] > [data-wk-fit-step="0"]::after,
+[data-wk-fit-box="words"] > [data-wk-fit-frame] > [data-wk-fit-step="0"]::after {
     inline-size: var(--wk-fit-a);
     margin-top: calc(-1 * var(--wk-fit-a));
 }
@@ -5654,7 +6038,8 @@ dl[data-layout="grid"] {
 }
 
 /* On several lines step 1 reads n and tries the text's own size. */
-[data-wk-fit-box="lines"] > [data-wk-fit-frame] > [data-wk-fit-step="0"] > span > [data-wk-fit-step="1"] {
+[data-wk-fit-box="lines"] > [data-wk-fit-frame] > [data-wk-fit-step="0"] > span > [data-wk-fit-step="1"],
+[data-wk-fit-box="words"] > [data-wk-fit-frame] > [data-wk-fit-step="0"] > span > [data-wk-fit-step="1"] {
     --wk-fit-m: 100cqi;
     --wk-fit-n: tan(atan2(var(--wk-fit-w) - var(--wk-fit-m), var(--wk-fit-f)));
     --wk-fit-lo-a: var(--wk-fit-f);
@@ -6469,9 +6854,9 @@ dl[data-layout="grid"] {
     overflow: hidden;
     background: var(--color-wk-bg-elevated);
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     border: var(--border-wk-width) solid var(--color-wk-border);
     border-radius: var(--radius-wk-lg);
     box-shadow: var(--shadow-wk-md);
@@ -6484,8 +6869,8 @@ dl[data-layout="grid"] {
     padding: var(--padding-wk-y-sm) var(--padding-wk-x-md);
     background: var(--color-wk-bg-muted);
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
     border-block-end: var(--border-wk-width) solid var(--color-wk-border);
 }
@@ -6522,7 +6907,7 @@ dl[data-layout="grid"] {
 .wk-mockup[data-variant="browser"] [data-wk-mockup-label] {
     background: var(--color-wk-bg);
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
     border: var(--border-wk-width) solid var(--color-wk-border);
     border-radius: var(--radius-wk-full);
     padding: 0.125rem var(--padding-wk-x-md);
@@ -6606,7 +6991,7 @@ dl[data-layout="grid"] {
     overflow: hidden;
     background: var(--color-wk-bg);
     --color-wk-surface: var(--color-wk-bg);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
 }
 /* Concentric corners: the screen radius is the frame's outer radius minus the frame
    padding, so the inner rounding runs parallel to the outer shell instead of reading
@@ -6838,7 +7223,7 @@ dl[data-layout="grid"] {
    Two components using the shorthand (alert, stat) carry no literal `wk-` class
    at all, so without these they would silently lose their coverage the moment
    the class half stopped over-matching — narrowing one selector must not
-   quietly narrow the protection. The three names below are the ones present in
+   narrow the protection with it. The three names below are the ones present in
    the tree; a new modifier combination needs a line here.
 
    `!important` is load-bearing, not laziness. Tailwind's duration utilities are
@@ -7152,6 +7537,47 @@ dl[data-layout="grid"] {
     }
 }
 
+/* ── A breadcrumb in a shell bar cuts its current page on the trail's line ──
+   A breadcrumb with `truncate-current` gives a current page that does not fit after the trail a
+   line of its own. A bar is one line high, so in its leading cluster the page is cut on the
+   trail's line instead, and the trail does not wrap.
+
+   The label counts toward the width the strip needs with the room of five figures, or its own
+   width where that is less, so below `lg` the trailing cluster keeps its place beside the strip
+   as long as the steps before the page and that room fit beside it. On the line, the label takes
+   the room the steps before it leave, up to its own width. Those steps keep their size: they are
+   links, and a link stays whole. A trail whose steps do not fit beside the cluster gives the
+   cluster a row of its own, as every strip does, and the strip scrolls where they do not fit at
+   all. The box in the strip that holds the trail grows with it, the trail's `nav` or an element
+   around it. The list of such a trail carries `data-wk-breadcrumb-cut-trail`, so the rules for
+   the list and its steps read an attribute of the list rather than ask it about its children. */
+.wk-shell-bar-strip > :has([data-wk-breadcrumb-cut]) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wk-shell-bar-strip ol[data-wk-breadcrumb-cut-trail] {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+}
+
+.wk-shell-bar-strip ol[data-wk-breadcrumb-cut-trail] > :not([data-wk-breadcrumb-cut]) {
+    flex-shrink: 0;
+}
+
+.wk-shell-bar-strip [data-wk-breadcrumb-cut],
+.wk-shell-bar-strip [data-wk-breadcrumb-cut] > [aria-current] {
+    flex: 1 1 auto;
+}
+
+/* The width is what the label counts toward the strip; the growth and its cap at the label's own
+   width are what it takes on the line. */
+.wk-shell-bar-strip [data-wk-breadcrumb-cut] > [aria-current] > :last-child {
+    flex: 1 1 auto;
+    width: calc(5 * var(--ch-wk-sans, 1ch));
+    max-width: max-content;
+}
+
 /* ── On a phone a shell bar stands its section links one under the other ──
    Beside a menu button, a strip of section links has room for two short ones on a phone. In a
    strip that scrolls without a scrollbar the rest would wait out of sight, and a two-word link
@@ -7223,6 +7649,16 @@ dl[data-layout="grid"] {
     margin-inline: var(--wk-carousel-gutter);
 }
 
+/* A carousel with fewer than two slides of its own has nothing to choose and nothing to
+   rotate, so the dots and the play/pause button are not shown. The slides are in the
+   markup the server renders, so the row is gone before the script runs, and nothing
+   below it moves when the script starts. Only this carousel's slides count: the path
+   runs through the stage to its own viewport, whose children the slides are, so the
+   slides of a carousel in one of its slides add none. */
+[data-wk-carousel]:not(:has(> * > .wk-carousel-viewport > .wk-carousel-slide ~ .wk-carousel-slide)) > [data-wk-carousel-indicators] {
+    display: none;
+}
+
 /* Toggle button pressed look. The button renders the neutral outline surface as a
    stable base; the pressed state is the neutral filled surface, applied here from
    aria-pressed so the look follows the state from any source — a controlled app,
@@ -7237,8 +7673,8 @@ dl[data-layout="grid"] {
 [data-wk-toggle-button][data-wk-state="on"] {
     background-color: var(--color-wk-bg-muted);
     --color-wk-surface: var(--color-wk-bg-muted);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-muted));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-muted));
     --color-wk-bg-active: var(--color-wk-bg);
     border-color: var(--color-wk-bg-muted);
     /* The pressed state is an edge as well as a tint (WCAG 1.4.1, 1.4.11): a line in the muted
@@ -7510,7 +7946,7 @@ dl[data-layout="grid"] {
 
    peer-checked: cannot do this: the variant only reaches siblings of the peer,
    and the knob is a grandchild of the track. The class sat on the knob doing
-   nothing while an Alpine :class binding quietly did the work — two mechanisms,
+   nothing while an Alpine :class binding did the work — two mechanisms,
    one of them dead. This is the one that can actually see the checkbox. */
 .wk-theme-switch-track:has(> :checked) .wk-theme-switch-knob,
 input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
@@ -8740,12 +9176,13 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     /* A carousel's current slide dot is filled and the others are rings. This mode paints every
        ring in one system color and takes the fill away, so the current dot would be a ring like the
        rest. It gets a fill of its own on `::before`, where the opt-out sits for the reason the
-       frames above keep it there. The dot is made the fill's containing block in this mode only. */
-    .wk-carousel-dot {
+       frames above keep it there. The button carries `aria-current` and draws the dot as a mark
+       inside it; the mark is made the fill's containing block in this mode only. */
+    .wk-carousel-dot-mark {
         position: relative;
     }
 
-    .wk-carousel-dot[aria-current="true"]::before {
+    .wk-carousel-dot[aria-current="true"] .wk-carousel-dot-mark::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -9435,6 +9872,19 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 .wk-slider:focus-visible::-moz-range-thumb {
     outline: var(--ring-wk-width) solid var(--color-wk-ring);
     outline-offset: var(--ring-wk-offset);
+}
+
+/* A slider with an error draws its track in the error color, as a field draws its border: the
+   track stands in the control border's color above, and the error takes its place, for the
+   slider's own error and for an `aria-invalid="true"` the page sets. The knob keeps the accent,
+   so the value stays where the reader saw it. One rule per engine, as above: a selector list
+   with a pseudo-element an engine does not know is dropped whole. */
+.wk-slider[aria-invalid="true"]::-webkit-slider-runnable-track {
+    background: var(--color-wk-border-error);
+}
+
+.wk-slider[aria-invalid="true"]::-moz-range-track {
+    background: var(--color-wk-border-error);
 }
 
 /* Forced colors repaint the track's background in the page's own color, and the knob was then a
@@ -10174,9 +10624,9 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     border-radius: var(--radius-wk-lg);
     background: var(--color-wk-bg-elevated);
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     color: var(--color-wk-text);
     font-family: var(--font-wk-sans);
     font-size: var(--text-wk-sm);
@@ -10280,6 +10730,14 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 .wk-reading-spine .wk-reading-spine__tick {
     background-color: var(--reading-spine-color-idle);
     transition: background-color var(--transition-wk-duration) ease-out, width 200ms ease-out;
+}
+/* A row is a flex row of tick, number and label, and the collapsed rail leaves it a content box
+   narrower than the gap between them. The tick is an empty element, so as a flex item it would
+   shrink to nothing there, and the collapsed spine would show its edge and no tick. It keeps its
+   width wherever no number stands beside it. Beside a number it gives way, so a collapsed numbered
+   spine shows its numbers. */
+.wk-reading-spine .wk-reading-spine__link:not(:has(.wk-reading-spine__number)) .wk-reading-spine__tick {
+    flex-shrink: 0;
 }
 /* Tick width per heading level. Mirrors the Tailwind utility classes
    emitted by reading-spine.js's `tickWidthClass()` but with CSS attribute
@@ -10763,6 +11221,33 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     padding: var(--reading-minimap-anchor-inboard-padding);
     border-radius: var(--reading-minimap-anchor-inboard-radius);
 }
+/* Inside, a label keeps to the room the page's text leaves beside the minimap (the controller   */
+/* writes it as the label's max-width). Where that room holds less than four of its characters,   */
+/* the labels wait until the pointer is over the minimap or an anchor has the focus, as the labels */
+/* the density rule collapses do: at rest none of them lies on the text, and each stays a link a   */
+/* keyboard reaches.                                                                              */
+.wk-reading-minimap[data-anchors="inboard"][data-anchors-tucked="true"]:not(:hover, :focus-within) .wk-reading-minimap__anchor {
+    opacity: 0;
+    pointer-events: none;
+}
+/* While the pointer is over the minimap, the gap between the minimap and its strip holds the     */
+/* hover, so a label that shows only on the pointer stays until the pointer reaches it. At rest   */
+/* the gap is empty and takes no click from the text beneath.                                     */
+.wk-reading-minimap:hover .wk-reading-minimap__anchors::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.5rem;
+}
+.wk-reading-minimap[data-side="right"]:not([data-anchors="inboard"]):hover .wk-reading-minimap__anchors::before,
+.wk-reading-minimap[data-side="left"][data-anchors="inboard"]:hover .wk-reading-minimap__anchors::before {
+    right: 100%;
+}
+.wk-reading-minimap[data-side="left"]:not([data-anchors="inboard"]):hover .wk-reading-minimap__anchors::before,
+.wk-reading-minimap[data-side="right"][data-anchors="inboard"]:hover .wk-reading-minimap__anchors::before {
+    left: 100%;
+}
 .wk-reading-minimap__anchor:hover,
 .wk-reading-minimap__anchor:focus-visible {
     color: var(--reading-minimap-anchor-text-color-hover);
@@ -10953,7 +11438,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 /* ─── Stacked table rows ───────────────────────────────────────────────────────────────── */
 /* `stack-below` on table: below its breakpoint every row of the body and the foot is a card, and
    every cell a line that starts with the name of its column, from `data-label`. The cell that holds
-   the row's actions, `data-wk-cell-actions`, stands as the card's footer: by default a cell aligned
+   the row's actions, `data-wk-cell-actions`, serves as the card's footer: by default a cell aligned
    to the end without a label of its own, or the one `actions` on `table.td` names. The head stays
    in the document for a screen reader and leaves the eye; the table keeps its roles, which it
    writes out, since a table whose display changes stops being one to some browsers. A head that
@@ -13014,6 +13499,21 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     align-self: stretch;
 }
 
+/* `<x-wirekit::card.header grow>`: the head takes the height the body and the footer leave, so the
+   card lays its parts out as a column, and the body and the footer stand at the bottom of the
+   card. In a grid row every card is as tall as the tallest, so in cards whose bodies are equally
+   tall the lines under the heads and the bodies stand at one height. Beside a chevron the column
+   of the content does the same, at the full height of the card. */
+[data-wk-card]:has(> [data-wk-card-header-grow]),
+[data-wk-card-column]:has(> [data-wk-card-header-grow]) {
+    display: flex;
+    flex-direction: column;
+}
+
+[data-wk-card-column]:has(> [data-wk-card-header-grow]) {
+    align-self: stretch;
+}
+
 /* `<x-wirekit::brand>` — defensive `text-decoration: none` against
    developer prose stylesheets that style `<a>` with an underline
    (the typical `@tailwindcss/typography` pattern: `.prose a {
@@ -13413,9 +13913,9 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     padding-bottom: var(--padding-wk-x-md);
     background-color: var(--color-wk-bg-elevated);
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
 }
 
 /* A control the focus reaches below the fold scrolls up clear of that row  */
@@ -13518,9 +14018,9 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     overflow-y: auto;
     background-color: var(--color-wk-bg-elevated);
     --color-wk-surface: var(--color-wk-bg-elevated);
-    --color-wk-bg-soft: color-mix(in srgb, var(--color-wk-text) 6%, var(--color-wk-surface));
-    --color-wk-bg-hover: color-mix(in srgb, var(--color-wk-text) 4%, var(--color-wk-bg-elevated));
-    --color-wk-bg-active: color-mix(in srgb, var(--color-wk-text) 8%, var(--color-wk-bg-elevated));
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, var(--color-wk-surface));
+    --color-wk-bg-hover: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 4%, var(--color-wk-bg-elevated));
+    --color-wk-bg-active: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 8%, var(--color-wk-bg-elevated));
     border-width: var(--border-wk-width);
     /* The utility pair on the element sets width and color only — Tailwind's */
     /* preflight supplies the style. Without that preflight there is no build */
@@ -14124,7 +14624,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * the account above — which is what the band does by default, so the rule simply stops
  * applying rather than being undone.
  */
-.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot:has([data-wk-sidebar-collapse]) {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot[data-wk-shell-foot-collapse] {
     flex-direction: row;
 
     /*
@@ -14151,7 +14651,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     padding-inline-end: var(--padding-wk-x-xs);
 }
 
-.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot:has([data-wk-sidebar-collapse]) > *:first-child {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot[data-wk-shell-foot-collapse] > *:first-child {
     flex: 1 1 auto;
     min-width: 0;
 
@@ -14181,7 +14681,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * A stated band is taller than the floor, so there the bar still fills it. Only a bar: a
  * navigation entry in the same place keeps its own height.
  */
-.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar]:first-child {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar]:first-child {
     min-height: var(--size-wk-shell-bar, 3.5rem);
 }
 
@@ -14193,11 +14693,11 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * border it draws. The bar gives up its own top border, and its floor the border's width, so the
  * bar's content and the band's height stay where they were.
  */
-.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot:has([data-wk-sidebar-collapse]):has(> [data-wk-shell-bar][data-wk-rule-top]:first-child) {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot[data-wk-shell-foot-collapse]:has(> [data-wk-shell-bar][data-wk-rule-top]:first-child) {
     border-block-start: var(--border-wk-width) solid var(--color-wk-rail-border, var(--color-wk-border));
 }
 
-.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar][data-wk-rule-top]:first-child {
+.wk-sidebar:not([data-collapsed]):not([data-settling]) .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar][data-wk-rule-top]:first-child {
     border-block-start-width: 0;
     min-height: calc(var(--size-wk-shell-bar, 3.5rem) - var(--border-wk-width));
 }
@@ -14215,11 +14715,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * div holding the button. The child stretches to the band, and the button would sit at its
  * top, above the account entry's center.
  *
- * So the wrapper becomes the centering box. `:has()` without a child combinator on
- * purpose: the depth between wrapper and button is the tooltip's business, not this
- * rule's, and pinning it here breaks the next time that component gains a layer.
+ * So the wrapper becomes the centering box. The control's tooltip carries
+ * `data-wk-sidebar-collapse-host`, set where the control is drawn, and the foot says that it
+ * holds the control with `data-wk-shell-foot-collapse`, so the rule names the wrapper itself:
+ * the depth between wrapper and button stays the tooltip's business, not this rule's.
  */
-.wk-sidebar .wk-shell-foot:has([data-wk-sidebar-collapse]) > :has([data-wk-sidebar-collapse]) {
+.wk-sidebar .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-sidebar-collapse-host] {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -14250,8 +14751,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * rendering glitch rather than a layout decision. The column already carries its own inset;
  * a second one inside it is what leaves nothing for the content.
  */
-.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) .wk-shell-bar,
-.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) .wk-shell-bar {
+.wk-sidebar[data-collapsed] .wk-shell-foot[data-wk-shell-foot-collapse] .wk-shell-bar,
+.wk-sidebar[data-settling] .wk-shell-foot[data-wk-shell-foot-collapse] .wk-shell-bar {
     padding-inline: 0;
 }
 
@@ -14264,13 +14765,13 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * Without the margin the room stays inside the strip: the control in it is narrower by the
  * room on each side, and its whole ring shows within the column.
  */
-.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) .wk-shell-bar > .wk-shell-bar-strip,
-.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) .wk-shell-bar > .wk-shell-bar-strip {
+.wk-sidebar[data-collapsed] .wk-shell-foot[data-wk-shell-foot-collapse] .wk-shell-bar > .wk-shell-bar-strip,
+.wk-sidebar[data-settling] .wk-shell-foot[data-wk-shell-foot-collapse] .wk-shell-bar > .wk-shell-bar-strip {
     margin-inline: 0;
 }
 
-.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]),
-.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) {
+.wk-sidebar[data-collapsed] .wk-shell-foot[data-wk-shell-foot-collapse],
+.wk-sidebar[data-settling] .wk-shell-foot[data-wk-shell-foot-collapse] {
     /*
      * `stretch`, not `center`. In a column `align-items` is the horizontal axis, and
      * `center` would size the account bar to its content instead of to the column, wider
@@ -14289,8 +14790,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * a bar that wraps keeps a shell bar's height as its minimum, which a folded foot bar does not
  * want, since there it is a rule, not a row.
  */
-.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar],
-.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] {
+.wk-sidebar[data-collapsed] .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar],
+.wk-sidebar[data-settling] .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar] {
     height: auto;
     min-height: 0;
 }
@@ -14298,11 +14799,11 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 /*
  * Nor does its trailing cluster keep a block margin there. Below `lg` a bar that wraps holds the
  * cluster off its edges with block margins, and in a folded foot bar whose badge hides with the
- * words those margins alone would stand as an empty band above the control. Without them the
+ * words those margins alone would leave an empty band above the control. Without them the
  * cluster is as tall as what it still shows: nothing, or the badge that stays.
  */
-.wk-sidebar[data-collapsed] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] > [data-wk-shell-bar-end],
-.wk-sidebar[data-settling] .wk-shell-foot:has([data-wk-sidebar-collapse]) > [data-wk-shell-bar] > [data-wk-shell-bar-end] {
+.wk-sidebar[data-collapsed] .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar] > [data-wk-shell-bar-end],
+.wk-sidebar[data-settling] .wk-shell-foot[data-wk-shell-foot-collapse] > [data-wk-shell-bar] > [data-wk-shell-bar-end] {
     margin-block: 0;
 }
 
@@ -14312,8 +14813,8 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * band it stood on the column's bottom edge, while the last row of a rail beside it keeps the
  * rail's padding. Without the pull the control keeps the column's own padding, the same token.
  */
-.wk-sidebar[data-collapsed] > .wk-shell-foot:has(> [data-wk-shell-bar][data-wk-bleed][data-wk-rule-top]):has([data-wk-sidebar-collapse]),
-.wk-sidebar[data-settling] > .wk-shell-foot:has(> [data-wk-shell-bar][data-wk-bleed][data-wk-rule-top]):has([data-wk-sidebar-collapse]) {
+.wk-sidebar[data-collapsed] > .wk-shell-foot[data-wk-zone-shell-bar][data-wk-zone-bleed][data-wk-zone-rule-top][data-wk-shell-foot-collapse],
+.wk-sidebar[data-settling] > .wk-shell-foot[data-wk-zone-shell-bar][data-wk-zone-bleed][data-wk-zone-rule-top][data-wk-shell-foot-collapse] {
     margin-block-end: 0;
 }
 
@@ -14367,7 +14868,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * trigger is an inline box, which leaves descender space underneath and put the control
  * 14px above the line it had just been brought onto.
  */
-.wk-shell-foot :has(> [data-wk-sidebar-collapse]) {
+.wk-shell-foot [data-wk-sidebar-collapse-host] > [data-wk-tooltip-trigger] {
     display: flex;
     align-items: center;
 }
@@ -14392,12 +14893,18 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
  * line takes the list's tracks through subgrid. The space between cells is a margin on each cell
  * rather than a gap, so a column no line fills takes no room at all.
  *
+ * The list lays out its tracks whatever it holds: a list without lines has its one child across
+ * all of them, as wide as the list. `ul` keeps the list's grid above a display utility on it in
+ * either order of the two stylesheets. A line says on itself whether it has a picture and actions
+ * of its own (`data-wk-cart-item-with-media`, `data-wk-cart-item-with-actions`), so no rule here
+ * looks inside a line or a list to decide what it is.
+ *
  * Above the support baseline, so it is additive polish behind a feature test: `subgrid` is
  * Chrome 117, Safari 16 and Firefox 71 against a floor of Chrome 111. Without it every line keeps
  * its own row, with every control there, in the same order.
  */
 @supports (grid-template-columns: subgrid) {
-    [data-wk-cart-list]:has(> [data-wk-cart-item]) {
+    ul[data-wk-cart-list] {
         display: grid;
         grid-template-columns:
             [media-start] auto
@@ -14409,7 +14916,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
             [total-end];
     }
 
-    [data-wk-cart-list]:has(> [data-wk-cart-item]) > * {
+    ul[data-wk-cart-list] > * {
         grid-column: media-start / total-end;
     }
 
@@ -14430,7 +14937,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     }
 
     /* A line without a picture starts what it is at the edge, not after an empty column. */
-    [data-wk-cart-list] > [data-wk-cart-item]:not(:has(> [data-wk-cart-item-media])) > [data-wk-cart-item-info] {
+    [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-with-media]) > [data-wk-cart-item-info] {
         grid-column: media-start / info-end;
     }
 
@@ -14493,7 +15000,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         /* What the line is moves past its picture by the picture's width and the gap. The      */
         /* picture of a line in this layout is `w-16`, which Tailwind writes as 16 steps of its */
         /* spacing, so the shift is written the same way and follows a theme that changes it.   */
-        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]):has(> [data-wk-cart-item-media]) > [data-wk-cart-item-info] {
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-with-media] > [data-wk-cart-item-info] {
             margin-inline-start: calc(var(--spacing, 0.25rem) * 16 + var(--gap-wk-md));
         }
 
@@ -14510,11 +15017,11 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
             margin-inline-start: 0;
         }
 
-        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]):has(> [data-wk-cart-item-media]) [data-wk-cart-item-controls] > [data-wk-cart-item-actions] {
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-with-media] [data-wk-cart-item-controls] > [data-wk-cart-item-actions] {
             margin-inline-start: calc(var(--spacing, 0.25rem) * 16 + var(--gap-wk-md));
         }
 
-        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]):has([data-wk-cart-item-actions]) [data-wk-cart-item-controls] > :not([data-wk-cart-item-actions]) {
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-with-actions] [data-wk-cart-item-controls] > :not([data-wk-cart-item-actions]) {
             grid-row: 3;
         }
 
@@ -14545,7 +15052,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         /* The second selector is as specific as the rule that sends every cell of a line with  */
         /* actions of its own a row down, and comes after it.                                   */
         [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]) [data-wk-cart-item-controls] > [data-wk-cart-item-total],
-        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]):has([data-wk-cart-item-actions]) [data-wk-cart-item-controls] > [data-wk-cart-item-total] {
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-with-actions] [data-wk-cart-item-controls] > [data-wk-cart-item-total] {
             grid-row: 1;
             align-self: start;
         }
@@ -14591,12 +15098,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         grid-row: 3;
     }
 
-    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not(:has(> [data-wk-cart-item-media])) [data-wk-cart-item-head],
-    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not(:has(> [data-wk-cart-item-media])) [data-wk-cart-item-details] {
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-head],
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-details] {
         grid-column: media-start / total-end;
     }
 
-    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not(:has(> [data-wk-cart-item-media])) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
         grid-column: media-start / info-end;
     }
 
@@ -14607,7 +15114,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
             grid-column: info-start / total-end;
         }
 
-        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not(:has(> [data-wk-cart-item-media])) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
             grid-column: media-start / total-end;
         }
 
@@ -14622,11 +15129,11 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         /* A compact line's own actions stand at the end of the row of what it is, so the row of */
         /* its controls holds the remove control and the stepper: beside the two, the actions    */
         /* would run past a phone's list.                                                         */
-        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:has([data-wk-cart-item-actions]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-actions] [data-wk-cart-item-row] > [data-wk-cart-item-info] {
             grid-column: info-start / remove-end;
         }
 
-        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"]:has([data-wk-cart-item-actions]):not(:has(> [data-wk-cart-item-media])) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-actions]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
             grid-column: media-start / remove-end;
         }
 

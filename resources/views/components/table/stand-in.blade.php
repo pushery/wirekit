@@ -12,16 +12,22 @@
     // sm | md | lg | xl | 2xl.
     'below' => null,
     // The color and the size of the words, with the values a `text` takes: intent is
-    // inherit | default | muted | subtle | accent | success | warning | danger, size is
+    // inherit | default | muted | subtle | accent | info | success | warning | danger, size is
     // inherit | xs | sm | base | lg | xl. Unset, the words take the cell's. A stand-in that only
     // mutes or shrinks its words needs no `text` inside it.
     'intent' => null,
     'size' => null,
+    // On a line of its own under the cell's content; unset, it stands inline beside that content.
+    // The display is written among the stand-in's own classes. A `class="block"` from the call site
+    // keeps its name, and under compact classes the visibility classes then keep their long names
+    // too, since they have to come after it in the cascade.
+    'block' => false,
     'scope' => null,
 ])
 
 @php
     use Pushery\WireKit\Support\BlazeRender;
+    use Pushery\WireKit\Support\BooleanProp;
     use Pushery\WireKit\Support\StrictnessGate;
     use Pushery\WireKit\WireKit;
 
@@ -34,6 +40,8 @@
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
     // auto-derived from this component's @props.
     WireKit::warnUnknownProps('table.stand-in', $attributes->getAttributes());
+
+    $block = BooleanProp::from($block, false, 'table.stand-in', 'block');
 
     $belowContainer = filled($belowContainer) ? (string) $belowContainer : null;
     if ($belowContainer !== null && ! in_array($belowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
@@ -71,11 +79,12 @@
     // stand-in in every row. An unknown value is reported through the strictness gate and, where
     // the gate does not throw, takes `inherit`, the first value it allows.
     $intent = filled($intent) ? (string) $intent : 'inherit';
-    $intentClass = match ($intent === 'inherit' ? 'inherit' : WireKit::validateProp('table.stand-in', 'intent', $intent, ['inherit', 'default', 'muted', 'subtle', 'accent', 'success', 'warning', 'danger'])) {
+    $intentClass = match ($intent === 'inherit' ? 'inherit' : WireKit::validateProp('table.stand-in', 'intent', $intent, ['inherit', 'default', 'muted', 'subtle', 'accent', 'info', 'success', 'warning', 'danger'])) {
         'default' => 'text-[color:var(--color-wk-text)]',
         'muted' => 'text-[color:var(--color-wk-text-muted)]',
         'subtle' => 'text-[color:var(--color-wk-text-subtle)]',
         'accent' => 'text-[color:var(--color-wk-accent-text)]',
+        'info' => 'text-[color:var(--color-wk-info-text)]',
         'success' => 'text-[color:var(--color-wk-success-text)]',
         'warning' => 'text-[color:var(--color-wk-warning-text)]',
         'danger' => 'text-[color:var(--color-wk-danger-text)]',
@@ -127,6 +136,10 @@
 
 {{-- The span draws nothing of its own, so its class block starts empty and a personalization
      adds to it. The visibility stays outside the block: a personalization that replaced it would
-     otherwise show the value twice or not at all. So do the color and the size, which this
-     stand-in was asked for, not the look of every stand-in. --}}
-<span data-wk-table-stand-in @if($belowContainer !== null) data-wk-table-measures @endif {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [WireKit::resolveClasses('table.stand-in', 'base', '', $scope), $classes, $sizeClass, $intentClass])) }}>{{ $slot }}</span>
+     otherwise show the value twice or not at all. So do the line of its own, the color and the
+     size, which this stand-in was asked for, not the look of every stand-in.
+     The only attribute of its own is `data-wk-table-measures`, on the container scale: the table
+     looks for it in its slot to make its frame a size container, since the classes that ask the
+     frame's width may reach the page compacted. A stand-in that gives way to the window asks
+     nothing of the frame and writes none. --}}
+<span @if($belowContainer !== null)data-wk-table-measures @endif{{ $attributes->class(array_filter(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [WireKit::resolveClasses('table.stand-in', 'base', '', $scope), $block ? 'block' : '', $classes, $sizeClass, $intentClass]))) }}>{{ $slot }}</span>

@@ -549,7 +549,7 @@ export default function wirekitOptimistic(config = {}) {
          * The value as it is now, detached from what happens to it next.
          *
          * Shallow is enough and deliberately so: the components that hold a
-         * collection hold a flat one, and a deep clone would quietly turn a
+         * collection hold a flat one, and a deep clone would turn a
          * rollback into an object-identity change that every watcher would see
          * as a new value even when nothing differed.
          */

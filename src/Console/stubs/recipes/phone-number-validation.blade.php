@@ -6,7 +6,7 @@
      first one.
 
      Whether that number is real is not decided here. The field never decides it: the data behind
-     that answer is several megabytes, and a control that quietly rejects a valid number is worse
+     that answer is several megabytes, and a control that rejects a valid number is worse
      than one that never claims to know. The reference above carries the validation rule, one
      `composer require`, and the same library formatting a stored value back for display.
 

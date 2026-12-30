@@ -54,6 +54,7 @@
 --wk-fill-ink
 --z-wk-dropdown
 --z-wk-tooltip
+-chosen
 -desc
 -empty
 -error
@@ -64,6 +65,7 @@
 -list
 -mx-[var(--padding-wk-x-xs)]
 -my-1
+-name
 -required
 -sized
 -tooltip
@@ -86,6 +88,8 @@
 @pointerdown
 @props
 @wirekitLast
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
@@ -235,7 +239,6 @@ because
 become
 becomes
 becoming
-been
 before
 behavior
 behind
@@ -292,6 +295,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 called
@@ -333,6 +337,7 @@ chooses
 choosing
 chose
 chosen
+chosenName
 circle
 claim
 clamp
@@ -340,7 +345,6 @@ class
 classes
 classic
 clear
-clearTimeout
 clearable
 clearing
 clears
@@ -357,6 +361,7 @@ close
 closed
 closes
 closing
+coarse
 code
 collapsed
 collapses
@@ -405,12 +410,12 @@ costs
 could
 count
 counted
-counterpart
 country
 covers
 create
 created
 crossed
+current
 currentColor
 cursor
 cursor-help
@@ -433,6 +438,7 @@ data-wk-combobox-empty
 data-wk-combobox-search
 data-wk-field
 data-wk-field-body
+data-wk-field-error
 data-wk-field-label
 data-wk-field-messages
 data-wk-field-part
@@ -454,12 +460,14 @@ data-wk-required-message
 data-wk-select-empty
 data-wk-server-options
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -467,6 +475,7 @@ data-wk-tooltip-panel-class
 data-wk-tooltip-surface
 data-wk-tooltip-trigger
 data-wk-tooltip-words
+data-wk-touch
 de
 debug
 decided
@@ -505,6 +514,7 @@ design
 destroys
 developer
 dialog
+differ
 difference
 different
 differs
@@ -520,8 +530,6 @@ disables
 disagreeing
 disagrees
 discrete
-dismiss
-dismissible
 dispatches
 display
 div
@@ -535,7 +543,6 @@ dot
 double
 download
 draw
-drawer
 drawing
 drawn
 draws
@@ -569,6 +576,7 @@ email
 embeds
 emits
 emitted
+empties
 empty
 empty-choice
 empty:hidden
@@ -599,7 +607,6 @@ evaluated
 even
 evenodd
 event
-events
 ever
 every
 everything
@@ -635,6 +642,7 @@ feature
 feeds
 fetch
 fetched
+few
 field
 field-help
 fieldMedia
@@ -642,6 +650,7 @@ fields
 fieldset
 fieldsetAriaDisabled
 fieldsetDisabled
+files
 fill
 fill-rule
 filled
@@ -701,7 +710,6 @@ foreach
 foreground
 form
 found
-four
 fragment
 frame
 free
@@ -758,7 +766,6 @@ handed
 handled
 handler
 handlers
-handles
 hands
 hangs
 happens
@@ -811,6 +818,7 @@ how
 however
 href
 hreflang
+hundred
 hyphen
 icon
 icon-only
@@ -925,12 +933,12 @@ legacy
 legend
 legitimately
 length
-let
 lets
 letters
 lg
 li
 license
+lie
 light
 lighter
 like
@@ -948,6 +956,7 @@ listbox
 listbox-option-content
 listbox-option-media
 listener
+listeners
 listens
 lists
 literal
@@ -991,10 +1000,8 @@ mb-1.5
 md
 mean
 meaning
-meant
 measurements
 measures
-mechanism
 media
 mediaBox
 mediaIcon
@@ -1036,7 +1043,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-1.5
@@ -1073,7 +1079,6 @@ newer
 newline
 next
 no
-no-op
 no-underline
 nobody
 node
@@ -1115,7 +1120,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operation
@@ -1291,7 +1295,6 @@ referrerpolicy
 refuses
 region
 registers
-regularly
 reject
 rel
 relative
@@ -1434,6 +1437,7 @@ shares
 short
 shortcut
 shortcuts
+shorter
 show
 shown
 shows
@@ -1557,7 +1561,6 @@ switch
 switched
 symbols
 tab
-tabbed
 tabbing
 tabindex
 table
@@ -1567,6 +1570,7 @@ take
 takes
 tall
 taller
+tap
 target
 tech
 technology
@@ -1613,6 +1617,7 @@ these
 they
 thing
 this
+those
 thought
 three
 throttles
@@ -1738,6 +1743,7 @@ w-3.5
 w-4
 w-full
 w-max
+waiting
 waits
 walk
 wants
@@ -1770,6 +1776,7 @@ widening
 wider
 widest
 width
+will
 window
 wins
 wire:click
@@ -1792,6 +1799,7 @@ wk-combobox-list
 wk-field
 wk-field-affordance
 wk-field-set
+wk-link-target
 wk-listbox-option
 wk-scrollbar
 wk-tooltip-panel

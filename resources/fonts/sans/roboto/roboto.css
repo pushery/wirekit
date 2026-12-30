@@ -287,10 +287,38 @@
  */
 @font-face {
     font-family: 'Roboto Fallback';
+    font-weight: 400;
     src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
     size-adjust: 100.52%;
     ascent-override: 92.29%;
     descent-override: 24.29%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Roboto ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Arial Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Roboto Fallback';
+    font-weight: 500;
+    src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+    size-adjust: 101.26%;
+    ascent-override: 91.62%;
+    descent-override: 24.11%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Roboto Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 94.09%;
+    ascent-override: 98.6%;
+    descent-override: 25.95%;
     line-gap-override: 0.0%;
 }
 

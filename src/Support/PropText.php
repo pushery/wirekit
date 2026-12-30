@@ -72,7 +72,8 @@ final class PropText
         'remainingLabel', 'beforeLabel', 'afterLabel', 'featuredLabel', 'seeAllLabel', 'intervalLabel', 'dismissLabel', 'baseLabel',
         'moreLabel', 'menuLabel', 'stripLabel', 'valueText', 'copiedText', 'expiredText', 'initialText',
         'unknownMessage', 'startMessage', 'readyMessage', 'stoppedMessage', 'failedMessage',
-        'altLang', 'captionLang', 'titleLang', 'triggerLang', 'nameLang',
+        'altLang', 'captionLang', 'titleLang', 'triggerLang', 'nameLang', 'labelLang', 'beforeAltLang',
+        'afterAltLang', 'beforeLabelLang', 'afterLabelLang',
     ];
 
     /**

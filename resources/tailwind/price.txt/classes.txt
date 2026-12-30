@@ -76,6 +76,7 @@ by
 bypass
 calendar
 call
+caller
 can
 cannot
 carried
@@ -129,6 +130,7 @@ do
 does
 double
 down
+drawn
 drop
 each
 else
@@ -185,6 +187,7 @@ hands
 hang
 has
 have
+heading
 hears
 helper
 here
@@ -382,6 +385,7 @@ spellings
 sr-only
 stand
 standard
+standing
 stands
 state
 static
@@ -436,6 +440,7 @@ truthy
 twice
 two
 unbound
+under
 unit
 unitMeasure
 unitPrice

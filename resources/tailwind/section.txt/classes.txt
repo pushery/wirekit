@@ -7,12 +7,15 @@
 --color-wk-border
 --color-wk-ring
 --color-wk-ring-offset
+--color-wk-text
 --color-wk-text-inverse
 --space-wk-2xl
 --space-wk-lg
 --space-wk-md
 --space-wk-sm
 --space-wk-xl
+--wk-fill-control
+--wk-fill-control-ink
 --wk-fill-ink
 --wk-fill-surface
 @endif
@@ -21,6 +24,10 @@
 [--color-wk-ring-offset:transparent]
 [--color-wk-ring:var(--color-wk-accent-fg)]
 [--color-wk-ring:var(--color-wk-text-inverse)]
+[--wk-fill-control-ink:var(--color-wk-accent)]
+[--wk-fill-control-ink:var(--color-wk-bg-inverse)]
+[--wk-fill-control:var(--color-wk-accent-fg)]
+[--wk-fill-control:var(--color-wk-text-inverse)]
 [--wk-fill-ink:currentColor]
 [--wk-fill-surface:transparent]
 a
@@ -48,6 +55,7 @@ border-t-[length:var(--border-wk-width)]
 border-y-[length:var(--border-wk-width)]
 both
 bottom
+button
 card
 clamps
 code
@@ -65,6 +73,7 @@ does
 escaping
 fill
 filled
+fills
 flags
 flex-row
 focus
@@ -75,6 +84,7 @@ full-width
 holds
 imports
 in
+info
 inside
 interactive
 interpolated
@@ -84,6 +94,7 @@ is
 it
 its
 keeps
+label
 later
 lg
 list
@@ -105,6 +116,7 @@ on
 opening
 optimistic-ui
 or
+other
 own
 padding
 page
@@ -112,6 +124,7 @@ patch
 php
 presentational
 preview
+primary
 props
 prose
 py-[var(--space-wk-2xl,4rem)]
@@ -146,11 +159,13 @@ take
 takes
 text
 text-[color:var(--color-wk-accent-fg)]
+text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-text-inverse)]
 the
 there
 they
 this
+through
 top
 unknown
 unvalidated
@@ -166,4 +181,5 @@ without
 wk-section
 would
 wrapper
+writes
 xl

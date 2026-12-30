@@ -31,7 +31,7 @@
     // The name of the cell's column where the table stacks its rows (`stack-below` on the table).
     // Unset, the header above the column names it.
     'label' => null,
-    // Stacked, the cell that holds the row's actions stands as the card's footer, without a name.
+    // Stacked, the cell that holds the row's actions serves as the card's footer, without a name.
     // Unset, that is a cell aligned to the end that carries no label of its own. `false` keeps a
     // value aligned to the end, a column of figures, as a line named by its column, and `true`
     // makes any cell the footer.
@@ -41,7 +41,7 @@
     // beside the name would break into many short lines. The cell with the row's actions has no name.
     'labelAbove' => false,
     // The color and the size of the cell's text, with the values a `text` takes: intent is
-    // default | muted | subtle | accent | success | warning | danger | inherit, size is
+    // default | muted | subtle | accent | info | success | warning | danger | inherit, size is
     // xs | sm | base | lg | xl | inherit, and `inherit` writes no class for its axis. A cell that
     // only sets one of them needs no `text` inside it.
     'intent' => 'default',
@@ -218,11 +218,12 @@
     // cells, and most of them set neither. An unknown value is reported through the strictness gate
     // and, where the gate does not throw, takes the default.
     $intent = filled($intent) ? (string) $intent : 'default';
-    $intentClass = match ($intent === 'default' ? 'default' : WireKit::validateProp('table.td', 'intent', $intent, ['default', 'muted', 'subtle', 'accent', 'success', 'warning', 'danger', 'inherit'])) {
+    $intentClass = match ($intent === 'default' ? 'default' : WireKit::validateProp('table.td', 'intent', $intent, ['default', 'muted', 'subtle', 'accent', 'info', 'success', 'warning', 'danger', 'inherit'])) {
         'inherit' => '',
         'muted' => 'text-[color:var(--color-wk-text-muted)]',
         'subtle' => 'text-[color:var(--color-wk-text-subtle)]',
         'accent' => 'text-[color:var(--color-wk-accent-text)]',
+        'info' => 'text-[color:var(--color-wk-info-text)]',
         'success' => 'text-[color:var(--color-wk-success-text)]',
         'warning' => 'text-[color:var(--color-wk-warning-text)]',
         'danger' => 'text-[color:var(--color-wk-danger-text)]',
@@ -253,7 +254,7 @@
 @endphp
 
 <td data-wk-table-td @if($hideBelowContainer !== null) data-wk-table-measures @endif
-    {{-- Stacked, the cell with the row's actions stands as the card's footer, and every other cell
+    {{-- Stacked, the cell with the row's actions serves as the card's footer, and every other cell
          is a line named by its column, or by a label of its own, which wins over its column's. --}}
     @if(filled($stackBelow))
         role="cell"

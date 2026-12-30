@@ -326,8 +326,33 @@ export default function wirekitNavigationMenu() {
          */
         scheduleClose() {
             this._hideTimer = setTimeout(() => {
+                // Not while the reader's focus is in the open panel. The pointer leaving says
+                // nothing about the keyboard: a reader who opened the panel from the keyboard and
+                // tabs through it keeps it when a pointer crosses the trigger or the panel, and
+                // hiding it would drop that focus on `<body>`.
+                if (this._focusIsInTheOpenPanel()) {
+                    return;
+                }
+
                 this.activeItem = null;
             }, 300);
+        },
+
+        /**
+         * Whether the focus is in the open panel, or in a panel opened from inside it.
+         *
+         * Read when the close timer fires rather than when it is armed, because the focus can move
+         * during the delay. Guarded, because the timer can outlive the panel.
+         */
+        _focusIsInTheOpenPanel() {
+            const panel = this.activeItem ? this.$refs?.[`panel-${this.activeItem}`] : null;
+            const active = typeof document !== 'undefined' ? document.activeElement : null;
+
+            if (! panel || ! active || typeof panel.contains !== 'function') {
+                return false;
+            }
+
+            return belongsThroughTeleports(active, panel);
         },
 
         /**

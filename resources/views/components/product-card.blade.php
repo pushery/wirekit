@@ -128,6 +128,7 @@
         'rounded-[var(--radius-wk-lg)]',
         'border-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'font-[family-name:var(--font-wk-sans)]',
     ]), $scope);
 

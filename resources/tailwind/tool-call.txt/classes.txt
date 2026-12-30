@@ -134,6 +134,7 @@ all
 allowed
 allowlist
 alone
+along
 already
 also
 always
@@ -155,7 +156,6 @@ announcements
 announces
 announcing
 anonymous
-answer
 answers
 anticipate
 any
@@ -163,7 +163,6 @@ anything
 anywhere
 apart
 app
-appear
 appears
 appends
 application
@@ -231,8 +230,15 @@ because
 become
 becomes
 becoming
-been
 before
+before:absolute
+before:bg-linear-to-r
+before:end-full
+before:from-transparent
+before:inset-y-0
+before:pointer-events-none
+before:to-[var(--color-wk-bg-muted)]
+before:w-[var(--space-wk-md,1rem)]
 behind
 being
 belongs
@@ -314,6 +320,7 @@ border-b-2
 border-b-[length:var(--border-wk-width)]
 bordered-only
 both
+bottom-0
 bound
 box
 box-shadow
@@ -335,9 +342,11 @@ bundle
 busy
 but
 button
+button-high
 buttons
 by
 byte
+bytes
 cache
 calibrated
 call
@@ -366,6 +375,7 @@ center
 centers
 chain
 change
+changed
 changes
 character
 characters
@@ -389,8 +399,7 @@ class
 classes
 classic
 cleanly
-clearTimeout
-clears
+clear
 client-only
 climbs
 clipboard
@@ -454,10 +463,8 @@ copiedMessage
 copies
 copy
 corner
-costs
 could
 count
-counterpart
 counts
 cover
 coverage
@@ -494,6 +501,7 @@ data-wk-kbd-single
 data-wk-lazy-panel-host
 data-wk-print-open
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -544,6 +552,7 @@ derived
 derives
 descendant
 descendants
+descenders
 described
 describes
 description
@@ -554,6 +563,7 @@ dialect
 dialog
 did
 diff
+differ
 difference
 different
 differentiator
@@ -583,7 +593,6 @@ done
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -626,10 +635,10 @@ encoded
 end
 end-0
 endShadow
+ending
 ends
 engine
 ensures
-enter
 entries
 entry
 enum
@@ -643,7 +652,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 everything
@@ -664,6 +672,7 @@ extra
 face
 factory
 fade
+fades
 fail
 failed
 failedMessage
@@ -801,7 +810,6 @@ group
 grows
 guarantees
 guard
-guarded
 guess
 h-1.5
 h-12
@@ -818,7 +826,6 @@ hand
 hand-written
 handler
 handlers
-handles
 hands
 hangs
 happen
@@ -868,6 +875,7 @@ how
 however
 href
 hue
+hundred
 hyphen
 hyphens
 hypothetical
@@ -945,6 +953,7 @@ it
 item
 items
 items-center
+items-start
 its
 itself
 js
@@ -1005,6 +1014,7 @@ letter
 letterforms
 lg
 library
+lie
 lift
 lifted
 light
@@ -1042,6 +1052,7 @@ long
 long-press
 longer
 longest
+look
 looking
 looks
 lookup
@@ -1085,7 +1096,6 @@ mean
 means
 meant
 measure
-mechanism
 medium
 menus
 merge
@@ -1122,7 +1132,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -1154,7 +1163,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 nominal
@@ -1202,6 +1210,7 @@ opposite
 optimistic
 optimistic-ui
 option
+options
 or
 order
 ordinary
@@ -1257,6 +1266,7 @@ passed
 passes
 passthrough
 past
+patch
 patches
 path
 pattern
@@ -1388,7 +1398,6 @@ regions
 registered
 registers
 registry
-regularly
 rel
 relative
 relaxed
@@ -1444,11 +1453,11 @@ rounded
 rounded-[var(--radius-wk-full)]
 rounded-[var(--radius-wk-md)]
 rounded-[var(--radius-wk-sm)]
-rounded-es-[var(--radius-wk-sm)]
 rounded-full
 rounded-none
 row
 rtl
+rtl:before:bg-linear-to-l
 rule
 rules
 run
@@ -1476,6 +1485,7 @@ scroll
 scroll-area
 scrollable-region-focusable
 scrollbar
+scrolled
 scroller
 scrolling
 scrolls
@@ -1602,6 +1612,7 @@ stops
 stopwatch
 straight
 strategy
+stray
 streaming
 strictness
 string
@@ -1644,7 +1655,6 @@ switches
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -1807,7 +1817,6 @@ unique
 unknown
 unknown-alias
 unless
-unlike
 unlock
 unnamed
 unsteady
@@ -1888,7 +1897,6 @@ wider
 widest
 width
 win
-window
 wins
 wire:id
 wire:key

@@ -252,7 +252,7 @@ try {
         }
 
         // Resolvable is not the same as evaluable, and the gap between them is where
-        // a control dies quietly. The evaluator refuses a value, not a name: it
+        // a control dies without an error. The evaluator refuses a value, not a name: it
         // throws on any property access that lands in the set built from
         // `globalThis`, so a chain can resolve completely, run, and be rejected at
         // the moment it touches something that happens to be global.

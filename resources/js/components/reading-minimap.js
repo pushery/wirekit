@@ -2,6 +2,7 @@ import { frameCoalesce } from '../utils/frame-coalesce.js';
 import { sanitizeMinimapHtml } from '../utils/sanitize-minimap-html.js';
 import { accessibleText } from '../utils/accessible-text.js';
 import { cutGraphemes } from '../utils/graphemes.js';
+import { assignHeadingIds } from '../utils/heading-ids.js';
 import { headingLang } from '../utils/heading-lang.js';
 import { prefersReducedMotion, scrollBehavior } from '../utils/motion.js';
 import { sameName } from '../utils/same-name.js';
@@ -128,7 +129,12 @@ export default (options = {}) => ({
     // means no clamp: a label is only narrowed when the widest one would not fit.
     anchorsInboard: false,
     anchorRoom: null,
+    // Inside, where the text the minimap maps leaves a label no room beside the minimap: the labels
+    // then show while the pointer is over the minimap or an anchor has the focus.
+    anchorsTucked: false,
     _anchorPlacementRaf: 0,
+    // Numbers the headings whose text gives no id: `section-1`, `section-2`.
+    _headingSeq: 0,
 
     // Auto-fade idle
     idle: false,
@@ -1009,17 +1015,23 @@ export default (options = {}) => ({
         // should match that scope. Developers wanting full-host anchor
         // coverage should leave `renderTarget` undefined.
         const sel = this.headingLevels.map((l) => `h${l}`).join(', ');
-        const headings = Array.from(this._renderHost.querySelectorAll(sel));
+        const headings = Array.from(this._renderHost.querySelectorAll(sel))
+            .filter((h) => !!h.id || !!h.textContent?.trim());
+        // Every heading needs an id for its anchor's href. One a heading carries stays; a new one
+        // comes from its text, numbered where the text gives none or the page holds it already,
+        // as the outline and the spine name theirs.
+        assignHeadingIds(
+            headings.map((el) => ({ el, text: el.textContent || '' })),
+            (text) => this._slugifyHeading(text),
+            () => ++this._headingSeq,
+        );
         const hostRect = this._scrollHost.getBoundingClientRect();
         const scrollHeight = this._scrollHost.scrollHeight;
         const minimapHeight = this.$el.clientHeight || 1;
         const collapseThresholdPx = 16;
         let lastPx = -Infinity;
         const anchors = headings
-            .filter((h) => !!h.id || !!h.textContent?.trim())
-            .map((h, i) => {
-                // Ensure every heading has an id for the anchor href to work.
-                if (!h.id) h.id = this._slugifyHeading(h.textContent || `section-${i + 1}`);
+            .map((h) => {
                 const rect = h.getBoundingClientRect();
                 const top = rect.top - hostRect.top + this._scrollHost.scrollTop;
                 const fraction = scrollHeight > 0 ? top / scrollHeight : 0;
@@ -1062,6 +1074,11 @@ export default (options = {}) => ({
      * `scrollWidth` is a label's natural width whatever clamp it carries, so a label held to
      * yesterday's room never reports that room as its own width, and the placement cannot
      * oscillate between two frames.
+     *
+     * Inside, the strip lies on the page the minimap maps. A label there keeps to the room the
+     * text leaves beside the minimap, and where that room is narrower than four of its
+     * characters, the labels show only while the pointer is over the minimap or an anchor has
+     * the focus (`anchorsTucked`), so at rest none of them lies on a word.
      */
     _placeHeadingAnchors() {
         // Null-guard: the frame that calls this can land after teardown.
@@ -1082,16 +1099,71 @@ export default (options = {}) => ({
 
         this.anchorsInboard = widest > outboardRoom && inboardRoom > outboardRoom;
 
-        const room = Math.floor(this.anchorsInboard ? inboardRoom : outboardRoom);
+        // Inside, a label lies on the page the minimap maps. It keeps to the room that page's text
+        // leaves beside the minimap, and where that room holds less than four of its characters the
+        // labels wait for the pointer or the focus, so at rest none of them covers the text.
+        let room = Math.floor(this.anchorsInboard ? inboardRoom : outboardRoom);
+        this.anchorsTucked = false;
+
+        if (this.anchorsInboard) {
+            const clear = this._roomBesideTheText(box, gap);
+
+            if (Number.isFinite(clear)) {
+                const anchor = nav.querySelector?.('.wk-reading-minimap__anchor');
+                const size = anchor ? parseFloat(getComputedStyle(anchor).fontSize) : NaN;
+
+                if (clear < 4 * (size || 12)) {
+                    this.anchorsTucked = true;
+                } else {
+                    room = Math.min(room, Math.floor(clear));
+                }
+            }
+        }
+
         this.anchorRoom = widest > room ? Math.max(0, room) : null;
     },
 
+    /**
+     * The room between the text the minimap maps and the minimap, on the minimap's inner side: from
+     * the edge of its items and headings nearest the minimap to the strip's gap. A heading or a
+     * paragraph is a block as wide as the column its text wraps in, so the edge is the column's
+     * even where a line ends short of it. The whole height counts, since the text scrolls past a
+     * minimap that stays put. Infinite where nothing is laid out, so nothing is there to cover.
+     */
+    _roomBesideTheText(box, gap) {
+        const host = this._renderHost ?? this._scrollHost;
+        const headings = (this.headingLevels ?? []).map((level) => `h${level}`).join(', ');
+        const selector = [this.itemSelector, headings].filter(Boolean).join(', ');
+        const items = host?.querySelectorAll?.(selector) ?? [];
+        let edge = null;
+
+        for (const item of items) {
+            if (this.$el?.contains?.(item)) continue;
+
+            const rect = item.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) continue;
+
+            edge = this.side === 'left'
+                ? (edge === null ? rect.left : Math.min(edge, rect.left))
+                : (edge === null ? rect.right : Math.max(edge, rect.right));
+        }
+
+        if (edge === null) return Infinity;
+
+        return this.side === 'left' ? edge - box.right - gap : box.left - gap - edge;
+    },
+
+    /**
+     * The id a heading's text gives: lowercase ASCII letters, digits and hyphens, at most 60
+     * characters, or '' where the text holds none of them, such as a heading written only in
+     * Cyrillic or Chinese, which assignHeadingIds() gives a number.
+     */
     _slugifyHeading(text) {
         return String(text).toLowerCase()
             .replace(/[^\w\s-]/g, '')
             .trim()
             .replace(/\s+/g, '-')
-            .slice(0, 60) || `section-${Date.now()}`;
+            .slice(0, 60);
     },
 
     scrollToAnchor(anchor, event) {

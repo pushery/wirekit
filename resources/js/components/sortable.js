@@ -363,7 +363,8 @@ export default function wirekitSortable(config = {}) {
             this.announcement = template
                 .replace(':position', String(position))
                 .replace(':total', String(total))
-                .replace(':column', column);
+                // A function, so a `$&` or `$$` in the column's name stays text.
+                .replace(':column', () => column);
 
             // A morph can replace the subtree this region sits in, and a
             // detached node speaks to nobody — so the reference is checked

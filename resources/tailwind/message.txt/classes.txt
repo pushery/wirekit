@@ -64,6 +64,7 @@
 --space-wk-md
 --space-wk-sm
 --space-wk-xs
+--spacing
 --text-wk-2xs
 --text-wk-fit-floor
 --text-wk-lg
@@ -155,7 +156,6 @@ announced
 announcement
 announcing
 anonymous
-answer
 answers
 anticipate
 any
@@ -164,7 +164,6 @@ anything
 anywhere
 apart
 app
-appear
 appears
 application
 applied
@@ -227,7 +226,6 @@ because
 become
 becomes
 becoming
-been
 before
 behalf
 behind
@@ -338,6 +336,7 @@ but
 button
 buttons
 by
+bytes
 cache
 calibrated
 call
@@ -366,6 +365,7 @@ cell
 center
 ch
 change
+changed
 changes
 characters
 chat
@@ -388,8 +388,6 @@ clamps
 class
 classes
 classic
-clearTimeout
-clears
 client
 client-only
 climbs
@@ -431,7 +429,6 @@ conditional
 config/wirekit.php
 configuration
 configured
-consistent
 console
 container
 content
@@ -450,7 +447,6 @@ corner
 costs
 could
 count
-counterpart
 counts
 cover
 covered
@@ -490,6 +486,7 @@ data-wk-message-avatar
 data-wk-message-bubble
 data-wk-message-status
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-status-shape
 data-wk-tint
@@ -548,6 +545,7 @@ dev
 developer
 dialect
 dialog
+differ
 different
 differs
 digit
@@ -557,6 +555,7 @@ direction
 directive
 directives
 disabled
+disc
 discoverable
 discs
 dismiss
@@ -577,7 +576,6 @@ double-check
 double-ring
 doubled
 down
-drawer
 drawing
 drawn
 draws
@@ -593,6 +591,7 @@ duration-75
 duration-[var(--transition-wk-duration)]
 each
 eader
+eager
 early
 ease-in
 ease-out
@@ -606,6 +605,7 @@ elevated
 ellipsis
 else
 elseif
+em
 email
 embedded
 emit
@@ -618,7 +618,6 @@ end
 end-0
 ends
 ensures
-enter
 entry
 enum
 enum-alias
@@ -631,7 +630,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 everything
@@ -664,6 +662,8 @@ false
 families
 family
 feature
+fetches
+few
 fewest
 fg
 field
@@ -779,12 +779,9 @@ group-hover
 group-hover:opacity-100
 grows
 guarantees
-guard
-guarded
 guess
 h-1.5
 h-12
-h-16
 h-2
 h-2.5
 h-3
@@ -795,10 +792,11 @@ h-5
 h-6
 h-7
 h-8
-h-[var(--size-wk-lg)]
-h-[var(--size-wk-md)]
-h-[var(--size-wk-sm)]
-h-[var(--size-wk-xs)]
+h-[max(--spacing(16),2lh)]
+h-[max(var(--size-wk-lg),2lh)]
+h-[max(var(--size-wk-md),2lh)]
+h-[max(var(--size-wk-sm),2lh)]
+h-[max(var(--size-wk-xs),2lh)]
 h-full
 had
 half
@@ -808,7 +806,6 @@ hand
 hand-written
 handler
 handlers
-handles
 hands
 hangs
 hape
@@ -822,6 +819,7 @@ have
 head
 header
 hear
+hears
 height
 help
 helper
@@ -855,6 +853,7 @@ how
 however
 href
 hue
+hundred
 icon
 icon-only
 icons
@@ -872,7 +871,6 @@ include
 including
 indent
 indented
-independent
 indicator
 individual
 inert
@@ -891,7 +889,6 @@ inline-block
 inline-edit
 inline-flex
 inner
-input
 inserts
 inset
 inside
@@ -944,6 +941,7 @@ labels
 ladder
 lands
 language
+larger
 largest
 last
 later
@@ -969,7 +967,9 @@ lets
 letter
 letters
 lg
+lh
 library
+lie
 lift
 lifted
 light
@@ -1000,6 +1000,7 @@ live
 live-region
 lives
 loaded
+loading
 locale-aware
 log
 logical
@@ -1038,13 +1039,13 @@ max-w-[var(--measure-wk-wide)]
 max-w-[var(--size-wk-badge-max)]
 max-w-[var(--size-wk-tooltip-max)]
 max-w-full
+max-width
 maximum
 may
 md
 mean
 meant
 measure
-mechanism
 media
 medium
 menus
@@ -1062,6 +1063,7 @@ min-w-0
 min-w-5
 min-w-6
 min-w-7
+minimum
 mints
 mirror
 mirrors
@@ -1082,7 +1084,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
 mt-[var(--space-wk-xs,0.25rem)]
@@ -1096,6 +1097,7 @@ named
 names
 naming
 native
+near
 need
 needed
 needs
@@ -1109,7 +1111,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 non-null
@@ -1158,6 +1159,7 @@ opposite
 optimistic-ui
 option
 optional
+options
 or
 order
 org
@@ -1206,7 +1208,6 @@ passthrough
 past
 patches
 path
-pending
 people
 per
 per-app
@@ -1234,7 +1235,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 polled
 popover
 popovers
@@ -1252,7 +1252,6 @@ present
 presentational
 preserves
 preset
-press
 preview
 pricing-card
 primary
@@ -1266,7 +1265,6 @@ prop
 properties
 props
 prose
-provide
 provides
 proxy
 pure
@@ -1324,7 +1322,6 @@ region
 registered
 registers
 registry
-regularly
 rel
 relative
 relaxed
@@ -1473,7 +1470,6 @@ six
 size
 size-[var(--size-wk-target-min)]
 sizes
-sizing
 slot
 sm
 small
@@ -1565,7 +1561,6 @@ system
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -1640,6 +1635,7 @@ things
 third
 this
 those
+thread
 threads
 three
 through
@@ -1724,7 +1720,6 @@ unknown
 unknown-alias
 unlabeled
 unless
-unlike
 unsteady
 until
 unvalidated
@@ -1742,7 +1737,6 @@ valid
 validateProp
 validated
 value
-values
 vanished
 variant
 vertical
@@ -1757,7 +1751,6 @@ visually
 vocabulary
 w-1.5
 w-12
-w-16
 w-2
 w-2.5
 w-3
@@ -1767,10 +1760,11 @@ w-4
 w-5
 w-6
 w-8
-w-[var(--size-wk-lg)]
-w-[var(--size-wk-md)]
-w-[var(--size-wk-sm)]
-w-[var(--size-wk-xs)]
+w-[max(--spacing(16),2lh)]
+w-[max(var(--size-wk-lg),2lh)]
+w-[max(var(--size-wk-md),2lh)]
+w-[max(var(--size-wk-sm),2lh)]
+w-[max(var(--size-wk-xs),2lh)]
 w-auto
 w-full
 w-max
@@ -1814,7 +1808,6 @@ widest
 width
 widths
 win
-window
 wins
 wire:id
 wire:key

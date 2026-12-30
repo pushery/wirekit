@@ -58,6 +58,7 @@
 @endforeach
 @endif
 @endphp
+@endunless
 @endwirekitLast
 @example
 @foreach
@@ -140,6 +141,8 @@ attributes
 auto
 auto-derived
 automated
+avatar
+axis
 back
 backdrop
 background
@@ -159,6 +162,7 @@ belongs
 below
 beside
 better
+between
 bg-[var(--color-wk-bg-elevated)]
 bg-[var(--color-wk-overlay-media)]
 bg-transparent
@@ -216,6 +220,7 @@ changes
 check
 children
 choice
+chooses
 chose
 clamp
 class
@@ -227,7 +232,9 @@ click-to-zoom
 client-only
 client-side
 clip
+close
 closed
+closer
 closes
 closing
 closure
@@ -282,6 +289,7 @@ cursor-zoom-in
 custom
 cx
 cy
+dangerous
 dark
 darker
 data-driven
@@ -345,6 +353,7 @@ drops
 duration-200
 duration-[var(--transition-wk-duration)]
 each
+eager
 ease-out
 easy
 edge
@@ -419,6 +428,7 @@ focus-visible:outline-hidden
 focus-visible:ring-[length:var(--ring-wk-width)]
 focus-visible:ring-[var(--color-wk-ring)]
 focused
+follows
 font-[family-name:var(--font-wk-sans)]
 for
 forces
@@ -436,6 +446,7 @@ from
 full
 full-screen
 fully
+function
 gallery
 gap
 gap-[var(--gap-wk-2xl,2rem)]
@@ -453,6 +464,32 @@ gap-[var(--space-wk-sm)]
 gap-[var(--space-wk-sm,0.5rem)]
 gap-[var(--space-wk-xl,2.5rem)]
 gap-[var(--space-wk-xs,0.25rem)]
+gap-x
+gap-x-[var(--gap-wk-2xl,2rem)]
+gap-x-[var(--gap-wk-lg,1rem)]
+gap-x-[var(--gap-wk-md,0.75rem)]
+gap-x-[var(--gap-wk-sm,0.5rem)]
+gap-x-[var(--gap-wk-xl,1.5rem)]
+gap-x-[var(--gap-wk-xs,0.25rem)]
+gap-x-[var(--space-wk-2xl,4rem)]
+gap-x-[var(--space-wk-lg,1.5rem)]
+gap-x-[var(--space-wk-md,1rem)]
+gap-x-[var(--space-wk-sm,0.5rem)]
+gap-x-[var(--space-wk-xl,2.5rem)]
+gap-x-[var(--space-wk-xs,0.25rem)]
+gap-y
+gap-y-[var(--gap-wk-2xl,2rem)]
+gap-y-[var(--gap-wk-lg,1rem)]
+gap-y-[var(--gap-wk-md,0.75rem)]
+gap-y-[var(--gap-wk-sm,0.5rem)]
+gap-y-[var(--gap-wk-xl,1.5rem)]
+gap-y-[var(--gap-wk-xs,0.25rem)]
+gap-y-[var(--space-wk-2xl,4rem)]
+gap-y-[var(--space-wk-lg,1.5rem)]
+gap-y-[var(--space-wk-md,1rem)]
+gap-y-[var(--space-wk-sm,0.5rem)]
+gap-y-[var(--space-wk-xl,2.5rem)]
+gap-y-[var(--space-wk-xs,0.25rem)]
 generates
 get
 gets
@@ -503,6 +540,7 @@ home
 honoring
 horizontal
 host
+hotspots
 hundred
 id
 identical
@@ -513,6 +551,7 @@ image
 image-gallery
 image/avif
 images
+img
 implicit
 imports
 in
@@ -706,7 +745,6 @@ nested
 never
 new
 next
-nine
 no
 nobody
 non-video
@@ -723,8 +761,8 @@ object-cover
 object-fit
 of
 often
-omit
 on
+once
 one
 only
 opacity
@@ -825,7 +863,6 @@ py-[var(--padding-wk-y-xl)]
 py-[var(--space-wk-xs)]
 qualified
 query
-quietly
 quote
 random
 rather
@@ -857,13 +894,13 @@ rendered
 renders
 replaced
 replaces
-repo
 report
 reported
 reserves
 resolve
 resolves
 result
+return
 returning
 returns
 ride
@@ -882,6 +919,8 @@ rounded-full
 rounding
 route
 row
+rowGap
+rows
 rtl:-scale-x-100
 rtl:end-[calc(var(--space-wk-md)+env(safe-area-inset-left,0px))]
 rtl:start-[calc(var(--space-wk-md)+env(safe-area-inset-right,0px))]
@@ -946,7 +985,6 @@ since
 single
 sit
 site
-sites
 sits
 sitting
 six
@@ -1039,6 +1077,7 @@ tabindex
 tag
 take
 takes
+taking
 tall
 taller
 taught
@@ -1102,7 +1141,6 @@ trigger
 true
 truthy
 turns
-twenty-two
 twin
 two
 type
@@ -1113,6 +1151,7 @@ underscore
 uniform
 unknown
 unlabeled
+unless
 unrelated
 unrequested
 unsafe-inline
@@ -1152,6 +1191,7 @@ w-[var(--wk-lightbox-media-max-width,90vw)]
 w-auto
 w-full
 waits
+wants
 warning
 warns
 was

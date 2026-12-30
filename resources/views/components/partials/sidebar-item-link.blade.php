@@ -29,14 +29,14 @@
 <button data-wk-prose-skip
     type="{{ $buttonType }}"
     @if($active) aria-current="{{ $ariaCurrent }}" @endif
-    {{ $attributes->except(['rel', 'target', 'type'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-sidebar-item', 'wk-touch-row', $classes, $activeClasses => $active, ...$buttonClasses])) }}
+    {{ $attributes->except(['rel', 'target', 'type'])->class($linkClasses) }}
 >
 @else
 <a data-wk-prose-skip
     href="{{ $href }}"
     @if($active) aria-current="{{ $ariaCurrent }}" @endif
     @if($computedRel) rel="{{ $computedRel }}" @endif
-    {{ $attributes->except('rel')->merge($trackAttributes)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-sidebar-item', 'wk-touch-row', $classes, $activeClasses => $active])) }}
+    {{ $attributes->except('rel')->merge($trackAttributes)->class($linkClasses) }}
 >
 @endif
     @if($icon)
@@ -134,8 +134,11 @@
          row is wider than that and the square adds nothing; a folded one keeps the width the
          rail's derived width leaves it, which is what keeps its icon on the column's axis, and the
          square reaches past it into the scroller's inset instead. Drawn by the stylesheet under a
-         coarse pointer and on `data-wk-touch` only; the span itself takes no pointer event. --}}
-    <span class="wk-touch-target pointer-events-none absolute inset-0" aria-hidden="true"></span>
+         coarse pointer and on `data-wk-touch` only; the span itself takes no pointer event. The
+         span is a point at the middle of the row, with no box of its own: the square is centered
+         on it either way, and a box over the whole row would lie over the label, where a contrast
+         checker such as axe finds the label covered and leaves its contrast undecided. --}}
+    <span class="wk-touch-target pointer-events-none absolute inset-0 m-auto h-0 w-0" aria-hidden="true"></span>
 @if($selectionMode)
     </div>
 @elseif($itemTag === 'button')

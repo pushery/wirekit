@@ -84,6 +84,8 @@
 @php
 @pointerdown
 @props
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
+[.peer:checked~*_&]:block
 [overflow-wrap:anywhere]
 a
 able
@@ -131,6 +133,7 @@ announcer
 announcing
 another
 answer
+answers
 anticipate
 any
 anything
@@ -154,6 +157,7 @@ aria-autocomplete
 aria-controls
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-expanded
 aria-haspopup
 aria-hidden
@@ -198,6 +202,7 @@ autofocus
 avatar
 away
 axe
+b
 back
 background
 backspace
@@ -251,6 +256,7 @@ border-[var(--color-wk-border-strong)]
 border-[var(--color-wk-border-subtle)]
 border-b-2
 both
+bottom
 bottom-start
 bound
 box
@@ -271,6 +277,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -307,9 +314,7 @@ circle
 class
 classes
 classic
-clearTimeout
 clearing
-clears
 click
 client-only
 climbs
@@ -359,7 +364,6 @@ costs
 could
 count
 counted
-counterpart
 country
 counts
 courtesy
@@ -378,7 +382,9 @@ danger-text
 dark
 data-active
 data-wk-field
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-flag
@@ -402,12 +408,14 @@ data-wk-required-check
 data-wk-required-message
 data-wk-server-options
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -445,16 +453,16 @@ descriptions
 design
 destroys
 developer
+differ
 different
 differs
 direction
 directives
+directly
 disabled
 disables
 disagrees
 discrete
-dismiss
-dismissible
 dispatches
 display
 div
@@ -467,7 +475,6 @@ doesn
 dot
 down
 draw
-drawer
 drawing
 drawn
 draws
@@ -480,6 +487,7 @@ drops
 duration-100
 duration-75
 duration-[var(--transition-wk-duration)]
+dusk
 each
 eager
 ease-in
@@ -504,7 +512,6 @@ encode
 end
 ends
 ensures
-enter
 enters
 entry
 enum
@@ -541,6 +548,7 @@ false
 far
 feature
 fetched
+few
 field
 field-emitted
 field-help
@@ -605,7 +613,6 @@ foreach
 form
 forms
 found
-four
 fragment
 frame
 framed
@@ -638,11 +645,8 @@ grammar
 greater
 grid
 group
-group-has-[:checked]:block
 grouped-option
 grows
-guard
-guarded
 guess
 h-3.5
 h-4
@@ -655,13 +659,13 @@ halves
 handled
 handler
 handlers
-handles
 hands
 hangs
 happen
 happens
 hardcoded
 has
+has-[[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 hatch
 have
 head
@@ -700,6 +704,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 hyphen
 i
 iOS
@@ -814,10 +819,10 @@ left
 legend
 legitimately
 length
-let
 lets
 letters
 lg
+lie
 light
 like
 line
@@ -836,6 +841,7 @@ listbox
 listbox-option-content
 listbox-option-media
 listener
+listeners
 listens
 lists
 literal
@@ -879,8 +885,6 @@ md
 mean
 meaning
 means
-meant
-mechanism
 media
 mediaBox
 mediaIcon
@@ -918,7 +922,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-0.5
@@ -952,7 +955,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-ASCII
@@ -967,6 +969,7 @@ nothing
 nowhere
 null
 numeric
+object
 object-cover
 of
 off
@@ -989,7 +992,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operation
@@ -1092,7 +1094,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -1170,7 +1171,6 @@ refused
 refuses
 region
 registers
-regularly
 reject
 relative
 removal
@@ -1424,7 +1424,6 @@ symbols
 synthesize
 t
 tab
-tabbed
 tabindex
 table
 tag
@@ -1433,11 +1432,13 @@ take
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
 tell
 template
+test
 text
 text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-danger-text)]
@@ -1574,6 +1575,7 @@ w-4
 w-5
 w-full
 w-max
+waiting
 waits
 walk
 warning
@@ -1600,8 +1602,8 @@ widening
 wider
 widest
 width
+will
 win
-window
 wins
 wire:id
 wire:key

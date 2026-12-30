@@ -151,6 +151,12 @@
     $hasContent = \Pushery\WireKit\Support\SlotContent::given($content ?? null);
     $triggerIsButton = $focusableTrigger && ! \Pushery\WireKit\Support\SlotControl::holdsFocus($slotHtml);
     $triggerExplainsDisabled = $triggerIsButton && preg_match('/<(?:button|input|select|textarea)\b|<a\b[^>]*\shref=/i', $slotHtml) === 1;
+    // Around words, the button the tooltip makes looks like one under the pointer: it takes the
+    // hover fill of the kit's quiet buttons, a little wider than its words, which keep their place.
+    // A glyph alone takes none. The tooltip it opens answers the pointer, and the fill, wider than
+    // the glyph, would lie over the words beside it in a line of text. A disabled control the
+    // tooltip explains takes none either.
+    $triggerFill = $triggerIsButton && ! $triggerExplainsDisabled && \Pushery\WireKit\Support\SlotContent::shown($slotHtml) !== '';
     if ($triggerIsButton) {
         [$callerLabelledBy, $callerLabel, $attributes] = \Pushery\WireKit\Support\CallerName::split($attributes);
         $slotText = \Pushery\WireKit\Support\SlotContent::spoken($slotHtml);
@@ -315,14 +321,12 @@
             'aria-disabled' => $triggerExplainsDisabled ? 'true' : null,
         ], static fn ($value): bool => $value !== null));
 
-        // The wrapper's place in the line and the trigger's focus ring, on the one element. The
-        // trigger is a button, and around words or a glyph it looks like one under the pointer: the
-        // hover fill of the kit's quiet buttons, a little wider than its words, which keep their
-        // place. Around a disabled control it explains it takes no fill. Built as a string, so the
+        // The wrapper's place in the line and the trigger's focus ring, on the one element, and the
+        // hover fill where the trigger draws words (`$triggerFill`). Built as a string, so the
         // classes take their short names here, which the view's class attributes take as it
         // compiles; a class of the caller's keeps its name.
         $leanClasses = \Pushery\WireKit\Support\CompactClasses::map(
-            \Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, 'relative inline-block rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]'.($triggerExplainsDisabled ? '' : ' px-[var(--padding-wk-x-xs)] -mx-[var(--padding-wk-x-xs)] hover:bg-[var(--color-wk-bg-hover)]')),
+            \Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, 'relative inline-block rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]'.($triggerFill ? ' px-[var(--padding-wk-x-xs)] -mx-[var(--padding-wk-x-xs)] hover:bg-[var(--color-wk-bg-hover)]' : '')),
             false,
             preg_split('/\s+/', trim(\Illuminate\Support\Arr::toCssClasses($attributes->get('class', ''))), -1, PREG_SPLIT_NO_EMPTY) ?: [],
         );

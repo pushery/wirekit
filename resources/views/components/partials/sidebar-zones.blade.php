@@ -19,7 +19,11 @@
      focusable `<a>`. Browser landmark navigation reaches the
      region and Tab reaches its contents, so the extra annotation would add a
      second stop that announces nothing new. Same shape as the reading table of
-     contents, whose scrolling list sits directly inside its labeled nav. --}}
+     contents, whose scrolling list sits directly inside its labeled nav.
+
+     In each branch the slot is the only content of one element, marked `data-wk-sidebar-rows`.
+     A section that fetches its entries (`entries-src`) takes them from that element when the
+     answer draws them in a sidebar, so each one carries what this sidebar gives its rows. --}}
 @if($hasZones)
     @if(\Pushery\WireKit\Support\SlotContent::given($header ?? null))
         {{-- shrink-0: the head must keep its height when the list is long. Without
@@ -60,10 +64,10 @@
              as it did. --}}
         <div @class([
             'shrink-0',
-            'flex flex-col justify-center min-h-[var(--size-wk-xs)]',
+            'flex flex-col justify-center min-h-[var(--wk-sidebar-head-min,var(--size-wk-xs))]',
             'mb-[var(--padding-wk-y-sm)]',
             'px-[var(--padding-wk-x-sm)]' => $zoneInset ?? true,
-        ]) @if($zoneInset ?? true) data-wk-sidebar-zone-inset @endif>
+        ]) data-wk-sidebar-head @if($zoneInset ?? true) data-wk-sidebar-zone-inset @endif {{ \Pushery\WireKit\Support\ZoneBand::attributes($header ?? null) }}>
             {{ $header }}
         </div>
     @endif
@@ -118,7 +122,7 @@
                  invisible 1px marker plus one gap would push the whole list down, below
                  where the rail's first row sits. The sentinels stay where the observer
                  needs them — inside the scroll container — and space nothing. --}}
-            <div class="flex flex-col gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
+            <div data-wk-sidebar-rows class="flex flex-col gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
             <div x-ref="bottomSentinel" aria-hidden="true" class="h-px shrink-0 -mt-px"></div>
         </div>
         <div aria-hidden="true" x-cloak x-show="topShadow" x-transition.opacity class="wk-scroll-shadow-top"></div>
@@ -132,7 +136,7 @@
         data-wk-sidebar-scroller
         class="relative min-h-0 flex-1 overflow-y-auto flex flex-col py-[var(--padding-wk-y-sm)] -mx-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] px-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] scroll-py-[calc(var(--ring-wk-width)_+_var(--ring-wk-offset))] wk-scrollbar"
     >
-        <div class="flex flex-col gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
+        <div data-wk-sidebar-rows class="flex flex-col gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
     </div>
     @endif
 
@@ -173,7 +177,7 @@
             // height centers the content of the foot in that height, and padding would move it
             // off the line the foot of the rail sits on.
             'mt-[var(--padding-wk-y-sm)]',
-        ]) @if($zoneInset ?? true) data-wk-sidebar-zone-inset @endif>
+        ]) @if($zoneInset ?? true) data-wk-sidebar-zone-inset @endif @if($footHostsToggle) data-wk-shell-foot-collapse @endif {{ \Pushery\WireKit\Support\ZoneBand::attributes($footer ?? null) }}>
             {{ $footer }}
             @wirekitLast($footHostsToggle)
                 @include('wirekit::components.partials.sidebar-collapse-toggle')
@@ -188,5 +192,5 @@
          below it still lands at the bottom: the column has no row gap for an `mt-auto` to
          work against, and without this the control would sit directly under the last item
          of a short list. --}}
-    <div class="flex flex-col flex-1 gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
+    <div data-wk-sidebar-rows {{ \Pushery\WireKit\Support\ZoneBand::attributes($slot) }} class="flex flex-col flex-1 gap-[var(--space-wk-nav-gap)]">{{ $slot }}</div>
 @endif

@@ -16,10 +16,17 @@
  * An element a later Livewire response or a visit adds may start a factory the page did not load.
  * Alpine asks every interceptor before it runs an element's directives, so the runtime holds such
  * an element back, loads the factory's module beside this one and starts the element then.
+ *
+ * An application that bundles these modules itself imports this one and the factories every page
+ * starts, hands those to `register()`, and names a loader for each factory only some pages start
+ * with `registerLoaders()`. Its bundler writes each loader's `import()` into a chunk of its own,
+ * and an element that starts such a factory, markup a script inserts later included, waits the
+ * same way until the loader has brought it.
  */
 /* global __WIREKIT_AUTO_FACTORIES__ */
 import { installGlobals, installRuntime } from './runtime.js';
 import { installSharedTooltips } from './utils/shared-tooltips.js';
+import { factoryLoader } from './utils/factory-loader.js';
 import { factoryToLoad } from './utils/factory-to-load.js';
 import { reportLateRegistration } from './utils/late-registration.js';
 
@@ -28,9 +35,6 @@ import { reportLateRegistration } from './utils/late-registration.js';
  * factory of another WireKit bundle or of the page, is left to Alpine as it is.
  */
 const known = new Set(typeof __WIREKIT_AUTO_FACTORIES__ === 'undefined' ? [] : __WIREKIT_AUTO_FACTORIES__);
-
-/** @type {Map<string, Promise<void>>} */
-const loading = new Map();
 
 /** @type {Map<string, Function>} */
 const factories = new Map();
@@ -85,20 +89,43 @@ function install(Alpine) {
 }
 
 /**
- * Load one factory's module from beside this one, once, and hand it to Alpine. The module's own
- * imports are chunks named by their content; the factory takes this module's `?v=`.
+ * One factory's module from beside this one. The module's own imports are chunks named by their
+ * content; the factory takes this module's `?v=`. The address is built in a variable: a bundler
+ * rewrites a `new URL()` over a written-out address and `import.meta.url` into a file of its own
+ * build, and an application that bundles these modules names its loaders instead.
+ *
+ * @param {string} name
+ * @returns {Promise<{ default?: unknown }>}
+ */
+function importBeside(name) {
+    const address = `factories/${name}.js${new URL(import.meta.url).search}`;
+
+    return import(new URL(address, import.meta.url).href);
+}
+
+const loader = factoryLoader(importBeside, register);
+
+/**
+ * Load one factory, once, from the loader the application named for it or from beside this
+ * module, and hand it to Alpine.
  *
  * @param {string} name
  * @returns {Promise<void>}
  */
 function load(name) {
-    if (!loading.has(name)) {
-        const url = new URL(`factories/${name}.js${new URL(import.meta.url).search}`, import.meta.url);
+    return loader.load(name);
+}
 
-        loading.set(name, import(url.href).then((module) => register({ [name]: module.default })));
-    }
-
-    return loading.get(name);
+/**
+ * Name, by their `x-data` names, the factories an element may start before they are here: each a
+ * function that imports the factory's module from `dist/auto/factories/`, as an application does
+ * that bundles these modules itself. Such an element waits until the loader has brought its
+ * factory, and starts then.
+ *
+ * @param {Record<string, () => Promise<{ default?: unknown }>>} named
+ */
+export function registerLoaders(named) {
+    loader.name(named);
 }
 
 /**

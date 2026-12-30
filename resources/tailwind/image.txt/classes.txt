@@ -6,6 +6,7 @@
 @endforeach
 @endif
 @endphp
+@endunless
 @endwirekitLast
 @php
 a
@@ -33,9 +34,11 @@ aspect-ratio
 async
 at
 attribute
+attributes
 auto
 auto-derived
 automated
+avatar
 badge
 base
 be
@@ -51,6 +54,7 @@ broken
 browser
 by
 call
+caller
 can
 cannot
 caption
@@ -64,6 +68,8 @@ check
 choice
 chose
 class
+classes
+closed
 closes
 closing
 collapses
@@ -98,7 +104,9 @@ does
 download
 drawn
 draws
+dropped
 each
+eager
 either
 element
 elements
@@ -123,6 +131,7 @@ fit-content
 flags
 flips
 fn
+follows
 font-[family-name:var(--font-wk-sans)]
 for
 forgot
@@ -134,10 +143,12 @@ has
 height
 hero
 high
+hotspots
 identical
 if
 image
 image/avif
+img
 imports
 in
 in-flow
@@ -152,6 +163,7 @@ its
 jpg
 keeps
 kind
+land
 lands
 landscape
 lang
@@ -190,7 +202,7 @@ name
 natural
 needs
 never
-nine
+new
 no
 not
 nothing
@@ -200,8 +212,8 @@ object-cover
 object-fit
 of
 often
-omit
 on
+once
 one
 only
 opening
@@ -212,6 +224,7 @@ or
 other
 otherwise
 out
+outside
 own
 page
 parent
@@ -241,7 +254,7 @@ reads
 ready
 render
 renders
-repo
+reported
 reserves
 result
 root
@@ -256,14 +269,15 @@ scope
 screen
 see
 select
+semicolon
 shape
 shifts
 shown
 shows
 sign
 signed
+since
 site
-sites
 sits
 size
 sizes
@@ -275,6 +289,7 @@ space
 span
 src
 srcset
+stand
 stands
 start
 static
@@ -307,7 +322,6 @@ tooltip
 trace
 true
 truthy
-twenty-two
 two
 type
 unbound

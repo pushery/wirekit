@@ -87,6 +87,13 @@ class VerifyInstallationCommand extends Command
     public const APEXCHARTS_TESTED_MAJORS = [5, 6, 7, 8];
 
     /**
+     * The ApexCharts release that carries its fix for markup in names and labels and for formulas
+     * in CSV cells, a security release without an advisory. An installed version below it is
+     * named: a warning on its major, information on an older one, where no release carries it.
+     */
+    public const APEXCHARTS_SECURITY_RELEASE = '8.10.1';
+
+    /**
      * Register the `wirekit:doctor` alias on the same Symfony command
      * instance, so `php artisan list` shows one canonical entry,
      * `wirekit:verify` with `Aliases: wirekit:doctor` underneath, matching

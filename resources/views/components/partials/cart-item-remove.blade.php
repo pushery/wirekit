@@ -13,7 +13,12 @@
     {{-- The yes of the line's question arrives here from the dialog, which stands in the overlay
          root, outside the cart: this control, inside the line, sends the removal, so a listener
          around the list hears it wherever the question was asked from. --}}
-    <span data-wk-cart-item-remove x-data @if($removeAsks) x-on:wirekit:cart-remove-confirmed.window="$event.detail.question === {{ \Pushery\WireKit\Support\AlpinePayload::from($removeQuestion) }} && $dispatch('wirekit:cart-remove', { item: {{ \Pushery\WireKit\Support\AlpinePayload::from($itemKey) }} })" @endif>
+    {{-- While − is the removal, drawn with the same glyph, at the smallest quantity or on the last
+         press of a line that leaves at zero, the controls hold this one back
+         (`data-wk-cart-item-remove-held`): it turns invisible and leaves the tab order, and keeps
+         its box, so the × of the other lines stay in one column. It stays in the page, because the
+         yes of the question − asks at the smallest quantity is still sent from here. --}}
+    <span data-wk-cart-item-remove class="[[data-wk-cart-item-remove-held]_&]:invisible" x-data @if($removeAsks) x-on:wirekit:cart-remove-confirmed.window="$event.detail.question === {{ \Pushery\WireKit\Support\AlpinePayload::from($removeQuestion) }} && $dispatch('wirekit:cart-remove', { item: {{ \Pushery\WireKit\Support\AlpinePayload::from($itemKey) }} })" @endif>
         {{-- The glyph goes in `iconLeft` and the label in the default slot, where
              `icon-only` hides it visually and keeps it as the accessible name. `button`
              declares `iconOnly` and not `icon`, so an `icon` attribute would render as a

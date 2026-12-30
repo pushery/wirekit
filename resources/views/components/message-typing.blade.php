@@ -89,7 +89,7 @@
 
         {{-- The bubble mirrors the message component's neutral surface so a typing
              indicator sits in a thread as if it were the next message. --}}
-        <div class="flex items-center gap-[var(--space-wk-xs,0.25rem)] rounded-[var(--radius-wk-lg)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border-subtle)] bg-[var(--color-wk-bg-elevated)] px-[var(--space-wk-md,1rem)] py-[var(--space-wk-sm,0.5rem)]">
+        <div class="flex items-center gap-[var(--space-wk-xs,0.25rem)] rounded-[var(--radius-wk-lg)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border-subtle)] bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)] px-[var(--space-wk-md,1rem)] py-[var(--space-wk-sm,0.5rem)]">
             {{-- Three dots, staggered. Decorative: the meaning is carried by the
                  visually-hidden text below, so a reduced-motion user (dots frozen)
                  loses nothing. --}}

@@ -86,6 +86,9 @@
         \Pushery\WireKit\Support\StrictnessGate::warnWireModelInAModeWithoutOne('editor', $attributes->getAttributes(), 'while it cannot be edited', 'Such an editor shows the document given as `value`.');
     }
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'editor', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -166,6 +169,17 @@
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `aria-invalid="true"` from the page marks the editor as its own error does, without a message:
+    // the field a reader types into carries it, with an `aria-errormessage` of the page, and the
+    // frame draws the border of the error. On the wrapper they would mark nothing.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageMarked = ! $hasError && ($pageInvalid === true || (is_string($pageInvalid) && strtolower(trim($pageInvalid)) === 'true'));
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // First-paint content (format=html only), rebuilt rather than echoed. The browser parses
     // this copy in the live document before the engine mounts, so the engine's schema never
@@ -225,7 +239,7 @@
     $maxLength = $maxLength !== null && $maxLength > 0 ? $maxLength : null;
 
     $wireModel = $attributes->whereStartsWith('wire:model');
-    $rest = $attributes->except('aria-describedby')->whereDoesntStartWith('wire:model');
+    $rest = $attributes->except(['aria-describedby', 'aria-invalid', 'aria-errormessage'])->whereDoesntStartWith('wire:model');
 
     // Toolbar preset → command vocabulary. A passed <x-slot:toolbar> (a ComponentSlot)
     // selects the 'custom' path so the caller's toolbar actually renders — otherwise the
@@ -298,7 +312,8 @@
         // editor" on a page whose visible label says "Release notes".
         'ariaLabel' => $callerLabelledBy !== null || filled($label) || $fieldLabelId !== null ? null : (filled($callerLabel) ? $callerLabel : ($name ? Str::headline((string) $name) : __('wirekit::Rich text editor'))),
         'ariaDescribedby' => $describedBy !== '' ? $describedBy : null,
-        'ariaInvalid' => (bool) $hasError,
+        'ariaInvalid' => $hasError || $pageMarked,
+        'ariaErrormessage' => $pageErrorMessage,
         // The same holds one attribute over: `aria-required` goes to the textbox, because a
         // generic element may not carry it, and on the host the textbox would never be
         // announced as required.
@@ -330,7 +345,7 @@
         'overflow-hidden',
         'rounded-[var(--radius-wk-md)]',
         'border-[length:var(--border-wk-width)]',
-        $hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
+        $hasError || $pageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
         'bg-[var(--color-wk-bg-input)]',
         'shadow-[var(--shadow-wk-sm)]',
         $disabled ? 'opacity-[var(--opacity-wk-disabled)]' : '',
@@ -370,7 +385,7 @@
     $rootModel = $modelScope ? \Pushery\WireKit\Support\CallerModel::onField($rest) : \Pushery\WireKit\Support\CallerModel::aroundRoot($rest);
 @endphp
 
-<div {{ $outerAttributes }} class="relative w-full space-y-1.5" @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif>
+<div {{ $outerAttributes }} @class(['relative w-full', 'space-y-1.5' => $optimisticConfig === null, 'flex flex-col gap-1.5' => $optimisticConfig !== null]) @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif>
     @if($label)
         {{-- No `for`: the element it could name is the content host, a div no label can name,
              and the surface a reader types into is built in the browser. The label names that
@@ -389,7 +404,10 @@
          through its parent and never the reverse, so the layer has to be the
          parent for the factory to see `run` at all.
 
-         `display: contents` so the stack spacing is untouched. --}}
+         `display: contents` leaves the frame, the messages and the hint in the editor's own
+         layout. A `space-y` stack reaches only the children of the element it is on, here
+         this wrapper, which has no box to take a margin, so with the layer the editor
+         spaces its parts with a flex gap. --}}
     <div x-data="wirekitOptimistic({{ $optimisticConfig }})" style="display: contents">
 @endif
     <div
@@ -473,12 +491,13 @@
 
                      The binding stays and takes over after init; this is the static half,
                      the same shape the icon-only guard asks of every bound name. --}}
-                @if($hasError)
+                @if($hasError || $pageMarked)
                     aria-invalid="true"
                 @elseif($requiredMessageId)
                     x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
                 @endif
                 @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+                @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                 {{-- `aria-required`, never the native attribute: while the engine runs this
                      field is hidden, and a hidden required control stops the form submitting. --}}
                 @if($required || $fieldRequired) aria-required="true" @endif
@@ -521,10 +540,17 @@
         @include('wirekit::components.partials.required-message', ['requiredMessageId' => $requiredMessageId, 'requiredMessageBound' => false])
     @endif
 
-    {{-- Error / hint --}}
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hint)
+    {{-- Error / hint. With `announce-error` the error paragraph stands in the field from the first
+         render, empty while there is no error, so a message a Livewire update brings changes a live
+         region the page already has and is announced. It comes before the hint, and empty
+         it takes no room (`data-wk-field-error`, dist/wirekit.css). --}}
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $hintId }}" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 @if($optimisticConfig)

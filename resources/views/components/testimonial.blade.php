@@ -67,6 +67,7 @@
         'flex h-full flex-col gap-[var(--gap-wk-md)]',
         'rounded-[var(--radius-wk-lg)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'p-[var(--padding-wk-x-lg)]',
         'font-[family-name:var(--font-wk-sans)]',
     ]), $scope);
@@ -121,6 +122,7 @@
             <img data-wk-prose-skip
                 src="{{ $logo }}"
                 alt="{{ $logoAlt ?? '' }}"
+                loading="lazy"
                 data-wk-testimonial-logo
                 class="h-[var(--size-wk-xs)] w-auto shrink-0 opacity-70"
                 style="{{ $wkLogoStyle }}"

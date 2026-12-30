@@ -22,6 +22,9 @@
     //            dense roster, where a corner dot needs looking for.
     // Ignored when `status` is null.
     'statusVariant' => config('wirekit.components.avatar.status-variant', 'dot'),
+    // `lazy` leaves the picture until the avatar comes near the screen, so a thread or a list of
+    // many avatars fetches only the ones in view. `eager` for an avatar at the top of the page.
+    'loading' => 'lazy',
     'scope' => null,
 ])
 
@@ -45,6 +48,9 @@
     // Echoed into the tag or bound, the URL is written escaped once, and an empty one or one of
     // white space is no picture, so the avatar shows its initials (Support\UrlProp::source()).
     $src = \Pushery\WireKit\Support\UrlProp::source($src);
+
+    // An unknown way of loading is reported and renders `lazy`.
+    $loading = in_array($loading, ['lazy', 'eager'], true) ? $loading : WireKit::validateProp('avatar', 'loading', \Pushery\WireKit\Support\NumericProp::text($loading), ['lazy', 'eager']);
 
     // Blade compiles an unbound attribute to a string, and 'false' is truthy — so
     // `prop="false"` would otherwise mean the opposite of what the call site reads as, silently.
@@ -76,13 +82,19 @@
     ]), $scope);
 
     // Size classes: width, height, font size scaling
-    // Fixed rem values provide a consistent avatar scale independent of input sizing
+    // Each size is its token, or two lines of its initials where that is larger, the line set to
+    // the font size. A length in `lh` follows the font the browser draws: a text zoom, as an
+    // Android WebView applies with a larger system font, grows that font and leaves `em` and `rem`
+    // as they are. At the default type two lines stay below every token, so the disc keeps its
+    // size; with a larger type, from the font scale or such a zoom, the disc grows with its
+    // initials instead of cutting them. The larger of the two is the width itself, not a minimum
+    // width, so the max-width that holds an avatar to the icon of a folded sidebar still holds it.
     $sizeClasses = match (WireKit::validateProp('avatar', 'size', $size, ['xs', 'sm', 'md', 'lg', 'xl'])) {
-        'xs' => 'w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] text-[length:var(--text-wk-2xs)]',
-        'sm' => 'w-[var(--size-wk-sm)] h-[var(--size-wk-sm)] text-[length:var(--text-wk-sm)]',
-        'md' => 'w-[var(--size-wk-md)] h-[var(--size-wk-md)] text-[length:var(--text-wk-md)]',
-        'lg' => 'w-[var(--size-wk-lg)] h-[var(--size-wk-lg)] text-[length:var(--text-wk-lg)]',
-        'xl' => 'w-16 h-16 text-[length:var(--text-wk-lg)]',
+        'xs' => 'w-[max(var(--size-wk-xs),2lh)] h-[max(var(--size-wk-xs),2lh)] text-[length:var(--text-wk-2xs)] leading-none',
+        'sm' => 'w-[max(var(--size-wk-sm),2lh)] h-[max(var(--size-wk-sm),2lh)] text-[length:var(--text-wk-sm)] leading-none',
+        'md' => 'w-[max(var(--size-wk-md),2lh)] h-[max(var(--size-wk-md),2lh)] text-[length:var(--text-wk-md)] leading-none',
+        'lg' => 'w-[max(var(--size-wk-lg),2lh)] h-[max(var(--size-wk-lg),2lh)] text-[length:var(--text-wk-lg)] leading-none',
+        'xl' => 'w-[max(--spacing(16),2lh)] h-[max(--spacing(16),2lh)] text-[length:var(--text-wk-lg)] leading-none',
     };
 
     // Shape: circle (default) or square with medium radius.
@@ -181,7 +193,7 @@
 <span data-wk-avatar {{ $attributes->merge($avatarStyle ? ['style' => $avatarStyle] : [])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$baseClasses, $sizeClasses, $shapeClasses])) }}
 >
     @if($src)
-        <img data-wk-prose-skip src="{{ $src }}" alt="{{ \Pushery\WireKit\Support\SlotContent::textOf($alt) }}" class="w-full h-full object-cover" />
+        <img data-wk-prose-skip src="{{ $src }}" alt="{{ \Pushery\WireKit\Support\SlotContent::textOf($alt) }}" loading="{{ $loading }}" class="w-full h-full object-cover" />
     @elseif($initials)
         {{-- Any `alt` hides the letters: a name replaces them, and an empty one marks the
              avatar decorative, as it marks an image, for an avatar beside a visible name.

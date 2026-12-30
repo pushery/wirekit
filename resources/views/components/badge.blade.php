@@ -106,7 +106,7 @@
     // the number. Built as one string rather than a conditional in the markup, so a badge without
     // it carries none of the comments Livewire puts around every control structure.
     $afterMarkup = isset($after) && $after instanceof \Illuminate\View\ComponentSlot && $after->hasActualContent()
-        ? new \Illuminate\Support\HtmlString('<span data-wk-badge-after class="shrink-0">'.trim($after->toHtml()).'</span>')
+        ? new \Illuminate\Support\HtmlString('<span data-wk-badge-after class="'.e(\Pushery\WireKit\Support\CompactClasses::map('shrink-0')).'">'.trim($after->toHtml()).'</span>')
         : '';
 
     // The dismiss button's accessible name is the one string this component renders

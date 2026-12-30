@@ -6,6 +6,8 @@
     // file arrives.
     'src' => null,
     'alt' => '',
+    // The language of `alt` where it differs from the page's, written on the <img> alone.
+    'altLang' => null,
     'srcset' => null,
     'sizes' => null,
     'width' => null,
@@ -17,9 +19,9 @@
     'phoneWidth' => null,
     'phoneHeight' => null,
     // The part of the image a phone shows below 48rem, from the same file: `x`, `y`, `w` and `h` in
-    // percent of the image, as `image-editor` gives its value. It needs `width` and `height`, which
-    // give the part its ratio before the file arrives. The markers move into it, and one outside it
-    // stands only in the strip.
+    // percent of the image, as `image-editor` gives its value. With `width` and `height` the part
+    // has its ratio before the file arrives; without them the page reads it from the image once the
+    // file has loaded. The markers move into it, and one outside it stands only in the strip.
     'phoneCrop' => null,
     // The width the image's box takes on a phone, for the browser's choice from `srcset` while the
     // crop is drawn larger than the box: `100vw` without it.
@@ -29,12 +31,17 @@
     'fetchpriority' => null,
     // The markers in the order Tab reaches them. Each one an array with `x` and `y`, the position
     // of its center in percent of the image, and `label`, the name of its target, and as it needs
-    // them `phoneX`, `phoneY`, `target`, handed back in the event, `href` and `image` for its card.
+    // them `phoneX`, `phoneY`, `target`, handed back in the event, `href` and `image` for its card,
+    // and `lang`, the language of its label where it differs from the page's.
     'markers' => [],
     // The icon each marker shows.
     'icon' => 'plus',
     // The name of the markers as a group, and of the strip of their targets on the phone.
     'label' => null,
+    // The language of `label` where it differs from the page's. `lang` on the list would reach the
+    // label of every marker it holds, so with a language the list takes its name through
+    // `aria-labelledby` from a hidden element that carries it.
+    'labelLang' => null,
     'stripLabel' => null,
     // The strip of targets under the image on the phone, each a link where it has an `href`.
     'strip' => true,
@@ -69,7 +76,13 @@
     $forceMobile = BooleanProp::from($forceMobile, false, 'image-hotspots', 'forceMobile');
     $alt = SlotContent::textOf($alt);
     $label = SlotContent::textOf($label);
+    // Each language as HTML reads it: `pt_BR`, the form a locale of the application takes, is the
+    // tag `pt-BR`, and a blank one is none. An image without an alternative text has no text whose
+    // language there is to name, and the name the kit gives the group is in the page's language.
+    $altLang = $alt === '' ? null : \Pushery\WireKit\Support\LanguageTag::of($altLang);
+    $labelLang = $label === '' ? null : \Pushery\WireKit\Support\LanguageTag::of($labelLang);
     $label = $label !== '' ? $label : __('wirekit::Hotspots');
+    $labelId = $labelLang !== null ? \Pushery\WireKit\Support\DomId::unique(null, 'wk-hotspots-label-') : null;
     $stripLabel = SlotContent::textOf($stripLabel);
     $stripLabel = $stripLabel !== '' ? $stripLabel : __('wirekit::In this image');
 
@@ -90,8 +103,7 @@
     };
 
     // The crop for the phone: four percentages that keep inside the image, with a width and a height
-    // above 0, and the image's own size, without which the box would not know its ratio before the
-    // file arrives. A file of its own for the phone wins over it: the phone shows that file.
+    // above 0. A file of its own for the phone wins over it: the phone shows that file.
     $crop = null;
     // A Collection or a model reads as the record it holds, as an array does.
     $phoneCrop = \Pushery\WireKit\Support\ListProp::from($phoneCrop, 'image-hotspots', 'phoneCrop');
@@ -105,8 +117,6 @@
             StrictnessGate::reject('image-hotspots', 'phoneCrop', 'a crop beside phone-src', 'either a file for the phone or a crop of this one', 'the file for the phone');
         } elseif (! $inside) {
             StrictnessGate::reject('image-hotspots', 'phoneCrop', (string) json_encode($phoneCrop), 'x, y, w and h in percent of the image, the part inside it', 'the whole image');
-        } elseif ($width === null || $height === null) {
-            StrictnessGate::reject('image-hotspots', 'phoneCrop', 'a crop without width and height', 'the width and height of the image, which give the part its ratio', 'the whole image');
         } else {
             $crop = $part;
         }
@@ -171,6 +181,7 @@
 
         $items[] = [
             'label' => $name,
+            'lang' => \Pushery\WireKit\Support\LanguageTag::of($marker['lang'] ?? null),
             'x' => $x,
             'y' => $y,
             'phoneX' => $phoneX,
@@ -208,13 +219,21 @@
     // On a phone the box takes the crop's ratio, and the image is drawn as many times wider as the
     // crop is narrower, moved so the crop fills the box. The browser picks from `srcset` for that
     // drawn width.
+    //
+    // Only the ratio needs the image's size; the width and the two offsets are percentages of the
+    // box. Without the size the page measures the image once the file has loaded and binds the
+    // ratio over this one, which holds the part's place in the shape it has in a square image.
     $cropStyle = null;
     $cropSizes = null;
+    $cropMeasured = $crop !== null && ($width === null || $height === null);
 
     if ($crop !== null) {
         $scale = 100 / $crop['w'];
+        $cropRatio = $width !== null && $height !== null
+            ? $css($width * $crop['w']).' / '.$css($height * $crop['h'])
+            : $css($crop['w']).' / '.$css($crop['h']);
         $cropStyle = implode(' ', [
-            '--wk-hotspot-crop-ratio: '.$css($width * $crop['w']).' / '.$css($height * $crop['h']).';',
+            '--wk-hotspot-crop-ratio: '.$cropRatio.';',
             '--wk-hotspot-crop-width: '.$css($scale * 100).'%;',
             '--wk-hotspot-crop-left: '.$css(-$crop['x'] * $scale).'%;',
             '--wk-hotspot-crop-top: '.$css(-$crop['y'] / $crop['h'] * 100).'%;',
@@ -288,10 +307,12 @@
      around the image leaves it alone. --}}
 <div x-data="wirekitImageHotspots()" data-wk-image-hotspots x-on:keydown.escape.window.capture="dismiss($event)" {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$rootClasses])) }}>
     {{-- No ratio and no fit: the box is the image, so a percentage of the box is a percentage of
-         the image, on the phone's file as well. --}}
+         the image, on the phone's file as well. A crop the page measures carries its width and
+         height in percent, and its ratio is bound, so an update that writes this style back keeps
+         the measured one. --}}
     {{-- In the phone's form at every width, the phone's classes stand without their width, and the
          phone's file without its media condition. --}}
-    <div @class(['relative', 'max-md:overflow-hidden max-md:aspect-[var(--wk-hotspot-crop-ratio)]' => $crop !== null && ! $forceMobile, 'overflow-hidden aspect-[var(--wk-hotspot-crop-ratio)]' => $crop !== null && $forceMobile]) @if($cropStyle !== null) style="{{ $cropStyle }}" @endif>
+    <div @class(['relative', 'max-md:overflow-hidden max-md:aspect-[var(--wk-hotspot-crop-ratio)]' => $crop !== null && ! $forceMobile, 'overflow-hidden aspect-[var(--wk-hotspot-crop-ratio)]' => $crop !== null && $forceMobile]) @if($cropStyle !== null) style="{{ $cropStyle }}" @endif @if($cropMeasured) data-wk-hotspots-measure="{{ $css($crop['w']) }} {{ $css($crop['h']) }}" x-bind:style="cropStyle($el)" @endif>
         <picture class="contents">
             @if($phoneSrc !== null)
             <source @if(! $forceMobile) media="(width < 48rem)" @endif srcset="{{ $phoneSrcset ?? $phoneSrc }}" @if($phoneWidth !== null) width="{{ $phoneWidth }}" @endif @if($phoneHeight !== null) height="{{ $phoneHeight }}" @endif>
@@ -299,6 +320,7 @@
             <img data-wk-prose-skip
                 src="{{ $src }}"
                 alt="{{ $alt }}"
+                @if($altLang !== null) lang="{{ $altLang }}" @endif
                 @if($srcset !== null) srcset="{{ $srcset }}" @endif
                 @if($cropSizes !== null && $srcset !== null) sizes="{{ $cropSizes }}" @elseif(filled($sizes)) sizes="{{ SlotContent::textOf(is_string($sizes) ? $sizes : null) }}" @endif
                 @if($width !== null) width="{{ $width }}" @endif
@@ -318,8 +340,11 @@
              physical on purpose: its position counts from the image's left edge, and an image
              does not mirror under `dir="rtl"`. The list is the container a label measures its
              room against: it covers the image and takes its width from it, never from what it
-             holds. Named, so a developer's own container query never stops at it. --}}
-        <ul data-wk-prose-skip role="list" aria-label="{{ $label }}" class="@container/wk-hotspots absolute inset-0 m-0 p-0 list-none" style="list-style: none; margin: 0; padding: 0;">
+             holds. Named, so a developer's own container query never stops at it. A label in a
+             language of its own names the list from a hidden element: `aria-labelledby` reads it
+             where it is not rendered, and it stays out of the reading order. --}}
+        @if($labelId !== null)<span id="{{ $labelId }}" lang="{{ $labelLang }}" hidden>{{ $label }}</span>@endif
+        <ul data-wk-prose-skip role="list" @if($labelId !== null) aria-labelledby="{{ $labelId }}" @else aria-label="{{ $label }}" @endif class="@container/wk-hotspots absolute inset-0 m-0 p-0 list-none" style="list-style: none; margin: 0; padding: 0;">
             @foreach($items as $index => $item)
             <li data-wk-prose-skip
                 @if(! $item['onPhone']) data-wk-hotspot-off-phone @endif
@@ -331,9 +356,12 @@
                 ])
                 style="--wk-hotspot-x: {{ $css($item['x']) }}%; --wk-hotspot-y: {{ $css($item['y']) }}%; --wk-hotspot-phone-x: {{ $css($item['phoneX']) }}%; --wk-hotspot-phone-y: {{ $css($item['phoneY']) }}%; --wk-hotspot-room: {{ $css($item['room']) }}; --wk-hotspot-phone-room: {{ $css($item['phoneRoom']) }}"
             >
+                {{-- The language on the button, whose name its label is: the icon is hidden, so the
+                     label is all the button holds. --}}
                 <button
                     type="button"
                     data-wk-hotspot="{{ $index }}"
+                    @if($item['lang'] !== null) lang="{{ $item['lang'] }}" @endif
                     class="wk-touch-target group/hotspot {{ $markerClasses }}"
                     x-on:click="select({{ $loop->index }}, {{ AlpinePayload::from($item['target']) }}, {{ AlpinePayload::from($item['label']) }}, $el)"
                     x-on:focusout="loud({{ $loop->index }})"
@@ -369,9 +397,9 @@
                 <img data-wk-prose-skip src="{{ $item['image'] }}" alt="" loading="lazy" class="size-[var(--size-wk-lg)] shrink-0 rounded-[var(--radius-wk-sm)] object-cover">
                 @endif
                 @wirekitLast($item['href'] !== null)
-                <a data-wk-prose-skip href="{{ $item['href'] }}" class="min-w-0 font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)] underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] rounded-[var(--radius-wk-sm)]">{{ $item['label'] }}</a>
+                <a data-wk-prose-skip href="{{ $item['href'] }}" @if($item['lang'] !== null) lang="{{ $item['lang'] }}" @endif class="min-w-0 font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)] underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] rounded-[var(--radius-wk-sm)]">{{ $item['label'] }}</a>
                 @else
-                <span class="min-w-0">{{ $item['label'] }}</span>
+                <span class="min-w-0" @if($item['lang'] !== null) lang="{{ $item['lang'] }}" @endif>{{ $item['label'] }}</span>
                 @endwirekitLast
             </li>
             @endforeach

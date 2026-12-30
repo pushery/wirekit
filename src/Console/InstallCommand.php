@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Pushery\WireKit\Fonts\FontPreset;
 use Pushery\WireKit\Fonts\FontRegistry;
 use Pushery\WireKit\Support\AppCss;
+use Pushery\WireKit\Support\AssetTags;
 use Pushery\WireKit\Support\ComponentManifest;
 use Pushery\WireKit\Support\FileWrite;
 use Pushery\WireKit\Support\InstallLog;
@@ -1387,6 +1388,14 @@ CSS;
 
     private function publishAssets(): void
     {
+        // An application that serves every file of the kit through the package route has chosen
+        // against a published copy, which the web server would answer without asking PHP.
+        if (AssetTags::routeOnly()) {
+            $this->line('  <fg=green>✓</> Assets come through the package route (wirekit.assets.route_only), nothing published');
+
+            return;
+        }
+
         // Snapshot the published-assets directory before publish so rollback
         // can remove files that didn't exist before and restore files that
         // were overwritten. Re-runs of wirekit:install always force-overwrite,
@@ -1515,9 +1524,9 @@ CSS;
         $shells = LayoutShells::forApplication();
         $targets = $this->directiveTargets($layoutFile, $shells);
 
-        // An application whose own module registers the components from wirekit.esm.js keeps
-        // @wirekitScripts out of its layouts on purpose: the directive would load the full bundle
-        // on every page beside that module.
+        // An application whose own module registers the components from wirekit.esm.js or the
+        // per-page modules keeps @wirekitScripts out of its layouts on purpose: the directive would
+        // load the full bundle on every page beside that module.
         $kitModule = KitModuleImport::inApplication();
 
         foreach ($targets['unplaced'] as $layout) {

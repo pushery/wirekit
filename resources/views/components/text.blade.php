@@ -6,7 +6,7 @@
 @props([
     'size' => 'base',
     'variant' => 'default', // back-compat alias of `intent`
-    'intent' => null,       // canonical color axis: default | muted | subtle | accent | success | warning | danger | inherit. null → falls back to `variant`
+    'intent' => null,       // canonical color axis: default | muted | subtle | accent | info | success | warning | danger | inherit. null → falls back to `variant`
     'weight' => 'normal',
     // `inherit` on `intent`, `size`, `weight`, `family` and `leading` writes no class for that axis,
     // so the text takes it from the element around it. A text inside a link, a tab or a button keeps
@@ -132,12 +132,13 @@
     // intent is the developer's statement about the words and keeps its color. `table.td` and
     // `table.stand-in` write the same page tokens without the variable, since a cell does not
     // stand on a fill and writes its color into every cell.
-    $variantClasses = match (WireKit::validateProp('text', $intentPropName, $effectiveIntent, ['default', 'muted', 'subtle', 'accent', 'success', 'warning', 'danger', 'inherit'])) {
+    $variantClasses = match (WireKit::validateProp('text', $intentPropName, $effectiveIntent, ['default', 'muted', 'subtle', 'accent', 'info', 'success', 'warning', 'danger', 'inherit'])) {
         'inherit' => '',
         'default' => 'text-[color:var(--wk-fill-ink,var(--color-wk-text))]',
         'muted' => 'text-[color:var(--wk-fill-ink,var(--color-wk-text-muted))]',
         'subtle' => 'text-[color:var(--wk-fill-ink,var(--color-wk-text-subtle))]',
         'accent' => 'text-[color:var(--wk-fill-ink,var(--color-wk-accent-text))]',
+        'info' => 'text-[color:var(--color-wk-info-text)]',
         'success' => 'text-[color:var(--color-wk-success-text)]',
         'warning' => 'text-[color:var(--color-wk-warning-text)]',
         'danger' => 'text-[color:var(--color-wk-danger-text)]',
@@ -282,7 +283,7 @@
 
         // The panel of `tooltip` on its default surface, under that component's personalization,
         // so the two read as one tooltip and their class lists stay equal.
-        $tipClasses = WireKit::resolveClasses('tooltip', 'panel', implode(' ', [
+        $tipDefaultClasses = implode(' ', [
             'fixed',
             'w-max',
             'z-[var(--z-wk-tooltip)]',
@@ -296,14 +297,24 @@
             'font-[family-name:var(--font-wk-sans)]',
             'rounded-[var(--radius-wk-sm)]',
             'shadow-[var(--shadow-wk-md)]',
-        ]));
+        ]);
+        $tipClasses = WireKit::resolveClasses('tooltip', 'panel', $tipDefaultClasses);
+
+        // With `components.tooltip.shared` the cut text draws into the page's one panel, as a
+        // tooltip of words alone does, and renders no panel of its own: a list of cut names would
+        // otherwise hold a panel per name. The stylesheet draws the default look on the shared panel, so the text
+        // names the panel's classes only where a personalization changed them.
+        $tipShared = \Pushery\WireKit\Support\BooleanProp::from(config('wirekit.components.tooltip.shared', false));
+        $tipPanelClass = $tipShared && $tipClasses !== $tipDefaultClasses ? \Pushery\WireKit\Support\CompactClasses::map('wk-tooltip-panel '.$tipClasses) : null;
+        // Written only where it is on, so a cut text without it carries nothing of it.
+        $tipSharedOption = $tipShared ? ', shared: true' : '';
 
         // The focus ring is for the tab stop a cut text takes when it stands in no control.
         $elementClasses[] = 'focus-visible:outline-hidden focus-visible:rounded-[var(--radius-wk-sm)] focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]';
         // With `components.tooltip.lazy` the panel waits in a template of its own until the tooltip first
         // shows, as a tooltip's does (utils/lazy-panel.js), and the text names itself to the render hook.
-        $tipLazy = \Pushery\WireKit\Support\BooleanProp::from(config('wirekit.components.tooltip.lazy', false));
-        $tipPanel = new \Illuminate\Support\HtmlString(($tipLazy ? '<template data-wk-lazy-panel>' : '').trim(view('wirekit::components.partials.text-tip-panel', ['tipClasses' => $tipClasses])->render()).($tipLazy ? '</template>' : ''));
+        $tipLazy = ! $tipShared && \Pushery\WireKit\Support\BooleanProp::from(config('wirekit.components.tooltip.lazy', false));
+        $tipPanel = $tipShared ? '' : new \Illuminate\Support\HtmlString(($tipLazy ? '<template data-wk-lazy-panel>' : '').trim(view('wirekit::components.partials.text-tip-panel', ['tipClasses' => $tipClasses])->render()).($tipLazy ? '</template>' : ''));
     }
 @endphp
 
@@ -311,8 +322,10 @@
      element's content, and a caller who keeps a user's own line breaks with `white-space`
      set to `pre-line` or `pre-wrap` saw them as an empty first line and an indented one. --}}
 {{-- `truncate="tooltip"`. The element is the tooltip's trigger as well as its text, so the
-     tooltip's listeners sit on it: a wrapper would change the element a layout places. They are
-     written in the tag, and the panel after the slot (partials.text-tip-panel). The panel takes
+     tooltip's listeners sit on it: a wrapper would change the element a layout places. The
+     tooltip's component adds them as it starts, Escape through the page's one listener, so none
+     is written in the tag; the panel stands after the slot (partials.text-tip-panel), or with
+     `components.tooltip.shared` it is the page's one panel. The panel takes
      its words from the element when it shows, and it is hidden from assistive technology, which
      reads the whole text here already: once, with no description that repeats it.
      `data-wk-cut-tip` is the stylesheet's hook: on a touch screen the line stands at least 24px
@@ -323,17 +336,10 @@
         offset: {{ (int) $tipOffset }},
         delayShow: {{ (int) $tipDelayShow }},
         delayHide: {{ (int) $tipDelayHide }},
-        whenTruncated: true
+        whenTruncated: true{{ $tipSharedOption }}
     })"
     x-ref="trigger"
     @unless($callerTabStop) x-bind:tabindex="tabStop" @endunless
-    x-on:mouseenter="mouseenter()"
-    x-on:mouseleave="mouseleave()"
-    x-on:focusin="focusin($event)"
-    x-on:focusout="focusout()"
-    x-on:pointerdown="pointerdown($event)"
-    x-on:pointerup="pointerup($event)"
-    x-on:pointerleave="pointerleave($event)"
-    x-on:keydown.escape.window.capture="keydownEscape($event)"
     @if($tipLazy) data-wk-lazy-panel-host @endif
+    @if($tipPanelClass !== null) data-wk-tooltip-panel-class="{{ $tipPanelClass }}" @endif
     @endif{{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, $elementClasses)) }}>{{ $truncateTooltip ? $content : ($fitted ?? $content) }}{{ $tipPanel }}</{{ $as }}>

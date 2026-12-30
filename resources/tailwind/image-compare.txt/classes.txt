@@ -33,18 +33,22 @@ address
 after
 after-label
 afterAlt
+afterAltLang
 afterLabel
+afterLabelLang
 again
 against
 all
 along
 already
 alt
+alternative
 alts
 an
 and
 anticipate
 any
+application
 applies
 arbitrary
 are
@@ -67,6 +71,7 @@ aspect-ratio
 at
 attribute
 attributes
+auto
 auto-derived
 avoid
 axis
@@ -82,7 +87,9 @@ before-label
 before/after
 before/after-slider
 beforeAlt
+beforeAltLang
 beforeLabel
+beforeLabelLang
 belongs
 below
 between
@@ -90,6 +97,7 @@ bg-[var(--color-wk-bg-elevated)]
 bg-[var(--color-wk-bg-muted)]
 bg-transparent
 binding
+blank
 block
 blocks
 body
@@ -151,6 +159,7 @@ developer
 developer-provided
 developers
 different
+differs
 directly
 disabled
 disabled:cursor-default
@@ -171,6 +180,7 @@ drives
 dropped
 drops
 each
+eager
 edge
 element
 else
@@ -187,6 +197,8 @@ factory
 false
 feature
 feeds
+fetches
+fetchpriority
 field
 fieldset
 fight
@@ -235,6 +247,7 @@ hence
 here
 hidden
 hiddenInput
+high
 holds
 horizontal
 icon
@@ -269,6 +282,8 @@ label
 label-anchor
 labels
 lands
+lang
+language
 later
 lazy
 leave
@@ -282,13 +297,17 @@ listens
 literal
 live
 loading
+loads
+locale
 locked
 locks
 long
 looks
+low
 macro
 markup
 master
+match
 matching
 matter
 may
@@ -329,6 +348,7 @@ otherwise
 our
 out
 outer
+outside
 over
 overflow-hidden
 own
@@ -336,6 +356,7 @@ page
 pan-x
 pan-y
 parse
+part
 past
 paths
 pattern
@@ -359,6 +380,8 @@ prop
 property
 props
 provides
+pt-BR
+pt_BR
 purpose
 put
 puts
@@ -452,6 +475,7 @@ swipe
 swipes
 tab
 tabindex
+tag
 tags
 take
 text
@@ -519,6 +543,7 @@ which
 while
 white
 whitelist
+whose
 widget
 width
 window

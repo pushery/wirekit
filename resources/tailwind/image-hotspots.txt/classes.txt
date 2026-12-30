@@ -54,10 +54,12 @@ address
 after
 against
 alias
+all
 allowed
 already
 also
 alt
+altLang
 alternative
 an
 anchored
@@ -98,11 +100,13 @@ beside
 between
 beyond
 bg-[var(--color-wk-bg-elevated)]
+binds
 blade-heroicons
 blade-icons
 blade-ui-kit/blade-heroicons.
 blade-ui-kit/blade-icons
 blade-ui-kit/blade-icons.
+blank
 block
 bootstrapped
 border-[length:var(--border-wk-width)]
@@ -173,6 +177,7 @@ data-[wk-active]:ring-[var(--color-wk-accent-text)]
 data-wk-hotspot
 data-wk-hotspot-card
 data-wk-hotspot-off-phone
+data-wk-hotspots-measure
 data-wk-icon-missing
 data-wk-image-hotspots
 data-wk-image-hotspots-strip
@@ -190,6 +195,7 @@ degradation
 desktop
 dev
 developer
+differs
 dir
 directive
 display
@@ -263,6 +269,7 @@ gives
 global
 glyph
 goes
+group
 group-focus-visible/hotspot:opacity-100
 group-focus-visible/hotspot:pointer-events-auto
 group-hover/hotspot:opacity-100
@@ -296,6 +303,7 @@ hidden
 hides
 high
 historical
+holds
 house
 hover
 hover:underline
@@ -303,6 +311,7 @@ href
 icon
 icon-only
 icons
+id
 identify
 if
 image
@@ -338,9 +347,13 @@ keeps
 key
 keyboard
 kill
+kit
 know
 label
+labelLang
 lands
+lang
+language
 larger
 later
 layout
@@ -366,7 +379,9 @@ listener
 listens
 literal
 live
+loaded
 loading
+locale
 log
 longer
 lost
@@ -415,6 +430,7 @@ md:mr-[var(--space-wk-xs)]
 md:right-auto
 md:right-full
 meant
+measured
 measures
 media
 merge
@@ -456,9 +472,11 @@ object-cover
 occurrence
 of
 off
+offsets
 often
 on
 onPhone
+once
 one
 one-time
 only
@@ -533,6 +551,8 @@ preview
 problem
 props
 provides
+pt-BR
+pt_BR
 purpose
 px-[var(--padding-wk-x-sm)]
 py-[var(--padding-wk-y-xs)]
@@ -548,6 +568,7 @@ reach
 reaches
 read
 reader
+reading
 reads
 real
 reapply
@@ -604,6 +625,7 @@ server
 set
 sets
 shadow-[var(--shadow-wk-md)]
+shape
 short
 should
 show
@@ -628,6 +650,7 @@ source
 source-baked
 space
 span
+square
 src
 srcset
 stand
@@ -635,6 +658,7 @@ stands
 state
 static
 stay
+stays
 still
 stop
 stops
@@ -701,6 +725,7 @@ unknown
 unknown-alias
 unless
 until
+update
 use
 useful
 uses
@@ -750,6 +775,7 @@ wk-touch-target
 work
 would
 wraps
+writes
 written
 x
 x-bind:style

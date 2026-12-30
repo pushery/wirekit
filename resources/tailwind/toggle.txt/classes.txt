@@ -5,6 +5,7 @@
 --color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
+--color-wk-border-error
 --color-wk-border-strong
 --color-wk-danger
 --color-wk-danger-text
@@ -109,11 +110,11 @@ announce_error
 announced
 announcement
 announcing
+another
 answer
 answers
 anticipate
 apart
-appear
 appears
 appended
 application
@@ -168,7 +169,6 @@ because
 become
 becomes
 becoming
-been
 before
 begins
 behind
@@ -195,6 +195,7 @@ border
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-accent-text)]
 border-[var(--color-wk-border)]
+border-[var(--color-wk-border-error)]
 border-[var(--color-wk-danger-text)]
 border-[var(--color-wk-success-text)]
 border-[var(--color-wk-text-muted)]
@@ -217,6 +218,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -253,8 +255,6 @@ clamped
 class
 classes
 classic
-clearTimeout
-clears
 click
 clickable
 client-only
@@ -292,11 +292,9 @@ copies
 copy
 corner
 correctly
-costs
 could
 count
 counted
-counterpart
 counts
 crossed
 cursor-help
@@ -306,6 +304,7 @@ cuts
 d
 danger
 data-reduce-motion
+data-wk-field-error
 data-wk-fill
 data-wk-kbd-guess
 data-wk-kbd-platform
@@ -318,6 +317,7 @@ data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-ref-scope
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
@@ -325,6 +325,7 @@ data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
 data-wk-toggle-state
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -358,19 +359,19 @@ detection
 dev-warning
 developer
 diameter
+differ
 different
 differs
 direct
 direction
 directions
 directives
+directly
 disable-on-loading
 disableOnLoading
 disabled
 disables
 discipline
-dismiss
-dismissible
 dispatches
 distance
 div
@@ -379,11 +380,11 @@ document
 documented
 does
 dot
-drawer
 drawing
 drawn
 draws
 drives
+drop
 dropped
 duration
 duration-100
@@ -404,7 +405,6 @@ encodes
 end
 ends
 ensures
-enter
 entry
 enum
 error
@@ -414,8 +414,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 exactly
@@ -475,7 +475,6 @@ for
 forced-colors
 forces
 form
-four
 fragment
 fresh
 from
@@ -491,6 +490,7 @@ gap-x-[var(--gap-wk-sm)]
 gap-y-[var(--gap-wk-xs)]
 gate
 gated
+gave
 generate
 get
 gets
@@ -508,8 +508,6 @@ grew
 grid
 group
 groupError
-guard
-guarded
 guess
 h-3
 h-4
@@ -520,7 +518,6 @@ half
 halves
 handler
 handlers
-handles
 hands
 hangs
 has
@@ -557,6 +554,7 @@ hoverable
 how
 however
 humanized
+hundred
 icon
 icon-only
 id
@@ -628,11 +626,11 @@ leaving
 left
 legend
 legitimately
-let
 lets
 level
 lg
 library
+lie
 light
 like
 line
@@ -641,6 +639,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 literal
@@ -679,8 +678,6 @@ max-w-[var(--size-wk-tooltip-max)]
 may
 md
 mean
-meant
-mechanism
 meet
 meets
 menus
@@ -710,7 +707,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -734,7 +730,6 @@ new
 newline
 next
 no
-no-op
 nob
 nobody
 node
@@ -744,6 +739,7 @@ not
 nothing
 null
 number
+object
 of
 off
 off-intent
@@ -764,7 +760,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operating
@@ -775,6 +770,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 original
@@ -816,6 +812,7 @@ peer-checked:bg-[var(--color-wk-border-strong)]
 peer-checked:bg-[var(--color-wk-danger)]
 peer-checked:bg-[var(--color-wk-success)]
 peer-checked:border-[var(--color-wk-accent-text)]
+peer-checked:border-[var(--color-wk-border-error)]
 peer-checked:border-[var(--color-wk-danger-text)]
 peer-checked:border-[var(--color-wk-success-text)]
 peer-checked:border-[var(--color-wk-text-muted)]
@@ -843,7 +840,6 @@ platform
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -910,8 +906,8 @@ refuses
 region
 registers
 regular
-regularly
 reject
+rejected
 rejection
 rejects
 relative
@@ -959,6 +955,7 @@ safe
 same
 save
 say
+saying
 says
 scale
 scans
@@ -1075,7 +1072,6 @@ switched
 switching
 system
 tab
-tabbed
 tabindex
 table
 tag
@@ -1094,6 +1090,7 @@ teleported
 tell
 tells
 template
+test
 text
 text-[color:var(--color-wk-danger-text)]
 text-[color:var(--color-wk-text)]
@@ -1121,6 +1118,7 @@ these
 they
 thing
 this
+those
 through
 tick
 timer
@@ -1158,6 +1156,7 @@ travel
 trigger
 true
 truncate
+truthiness
 truthy
 turns
 twelve
@@ -1178,6 +1177,7 @@ unrelated
 unsteady
 until
 up
+update
 usable
 use
 uses
@@ -1200,6 +1200,7 @@ w-5
 w-8
 w-fit
 w-max
+waiting
 waits
 walk
 wants
@@ -1228,7 +1229,6 @@ width
 width/height
 will
 win
-window
 wins
 wire:click
 wire:id

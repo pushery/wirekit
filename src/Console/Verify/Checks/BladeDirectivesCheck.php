@@ -133,14 +133,15 @@ final class BladeDirectivesCheck extends VerifyCheck
         }
 
         // The scripts have a second valid path as well: a module of the application imports the
-        // components from `wirekit.esm.js` and registers them itself, and the layout carries no
-        // directive on purpose. The order below is a question of the directive alone.
+        // components from `wirekit.esm.js` or the per-page modules and registers them itself, and
+        // the layout carries no directive on purpose. The order below is a question of the
+        // directive alone.
         $kitModule = $foundScripts ? null : KitModuleImport::inApplication();
 
         if ($foundScripts) {
             $this->reportPass('@wirekitScripts directive found');
         } elseif ($kitModule !== null) {
-            $this->reportPass('@wirekitScripts not used (covered by '.$kitModule.', which registers the components from wirekit.esm.js — valid alternative)');
+            $this->reportPass('@wirekitScripts not used (covered by '.$kitModule.', which registers the components itself — valid alternative)');
         } else {
             $this->reportFail('@wirekitScripts not found in any Blade file');
             $this->line('  Fix: Add @wirekitScripts in <body> of your layout');

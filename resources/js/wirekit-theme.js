@@ -17,6 +17,9 @@
  * `data-wk-theme-default="light|dark|system"`. A stored choice wins over it, and without it, or
  * with `system`, a reader without a choice follows the operating system.
  *
+ * A page that follows the operating system keeps following it while it is open, also without a
+ * theme controller: when the system turns dark, so does the page.
+ *
  * A `wire:navigate` hop keeps the document and gives its root element the attributes of the new
  * page, which takes the class away wherever the layout does not write it, and it does not run a
  * head script the new page carries unchanged. So the script applies the theme again in the
@@ -31,29 +34,37 @@
     var cookie = !!tag && tag.getAttribute('data-wk-theme-storage') === 'cookie';
 
     function storedChoice() {
-        if (!cookie) {
-            return localStorage.getItem(key);
-        }
-
-        // By exact name rather than by a pattern, so a key with pattern characters in it cannot
-        // break the match. The theme controller reads its cookie the same way.
-        //
-        // The loop and the test for a missing `=` are written without `<`. The directive writes
-        // this script into the page, and `strip_tags()`, which `assertSeeText()` reads a response
-        // through, takes a `<` before anything but a space for the start of a tag: the text after
-        // the script would drop out of that reading. The built file holds no such `<`.
-        var pairs = (document.cookie || '').split('; ');
-
-        for (var pair of pairs) {
-            var eq = pair.indexOf('=');
-            var name = eq === -1 ? pair : pair.slice(0, eq);
-
-            if (name === key) {
-                return decodeURIComponent(pair.slice(eq + 1));
+        // A choice the script cannot read is no choice: the page's default and the system decide,
+        // as for a reader who never chose and as the theme controller decides. Storage that a
+        // reader blocks throws on access, a read included, and `decodeURIComponent()` throws on a
+        // cookie value that is not percent-encoded text.
+        try {
+            if (!cookie) {
+                return localStorage.getItem(key);
             }
-        }
 
-        return null;
+            // By exact name rather than by a pattern, so a key with pattern characters in it
+            // cannot break the match. The theme controller reads its cookie the same way.
+            //
+            // The loop and the test for a missing `=` are written without `<`. The directive writes
+            // this script into the page, and `strip_tags()`, which `assertSeeText()` reads a
+            // response through, takes a `<` before anything but a space for the start of a tag: the
+            // text after the script would drop out of that reading. The built file holds no such `<`.
+            var pairs = (document.cookie || '').split('; ');
+
+            for (var pair of pairs) {
+                var eq = pair.indexOf('=');
+                var name = eq === -1 ? pair : pair.slice(0, eq);
+
+                if (name === key) {
+                    return decodeURIComponent(pair.slice(eq + 1));
+                }
+            }
+
+            return null;
+        } catch {
+            return null;
+        }
     }
 
     function apply() {
@@ -77,13 +88,30 @@
 
             root.classList.toggle('dark', dark);
         } catch {
-            // Storage throws in private mode and when it is disabled. Swallowing that leaves the page
-            // on its default theme, which is the right fallback, and never a page that fails to
-            // render.
+            // Anything else that throws here leaves the page as the server rendered it, never a page
+            // that fails to render. A stored choice the script cannot read does not end up here:
+            // `storedChoice()` answers it with no choice, so the default and the system still decide.
         }
     }
 
     apply();
+
+    // A page that follows the operating system keeps following it while it is open, also where no
+    // theme controller stands on it. A controller hears the change too, sets the class and tells the
+    // page (`wirekit:theme-changed`) only where its own setting changed the class. So the script
+    // answers in a task of its own, after every listener of the change has run, and finds the class
+    // a controller set: it changes nothing then. A microtask would run between two listeners.
+    try {
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+        if (media && typeof media.addEventListener === 'function') {
+            media.addEventListener('change', function () {
+                setTimeout(apply, 0);
+            });
+        }
+    } catch {
+        // A browser without the query keeps the class apply() set when the page loaded.
+    }
 
     if (typeof document.addEventListener === 'function') {
         document.addEventListener('livewire:navigating', function (event) {

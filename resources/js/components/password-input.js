@@ -35,6 +35,9 @@ export default function wirekitPasswordInput(config = {}) {
         // The listener that reads the field again after its form is reset (utils/form-reset.js),
         // released in destroy(). Only with the meter, the one thing that mirrors the field.
         _stopFormReset: null,
+        // The listener that hides a shown password when its form is submitted, released in
+        // destroy(). See _hideOnSubmit().
+        _stopHideOnSubmit: null,
 
         /**
          * Follow a form reset. The browser empties the field to its default and fires no
@@ -45,11 +48,49 @@ export default function wirekitPasswordInput(config = {}) {
             if (this.strengthMeter) {
                 this._stopFormReset = onFormReset(this.$root, () => this.$refs?.field, () => this._restore());
             }
+
+            this._hideOnSubmit();
         },
 
         destroy() {
             this._stopFormReset?.();
             this._stopFormReset = null;
+            this._stopHideOnSubmit?.();
+            this._stopHideOnSubmit = null;
+        },
+
+        /**
+         * Hide a shown password when its form is submitted.
+         *
+         * A field left shown is `type="text"` when the form goes, and a browser remembers what a
+         * text field sent and offers it as a suggestion in other fields. So the submission finds
+         * a password field: the type is set in the submit event itself, before the browser reads
+         * the form, and the toggle follows through `showPassword`. Heard on the document in the
+         * capture phase, before a handler on the form can cancel or stop the event, so a
+         * `wire:submit` that stays on the page hides it as well. The form is the one the field
+         * belongs to as the browser resolves it, its `form` attribute included, read when the
+         * event comes.
+         */
+        _hideOnSubmit() {
+            const doc = typeof document !== 'undefined' ? document : null;
+
+            if (! doc || typeof doc.addEventListener !== 'function') {
+                return;
+            }
+
+            const onSubmit = (event) => {
+                const field = this.$refs?.field;
+
+                if (! this.showPassword || ! field || ! field.form || event?.target !== field.form) {
+                    return;
+                }
+
+                field.type = 'password';
+                this.showPassword = false;
+            };
+
+            doc.addEventListener('submit', onSubmit, true);
+            this._stopHideOnSubmit = () => doc.removeEventListener?.('submit', onSubmit, true);
         },
 
         /** What the field holds after a form reset, read back into the meter's copy. */

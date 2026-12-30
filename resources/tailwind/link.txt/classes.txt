@@ -39,6 +39,7 @@ announceNewTab
 announcement
 another
 answers
+any
 anyone
 are
 areful
@@ -92,6 +93,7 @@ class
 click
 close
 closing
+coarse
 code
 color
 colors
@@ -112,6 +114,7 @@ cursor-pointer
 customer
 data
 data-wk-prose-skip
+data-wk-touch
 debug
 decoration-[color:var(--color-wk-border)]
 default
@@ -121,6 +124,7 @@ dialog
 dim
 directives
 disagreeing
+display
 docs
 document
 does
@@ -189,6 +193,7 @@ half
 happens
 hardcoded
 has
+height
 here
 hero
 hint
@@ -224,6 +229,7 @@ later
 layout
 least
 leaves
+lets
 lg
 lighter
 line
@@ -238,6 +244,7 @@ look
 lose
 loss
 lowering
+make
 many
 map
 marks
@@ -245,6 +252,7 @@ match
 may
 md
 mean
+middle
 min-content
 modes
 monospaced
@@ -290,8 +298,10 @@ order
 otherwise
 our
 out
+outside
 overrides
 own
+padding
 page
 passed
 past
@@ -338,6 +348,7 @@ restyle
 right
 ring
 role
+room
 round
 rounded-[var(--radius-wk-sm)]
 row
@@ -396,6 +407,7 @@ table
 tag
 take
 takes
+tall
 target
 text
 text-[color:var(--wk-fill-ink,var(--color-wk-accent-text))]
@@ -461,6 +473,7 @@ which
 whitespace
 who
 whose
+wide
 width
 wins
 wire:click
@@ -468,6 +481,7 @@ wire:current
 wire:navigate
 with
 without
+wk-link-target
 words
 would
 written

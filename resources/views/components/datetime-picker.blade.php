@@ -115,6 +115,9 @@
     $selectableHeader = BooleanProp::from($selectableHeader, false, 'datetime-picker', 'selectableHeader');
     $weekNumbers = BooleanProp::from($weekNumbers, false, 'datetime-picker', 'weekNumbers');
     $fixedWeeks = BooleanProp::from($fixedWeeks, false, 'datetime-picker', 'fixedWeeks');
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'datetime-picker', 'announceError');
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
     // `@aware` does not take its keys off the bag, so both spellings are dropped here.
@@ -198,6 +201,17 @@
     // A range is validated end by end, as `{name}.start` and `{name}.end` (FieldError::first()).
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error, $range ? ['start', 'end'] : []);
     $hasError = $errorMessage !== null;
+    // `aria-invalid="true"` from the page marks the picker as its own error does, without a
+    // message: the controls a screen reader reaches carry the attribute and the field draws the
+    // border of the error. On the root it would mark nothing.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageMarked = ! $hasError && ($pageInvalid === true || (is_string($pageInvalid) && strtolower(trim($pageInvalid)) === 'true'));
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     $showsError = $hasError && $errorMessage;
 
     // The description, from what this render emits: the hint, the error, a caller's ids and the help.
@@ -416,11 +430,14 @@
         'placeholder' => __('wirekit::Time'),
     ];
 
-    // Sizing shared with the other fields.
+    // Sizing shared with the other fields. The trigger's height is the size's token, or the line of
+    // its text with the padding of a button of the size where that is more: with a larger type it
+    // grows with the moment it shows, and it stays a height, so a row that stretches its items does
+    // not stretch the trigger.
     $heightClasses = match ($size) {
-        'sm' => 'h-[var(--size-wk-sm)] text-[length:var(--text-wk-sm)]',
-        'lg' => 'h-[var(--size-wk-lg)] text-[length:var(--text-wk-lg)]',
-        default => 'h-[var(--size-wk-md)] text-[length:var(--text-wk-md)]',
+        'sm' => 'h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))] text-[length:var(--text-wk-sm)]',
+        'lg' => 'h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))] text-[length:var(--text-wk-lg)]',
+        default => 'h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))] text-[length:var(--text-wk-md)]',
     };
 
     // With `type="input"` the field takes that height as a floor: in a field too narrow for the whole
@@ -458,7 +475,7 @@
         'bg-[var(--color-wk-bg-input)]',
         'text-start text-[color:var(--color-wk-text)]',
         'border-[length:var(--border-wk-width)]',
-        $hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
+        $hasError || $pageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
         'shadow-[var(--shadow-wk-sm)]',
         'rounded-[var(--radius-wk-md)]',
         'cursor-pointer',
@@ -501,7 +518,7 @@
     @if($lazy) data-wk-lazy-panel-host @endif
     data-wk-server-value="{{ $serverValue }}"
     x-bind:data-open="isOpen ? '' : null"
-    {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [WireKit::resolveClasses('datetime-picker', 'base', 'relative w-full space-y-1.5', $scope)])) }}
+    {{ $attributes->except(['aria-invalid', 'aria-errormessage'])->whereDoesntStartWith(['wire:model', 'x-model'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [WireKit::resolveClasses('datetime-picker', 'base', 'relative w-full space-y-1.5', $scope)])) }}
     @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif
     @if($inAlignedRow) data-wk-field @endif
     data-wk-sr-host
@@ -546,10 +563,10 @@
                 @class([
                     'wk-field-frame flex w-full items-center gap-[var(--gap-wk-xs)] rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] bg-[var(--color-wk-bg-input)] shadow-[var(--shadow-wk-sm)] ps-[var(--padding-wk-x-md)] pe-[var(--padding-wk-x-xs)] text-[color:var(--color-wk-text)] focus-within:ring-[length:var(--ring-wk-width)] focus-within:ring-[var(--color-wk-ring)]',
                     $momentHeightClasses,
-                    'border-[var(--color-wk-border-error)]' => $hasError,
+                    'border-[var(--color-wk-border-error)]' => $hasError || $pageMarked,
                     'opacity-[var(--opacity-wk-disabled)]' => $disabled,
                 ])
-                @unless($hasError) :class="momentInputInvalid() ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]'" @endunless
+                @unless($hasError || $pageMarked) :class="momentInputInvalid() ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]'" @endunless
             >
                 @include('wirekit::components.partials.moment-input', [
                     'momentInputDescribedBy' => $momentDescribedBy,
@@ -558,7 +575,7 @@
                     'momentInputDisabled' => $disabled,
                     'momentInputReadonly' => $readonly,
                     'momentInputRequired' => $required,
-                    'momentInputServerError' => $hasError,
+                    'momentInputServerError' => $hasError || $pageMarked, 'momentInputErrorMessage' => $pageErrorMessage,
                 ])
                 {{-- The clear button and the button that opens the dialog stand beside the segments and beside
                      each other, so each takes the touch size itself on a touch screen (`wk-field-affordance`)
@@ -588,7 +605,7 @@
                     @if($lazy) :aria-controls="_panelBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($panelId) }} : null" @else aria-controls="{{ $panelId }}" @endif
                     aria-label="{{ __('wirekit::Select a date and time') }}"
                     @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-                    @if($hasError) aria-invalid="true" @endif
+                    @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                     @if($disabled) disabled @endif
                     @if($readonly) aria-disabled="true" @endif
                     @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
@@ -630,10 +647,10 @@
                                 @class([
                                     'wk-field-frame flex w-full items-center gap-[var(--gap-wk-xs)] rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] bg-[var(--color-wk-bg-input)] shadow-[var(--shadow-wk-sm)] px-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text)] focus-within:ring-[length:var(--ring-wk-width)] focus-within:ring-[var(--color-wk-ring)]',
                                     $momentHeightClasses,
-                                    'border-[var(--color-wk-border-error)]' => $hasError,
+                                    'border-[var(--color-wk-border-error)]' => $hasError || $pageMarked,
                                     'opacity-[var(--opacity-wk-disabled)]' => $disabled,
                                 ])
-                                @unless($hasError) :class="momentInputInvalid() ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]'" @endunless
+                                @unless($hasError || $pageMarked) :class="momentInputInvalid() ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]'" @endunless
                             >
                                 <span id="{{ $rangeMomentWordId }}" class="shrink-0 text-[color:var(--color-wk-text-muted)]">{{ $rangeEnd === 'end' ? __('wirekit::End') : __('wirekit::Start') }}</span>
                                 @include('wirekit::components.partials.moment-input', [
@@ -643,7 +660,7 @@
                                     'momentInputDisabled' => $disabled,
                                     'momentInputReadonly' => $readonly,
                                     'momentInputRequired' => $required,
-                                    'momentInputServerError' => $hasError,
+                                    'momentInputServerError' => $hasError || $pageMarked, 'momentInputErrorMessage' => $pageErrorMessage,
                                 ])
                             </div>
                             <p data-wk-prose-skip id="{{ $rangeMomentErrorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif x-text="momentShownError" class="mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)] empty:mt-0"></p>
@@ -675,7 +692,7 @@
                     @if($lazy) :aria-controls="_panelBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($panelId) }} : null" @else aria-controls="{{ $panelId }}" @endif
                     aria-label="{{ __('wirekit::Select a date and time range') }}"
                     @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-                    @if($hasError) aria-invalid="true" @endif
+                    @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                     @if($disabled) disabled @endif
                     @if($readonly) aria-disabled="true" @endif
                     @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
@@ -699,7 +716,7 @@
             @if($lazy) :aria-controls="_panelBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($panelId) }} : null" @else aria-controls="{{ $panelId }}" @endif
             aria-labelledby="{{ $triggerNameIds }}"
             @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-            @if($hasError) aria-invalid="true" @endif
+            @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
             @if($disabled) disabled @endif
             @if($readonly) aria-disabled="true" @endif
             @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
@@ -937,8 +954,12 @@
         <p data-wk-prose-skip id="{{ $hintId }}" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 
-    @if($showsError)
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
+    @if($errorAwaited || $showsError)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $showsError ? $errorMessage : '' }}</p>
     @endif
 
     {{-- The required message stands last, so it is included without a block, and Livewire

@@ -16,9 +16,11 @@
  *
  * Typing is filtered, not refused: a character that is no digit, no decimal mark and no leading
  * minus is dropped, and so is a second decimal mark. A point or a comma that is not the page's
- * group mark counts as a decimal mark, so `.` from a French numeric keypad writes `,`. A group mark
- * deleted with Backspace or Delete takes the digit beside it, or the deletion would change nothing
- * and the field would look stuck.
+ * group mark counts as a decimal mark, so `.` from a French numeric keypad writes `,`. A digit of
+ * another script counts as its digit 0 to 9, as a Persian keyboard types it or an input method
+ * writes it in full width, and the decimal separator of the Arabic script counts as a decimal
+ * mark. A group mark deleted with Backspace or Delete takes the digit beside it, or the deletion
+ * would change nothing and the field would look stuck.
  *
  * A number written into the field that the field shows already keeps its text as typed:
  * `x-model.number` writes the number back after every keystroke, and its digits would drop a
@@ -34,7 +36,13 @@
  * the accessor, which leaves the element's own one in place, and a pending regroup after a reset.
  */
 
+import { asciiOfTyped } from './typed-digits.js';
+
 const MINUS = String.fromCharCode(0x2212);
+
+// The decimal separator of the Arabic script, which a Persian or an Arabic keyboard types. It is
+// never a group mark. Its thousands separator, U+066C, is dropped like every group mark.
+const ARABIC_DECIMAL = String.fromCharCode(0x066b);
 
 const isDigit = (ch) => ch >= '0' && ch <= '9';
 
@@ -69,20 +77,21 @@ export function groupedMarksFor(locale, given = null) {
 }
 
 /**
- * Whether a typed character is a decimal mark: the page's own, or a point or a comma that is not
- * the page's group mark.
+ * Whether a typed character is a decimal mark: the page's own, the Arabic decimal separator, or a
+ * point or a comma that is not the page's group mark.
  *
  * @param {string} ch
  * @param {{group: string, decimal: string}} marks
  * @returns {boolean}
  */
 export function isDecimalMark(ch, marks) {
-    return ch === marks.decimal || ((ch === '.' || ch === ',') && ch !== marks.group);
+    return ch === marks.decimal || ch === ARABIC_DECIMAL || ((ch === '.' || ch === ',') && ch !== marks.group);
 }
 
 /**
  * The plain number in a text the field shows: its digits, its first decimal mark as `.`, and a
- * minus that stands before any digit.
+ * minus that stands before any digit. A digit of another script counts as its digit 0 to 9
+ * (`asciiOfTyped()`).
  *
  * @param {unknown} text
  * @param {{group: string, decimal: string}} marks
@@ -92,7 +101,9 @@ export function plainOfGrouped(text, marks) {
     let plain = '';
     let pointed = false;
 
-    for (const ch of String(text ?? '')) {
+    for (const typed of String(text ?? '')) {
+        const ch = asciiOfTyped(typed);
+
         if (isDigit(ch)) {
             plain += ch;
         } else if (isDecimalMark(ch, marks) && ! pointed) {
@@ -176,20 +187,23 @@ export function sameNumber(a, b) {
  * The plain number in pasted text, which was written for some other page: by the marks it
  * carries, not by the page's alone. Where a point and a comma both stand, the last one is the
  * decimal mark. A mark that stands more than once groups. A mark that stands once is the decimal
- * mark, unless it is the page's group mark and exactly three digits follow it. Every other
- * character but a leading minus is dropped.
+ * mark, unless it is the page's group mark and exactly three digits follow it. The Arabic decimal
+ * separator is the decimal mark wherever it stands, and a digit of another script counts as its
+ * digit 0 to 9. Every other character but a leading minus is dropped.
  *
  * @param {unknown} text
  * @param {{group: string, decimal: string}} marks
  * @returns {string}
  */
 export function plainOfPasted(text, marks) {
-    const source = String(text ?? '');
+    const source = [...String(text ?? '')].map(asciiOfTyped).join('');
     const lastPoint = source.lastIndexOf('.');
     const lastComma = source.lastIndexOf(',');
     let decimal = null;
 
-    if (lastPoint !== -1 && lastComma !== -1) {
+    if (source.includes(ARABIC_DECIMAL)) {
+        decimal = ARABIC_DECIMAL;
+    } else if (lastPoint !== -1 && lastComma !== -1) {
         decimal = lastPoint > lastComma ? '.' : ',';
     } else if (lastPoint !== -1 || lastComma !== -1) {
         const mark = lastPoint !== -1 ? '.' : ',';
@@ -346,11 +360,7 @@ export function registerGroupedDigitsDirective(Alpine) {
             },
         });
 
-        const onInput = (event) => {
-            if (event.isComposing) {
-                return;
-            }
-
+        const regroupShown = () => {
             const text = shown();
             const next = regroup(text, el.selectionStart ?? text.length, marks);
 
@@ -358,6 +368,17 @@ export function registerGroupedDigitsDirective(Alpine) {
                 show(next.text, next.caret);
             }
         };
+
+        const onInput = (event) => {
+            if (! event.isComposing) {
+                regroupShown();
+            }
+        };
+
+        // An input method reports the last `input` of a composition while it still composes, and
+        // `compositionend` comes after it, so the text it wrote is grouped once it is done. The
+        // plain number is the same before and after, so the model hears nothing new.
+        const onCompositionEnd = () => regroupShown();
 
         const onBeforeInput = (event) => {
             const backward = event.inputType === 'deleteContentBackward';
@@ -435,6 +456,7 @@ export function registerGroupedDigitsDirective(Alpine) {
 
         // Capture: the field regroups before `x-model`, whose listener bubbles, reads it.
         el.addEventListener('input', onInput, true);
+        el.addEventListener('compositionend', onCompositionEnd);
         el.addEventListener('beforeinput', onBeforeInput);
         el.addEventListener('paste', onPaste);
         form?.addEventListener('formdata', onFormData);
@@ -442,6 +464,7 @@ export function registerGroupedDigitsDirective(Alpine) {
 
         cleanup(() => {
             el.removeEventListener('input', onInput, true);
+            el.removeEventListener('compositionend', onCompositionEnd);
             el.removeEventListener('beforeinput', onBeforeInput);
             el.removeEventListener('paste', onPaste);
             form?.removeEventListener('formdata', onFormData);

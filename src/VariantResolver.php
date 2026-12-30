@@ -71,13 +71,29 @@ class VariantResolver
         //
         // Not `background-clip: padding-box`, the other way to keep a border and a fill apart: it
         // produces that seam, in both engines.
+        //
+        // On a filled surface (a hero, CTA or section on the accent, a section on the inverse
+        // background, a filled announcement banner, an inverted tooltip) the primary fill can be
+        // the surface's own color, the accent on the accent, or stand too close to it: the default
+        // preset's near-black accent on the inverse background, its near-white one on a green or
+        // amber banner in dark mode. The button would stand there without an edge.
+        // The surface names its foreground in `--wk-fill-control` and its own color in
+        // `--wk-fill-control-ink`. A primary or info button fills with that foreground and writes
+        // its label in the surface's color there: the theme pairs the two for text, so the button
+        // stands apart from the surface by the same ratio. Under the pointer it keeps that fill and
+        // draws a ring in the label's color inside its edge, `--wk-fill-control-ring` (see the
+        // stylesheet): the weakest pair of the theme, the danger color on white, stands at 4.76:1,
+        // and a tint of the label's color in the white fill takes the label below 4.5:1 from 4% on.
+        // Anywhere else the variables are unset, and a card takes them back for what it holds, so
+        // the button keeps its own colors and its hover fill.
         return match ($intent) {
             'primary' => implode(' ', [
-                'bg-[var(--color-wk-accent)]',
-                'text-[color:var(--color-wk-accent-fg)]',
+                'bg-[var(--wk-fill-control,var(--color-wk-accent))]',
+                'text-[color:var(--wk-fill-control-ink,var(--color-wk-accent-fg))]',
                 'border-transparent',
-                'hover:bg-[var(--color-wk-accent-hover)]',
+                'hover:bg-[var(--wk-fill-control,var(--color-wk-accent-hover))]',
                 'shadow-[var(--shadow-wk-sm)]',
+                'hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]',
             ]),
             'neutral' => implode(' ', [
                 // The text color mixed into the surface the button stands on, as the fill of the
@@ -87,13 +103,19 @@ class VariantResolver
                 // its footer and a chosen row in every palette and both modes. At 10% it is a step
                 // stronger than `soft` at 6%, so it reads as a fill, and it stays light on a light
                 // page, about 1.24:1 against white.
-                'bg-[color-mix(in_srgb,var(--color-wk-text)_10%,var(--color-wk-surface))]',
+                //
+                // The color mixed in is `--wk-tint`, the text color wherever that is unset. A part
+                // with colors of its own (`data-wk-tokens`) sets it to white or black away from its
+                // text, so the label keeps at least the contrast of the part's own pair on a colored
+                // background, where a tint toward the text would take it below that pair (see the
+                // stylesheet).
+                'bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_10%,var(--color-wk-surface))]',
                 'text-[color:var(--color-wk-text)]',
                 'border-transparent',
-                // Further toward the text, which moves away from the surface in both modes by
+                // Further the same way, which moves away from the surface in both modes by
                 // construction. The palette's subtle gray would move a light fill brighter, which
                 // reads as fading out.
-                'hover:bg-[color-mix(in_srgb,var(--color-wk-text)_16%,var(--color-wk-surface))]',
+                'hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_16%,var(--color-wk-surface))]',
                 'shadow-[var(--shadow-wk-sm)]',
             ]),
             'success' => implode(' ', [
@@ -119,13 +141,14 @@ class VariantResolver
             ]),
             // 'info' fills with its own chain: --color-wk-info-tone, -fg and -hover alias the
             // accent trio, so an info button looks like a primary one until an application gives
-            // info a hue of its own.
+            // info a hue of its own. On a filled surface it turns around as primary does.
             'info' => implode(' ', [
-                'bg-[var(--color-wk-info-tone)]',
-                'text-[color:var(--color-wk-info-fg)]',
+                'bg-[var(--wk-fill-control,var(--color-wk-info-tone))]',
+                'text-[color:var(--wk-fill-control-ink,var(--color-wk-info-fg))]',
                 'border-transparent',
-                'hover:bg-[var(--color-wk-info-hover)]',
+                'hover:bg-[var(--wk-fill-control,var(--color-wk-info-hover))]',
                 'shadow-[var(--shadow-wk-sm)]',
+                'hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]',
             ]),
             default => '',
         };
@@ -159,9 +182,10 @@ class VariantResolver
             "text-[color:var({$textColor})]",
             "border-[var({$borderColor})]",
             // Same construction as `soft()` and `ghost()`. An outline button sits on the
-            // page background, so subtle was a 1.5-point step on a white theme — present in
-            // the stylesheet and absent to the eye.
-            'hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]',
+            // page background, so `bg-subtle` would be a 1.5-point step on a white theme — present in
+            // the stylesheet and absent to the eye. The color mixed in is `--wk-tint`, as in
+            // `filled()`.
+            'hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg))]',
             'shadow-[var(--shadow-wk-sm)]',
         ]);
     }
@@ -215,9 +239,11 @@ class VariantResolver
         // reader parses as fading out.
         // Mixing the surface toward the text color instead is correct in both modes by
         // construction — the text is dark on a light theme and light on a dark one, so the
-        // hover always moves away from the background rather than in a fixed direction.
+        // hover always moves away from the background rather than in a fixed direction. The
+        // color mixed in is `--wk-tint`, as in `filled()`, which a part with colors of its own
+        // turns away from its text.
         $hoverClass = $tintToken === null
-            ? 'hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]'
+            ? 'hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg-soft))]'
             : "hover:bg-[color-mix(in_srgb,var({$tintToken})_18%,var(--color-wk-bg))]";
 
         return implode(' ', [
@@ -230,15 +256,15 @@ class VariantResolver
 
     private static function ghost(string $intent): string
     {
-        // info reads its own text token — see filled().
-        $textColor = match ($intent) {
-            'primary' => '--color-wk-accent-content',
-            'info' => '--color-wk-info-text',
-            'neutral' => '--color-wk-text',
-            'success' => '--color-wk-success-text',
-            'warning' => '--color-wk-warning-text',
-            'danger' => '--color-wk-danger-text',
-            default => '--color-wk-text',
+        // info reads its own text token — see filled(). Each class is written whole rather than
+        // built from the token, so a search for a class finds the line that returns it.
+        $textClass = match ($intent) {
+            'primary' => 'text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]',
+            'info' => 'text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]',
+            'success' => 'text-[color:var(--color-wk-success-text)]',
+            'warning' => 'text-[color:var(--color-wk-warning-text)]',
+            'danger' => 'text-[color:var(--color-wk-danger-text)]',
+            default => 'text-[color:var(--wk-fill-ink,var(--color-wk-text))]',
         };
 
         // Not `hover:bg-[var(--color-wk-bg-subtle)]`, for the reason `soft()` gives above:
@@ -254,11 +280,25 @@ class VariantResolver
         // Mixed into `transparent` rather than into a background token for the same
         // reason — a ghost button on a card, a bar or a page must not paint the page's
         // background over the surface it is actually on.
+        //
+        // With no surface of its own, a ghost button writes on the surface behind it. On a
+        // filled surface the page's text and accent colors stand on the fill, where in the
+        // default preset they are the fill's own color, so a primary, neutral or info button
+        // reads `--wk-fill-ink` first, as a text does: the surface's foreground there, and its
+        // own token everywhere else. Its hover mixes that same color. A status intent keeps
+        // its color, the developer's statement about the action, as a text's does.
+        //
+        // Off a filled surface the hover mixes in `--wk-tint`, as `filled()` does, which a part
+        // with colors of its own turns away from its text.
+        $readsTheFill = ! in_array($intent, ['success', 'warning', 'danger'], true);
+
         return implode(' ', [
             'bg-transparent',
-            "text-[color:var({$textColor})]",
+            $textClass,
             'border-transparent',
-            'hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,transparent)]',
+            $readsTheFill
+                ? 'hover:bg-[color-mix(in_srgb,var(--wk-fill-ink,var(--wk-tint,var(--color-wk-text)))_6%,transparent)]'
+                : 'hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,transparent)]',
             'shadow-[var(--shadow-wk-none)]',
         ]);
     }
@@ -269,15 +309,18 @@ class VariantResolver
         // danger links, not --color-wk-danger (the bright red used as a
         // surface fill — fails contrast on text). Same alignment as
         // outline() / soft() / ghost() above.
-        $textColor = match ($intent) {
-            'primary' => '--color-wk-accent-content',
-            'info' => '--color-wk-info-text',
-            'danger' => '--color-wk-danger-text',
-            default => '--color-wk-accent-content',
+        //
+        // A link button writes on the surface behind it, as a ghost one does: on a filled
+        // surface it takes the surface's foreground through `--wk-fill-ink`, and danger keeps
+        // its color. Each class is written whole, as in ghost().
+        $textClass = match ($intent) {
+            'info' => 'text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]',
+            'danger' => 'text-[color:var(--color-wk-danger-text)]',
+            default => 'text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]',
         };
 
         return implode(' ', [
-            "text-[color:var({$textColor})]",
+            $textClass,
             'border-transparent',
             'underline-offset-4',
             'hover:underline',

@@ -7,6 +7,13 @@
     // The element of the head. Unset, it is a span in a card whose element holds phrasing content
     // only, `as="button"` among them, and a div everywhere else; the boxes inside follow it.
     'as' => null,
+    // Takes the height the body and the footer leave, so they stand at the bottom of the card and
+    // the line under the head moves down to them. In a grid row every card is as tall as the
+    // tallest, so in cards whose bodies are equally tall the lines and the bodies stand at one
+    // height. The card lays its parts out as a column for it, through a rule of the shipped
+    // stylesheet (`data-wk-card-header-grow`). The heading, the sentence under it and the buttons
+    // keep to the top of the head.
+    'grow' => false,
     'scope' => null,
 ])
 
@@ -15,6 +22,10 @@
     // auto-derived from this component's @props. Fully qualified: this view's
     // imports may live in a later @php block, which does not reach this one.
     \Pushery\WireKit\WireKit::warnUnknownProps('card.header', $attributes->getAttributes());
+
+    // Blade compiles an unbound attribute to a string, and 'false' is truthy, so `grow="false"`
+    // would otherwise mean the opposite of what the call site reads as.
+    $grow = \Pushery\WireKit\Support\BooleanProp::from($grow, false, 'card.header', 'grow');
 
     use Pushery\WireKit\Support\PhrasingContent;
     use Pushery\WireKit\WireKit;
@@ -86,9 +97,13 @@
 @if($laidOut)
     {{-- With a sentence under the heading, the buttons keep to the top of the column; with the
          heading alone, to its middle. The heading and the sentence stand in a box that is no flex
-         container, so as spans they are laid out as blocks. --}}
-    <{{ $tag }} data-wk-prose-skip data-wk-card-header {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex flex-wrap justify-between gap-[var(--gap-wk-sm)]', $hasDescription ? 'items-start' : 'items-center'])) }}>
-        <{{ $box }} data-wk-prose-skip class="flex min-w-0 grow basis-[16rem] items-center gap-[var(--gap-wk-card-header-icon)]">
+         container, so as spans they are laid out as blocks. A head that grows packs its lines at
+         the top, so the heading and the buttons keep their places and the new height stays under
+         them. The heading column asks for 16rem, and its longest word is the least it takes, up to
+         the width of the head: a word that grows with the type takes the buttons under the heading
+         rather than breaking, and only a word wider than the head breaks. --}}
+    <{{ $tag }} data-wk-prose-skip data-wk-card-header {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex flex-wrap justify-between gap-[var(--gap-wk-sm)]', $hasDescription ? 'items-start' : 'items-center', 'grow content-start' => $grow])) }}@if($grow) data-wk-card-header-grow @endif>
+        <{{ $box }} data-wk-prose-skip class="flex max-w-full grow basis-[16rem] items-center gap-[var(--gap-wk-card-header-icon)]">
             @if($hasIconSlot)
                 <{{ $box }} data-wk-prose-skip class="shrink-0">{{ $iconSlot }}</{{ $box }}>
             @endif
@@ -104,7 +119,10 @@
         @endwirekitLast
     </{{ $tag }}>
 @else
-    <{{ $tag }} data-wk-prose-skip {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex items-center gap-[var(--gap-wk-card-header-icon)]'])) }}>
+    {{-- A head that grows wraps its one line, which then packs at the top: a line that does not
+         wrap takes the whole height, and the heading would stand in its middle. The box of the
+         heading asks for no width of its own, so the icon and the heading stay on one line. --}}
+    <{{ $tag }} data-wk-prose-skip {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, 'flex items-center gap-[var(--gap-wk-card-header-icon)]', 'grow flex-wrap content-start' => $grow])) }}@if($grow) data-wk-card-header-grow @endif>
         @if($hasIconSlot)
             <{{ $box }} data-wk-prose-skip class="shrink-0">{{ $iconSlot }}</{{ $box }}>
         @endif

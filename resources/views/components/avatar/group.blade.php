@@ -33,13 +33,14 @@
     $groupClasses = WireKit::resolveClasses('avatar.group', 'base', 'wk-avatar-group', $scope);
 
     // Counter chip mirrors the avatar size dims + circle shape so it sits flush
-    // in the stack. Literal class strings per size for the Tailwind scanner.
+    // in the stack, and grows with its count as an avatar grows with its initials
+    // (avatar.blade.php). Literal class strings per size for the Tailwind scanner.
     $chipSize = match ($size) {
-        'xs' => 'w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] text-[length:var(--text-wk-2xs)]',
-        'sm' => 'w-[var(--size-wk-sm)] h-[var(--size-wk-sm)] text-[length:var(--text-wk-sm)]',
-        'lg' => 'w-[var(--size-wk-lg)] h-[var(--size-wk-lg)] text-[length:var(--text-wk-lg)]',
-        'xl' => 'w-16 h-16 text-[length:var(--text-wk-lg)]',
-        default => 'w-[var(--size-wk-md)] h-[var(--size-wk-md)] text-[length:var(--text-wk-md)]',
+        'xs' => 'w-[max(var(--size-wk-xs),2lh)] h-[max(var(--size-wk-xs),2lh)] text-[length:var(--text-wk-2xs)] leading-none',
+        'sm' => 'w-[max(var(--size-wk-sm),2lh)] h-[max(var(--size-wk-sm),2lh)] text-[length:var(--text-wk-sm)] leading-none',
+        'lg' => 'w-[max(var(--size-wk-lg),2lh)] h-[max(var(--size-wk-lg),2lh)] text-[length:var(--text-wk-lg)] leading-none',
+        'xl' => 'w-[max(--spacing(16),2lh)] h-[max(--spacing(16),2lh)] text-[length:var(--text-wk-lg)] leading-none',
+        default => 'w-[max(var(--size-wk-md),2lh)] h-[max(var(--size-wk-md),2lh)] text-[length:var(--text-wk-md)] leading-none',
     };
 
     $chipClasses = implode(' ', [

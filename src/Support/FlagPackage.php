@@ -32,6 +32,16 @@ final class FlagPackage
     /** The two artworks the package carries. */
     public const FORMATS = ['4x3', '1x1'];
 
+    /**
+     * Codes that reach their artwork under another name.
+     *
+     * Ascension Island dials +247 and Tristan da Cunha +290, as Saint Helena does, under the codes
+     * ISO 3166-1 reserves for them, `ac` and `ta`. The artwork carries both flags as regions of
+     * Saint Helena, `sh-ac` and `sh-ta`, so either code draws the same flag: in the country list of
+     * a phone field, which asks by the country's code, and in `<x-wirekit::flag>`.
+     */
+    public const ALIASES = ['ac' => 'sh-ac', 'ta' => 'sh-ta'];
+
     /** @var array{stamp: string, manifest: array<array-key, mixed>}|null */
     private static ?array $loaded = null;
 
@@ -146,17 +156,20 @@ final class FlagPackage
      *
      * The key is the file's own checksum, so the one-year immutable cache ends exactly when this
      * file changes and not when anything else in the package does. The web server's copy is used
-     * when a publish of the installed package is in place; otherwise the package route serves it.
+     * when a publish of the installed package is in place; otherwise the package route serves it,
+     * as it serves every flag where the application serves every file of the kit through the
+     * route (`wirekit.assets.route_only`).
      */
     public static function url(string $code, string $format): ?string
     {
+        $code = self::ALIASES[strtolower($code)] ?? $code;
         $key = self::key($code, $format);
 
         if ($key === null) {
             return null;
         }
 
-        if (self::publishedCopyIsCurrent()) {
+        if (! AssetTags::routeOnly() && self::publishedCopyIsCurrent()) {
             return asset('vendor/wirekit/flags/'.$format.'/'.$code.'.svg').'?v='.$key;
         }
 

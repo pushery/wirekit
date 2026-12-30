@@ -201,7 +201,8 @@ export default function wirekitWizard(config = {}) {
             const message = template
                 .replace(':current', String(this.current))
                 .replace(':total', String(this.total))
-                .replace(':label', label)
+                // A function, so a `$&` or `$$` in the label stays text.
+                .replace(':label', () => label)
                 .trim();
 
             this._refusals = (this._refusals || 0) + 1;
@@ -321,7 +322,8 @@ export default function wirekitWizard(config = {}) {
             this.announcement = template
                 .replace(':current', String(this.current))
                 .replace(':total', String(this.total))
-                .replace(':label', label)
+                // A function, so a `$&` or `$$` in the label stays text.
+                .replace(':label', () => label)
                 .trim();
         },
     };

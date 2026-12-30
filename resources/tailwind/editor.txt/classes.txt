@@ -112,12 +112,11 @@ announcement
 announces
 announcing
 another
-answer
+answers
 anticipate
 any
 anything
 anywhere
-appear
 appears
 appended
 appends
@@ -133,15 +132,21 @@ arguments
 aria-atomic
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-hidden
 aria-invalid
 aria-label
 aria-labelledby
 aria-live
 aria-pressed
+aria-pressed:bg-[var(--color-wk-bg-active)]
+aria-pressed:inset-ring-[length:max(1px,var(--border-wk-width))]
+aria-pressed:inset-ring-[var(--color-wk-text-muted)]
+aria-pressed:text-[color:var(--color-wk-text)]
 aria-required
 ariaDescribedby
 ariaDisabled
+ariaErrormessage
 ariaInvalid
 ariaLabel
 ariaLabelledby
@@ -185,7 +190,6 @@ because
 become
 becomes
 becoming
-been
 before
 behaves
 behind
@@ -194,7 +198,6 @@ belongs
 below
 beside
 between
-bg-[var(--color-wk-bg-active)]
 bg-[var(--color-wk-bg-input)]
 bg-[var(--color-wk-bg-muted)]
 bg-[var(--color-wk-bg-subtle)]
@@ -245,6 +248,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -286,8 +290,6 @@ class/style
 classes
 classic
 clear-formatting
-clearTimeout
-clears
 click
 clicking
 client
@@ -340,10 +342,8 @@ copies
 copy
 corner
 correct
-costs
 could
 count
-counterpart
 covers
 crossed
 currentColor
@@ -361,6 +361,7 @@ data
 data-autofocus
 data-wk-editor-document
 data-wk-editor-seed
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-kbd-guess
@@ -376,12 +377,14 @@ data-wk-prose-skip
 data-wk-ref-scope
 data-wk-required-check
 data-wk-required-message
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -416,19 +419,19 @@ detection
 developer
 developer-supplied
 did
+differ
 different
 differs
 dimmed
 direction
 directives
+directly
 disable
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disabled:pointer-events-none
 disables
-dismiss
-dismissible
 dispatches
 display
 dist/wirekit.css
@@ -442,7 +445,6 @@ doesn
 dot
 double
 draw
-drawer
 drawing
 drawn
 draws
@@ -479,7 +481,6 @@ ends
 enforcement
 engine
 ensures
-enter
 entered
 enters
 enum
@@ -491,8 +492,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 everyone
@@ -513,6 +514,7 @@ fall
 fallback
 false
 feature
+few
 field
 field-help
 fieldAttributes
@@ -520,6 +522,7 @@ fields
 fifth
 figure
 file
+files
 fill
 filled
 fills
@@ -572,7 +575,6 @@ format
 formatting
 forms
 found
-four
 fragment
 frame
 frames
@@ -585,6 +587,7 @@ further
 g
 gap
 gap-0.5
+gap-1.5
 gap-[var(--gap-wk-md)]
 gap-[var(--gap-wk-xs)]
 gap-x-[var(--gap-wk-sm)]
@@ -609,7 +612,6 @@ grow
 growing
 grows
 guard
-guarded
 guards
 guess
 h-4
@@ -622,7 +624,6 @@ handed
 handled
 handler
 handlers
-handles
 hands
 hangs
 happen
@@ -669,6 +670,7 @@ hovers
 how
 however
 html
+hundred
 icon
 icon-only
 id
@@ -691,8 +693,6 @@ inserting
 inserts
 inset
 inset-ring
-inset-ring-[length:max(1px,var(--border-wk-width))]
-inset-ring-[var(--color-wk-text-muted)]
 inside
 instanceof
 instead
@@ -765,6 +765,7 @@ letter
 letterform
 level
 lg
+lie
 light
 like
 limit
@@ -776,6 +777,7 @@ linkPromptLabel
 linked
 list
 listener
+listeners
 listens
 lists
 literal
@@ -818,8 +820,6 @@ maxlength
 may
 md
 mean
-meant
-mechanism
 medium
 meets
 menus
@@ -854,7 +854,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -895,6 +894,7 @@ null
 number
 numbered
 numbers
+object
 of
 off
 offset
@@ -914,7 +914,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operates
@@ -925,6 +924,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 ordered-list
@@ -938,6 +938,7 @@ out
 outer
 outermost
 output
+outranks
 outside
 over
 overPhrases
@@ -950,7 +951,6 @@ overview
 own
 package
 page
-paint
 pair
 pairing
 panel
@@ -988,7 +988,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -1063,7 +1062,6 @@ refusal
 refuses
 region
 registers
-regularly
 reject
 relative
 remaining
@@ -1075,7 +1073,6 @@ render
 rendered
 rendering
 renders
-replaced
 replacement
 reported
 reports
@@ -1097,6 +1094,7 @@ resolved
 resolves
 resources/js
 rest
+resting
 rests
 restyles
 result
@@ -1107,6 +1105,7 @@ ring
 role
 roleless
 roll
+room
 root
 round
 rounded
@@ -1145,6 +1144,7 @@ seed
 seeds
 sees
 selection
+selector
 selects
 send
 sends
@@ -1205,8 +1205,9 @@ someone
 something
 sorts
 space
+space-y
 space-y-1.5
-spacing
+spaces
 spam
 span
 spans
@@ -1230,7 +1231,6 @@ stem
 step
 steps
 still
-stood
 stop
 stops
 store
@@ -1245,7 +1245,6 @@ stroke
 stroke-linecap
 stroke-linejoin
 stroke-width
-strong
 style
 stylesheet
 sub-component
@@ -1268,16 +1267,17 @@ switched
 symbol
 t
 tab
-tabbed
 tabindex
 table
 tabular-nums
 tag
 tags
 take
+taken
 takes
 tall
 taller
+tap
 target
 targets
 task-list
@@ -1316,6 +1316,7 @@ these
 they
 thing
 this
+those
 through
 tick
 timer
@@ -1336,6 +1337,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 towards
 tracking-[var(--font-wk-letter-spacing)]
 transformed
@@ -1381,6 +1383,7 @@ untouched
 untranslated
 unwrappable
 up
+update
 usable
 use
 user
@@ -1411,6 +1414,7 @@ w-4
 w-full
 w-max
 w-px
+waiting
 waits
 walk
 warning
@@ -1437,7 +1441,7 @@ widen
 widening
 wider
 width
-window
+will
 wins
 wire:id
 wire:key

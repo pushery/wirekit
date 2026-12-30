@@ -73,6 +73,7 @@
  * reading the scopes that are registered.
  */
 
+import { afterPress, pressUnderWay } from './field-validity.js';
 import { clickedLink, windowTheLinkOpens } from './link-window.js';
 import { prefersReducedMotion, scrollBehavior } from './motion.js';
 import { pluralizeGrouped } from './plural.js';
@@ -181,6 +182,7 @@ const TITLED_KEY = '__wirekitUnsavedTitled';
 const PAGE_KEY = '__wirekitUnsavedPage';
 const QUESTION_IDS_KEY = '__wirekitUnsavedQuestionIds';
 const UNSAVED_PATHS_KEY = '__wirekitUnsavedPaths';
+const HELD_HINTS_KEY = '__wirekitUnsavedHeldHints';
 
 /** How long a submit or a click waits for the request it starts before it is taken for something else. */
 const SUBMIT_WINDOW_MS = 2000;
@@ -201,7 +203,9 @@ function shared(key, make) {
  * @returns {string|null}
  */
 export function trackedModelPath(el) {
-    if (! el || ! el.attributes) {
+    const model = modelAttributeOf(el);
+
+    if (model === null) {
         return null;
     }
 
@@ -209,24 +213,39 @@ export function trackedModelPath(el) {
         return null;
     }
 
+    const [, ...modifiers] = model.split('.');
+
+    if (modifiers.some((modifier) => SELF_SENDING_MODIFIERS.includes(modifier))) {
+        return null;
+    }
+
+    // Asked last: the walk up the page, through every teleport on the way, costs more than all
+    // the rest, and an element that binds no model never needs it.
     if (closestThroughTeleports(el, `[${WK_UNSAVED_OFF_ATTRIBUTE}]`)) {
         return null;
     }
 
-    for (const attribute of Array.from(el.attributes)) {
-        const [name, ...modifiers] = attribute.name.split('.');
+    const path = String(el.getAttribute(model) ?? '').trim();
 
-        if (name !== 'wire:model') {
-            continue;
+    return path === '' ? null : path;
+}
+
+/**
+ * The name of the first `wire:model` attribute an element carries, with its modifiers, or null.
+ * Reads the attribute names alone, so it costs little to ask of every element of a page.
+ *
+ * @param {Element|null|undefined} el
+ * @returns {string|null}
+ */
+function modelAttributeOf(el) {
+    if (! el || typeof el.getAttributeNames !== 'function') {
+        return null;
+    }
+
+    for (const name of el.getAttributeNames()) {
+        if (name === 'wire:model' || name.startsWith('wire:model.')) {
+            return name;
         }
-
-        if (modifiers.some((modifier) => SELF_SENDING_MODIFIERS.includes(modifier))) {
-            return null;
-        }
-
-        const path = attribute.value.trim();
-
-        return path === '' ? null : path;
     }
 
     return null;
@@ -594,12 +613,35 @@ export function trackedFields(scope) {
 
     // The scope's own elements, and those of the panels teleported out of it, which stand at the
     // end of the page.
-    const elements = [
-        ...Array.from(scope.getElementsByTagName('*')),
-        ...teleportedClonesOf(scope).flatMap((clone) => [clone, ...Array.from(clone.getElementsByTagName('*'))]),
-    ];
+    addFieldsAmong(scope.getElementsByTagName('*'), fields);
 
-    for (const el of elements) {
+    for (const clone of teleportedClonesOf(scope)) {
+        addFieldsAmong([clone], fields);
+        addFieldsAmong(clone.getElementsByTagName('*'), fields);
+    }
+
+    return fields;
+}
+
+/**
+ * Add the tracked fields among a list of elements to `fields`, in the list's order.
+ *
+ * A scope can hold a whole page, tens of thousands of elements with a handful of fields among
+ * them, so each element is asked for its attribute names alone. Only one that binds a model or
+ * stands in for fields is traced to its component and checked for a part that is switched off,
+ * the two walks up the page that cost the most.
+ *
+ * @param {ArrayLike<Element>} elements
+ * @param {Array<{el: Element, path: string, component: object, standIn?: boolean, name?: string}>} fields
+ */
+function addFieldsAmong(elements, fields) {
+    for (let index = 0; index < elements.length; index++) {
+        const el = elements[index];
+
+        if (! mayHoldAField(el)) {
+            continue;
+        }
+
         const path = trackedModelPath(el);
         const component = path === null ? null : componentOf(el);
 
@@ -617,8 +659,26 @@ export function trackedFields(scope) {
             }
         }
     }
+}
 
-    return fields;
+/**
+ * Whether an element binds a model or stands in for fields, read from its attribute names alone.
+ *
+ * @param {Element} el
+ * @returns {boolean}
+ */
+function mayHoldAField(el) {
+    if (typeof el?.getAttributeNames !== 'function') {
+        return false;
+    }
+
+    for (const name of el.getAttributeNames()) {
+        if (name === WK_UNSAVED_FIELDS_ATTRIBUTE || name === 'wire:model' || name.startsWith('wire:model.')) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /** Set or remove an empty attribute. */
@@ -1242,6 +1302,99 @@ export function placeNote(label, words) {
     show('none');
 }
 
+/**
+ * Choose how much an unsaved hint in the head of a folding card shows, measured where it stands, so
+ * that its coming and going moves nothing below the head. A save button in the card's footer then
+ * stays under a press that the hint's arrival would otherwise have taken away from it.
+ *
+ * The sentence shows while the head keeps its height and the hint stands beside the heading, where
+ * the stylesheet lets its badge take no height of its own. Where it would not, as on a phone,
+ * where the hints stand on a line of their own under the heading, a
+ * dot follows the heading's last word, in the warning's text tone, with the sentence as the
+ * trigger's title, unless the dot too would make the head taller. Else nothing shows. In every
+ * form the sentence stays in the page as the live region it is, so its arrival is spoken, and the
+ * trigger's description, which names the hints, still reads it.
+ *
+ * @param {Element} hint
+ */
+export function placeHeadHint(hint) {
+    const head = typeof hint.closest === 'function' ? hint.closest('[data-wk-card-head]') : null;
+
+    if (! head || typeof head.getBoundingClientRect !== 'function') {
+        return;
+    }
+
+    const trigger = head.querySelector('.wk-card-trigger');
+    // The dot is an element of its own after the heading's last word: the trigger's `::after` is
+    // the area that takes a click anywhere on the head.
+    const dot = (on) => {
+        const drawn = trigger?.querySelector(':scope > [data-wk-unsaved-dot]') ?? null;
+
+        if (on && trigger && ! drawn) {
+            const mark = document.createElement('span');
+            mark.setAttribute('data-wk-unsaved-dot', '');
+            mark.setAttribute('aria-hidden', 'true');
+            trigger.append(mark);
+        } else if (! on && drawn) {
+            drawn.remove();
+        }
+    };
+    const show = (form) => {
+        if (form === null) {
+            hint.removeAttribute(WK_UNSAVED_FORM_ATTRIBUTE);
+        } else if (hint.getAttribute(WK_UNSAVED_FORM_ATTRIBUTE) !== form) {
+            hint.setAttribute(WK_UNSAVED_FORM_ATTRIBUTE, form);
+        }
+
+        dot(form === 'dot');
+    };
+
+    if (trigger) {
+        untitle(trigger);
+    }
+
+    if (! hint.hasAttribute(WK_UNSAVED_SHOWN_ATTRIBUTE)) {
+        show(null);
+
+        return;
+    }
+
+    show('none');
+
+    const height = head.getBoundingClientRect().height;
+    const kept = () => Math.abs(head.getBoundingClientRect().height - height) < 0.5;
+    // Beside the heading: the middle of the hint's line within the trigger's height. On a line of
+    // its own under the heading the badge, which takes no height there, would hang below the line.
+    const beside = () => {
+        const own = typeof hint.getBoundingClientRect === 'function' ? hint.getBoundingClientRect() : null;
+        const line = typeof trigger?.getBoundingClientRect === 'function' ? trigger.getBoundingClientRect() : null;
+
+        if (! own || ! line) {
+            return true;
+        }
+
+        const middle = (own.top + own.bottom) / 2;
+
+        return middle >= line.top - 0.5 && middle <= line.bottom + 0.5;
+    };
+
+    show('words');
+
+    if (kept() && beside()) {
+        return;
+    }
+
+    show('dot');
+
+    if (trigger && kept()) {
+        entitle(trigger, (hint.querySelector('[data-wk-unsaved-text]')?.textContent ?? '').trim());
+
+        return;
+    }
+
+    show('none');
+}
+
 /** The words beside the label: the scope's own, a hint's, or the English default. An empty value shows none. */
 export function noteFor(scope) {
     if (scope.hasAttribute(WK_UNSAVED_WORDS_ATTRIBUTE)) {
@@ -1339,13 +1492,7 @@ export function refreshScope(scope) {
             continue;
         }
 
-        const wasShown = hint.hasAttribute(WK_UNSAVED_SHOWN_ATTRIBUTE);
-
-        flag(hint, WK_UNSAVED_SHOWN_ATTRIBUTE, unsaved);
-
-        if (unsaved && ! wasShown) {
-            announce(hint);
-        }
+        showHint(hint, unsaved);
     }
 
     shared(UNSAVED_PATHS_KEY, () => new Map()).set(scope, unsavedFields);
@@ -1394,12 +1541,71 @@ export function refreshPathHints() {
         const own = componentOf(hint);
         const shown = unsaved.some((field) => (own === null || field.component === own)
             && named.some((path) => field.path === path || field.path.startsWith(`${path}.`)));
-        const wasShown = hint.hasAttribute(WK_UNSAVED_SHOWN_ATTRIBUTE);
+        showHint(hint, shown);
+    }
+}
 
-        flag(hint, WK_UNSAVED_SHOWN_ATTRIBUTE, shown);
+/** The hints a press holds back, each with the state it waits to take. */
+function heldHints() {
+    return shared(HELD_HINTS_KEY, () => new Map());
+}
 
-        if (shown && ! wasShown) {
-            announce(hint);
+/**
+ * Show or hide a hint, or hold the change while a press of the pointer is under way.
+ *
+ * A hint that comes takes its line, one that goes gives it back, and everything after it moves.
+ * Between `pointerdown` and the click that move takes the control from under the pointer: the
+ * release lands beside it, and the browser sends no click. A field that writes its value when it is
+ * left, as the editor does, makes its hint come at exactly that moment, the `pointerdown` on the
+ * save button. So a change that falls into a press waits until the press is over and its click is
+ * sent, the way the message of an invalid field waits (utils/field-validity.js). The marks of the
+ * fields and the notes at their labels move nothing and do not wait.
+ *
+ * @param {Element} hint
+ * @param {boolean} shown
+ */
+export function showHint(hint, shown) {
+    const held = heldHints();
+
+    if (pressUnderWay()) {
+        if (held.size === 0) {
+            afterPress(releaseHeldHints);
+        }
+
+        held.set(hint, shown);
+
+        return;
+    }
+
+    held.delete(hint);
+    applyHint(hint, shown);
+}
+
+/** Show or hide a hint now: its flag, its place in the head of a card, and its sentence spoken once. */
+function applyHint(hint, shown) {
+    const wasShown = hint.hasAttribute(WK_UNSAVED_SHOWN_ATTRIBUTE);
+
+    flag(hint, WK_UNSAVED_SHOWN_ATTRIBUTE, shown);
+
+    if (shown !== wasShown) {
+        placeHeadHint(hint);
+    }
+
+    if (shown && ! wasShown) {
+        announce(hint);
+    }
+}
+
+/** Show or hide each hint a press held, in the state it waited to take; one that left the page is let go. */
+export function releaseHeldHints() {
+    const held = heldHints();
+    const waiting = [...held];
+
+    held.clear();
+
+    for (const [hint, shown] of waiting) {
+        if (hint.isConnected !== false) {
+            applyHint(hint, shown);
         }
     }
 }
@@ -1726,6 +1932,10 @@ function install() {
                     placeNote(label, label.getAttribute(WK_UNSAVED_NOTE_ATTRIBUTE) ?? '');
                 }
             }
+
+            for (const hint of document.querySelectorAll(`[data-wk-card-head] [${WK_UNSAVED_HINT_ATTRIBUTE}][${WK_UNSAVED_SHOWN_ATTRIBUTE}]`)) {
+                placeHeadHint(hint);
+            }
         });
     };
 
@@ -1744,6 +1954,7 @@ function install() {
     };
 
     document.addEventListener('pointerdown', remember, true);
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             remember(event);
@@ -1972,7 +2183,7 @@ function install() {
             for (const path of saved ? saved.keys() : []) {
                 sent.set(path, JSON.stringify(valueAt(component.reactive, path)));
 
-                // Where the field stands as the request leaves. The response is weighed once the
+                // Where the field is when the request leaves. The response is weighed once the
                 // page has rendered it, and by then it may have taken the field out of the page.
                 const el = fields.get(path);
 

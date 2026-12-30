@@ -65,7 +65,7 @@
     // `open="false"` on an unbound tag is the string "false", which is truthy. Unset, the default
     // from the configuration opens the item in multiple mode only.
     $open = $open === null
-        ? $mode === 'multiple' && \Pushery\WireKit\Support\BooleanProp::from(config('wirekit.components.accordion.item.open', false))
+        ? $mode === 'multiple' && \Pushery\WireKit\Support\BooleanProp::from(config('wirekit.components.accordion.item.open', true))
         : \Pushery\WireKit\Support\BooleanProp::from($open, false, 'accordion.item', 'open');
 @endphp
 
@@ -107,6 +107,7 @@
         'rounded-[var(--radius-wk-lg)]',
         'overflow-hidden',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
     ]) : '';
 
     // Trigger button — full-width, aligned to the start, clickable row that toggles
@@ -158,15 +159,17 @@
      `data-wk-accordion-open` tells the accordion which items start open (resources/js/components/accordion.js). --}}
 <div id="{{ $itemId }}" data-wk-accordion-item{{ $open ? ' data-wk-accordion-open' : '' }} {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$wrapperClasses])) }}>
     {{-- Header button: delegates to toggle() defined on the parent accordion's x-data scope.
-         Alpine resolves methods via scope chain — no $root prefix needed. --}}
+         Alpine resolves methods via scope chain — no $root prefix needed. Every binding of the
+         item passes `$el`, and the accordion reads the id from the item around that element, so
+         the id stands only in the attributes that pair the button and the panel. --}}
     <h{{ $levelValue }} data-wk-prose-skip>
         <button
             type="button"
             id="{{ $buttonId }}"
             aria-controls="{{ $panelId }}"
             aria-expanded="{{ $open ? 'true' : 'false' }}"
-            :aria-expanded="isOpen({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }}) ? 'true' : 'false'"
-            @click="toggle({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }}, $el)"
+            :aria-expanded="isOpen($el) ? 'true' : 'false'"
+            @click="toggle($el, $el)"
             {{-- wk-accordion-trigger is a marker, carried outside the class seam so an
                  override cannot remove it: the stylesheet floors its height to the touch
                  target under `pointer: coarse`, where the row is otherwise shorter.
@@ -186,7 +189,7 @@
                      content stands from the first paint. The object form of the binding takes off a class it
                      did not add, and its key is the class as the markup writes it, short under `compact`. --}}
                 class="{{ $chevronClasses }}{{ $open ? ' rotate-180' : '' }}"
-                :class="{ {{ \Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\CompactClasses::map('rotate-180')) }}: isOpen({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }}) }"
+                :class="{ {{ \Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\CompactClasses::map('rotate-180')) }}: isOpen($el) }"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -221,11 +224,11 @@
              this one by name — the CSP audit among them — so the modifier would be unreachable
              to exactly the checks that exist to find it. Two literal lines cost nothing. --}}
         @if($animate)
-        x-wk-findable.collapse="isOpen({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }})"
+        x-wk-findable.collapse="isOpen($el)"
         @else
-        x-wk-findable="isOpen({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }})"
+        x-wk-findable="isOpen($el)"
         @endif
-        x-on:beforematch="reveal({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }})"
+        x-on:beforematch="reveal($el)"
         {{-- Drawn open, it says so: in single mode the start closes the second item asking for
              it, and without `hidden` the panel would read as one found before the script ran. --}}
         @if($open) data-wk-rendered-open @else hidden="until-found" @endif
@@ -242,7 +245,7 @@
         role="region"
         aria-labelledby="{{ $buttonId }}"
         data-wk-print-open
-        x-show="isOpen({{ \Pushery\WireKit\Support\AlpinePayload::from($itemId) }})"
+        x-show="isOpen($el)"
         {{-- The other half of the same prop. `x-wk-findable.collapse` exists because `x-collapse`
              only works with `x-show` — and this branch is `x-show`, so here the plugin is the
              right tool and the same prop reaches both paths rather than one of them. --}}

@@ -77,10 +77,16 @@
 --transition-wk-duration
 --transition-wk-easing
 --wk-button-square
+--wk-fill-control
+--wk-fill-control-ink
+--wk-fill-control-ring
+--wk-fill-ink
+--wk-tint
 --wk-touch-min
 --z-wk-dropdown
 -fg
 -heading
+-ink
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -ms-1
@@ -203,6 +209,8 @@ aria-allowed-attr
 aria-atomic
 aria-busy
 aria-checked
+aria-checked:font-medium
+aria-checked:text-[color:var(--color-wk-accent-text)]
 aria-controls
 aria-current
 aria-describedby
@@ -285,8 +293,8 @@ bg-[color-mix(in_srgb,var(--color-wk-accent)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-danger)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-info-tone)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-success)_12%,var(--color-wk-bg))]
-bg-[color-mix(in_srgb,var(--color-wk-text)_10%,var(--color-wk-surface))]
 bg-[color-mix(in_srgb,var(--color-wk-warning)_12%,var(--color-wk-bg))]
+bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_10%,var(--color-wk-surface))]
 bg-[var(--color-wk-accent)]
 bg-[var(--color-wk-bg)]
 bg-[var(--color-wk-bg-elevated)]
@@ -295,9 +303,10 @@ bg-[var(--color-wk-bg-muted)]
 bg-[var(--color-wk-bg-soft)]
 bg-[var(--color-wk-border-strong)]
 bg-[var(--color-wk-danger)]
-bg-[var(--color-wk-info-tone)]
 bg-[var(--color-wk-success)]
 bg-[var(--color-wk-warning)]
+bg-[var(--wk-fill-control,var(--color-wk-accent))]
+bg-[var(--wk-fill-control,var(--color-wk-info-tone))]
 bg-muted
 bg-subtle
 bg-transparent
@@ -352,6 +361,7 @@ breaking
 breakpoint
 breakpoints
 breaks
+brighter
 brings
 browser
 bubble
@@ -455,6 +465,7 @@ collision-flip
 color
 color-and-shape
 color-mix
+colors
 columns
 combinations
 combobox
@@ -505,6 +516,7 @@ contradict
 contradiction
 contrast
 control
+controller
 controls
 convention
 conventional
@@ -512,7 +524,6 @@ cookie
 cookieAttributes
 cookie_attributes
 coordinated
-copied
 copies
 copy
 corner
@@ -523,7 +534,6 @@ counted
 counter
 counts
 coupled
-coverage
 covered
 covers
 crossfade
@@ -572,6 +582,7 @@ data-wk-theme-toggle
 debug
 decide
 decided
+decides
 decision
 declaration
 declarations
@@ -590,7 +601,6 @@ defect
 degradation
 delegated
 delegation
-deleted
 deletion
 deliberate
 deliberately
@@ -644,7 +654,6 @@ documented
 documents
 does
 doesn
-doing
 dot
 dotted-read
 double-fire
@@ -725,6 +734,7 @@ ever
 every
 everyone
 everything
+everywhere
 exact
 exact-match
 exactly
@@ -854,7 +864,6 @@ gap-1
 gap-2
 gap-[var(--gap-wk-sm)]
 gap-x-[var(--gap-wk-sm)]
-gaps
 gate
 generate
 generated
@@ -874,12 +883,12 @@ go
 goes
 going
 got
-grandchild
 group
 group-level
 group-rollback
 groups
 grown
+grows
 guarantees
 guards
 gutter
@@ -893,6 +902,12 @@ h-6
 h-8
 h-[calc(var(--size-wk-lg)*1.1)]
 h-[calc(var(--size-wk-sm)*0.875)]
+h-[max(calc(var(--size-wk-lg)*1.1),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(calc(var(--size-wk-sm)*0.875),calc(1lh+2*var(--padding-wk-y-xs)))]
+h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-md-compact),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))]
 h-[var(--size-wk-lg)]
 h-[var(--size-wk-md)]
 h-[var(--size-wk-md-compact)]
@@ -957,18 +972,20 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-accent)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-danger)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-info-tone)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-success)_18%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_16%,var(--color-wk-surface))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,transparent)]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
-hover:bg-[var(--color-wk-accent-hover)]
+hover:bg-[color-mix(in_srgb,var(--wk-fill-ink,var(--wk-tint,var(--color-wk-text)))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_16%,var(--color-wk-surface))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg-soft))]
 hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
-hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
+hover:bg-[var(--wk-fill-control,var(--color-wk-accent-hover))]
+hover:bg-[var(--wk-fill-control,var(--color-wk-info-hover))]
 hover:border-[var(--color-wk-border-strong-hover)]
+hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]
 hover:text-[color:var(--color-wk-text)]
 hover:underline
 hovered
@@ -1042,7 +1059,6 @@ interaction
 interactive
 into
 introduced
-introduces
 invisible
 invocation
 is
@@ -1111,6 +1127,7 @@ legible
 less
 let
 lets
+letting
 level
 lg
 lg:flex-wrap
@@ -1253,6 +1270,7 @@ missing
 missing-accessible-name
 mistake
 mixed
+mixes
 modal
 mode
 model
@@ -1311,7 +1329,6 @@ nobody
 node
 non-English
 non-Livewire
-non-danger
 non-null
 none
 noopener
@@ -1407,7 +1424,6 @@ paint
 painted
 paints
 pair
-pairing
 panel
 panelId
 panels
@@ -1543,7 +1559,6 @@ question
 quick
 quick-form
 quiet
-quietly
 race
 radio
 radio-item
@@ -1585,7 +1600,6 @@ red
 redeliver
 redone
 reduced-motion
-redundant
 refactor
 reference
 reflect
@@ -1597,7 +1611,6 @@ region
 registered
 registers
 registry
-regression
 regular
 reimplement
 reject
@@ -1621,13 +1634,11 @@ replaces
 reported
 reports
 repository
-reproduced
 request
 require
 required
 requires
 reserve
-reserved
 reset
 resets
 resolve
@@ -1689,7 +1700,6 @@ safelist
 said
 same
 sane
-sat
 say
 saying
 says
@@ -1865,6 +1875,7 @@ stored
 story
 straight
 strategy
+stretches
 strict
 stricter
 strictly
@@ -1913,7 +1924,6 @@ swaps
 switch
 switch/select
 switches
-symptom
 sync
 synchronous
 system
@@ -1952,7 +1962,6 @@ text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-accent-text)]
 text-[color:var(--color-wk-danger-fg)]
 text-[color:var(--color-wk-danger-text)]
-text-[color:var(--color-wk-info-fg)]
 text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-fg)]
 text-[color:var(--color-wk-success-text)]
@@ -1961,6 +1970,11 @@ text-[color:var(--color-wk-text-muted)]
 text-[color:var(--color-wk-text-subtle)]
 text-[color:var(--color-wk-warning-fg)]
 text-[color:var(--color-wk-warning-text)]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-accent-fg))]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-info-fg))]
+text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]
+text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]
+text-[color:var(--wk-fill-ink,var(--color-wk-text))]
 text-[length:var(--text-wk-lg)]
 text-[length:var(--text-wk-md)]
 text-[length:var(--text-wk-sm)]
@@ -2077,7 +2091,6 @@ until
 up
 update
 upright
-upstream
 use
 used
 useful
@@ -2100,7 +2113,6 @@ values
 variable
 variant
 variants
-verbatim
 vertical
 very
 via

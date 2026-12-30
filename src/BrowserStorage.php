@@ -15,11 +15,12 @@ namespace Pushery\WireKit;
  * Every entry is written when the reader acts on its component, never when a page loads, and none
  * of them holds more than a state of the layout, a choice or a reading position. An entry whose
  * key comes from a prop exists only where that prop is set: a rail without `persist` remembers
- * nothing.
+ * nothing. An entry with conditions is written only where the tag meets them: a sidebar keeps its
+ * width only where it is `resizable`.
  */
 final class BrowserStorage
 {
-    /** @var list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string}>|null */
+    /** @var list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string, written_with: array<string, array{value: bool|string, default: bool|string}>|null}>|null */
     private static ?array $entries = null;
 
     /**
@@ -32,12 +33,20 @@ final class BrowserStorage
      * or both where `store_from`, a prop or a configuration path, picks one; local storage is the
      * default wherever there is a choice.
      *
-     * @return list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string}>
+     * `written_with` names the props without which the entry is never written, by their names on
+     * the tag, or holds `null` where nothing but the key's prop decides. Each prop maps to the
+     * `value` the entry needs and the `default` the prop has on a tag that leaves it out, so a tag
+     * meets a condition when it gives the prop that value, or gives none and the default is that
+     * value: a sidebar keeps its width only with `resizable`, `['resizable' => ['value' => true,
+     * 'default' => false]]`. Every condition is one the entry cannot do without; a tag that meets
+     * them all writes the entry once the reader acts on the component.
+     *
+     * @return list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string, written_with: array<string, array{value: bool|string, default: bool|string}>|null}>
      */
     public static function entries(): array
     {
         if (self::$entries === null) {
-            /** @var list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string}> $entries */
+            /** @var list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string, written_with: array<string, array{value: bool|string, default: bool|string}>|null}> $entries */
             $entries = require \dirname(__DIR__).'/resources/catalog/browser-storage.php';
             self::$entries = $entries;
         }
@@ -49,7 +58,7 @@ final class BrowserStorage
      * The entries of one component, by its name as in `<x-wirekit::app-rail>`. Empty for a component
      * that stores nothing.
      *
-     * @return list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string}>
+     * @return list<array{component: string, key: string, key_from: string|null, stores: list<'local'|'cookie'>, store_from: string|null, written: string, written_with: array<string, array{value: bool|string, default: bool|string}>|null}>
      */
     public static function of(string $component): array
     {

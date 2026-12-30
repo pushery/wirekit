@@ -1,6 +1,7 @@
 import { onFormReset } from '../utils/form-reset.js';
 import { watchModelEvents } from '../utils/model-events.js';
 import { hasModelBinding, observeServerValue, ownValues, WK_SERVER_VALUE_ATTRIBUTE } from '../utils/server-value.js';
+import { asciiOfTypedText } from '../utils/typed-digits.js';
 import { watchCurrent } from '../utils/watch-current.js';
 
 /**
@@ -214,13 +215,35 @@ export default function wirekitPhone(config = {}) {
         },
 
         /**
-         * The value bound to the server. Mirrors DialingCodes::toE164().
+         * The value bound to the server, read as DialingCodes::fromField() reads the two parts.
+         *
+         * A number that starts with a plus names its own country: where a region of the field dials
+         * its code it is assembled there, and otherwise it is bound as it is written, the plus and
+         * its digits, as `_split()` shows a stored value of such a region unchanged. It is never a
+         * number in the country the field stands on. Any other number is one of the field's
+         * country, by the rule that mirrors DialingCodes::toE164() (`_assemble()`). A space before
+         * the plus, which a pasted number often brings, changes nothing.
          *
          * Returns '' rather than a bare '+49' for an empty box: a lone country code looks like
          * an answer and is a fragment.
          */
         get e164() {
-            return this._assemble(this.country, this.national);
+            // Read in ASCII digits, whatever script the keyboard typed them in (utils/typed-digits.js).
+            const typed = asciiOfTypedText(this.national).trim();
+
+            if (typed.startsWith('+')) {
+                const match = this._regionForE164(typed);
+
+                if (match) {
+                    return this._assemble(match.region, match.rest);
+                }
+
+                const digits = typed.replace(/\D+/g, '');
+
+                return digits === '' ? '' : '+' + digits;
+            }
+
+            return this._assemble(this.country, typed);
         },
 
         /**
@@ -239,7 +262,7 @@ export default function wirekitPhone(config = {}) {
                 return '';
             }
 
-            let digits = String(national ?? '').replace(/\D+/g, '');
+            let digits = asciiOfTypedText(national).replace(/\D+/g, '');
 
             if (digits === '') {
                 return '';
@@ -293,9 +316,11 @@ export default function wirekitPhone(config = {}) {
          */
         onInput(boundEl) {
             // An international prefix names a country as `+` does: `00`, and `011` on the North
-            // American plan (`_internationalOf`).
-            const international = this._internationalOf(this.national.replace(/\D+/g, ''), this.dialCode);
-            const named = this.national.startsWith('+') ? this.national : (international !== null ? '+' + international : null);
+            // American plan (`_internationalOf`). A space before either, which a pasted number
+            // often brings, says nothing.
+            const typed = asciiOfTypedText(this.national).trimStart();
+            const international = this._internationalOf(typed.replace(/\D+/g, ''), this.dialCode);
+            const named = typed.startsWith('+') ? typed : (international !== null ? '+' + international : null);
 
             if (named !== null) {
                 const match = this._regionForE164(named);
@@ -354,7 +379,7 @@ export default function wirekitPhone(config = {}) {
          * types their own number.
          */
         _regionForE164(value) {
-            const digits = String(value).replace(/\D+/g, '');
+            const digits = asciiOfTypedText(value).replace(/\D+/g, '');
 
             if (digits === '') {
                 return null;

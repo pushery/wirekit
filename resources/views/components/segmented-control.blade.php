@@ -61,8 +61,14 @@
     $inAlignedRow = BooleanProp::from($alignFields, false)
         && ! ($wkField instanceof \Pushery\WireKit\Support\FieldControl);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'segmented-control', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
     // auto-derived from this component's @props. Fully qualified: this view's
@@ -101,10 +107,17 @@
     $error = \Pushery\WireKit\Support\FieldControl::errorOf($wkField instanceof \Pushery\WireKit\Support\FieldControl ? $wkField : null, $error);
 
     $id = \Pushery\WireKit\Support\DomId::unique($attributes->get('id') ?? $attributes->get('name'), 'segmented-'); // page-unique DOM id; see Support\DomId
+    // The key the bag files the field's error under: its `name`, or the property its `wire:model`
+    // binds.
+    $errorName = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes);
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     // The validation bag, read as every other form control reads it: the caller's own message wins,
     // and without one the bag answers under the field's name, or the property its `wire:model`
     // binds. `false` turns it off, and a list of messages shows its first (Support\FieldError).
-    $error = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes), $error);
+    $error = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     // Inside a labeled field the field's label names the radiogroup by reference: a group is not
     // an element a label can name with `for` (Support\FieldControl).
     $fieldLabelId = ! $label && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby') && $wkField instanceof \Pushery\WireKit\Support\FieldControl
@@ -267,6 +280,12 @@
     // A caller's `x-ref` belongs to the caller's component, and this bag lands on our root,
     // which would keep it: CallerRef::onRoot() hands it to the root above.
     $attributes = \Pushery\WireKit\Support\CallerRef::onRoot($attributes);
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($error && ! $optimisticConfig) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0">
@@ -282,6 +301,7 @@
     {{-- `name` belongs to the hidden field below, which renders it. On this div it is not a
          valid attribute, and a `[name="…"]` lookup would find the group before the field. --}}
     <div
+        @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
         {{ $attributes->except(['aria-describedby', 'name'])->whereDoesntStartWith('wire:model')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$containerClasses, $disabled ? 'opacity-[var(--opacity-wk-disabled)]' : ''])) }}
         {{-- `focus` and `blur` fire here as the reader enters and leaves the control as a whole, so a
              listener written on the tag hears one field (utils/focus-unit.js). --}}
@@ -477,11 +497,16 @@
     </div>
     {{-- Same shape as `input`: one region, error winning over hint, announced politely so
          it does not interrupt what the reader is doing. --}}
-    @wirekitLast($error)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error }}</p>
-    @elseif($hint)
+    @if($errorAwaited || $error)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room and no track (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error ?: '' }}</p>
+    @endif
+    @wirekitLast(! $error && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
-    @elseif($inAlignedRow)
+    @elseif(! $error && $inAlignedRow)
         {{-- Nothing below the control, and the track still ends here, or the row's next field would
              be pulled up into it. --}}
         <span data-wk-field-part="message" aria-hidden="true"></span>

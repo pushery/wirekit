@@ -175,18 +175,26 @@ final class CompactClasses
      * an intent on a surface, and the compact sheet lists its short name in the rule of each of them,
      * so an element that carries the bundle looks as one that carries the list. A bundle is written
      * only where every utility of it came out under its short name: one that kept its name beside a
-     * class of the caller's keeps the list as it is. The bundles are taken in the table's order, each
-     * in the place of its first utility. A view asks for them on an element whose utilities no script
-     * takes away by name, since the bundle would keep what the script took. While the switch is off,
-     * the string comes back as it is.
+     * class of the caller's keeps the list as it is. A class beside the list that the kit never
+     * writes, `text-brand`, is read by the families of the properties it may set, as bagClass() reads
+     * a caller's: each utility of the list in one of them keeps its name. The bundles are taken in
+     * the table's order, each in the place of its first utility. A view asks for them on an element
+     * whose utilities no script takes away by name, since the bundle would keep what the script
+     * took. While the switch is off, the string comes back as it is.
      *
-     * @param  list<string>  $beside  As for map().
+     * @param  list<string>  $beside  As for map(): the element's other classes, the caller's among
+     *                                them.
      */
     public static function bundled(string $classes, array $beside = []): string
     {
-        $mapped = self::map($classes, false, $beside);
+        if (! self::enabled() || trim($classes) === '') {
+            return $classes;
+        }
 
-        if (! self::enabled() || trim($mapped) === '') {
+        [, $families] = self::callerClasses(implode(' ', $beside));
+        $mapped = self::map($classes, false, $beside, $families);
+
+        if (trim($mapped) === '') {
             return $mapped;
         }
 
@@ -555,6 +563,17 @@ final class CompactClasses
     public static function hasShortName(string $class): bool
     {
         return isset(self::table()[$class]);
+    }
+
+    /**
+     * Every utility of the table, each once, whether the switch is on or not: the utilities a page
+     * writes under a short name while it is on. A bundle is no utility of its own, so none is listed.
+     *
+     * @return list<string>
+     */
+    public static function shortNamedUtilities(): array
+    {
+        return array_keys(self::table());
     }
 
     /** Whether an element of this name is a form field, whose field-only classes keep their names. */

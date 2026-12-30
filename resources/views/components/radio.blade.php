@@ -68,6 +68,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'radio', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -135,8 +138,9 @@
     };
     // Card variant: the <label> becomes a bordered card reacting to its inner input
     // via :has() — accent border + tinted surface when selected, focus ring on focus.
-    // `group` so the inner dot can toggle via group-has-[:checked] (it's nested in
-    // the circle, not a sibling of .peer, so peer-checked can't reach it).
+    // The inner dot, nested in the circle rather than a sibling of .peer, toggles on the input's
+    // own state through its sibling: `.peer:checked ~ *` reaches it, and no :has() over the label
+    // is asked to look for a checked input inside it.
     //
     // align-top on the default (inline-flex) label kills a sub-pixel layout shift on
     // toggle — see the matching note in checkbox.blade.php. The inline-flex label is
@@ -167,6 +171,11 @@
     $descriptionClasses = WireKit::resolveClasses('radio', 'description', 'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]', $scope);
     $trailingClasses = WireKit::resolveClasses('radio', 'trailing', 'ms-auto shrink-0 self-center', $scope);
 
+    // Whether the caller gave the radio a label. `0` is one, the first option of a score from 0
+    // to 10, and a test of its truthiness would drop it with the radio's name; `null`, `false`
+    // and an empty string are none. The text and its row read this.
+    $hasLabel = ! in_array($label, [null, false, ''], true);
+
     // The default label is a row: a tap on its text selects the radio. `wk-choice-row` gives it a hit
     // area above and below its text under a coarse pointer, which moves nothing, so a phone keeps the
     // spacing a desk has, and on a `data-wk-touch` surface it makes the label a row of the touch
@@ -174,7 +183,7 @@
     // `radio.label` keeps it. A radio without a visible text is its circle alone, which answers a
     // finger through the hit area of `wk-touch-target`.
     // The condition is the one the text below renders under.
-    $rowMarkers = $variantValue !== 'card' && $label ? 'wk-choice-row ' : '';
+    $rowMarkers = $variantValue !== 'card' && $hasLabel ? 'wk-choice-row ' : '';
     // The hint and the error under a box with its label begin where the label does, the box's
     // width and the gap beside it in, so text that belongs to the label does not run under the
     // box. A card holds its hint inside.
@@ -224,6 +233,10 @@
     // Error detection: explicit prop or Laravel validation bag (grouped by name)
     $errorMessage = \Pushery\WireKit\Support\FieldError::message($groupOwnsBagEntry ? null : ($errors ?? null), $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && ! $groupOwnsBagEntry && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     // Whether this radio answers for the group's message. A group error can be true of some of
     // its controls; announced on one that cannot resolve it, the reader hears "invalid" and a
     // sentence that selecting it will not satisfy. `covers()` is not gated on this, so a
@@ -325,6 +338,11 @@
         'cursor-pointer',
     ]), $scope);
 
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($isInvalid) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 {{-- `data-wk-choice` marks a radio whose label is a row, which the stylesheet reads in a field
@@ -357,9 +375,9 @@
         {{-- Visual circle — sibling of .peer, consumes peer-checked border. The
              inner accent dot is nested here and flex-centered by the circle's
              items-center/justify-center, so it stays centered in both the default
-             and card variants. It toggles via the label's group-has-[:checked]
-             (a nested element isn't a sibling of .peer, so peer-checked can't
-             reach it; the circle border still uses peer-checked, unchanged). --}}
+             and card variants. It toggles on the input's state through the
+             circle, its sibling (`.peer:checked ~ *`): peer-checked reaches only
+             the circle itself, whose border uses it. --}}
         {{-- `wk-choice-frame` marks the element whose edge is the control, outside the resolved block so a
              personalization keeps it. Under a preset whose border width is 0px the edge is gone, and
              `.wk-choice-frame { --border-wk-width: 1px; }` in the application's stylesheet brings it back. --}}
@@ -367,7 +385,7 @@
             {{-- `wk-radio-dot` is the marker the stylesheet's forced-colors rule selects: the
                  dot's fill is the selected state, and a background is the one paint that
                  mode takes away — so selected and empty render identically without it. --}}
-            <span class="wk-radio-dot hidden group-has-[:checked]:block pointer-events-none {{ $sizing['dot'] }} rounded-full bg-[var(--color-wk-accent-text)]"></span>
+            <span class="wk-radio-dot hidden [.peer:checked~*_&]:block pointer-events-none {{ $sizing['dot'] }} rounded-full bg-[var(--color-wk-accent-text)]"></span>
         </span>
 
 @php
@@ -383,12 +401,12 @@
              leave Livewire's markers of the first block inside the column. --}}
         @if($cardHint)
         <span class="flex min-w-0 flex-1 flex-col gap-[var(--gap-wk-xs)]">
-            @if($label)
+            @if($hasLabel)
                 <span class="wk-choice-text [overflow-wrap:anywhere] {{ $textClasses }}"@if($nameId !== null) id="{{ $nameId }}"@endif>{{ $label }}@wirekitLast($wkRequiredMarker)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span>@endwirekitLast</span>
             @endif
             <span data-wk-choice-description id="{{ $id }}-hint" class="[overflow-wrap:anywhere] {{ $descriptionClasses }}">{{ $hint }}</span>
         </span>
-        @elseif($label)
+        @elseif($hasLabel)
             <span class="wk-choice-text [overflow-wrap:anywhere] {{ $textClasses }}"@if($nameId !== null) id="{{ $nameId }}"@endif>{{ $label }}@wirekitLast($wkRequiredMarker)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span>@endwirekitLast</span>
         @endif
         @wirekitLast($hasTrailing)
@@ -408,9 +426,14 @@
         // The message stands last, after the field and every part with a state of its own, so it
         // is an echo rather than a block and Livewire writes no morph markers around it. It is
         // built right before the echo, so it runs on the path and in the scope the echo does.
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'.$messageIndent)).'">'.e($errorMessage).'</p>')
-            : ($hint && ! $cardHint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'.$messageIndent)).'">'.e($hint).'</p>') : '');
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'.$messageIndent)).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hint && ! $cardHint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'.$messageIndent)).'">'.e($hint).'</p>') : ''))
+        );
     @endphp
     {{ $messagePart }}
 </div>

@@ -20,6 +20,10 @@ use Illuminate\Support\HtmlString;
  * as the template wrote it with `{!! !!}`: Laravel's paginator builds it from the page number, or
  * as a pre-encoded entity for a gap, never from a request. An extension of the paginator that lets
  * a request reach the label has to escape it before it gets here.
+ *
+ * Each class list goes through CompactClasses::map() as well, as a class attribute of a view does:
+ * with compact classes on, the links carry the short names the arrows beside them carry, and with
+ * them off the lists stay as given.
  */
 final class PaginationLinks
 {
@@ -42,6 +46,9 @@ final class PaginationLinks
         ?string $landedHandler,
         ?string $scrollHandler,
     ): HtmlString {
+        $linkClass = CompactClasses::map($linkClass);
+        $gapClass = CompactClasses::map($gapClass);
+        $currentClass = CompactClasses::map($currentClass);
         $html = [];
         $index = 0;
 

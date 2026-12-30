@@ -24,6 +24,7 @@
 @endphp
 @endwirekitLast
 @php
+[overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
 about
@@ -47,6 +48,7 @@ answers
 any
 anyone
 anything
+anywhere
 are
 area
 areful
@@ -102,6 +104,7 @@ call
 caller
 can
 cannot
+card
 cast
 centered
 changes
@@ -110,6 +113,7 @@ classes
 click
 close
 closing
+coarse
 code
 color
 colors
@@ -136,6 +140,7 @@ data-wk-sr-host
 data-wk-tire
 data-wk-tire-label
 data-wk-tire-step
+data-wk-touch
 database
 db
 debug
@@ -234,6 +239,7 @@ happens
 hardcoded
 has
 have
+height
 here
 hero
 hint
@@ -245,6 +251,8 @@ hover:underline
 how
 href
 hreflang
+hyphenate
+hyphens-auto
 icon
 if
 image
@@ -272,6 +280,7 @@ keeps
 kit
 label
 ladders
+languages
 large
 later
 layout
@@ -295,7 +304,9 @@ lose
 loss
 loudspeaker
 lowering
+lowers
 ltr
+make
 many
 map
 marker
@@ -304,6 +315,7 @@ match
 may
 md
 mean
+middle
 min-content
 modes
 monospaced
@@ -316,6 +328,8 @@ named
 names
 naming
 narrowed
+narrower
+narrows
 navigation
 neither
 nested
@@ -358,8 +372,10 @@ order
 otherwise
 our
 out
+outside
 overrides
 own
+padding
 page
 paints
 parameter
@@ -420,6 +436,7 @@ right
 ring
 role
 rolling
+room
 round
 rounded-[var(--radius-wk-sm)]
 row
@@ -441,6 +458,7 @@ sentence
 serif
 set
 sets
+several
 shape
 sheet
 shop
@@ -483,11 +501,13 @@ such
 suits
 supplier
 surface
+syllable
 tab
 table
 tag
 take
 takes
+tall
 target
 tells
 text
@@ -567,11 +587,14 @@ what
 whatever
 when
 whenever
+where
 which
 whitespace
 who
 whole
 whose
+wide
+widest
 width
 wins
 wire:click
@@ -585,10 +608,12 @@ wk-energy-image
 wk-energy-letter
 wk-energy-range
 wk-energy-tip
+wk-link-target
 wk-tire-decibels
 wk-tire-image
 wk-tire-pictogram
 wk-touch-target
+word
 words
 worst
 would

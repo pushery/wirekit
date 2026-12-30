@@ -504,7 +504,7 @@ export default function wirekitStream(config = {}) {
          * Under `announce="none"` the markup renders no live region, so anything
          * written here would be composed for an element that is not on the page. Four
          * call sites reach this — start, stop, finish and fail — and gating them
-         * individually is how three of them stay gated and the fourth quietly does not.
+         * individually is how three of them stay gated and the fourth does not.
          */
         _announce(text) {
             if (this._announceMode === 'none') {
@@ -612,7 +612,8 @@ export default function wirekitStream(config = {}) {
 
             this.error = message || this._failMessages.generic;
             this.status = 'failed';
-            this._announce(this._failedMessage.replace(':message', this.error));
+            // A function, so a `$&` or `$$` in the message stays text.
+            this._announce(this._failedMessage.replace(':message', () => this.error));
             this._close();
         },
 

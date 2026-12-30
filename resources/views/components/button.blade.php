@@ -537,13 +537,18 @@
             'xl' => 'min-h-[calc(var(--size-wk-lg)*1.1)] py-[var(--padding-wk-y-md)]',
             default => 'min-h-[var(--size-wk-md)] py-[var(--padding-wk-y-sm)]',
         }
+        // A height that is the size's token, or the line of the label with the padding the size
+        // takes when its label wraps, where that is more. At the default type it is the token; with a
+        // larger type, from the font scale or a browser's text zoom, the button grows with its label
+        // instead of letting it run out. A height rather than a minimum height, so a button in a row
+        // that stretches its items keeps its size there.
         : match ($size) {
-            'xs' => 'h-[calc(var(--size-wk-sm)*0.875)]',
-            'sm' => 'h-[var(--size-wk-sm)]',
-            'md-compact' => 'h-[var(--size-wk-md-compact)]',
-            'lg' => 'h-[var(--size-wk-lg)]',
-            'xl' => 'h-[calc(var(--size-wk-lg)*1.1)]',
-            default => 'h-[var(--size-wk-md)]',
+            'xs' => 'h-[max(calc(var(--size-wk-sm)*0.875),calc(1lh+2*var(--padding-wk-y-xs)))]',
+            'sm' => 'h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))]',
+            'md-compact' => 'h-[max(var(--size-wk-md-compact),calc(1lh+2*var(--padding-wk-y-sm)))]',
+            'lg' => 'h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))]',
+            'xl' => 'h-[max(calc(var(--size-wk-lg)*1.1),calc(1lh+2*var(--padding-wk-y-md)))]',
+            default => 'h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))]',
         });
 
     // A link surface flows like the text around it: no padding and no fixed height, which its

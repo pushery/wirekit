@@ -85,6 +85,9 @@
     // spellings on a tag, so both are dropped here.
     $attributes = $attributes->except(['announceErrors', 'announce-errors', 'wkField', 'wk-field', 'wkFieldSet', 'wk-field-set']);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'rating', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -157,6 +160,10 @@
     // Without a `name`, the bag files this field's error under the property its `wire:model`
     // binds (FieldError::nameOf).
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes) ?? $name;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     /*
      * The Laravel validation bag, read as every other form control reads it:
      * `FieldError::message($errors, $name, $error)`. Without it, after a failed
@@ -204,6 +211,14 @@
     // A required rating that a submit found empty says so under the stars (partials/required-message),
     // unless the server's own message for the field already stands there.
     $requiredMessageId = $required && ! $readonly && ! $error ? $id.'-required' : null;
+    // `aria-invalid` from the page goes to the group a reader lands in, with an `aria-errormessage`
+    // of the page; on the wrapper they mark nothing. With an error of its own the group writes
+    // the attribute itself, and the binding of a required message keeps the page's mark as its
+    // answer where it has no message to give.
+    $pageInvalid = $error ? null : \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageInvalid = $pageInvalid === true ? 'true' : (is_string($pageInvalid) && $pageInvalid !== '' ? $pageInvalid : null);
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
     $describedBy = trim($describedBy.' '.($requiredMessageId ?? ''));
 
     $wrapperClasses = WireKit::resolveClasses('rating', 'base', implode(' ', [
@@ -339,7 +354,7 @@
 @endphp
 
 <div
-    {{ $attributes->except(['aria-label', 'aria-labelledby', 'aria-describedby'])->whereDoesntStartWith('wire:model')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$wrapperClasses])) }} data-wk-sr-host
+    {{ $attributes->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage'])->whereDoesntStartWith('wire:model')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$wrapperClasses])) }} data-wk-sr-host
     {{-- `focus` and `blur` fire here as the reader enters and leaves the control as a whole, so a
          listener written on the tag hears one field (utils/focus-unit.js). --}}
     x-wk-focus-unit
@@ -469,8 +484,12 @@
             @if($error)
                 aria-invalid="true"
             @elseif($requiredMessageId)
-                x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+                @if($pageInvalid !== null) aria-invalid="{{ $pageInvalid }}" @endif
+                x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
+            @elseif($pageInvalid !== null)
+                aria-invalid="{{ $pageInvalid }}"
             @endif
+            @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
             @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
         @endif
         @class(['inline-flex gap-0.5', 'opacity-[var(--opacity-wk-disabled)]' => $disabled])
@@ -649,9 +668,14 @@
     {{-- Same shape as `input`: one region, error winning over hint, announced politely so
          it does not interrupt what the reader is doing. `aria-describedby` on the control
          points here — see the radiogroup below. --}}
-    @wirekitLast($error)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error }}</p>
-    @elseif($hint)
+    @if($errorAwaited || $error)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error ?: '' }}</p>
+    @endif
+    @wirekitLast(! $error && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endwirekitLast
 </div>

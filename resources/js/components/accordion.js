@@ -1,15 +1,18 @@
 /**
  * Accordion — which panels are open, in single or multiple mode.
  *
- * The whole thing was an inline `x-data` declaring two methods, which Alpine's
- * CSP build cannot parse; the spread and the arrow function inside them are out
- * of its grammar too. Under a strict Content-Security-Policy no panel opened —
- * the headers rendered, the chevrons sat still, and nothing said why.
+ * A factory, because Alpine's CSP build cannot parse an inline `x-data` that
+ * declares methods, spreads a list or holds an arrow function.
  *
  * `opened` is an array rather than a single id even in single mode. That looks
- * redundant and is not: the template asks `isOpen(id)` per item, and one shape
+ * redundant and is not: the template asks `isOpen($el)` per item, and one shape
  * for both modes keeps that question answerable without the item knowing which
  * mode it is in.
+ *
+ * The template passes `$el`, the element of the binding, rather than the item's id:
+ * the id stands once on the item, and `_itemIdOf()` reads it from the item around the
+ * element. An item with a long id would otherwise carry it in five more attributes.
+ * `isOpen()`, `toggle()` and `reveal()` take an item's id as well.
  *
  * Lifecycle resources held on `this`:
  *   - _fragmentAgain (a click listener on `window`, utils/fragment.js) — opens the item a link
@@ -103,10 +106,17 @@ export default function wirekitAccordion(config = {}) {
         },
 
         /**
-         * Open or close a panel. `header` is the header a click toggled it from, which takes the
-         * focus where the engine did not, so the arrows go on from it (utils/focus-clicked.js).
+         * Open or close a panel. `item` is the item's id or an element inside the item. `header`
+         * is the header a click toggled it from, which takes the focus where the engine did not,
+         * so the arrows go on from it (utils/focus-clicked.js).
          */
-        toggle(id, header = null) {
+        toggle(item, header = null) {
+            const id = this._itemIdOf(item);
+
+            if (id === '') {
+                return;
+            }
+
             focusClicked(header);
 
             if (this.mode === 'single') {
@@ -128,15 +138,36 @@ export default function wirekitAccordion(config = {}) {
          *
          * Not `toggle()`: a match must never close anything the reader is looking at. In single
          * mode opening it closes the other panel, which is what a click on its header would do.
+         * The id goes on to `toggle()` without a header, so the panel the match is in takes no
+         * focus.
          */
-        reveal(id) {
-            if (! this.isOpen(id)) {
+        reveal(item) {
+            const id = this._itemIdOf(item);
+
+            if (id !== '' && ! this.isOpen(id)) {
                 this.toggle(id);
             }
         },
 
-        isOpen(id) {
-            return this.opened.includes(id);
+        isOpen(item) {
+            // `opened` is read for every element, an element outside every item included, so the
+            // binding follows the state once the element stands in an item again.
+            return this.opened.includes(this._itemIdOf(item));
+        },
+
+        /**
+         * The id of the item `item` names: a string is the id itself, and an element is read as
+         * the item around it, the element the template writes the id on. Empty for an element
+         * outside every item, which then opens nothing and reads as closed.
+         */
+        _itemIdOf(item) {
+            if (typeof item === 'string') {
+                return item;
+            }
+
+            const own = item && typeof item.closest === 'function' ? item.closest('[data-wk-accordion-item]') : null;
+
+            return own && typeof own.id === 'string' ? own.id : '';
         },
 
         /**

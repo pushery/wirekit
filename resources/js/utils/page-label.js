@@ -130,7 +130,8 @@ function nameClearButton(element, label) {
         return;
     }
 
-    const wanted = wording.replace(':label', name);
+    // A function, so a `$&` or `$$` in the name stays text rather than a replacement pattern.
+    const wanted = wording.replace(':label', () => name);
 
     if (element.getAttribute('aria-label') !== wanted) {
         element.setAttribute('aria-label', wanted);

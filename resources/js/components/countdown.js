@@ -444,21 +444,38 @@ export default function wirekitCountdown(config = {}) {
          *
          * The leading unit gets locale digit grouping because it can be large
          * (years, days); the rest are zero-padded to two digits so the clock
-         * keeps a stable rhythm instead of jittering as values cross ten.
+         * keeps a stable rhythm instead of jittering as values cross ten. Every
+         * unit is written in the locale's own digits, so a page in Persian shows
+         * its whole clock in Persian digits (`_digits()`).
          */
         segValue(seg, index) {
             if (index !== 0) {
-                return String(seg.value).padStart(2, '0');
+                return this._digits(seg.value, 2);
             }
 
             if (! this.separators) {
-                return String(seg.value);
+                return this._digits(seg.value, 1);
             }
 
             // Grouped as the locale groups, with the application's own mark where it has one.
             return this._numberMarks === null
                 ? new Intl.NumberFormat(this.locale).format(seg.value)
                 : formatDecimal(seg.value, this.locale, 0, 0, this._numberMarks);
+        },
+
+        /**
+         * A unit value in the locale's own digits, ungrouped, with at least `width` of
+         * them. A locale the runtime rejects keeps the ASCII digits.
+         *
+         * @param {number} value
+         * @param {number} width
+         */
+        _digits(value, width) {
+            try {
+                return new Intl.NumberFormat(this.locale, { minimumIntegerDigits: width, useGrouping: false }).format(value);
+            } catch {
+                return String(value).padStart(width, '0');
+            }
         },
 
         /**

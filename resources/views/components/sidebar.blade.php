@@ -347,7 +347,7 @@
     // identically, and that is exactly the reason: a sidebar nobody toned must not depend
     // on a token a developer might repoint for their rail.
     $toneSurface = $tone === 'default'
-        ? 'bg-[var(--color-wk-bg-elevated)]'
+        ? 'bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)]'
         : 'bg-[var(--color-wk-rail-bg)]';
     $toneBorder = $tone === 'default'
         ? 'border-[var(--color-wk-border)]'

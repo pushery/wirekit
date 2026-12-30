@@ -50,6 +50,9 @@
     $inAlignedRow = \Pushery\WireKit\Support\BooleanProp::from($alignFields, false)
         && ! ($wkField instanceof \Pushery\WireKit\Support\FieldControl);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'phone', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -101,6 +104,10 @@
 
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The offered set. An unknown code in `countries` is dropped rather than rendered as an
     // empty row: a picker line with no dialing code behind it cannot do anything. A Collection
@@ -187,11 +194,26 @@
     // needs to be unambiguous. `OptionMedia` resolves `flag` against the artwork this package
     // ships, and the row's label still carries the name and the dialing code, so the flag is
     // decorative and a reader who cannot see it loses nothing.
+    //
+    // Closed, the picker shows the flag and the dialing code alone. The full row does not fit the
+    // picker's width, and a cut would take its end, the code. The code is the part of the
+    // choice the number depends on. The country's name stays in the field's accessible name while
+    // the code shows (the combobox's `chosenName`), so a screen reader still hears which country
+    // a shared code such as +1 belongs to.
+    //
+    // A dialing code reads from the left on every page, as a number does. On a page that reads
+    // from the right the plus, a separator with no number before it, would take the page's
+    // direction and stand after the digits, "49+". The code stands in an isolate that runs from
+    // the left (U+2066 to U+2069) in the row and in the closed picker. On a page that reads from
+    // the left the isolate changes nothing, since the code runs from the left there anyway.
     $countryOptions = [];
 
     foreach ($ordered as $code => $display) {
+        $dialingCode = "\u{2066}+".DialingCodes::for($code)."\u{2069}";
+
         $countryOptions[$code] = [
-            'label' => $display.' (+'.DialingCodes::for($code).')',
+            'label' => $display.' ('.$dialingCode.')',
+            'selectedLabel' => $dialingCode,
             'flag' => $code,
         ];
     }
@@ -228,7 +250,7 @@
     // `border-width: 0`, no padding, no radius and a transparent background — a naked HTML input,
     // 24px tall — and the `:user-invalid` rule paints nothing, because a border color on an
     // element with no border width paints nothing.
-    $fieldShape = implode(' ', [
+    $fieldShape = implode(' ', array_filter([
         'bg-[var(--color-wk-bg-input)]',
         'text-[color:var(--color-wk-text)]',
         'placeholder:text-[color:var(--color-wk-text-placeholder)]',
@@ -236,18 +258,29 @@
         // --color-wk-border is decorative: 1.29:1 against a light input fill, below the WCAG
         // 1.4.11 floor for a control boundary. A field drawn with it has a border a reader can
         // barely see. Control boundaries take the -strong variants.
-        'border-[var(--color-wk-border-strong)]',
+        //
+        // A rejected number takes the error color on its border and its focus ring, as `input`
+        // does, so the rejection shows where the reader corrects it and not only in the sentence
+        // below. Only the number box takes it: the error describes the number the server refused,
+        // its `aria-describedby` points at the message, and a red country picker would mark a
+        // choice the reader has no reason to change.
+        $hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
         'rounded-[var(--radius-wk-md)]',
         'shadow-[var(--shadow-wk-sm)]',
         'transition-colors',
         'duration-[var(--transition-wk-duration)]',
         'ease-[var(--transition-wk-easing)]',
-        'hover:border-[var(--color-wk-border-strong-hover)]',
+        $hasError ? '' : 'hover:border-[var(--color-wk-border-strong-hover)]',
         'focus:outline-hidden',
         'focus-visible:ring-[length:var(--ring-wk-width)]',
         'focus-visible:ring-offset-[length:var(--ring-wk-offset)]',
-        'focus-visible:ring-[var(--color-wk-ring)]',
+        $hasError ? 'focus-visible:ring-[var(--color-wk-danger-text)]' : 'focus-visible:ring-[var(--color-wk-ring)]',
         'focus-visible:ring-offset-[var(--color-wk-ring-offset)]',
+        // A number box marked `aria-invalid="true"` from outside, by a page that writes one
+        // message for several fields, draws the colors of `error` without a message of its own.
+        // These come after the pointer's color in the stylesheet, so they hold under the pointer too.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:cursor-not-allowed',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         match ($size) {
@@ -255,7 +288,7 @@
             'lg' => 'px-[var(--padding-wk-x-lg)] py-[var(--padding-wk-y-lg)] text-[length:var(--text-wk-lg)]',
             default => 'px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-md)] text-[length:var(--text-wk-md)]',
         },
-    ]);
+    ]));
 
     $groupClasses = WireKit::resolveClasses('phone', 'group', 'flex min-w-0 items-stretch gap-[var(--gap-wk-sm)]', $scope);
     // Layout only, unlike the number box: the combobox below draws its own field box from the
@@ -301,6 +334,12 @@
     $countryName = filled($label)
         ? __('wirekit:::label, country', ['label' => \Pushery\WireKit\Support\SlotContent::textOf($label)])
         : __('wirekit::Country');
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} @if($inAlignedRow) data-wk-field @endif class="space-y-1.5 min-w-0" @if($callerRef !== '') data-wk-ref-scope @endif data-wk-server-value="{{ $value }}" x-data="wirekitPhone({{ $config }})">
@@ -359,8 +398,13 @@
              `name[country]` below, because the E.164 value takes the script to assemble.
              Alpine takes the name away when it starts, so with a script the form sends E.164
              alone. Support\DialingCodes::fromField() reads either shape. --}}
+        {{-- `dir="ltr"`: a telephone number reads from the left on every page, which HTML specifies
+             for a telephone field. Stated on the box, so a browser whose own stylesheet does not
+             say so keeps the groups of a number typed with spaces in their order on a page that
+             reads from the right. A `dir` of the caller's wins. --}}
         <input
             type="tel"
+            @unless($attributes->has('dir')) dir="ltr" @endunless
             id="{{ $id }}"
             @if($name !== '') name="{{ $name }}[number]" @endif
             x-bind:name="null"
@@ -411,9 +455,14 @@
         // The message stands last, after the field and every part with a state of its own, so it
         // is an echo rather than a block and Livewire writes no morph markers around it. It is
         // built right before the echo, so it runs on the path and in the scope the echo does.
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.e($errorMessage).'</p>')
-            : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ($inAlignedRow ? new \Illuminate\Support\HtmlString('<span data-wk-field-part="message" aria-hidden="true"></span>') : ''));
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ($inAlignedRow ? new \Illuminate\Support\HtmlString('<span data-wk-field-part="message" aria-hidden="true"></span>') : '')))
+        );
     @endphp
     {{ $messagePart }}
 </div>

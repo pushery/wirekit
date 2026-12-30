@@ -543,6 +543,7 @@ number
 occurrence
 of
 off
+offsets
 on
 once
 one
@@ -612,6 +613,7 @@ preserves
 preset
 pressed
 preview
+price
 primary
 probe
 problem
@@ -697,6 +699,7 @@ scope
 scopes
 screen
 screen-reader-skipping
+script
 scrolls
 sees
 selection
@@ -741,6 +744,7 @@ spelling
 spells
 split
 sr-only
+stand
 standing
 stands
 stat

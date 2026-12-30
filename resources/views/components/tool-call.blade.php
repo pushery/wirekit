@@ -125,6 +125,7 @@
         'rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border-subtle)]',
         'bg-[var(--color-wk-bg-subtle)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-sm)]',
         'text-[length:var(--text-wk-sm)]',
+        'text-[color:var(--color-wk-text)]',
     ]), $scope);
 @endphp
 

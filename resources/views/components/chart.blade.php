@@ -35,7 +35,7 @@
     // A fallback name is a placeholder, not a description: "Chart" tells a reader that
     // something graphical is here and nothing about the data in it. The documentation
     // calls a descriptive label the minimum accessibility contract for a chart, and a
-    // contract nothing checks is one that quietly goes unmet — so say it once, where
+    // contract nothing checks is one that goes unmet unnoticed — so say it once, where
     // the developer is already looking.
     //
     // Debug only, and it never throws: a chart described by neighboring text (a figure
@@ -60,7 +60,7 @@
     }
 
     // Merge caller-supplied inline `style` with the component's own hardcoded
-    // style (height + background). Without this manual merge Blade would emit
+    // style (size, display, overflow, position). Without this manual merge Blade would emit
     // two separate `style=""` attributes on the same element — only the first
     // wins in every browser, so the caller's overrides (e.g. max-width) would
     // silently disappear. We strip `style` from the bag, concatenate the
@@ -76,7 +76,7 @@
     // points stay within the plot area).
     //
     // No background of its own: the chart stands on the surface of its container, a card, a
-    // footer or the page, as the drawing libraries do. The page color painted here would stand
+    // footer or the page, as the drawing libraries do. The page color painted here would show
     // as a pale box on a card in any theme that lifts its cards off the page. A caller's `style`
     // can still give the chart one.
     /*
@@ -207,6 +207,13 @@
     // the nonce is only resolved when there is a tag to put it on.
     $wkChartScripts = $adapterScripts ?? [];
     $wkChartScriptNonce = $wkChartScripts !== [] ? \Pushery\WireKit\WireKit::cspNonce() : null;
+
+    // A long table hands its rows to the browser as text, so a chart of many points does not send
+    // each of them as markup (Charts\ChartDataTable::MOST_ROWS_IN_THE_MARKUP).
+    $wkRowsInTheBrowser = $tableMode !== null && \Pushery\WireKit\Charts\ChartDataTable::rowsInTheBrowser($tableModel);
+    // The rows stand in a script element of type application/json, which a browser never runs; it
+    // carries the page's nonce all the same, as every script element the kit writes does.
+    $wkRowsNonce = $wkRowsInTheBrowser ? \Pushery\WireKit\WireKit::cspNonce() : null;
 @endphp
 {{-- One tag per URL per response, keyed on the URL, so two charts on one page load the
      library once, and a second adapter on the same page still gets its own. `defer` runs the
@@ -335,14 +342,20 @@
      reader can open, a keyboard included; `screen-reader` keeps it out of sight, read after the
      chart's name. Its frame scrolls a table with more datasets than the width holds, so it is a tab
      stop with a ring, and it is positioned: the table's hidden caption is placed against it, and
-     scrolls and clips with the table rather than with the page around the chart. --}}
+     scrolls and clips with the table rather than with the page around the chart.
+
+     A long table carries its rows as text in the `script` beside it, and `wirekitChartRows` writes
+     them into the table: behind the summary when the reader first opens it, out of sight once the
+     page has loaded. The factory stands on every table, a short one included, because a Livewire
+     update can bring a long table to a chart that rendered a short one, and the summary's own
+     attributes are not updated. --}}
 @if ($tableMode === 'disclosure')
     {{-- `wire:ignore.self`: the browser sets `open` when a reader opens the summary, the server's
          markup never carries it, and a morph would take it away on the next update and close the
          table under the reader. The rows inside still follow the data. The summary's line is the
          minimum target height, whatever line height the page around it sets, and it stays a list
          item so it keeps its marker. --}}
-    <details data-wk-prose-skip data-wk-chart-table wire:ignore.self class="mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]">
+    <details data-wk-prose-skip data-wk-chart-table wire:ignore.self x-data="wirekitChartRows" class="mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)]">
         <summary data-wk-prose-skip class="wk-focus-ring w-fit cursor-pointer rounded-[var(--radius-wk-sm)] leading-[var(--size-wk-target-min)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-text)]">{{ __('wirekit::Chart data') }}</summary>
         {{-- A table wider than the chart scrolls, and a shadow stands at each edge it continues past,
              the shadows of a table that scrolls sideways: cut off at a column, it would read as the
@@ -350,15 +363,21 @@
              the scroll position, as a code block's are. --}}
         <div class="relative mt-[var(--space-wk-xs)]" x-data="wirekitStickyPanelShadows({ inline: 'position' })">
             <div data-wk-prose-skip tabindex="0" x-ref="scroller" class="wk-scrollbar relative overflow-x-auto rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]">
-                @include('wirekit::components.partials.chart-data-table', ['wkTable' => $tableModel, 'wkCaption' => $chartAriaLabel])
+                @include('wirekit::components.partials.chart-data-table', ['wkTable' => $tableModel, 'wkCaption' => $chartAriaLabel, 'wkRowsInTheBrowser' => $wkRowsInTheBrowser])
             </div>
             <div aria-hidden="true" x-cloak x-show="startShadow" x-transition.opacity class="wk-scroll-shadow-start"></div>
             <div aria-hidden="true" x-cloak x-show="endShadow" x-transition.opacity class="wk-scroll-shadow-end"></div>
         </div>
+        @wirekitLast($wkRowsInTheBrowser)
+            <script type="application/json" data-wk-chart-rows @if($wkRowsNonce)nonce="{{ $wkRowsNonce }}"@endif>{!! \Pushery\WireKit\Charts\ChartDataTable::rowsJson($tableModel) !!}</script>
+        @endwirekitLast
     </details>
 @elseif ($tableMode === 'screen-reader')
-    <div data-wk-prose-skip data-wk-chart-table class="sr-only start-0">
-        @include('wirekit::components.partials.chart-data-table', ['wkTable' => $tableModel, 'wkCaption' => $chartAriaLabel])
+    <div data-wk-prose-skip data-wk-chart-table x-data="wirekitChartRows" class="sr-only start-0">
+        @include('wirekit::components.partials.chart-data-table', ['wkTable' => $tableModel, 'wkCaption' => $chartAriaLabel, 'wkRowsInTheBrowser' => $wkRowsInTheBrowser])
+        @wirekitLast($wkRowsInTheBrowser)
+            <script type="application/json" data-wk-chart-rows @if($wkRowsNonce)nonce="{{ $wkRowsNonce }}"@endif>{!! \Pushery\WireKit\Charts\ChartDataTable::rowsJson($tableModel) !!}</script>
+        @endwirekitLast
     </div>
 @endif
 @if ($needsWrapper)

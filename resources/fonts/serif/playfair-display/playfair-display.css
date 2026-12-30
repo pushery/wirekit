@@ -302,10 +302,48 @@
  */
 @font-face {
     font-family: 'Playfair Display Fallback';
-    src: local('Times New Roman'), local('Times'), local('Liberation Serif');
+    font-weight: 400;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
     size-adjust: 112.63%;
     ascent-override: 96.07%;
     descent-override: 22.29%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Playfair Display ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Times New Roman Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Playfair Display Fallback';
+    font-weight: 500;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
+    size-adjust: 113.46%;
+    ascent-override: 95.37%;
+    descent-override: 22.12%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Playfair Display Fallback';
+    font-weight: 600;
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times Bold'), local('Times-Bold'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+    size-adjust: 107.27%;
+    ascent-override: 100.86%;
+    descent-override: 23.4%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Playfair Display Fallback';
+    font-weight: 700;
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times Bold'), local('Times-Bold'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+    size-adjust: 108.04%;
+    ascent-override: 100.15%;
+    descent-override: 23.23%;
     line-gap-override: 0.0%;
 }
 

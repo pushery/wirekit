@@ -84,7 +84,7 @@
     <div
         x-ref="timeInputList"
         x-show="timeInputListOpen"
-        class="fixed z-[var(--z-wk-dropdown,50)] flex h-[calc(var(--size-wk-sm)*6)] w-[var(--size-wk-time-list)] flex-col rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-elevated)] p-[var(--padding-wk-x-xs)] shadow-[var(--shadow-wk-lg)]"
+        class="fixed z-[var(--z-wk-dropdown,50)] flex h-[calc(var(--size-wk-sm)*6)] w-[var(--size-wk-time-list)] flex-col rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)] p-[var(--padding-wk-x-xs)] shadow-[var(--shadow-wk-lg)]"
     >
         @include('wirekit::components.partials.time-list', ['timeListId' => $timeSelectListId, 'timeListHeading' => false, 'timeListLabelledBy' => $timeSelectLabelId])
     </div>

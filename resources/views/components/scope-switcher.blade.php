@@ -384,7 +384,7 @@
                         class="wk-listbox-option wk-touch-row {{ $itemClasses }}"
                     >
                         @if($row['image'])
-                            <img data-wk-prose-skip src="{{ $row['image'] }}" alt="" class="h-5 w-5 shrink-0 rounded-[var(--radius-wk-sm)] object-cover" />
+                            <img data-wk-prose-skip src="{{ $row['image'] }}" alt="" loading="lazy" class="h-5 w-5 shrink-0 rounded-[var(--radius-wk-sm)] object-cover" />
                         @elseif($row['icon'])
                             @if($row['status'])
                                 <x-wirekit::indicator position="bottom-end" class="shrink-0">

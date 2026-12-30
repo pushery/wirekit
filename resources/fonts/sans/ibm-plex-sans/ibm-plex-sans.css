@@ -338,10 +338,48 @@
  */
 @font-face {
     font-family: 'IBM Plex Sans Fallback';
+    font-weight: 400;
     src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
     size-adjust: 101.55%;
     ascent-override: 100.94%;
     descent-override: 27.08%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight IBM Plex Sans ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Arial Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'IBM Plex Sans Fallback';
+    font-weight: 500;
+    src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+    size-adjust: 103.74%;
+    ascent-override: 98.8%;
+    descent-override: 26.51%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans Fallback';
+    font-weight: 600;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 97.12%;
+    ascent-override: 105.54%;
+    descent-override: 28.32%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 98.49%;
+    ascent-override: 104.07%;
+    descent-override: 27.92%;
     line-gap-override: 0.0%;
 }
 

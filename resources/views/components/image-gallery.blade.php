@@ -16,6 +16,11 @@
     // 'full' is the address the lightbox loads, and it defaults to 'src'. A grid tile is a
     // few hundred pixels wide with ten of them on a page; the zoom view is the whole screen.
     // Serving one address to both is the compromise an image ladder exists to end.
+    //
+    // 'loading', 'fetchpriority', 'srcset' and 'sizes' load the thumbnail as the image component
+    // loads its picture: a gallery that opens a page gives its first entry `'loading' => 'eager'`
+    // and `'fetchpriority' => 'high'`, and every other tile stays `lazy`. The lightbox loads
+    // `full` and takes none of the four.
     'images' => [],
     // Responsive grid column spec, forwarded to the grid component (e.g.
     // "2 md:3 lg:4"). Literal handling lives in grid — never interpolated here.
@@ -69,7 +74,7 @@
     $lightbox = BooleanProp::from($lightbox, true, 'image-gallery', 'lightbox');
     $zoomable = BooleanProp::from($zoomable, false, 'image-gallery', 'zoomable');
 
-    // Normalize each entry to ['src', 'alt', 'caption', 'full'].
+    // Normalize each entry to ['src', 'alt', 'caption', 'full'] and the thumbnail's own loading.
     //
     // `full` is the zoom's address, not a second thumbnail. A grid tile is a few hundred
     // pixels wide and a page carries ten of them; the lightbox is the whole screen. That
@@ -85,6 +90,25 @@
     // is left out: written as it came, it is a tile and a slide with the sign of a broken image.
     // Empty, `false` and white space are no address (Support\UrlProp::source()).
     $address = static fn ($value): ?string => is_string($value) || $value instanceof \Stringable || is_bool($value) ? \Pushery\WireKit\Support\UrlProp::source($value) : null;
+    // A thumbnail loads `lazy` unless its entry says `eager`, and the browser chooses its priority
+    // unless the entry names one. An unknown value of either is reported and renders the default.
+    $thumbnail = static function (array $img): array {
+        $loading = $img['loading'] ?? 'lazy';
+        $fetchpriority = $img['fetchpriority'] ?? null;
+        $text = static fn ($value): ?string => is_string($value) || $value instanceof \Stringable ? (trim((string) $value) === '' ? null : (string) $value) : null;
+
+        return [
+            'loading' => in_array($loading, ['lazy', 'eager'], true) ? $loading : WireKit::validateProp('image-gallery', 'images.loading', \Pushery\WireKit\Support\NumericProp::text($loading), ['lazy', 'eager']),
+            'fetchpriority' => match (true) {
+                $fetchpriority === null || $fetchpriority === '' => null,
+                in_array($fetchpriority, ['auto', 'high', 'low'], true) => $fetchpriority,
+                default => WireKit::validateProp('image-gallery', 'images.fetchpriority', \Pushery\WireKit\Support\NumericProp::text($fetchpriority), ['auto', 'high', 'low']),
+            },
+            'srcset' => $text($img['srcset'] ?? null),
+            'sizes' => $text($img['sizes'] ?? null),
+        ];
+    };
+    $plainThumbnail = ['loading' => 'lazy', 'fetchpriority' => null, 'srcset' => null, 'sizes' => null];
     $items = [];
     foreach (\Pushery\WireKit\Support\ListProp::records($images, 'image-gallery', 'images') as $img) {
         if (is_array($img)) {
@@ -105,14 +129,14 @@
                 'full' => $full,
                 'altLang' => \Pushery\WireKit\Support\LanguageTag::of($img['altLang'] ?? null),
                 'captionLang' => \Pushery\WireKit\Support\LanguageTag::of($img['captionLang'] ?? null),
-            ];
+            ] + $thumbnail($img);
         } else {
             $plain = $address($img);
             if ($plain === null) {
                 continue;
             }
 
-            $items[] = ['src' => $plain, 'alt' => '', 'caption' => null, 'full' => $plain, 'altLang' => null, 'captionLang' => null];
+            $items[] = ['src' => $plain, 'alt' => '', 'caption' => null, 'full' => $plain, 'altLang' => null, 'captionLang' => null] + $plainThumbnail;
         }
     }
 
@@ -194,7 +218,7 @@
                         class="group block w-full cursor-zoom-in appearance-none border-0 bg-transparent p-0 rounded-[var(--radius-wk-md)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]"
                     >
                         {{-- A span: a button takes text-level content alone, and a figure is none. --}}
-                        <x-wirekit::image as="span" :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :ratio="$ratio" :fit="$fit" rounded />
+                        <x-wirekit::image as="span" :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :loading="$item['loading']" :fetchpriority="$item['fetchpriority']" :srcset="$item['srcset']" :sizes="$item['sizes']" :ratio="$ratio" :fit="$fit" rounded />
                     </button>
                     @wirekitLast(is_callable($itemOverlay))
                         {{-- per-item overlay, a sibling of (not nested in) the
@@ -213,11 +237,11 @@
                 @if(is_callable($itemOverlay))
                     {{-- static grid also supports the per-item overlay. --}}
                     <div class="relative">
-                        <x-wirekit::image :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :caption="$item['caption']" :caption-lang="$item['captionLang']" :ratio="$ratio" :fit="$fit" rounded />
+                        <x-wirekit::image :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :caption="$item['caption']" :caption-lang="$item['captionLang']" :loading="$item['loading']" :fetchpriority="$item['fetchpriority']" :srcset="$item['srcset']" :sizes="$item['sizes']" :ratio="$ratio" :fit="$fit" rounded />
                         <div class="pointer-events-none absolute inset-0">{{ $itemOverlay($item, $i) }}</div>
                     </div>
                 @else
-                    <x-wirekit::image :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :caption="$item['caption']" :caption-lang="$item['captionLang']" :ratio="$ratio" :fit="$fit" rounded />
+                    <x-wirekit::image :src="$item['src']" :alt="$item['alt']" :alt-lang="$item['altLang']" :caption="$item['caption']" :caption-lang="$item['captionLang']" :loading="$item['loading']" :fetchpriority="$item['fetchpriority']" :srcset="$item['srcset']" :sizes="$item['sizes']" :ratio="$ratio" :fit="$fit" rounded />
                 @endif
             @endforeach
         </x-wirekit::grid>

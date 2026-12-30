@@ -200,6 +200,13 @@
     // its content as well.
     $entryWidth = 'min-w-0 max-w-[var(--wk-overflow-entry-max,none)]';
 
+    // Around an entry's link and its action in the rows, without its divider. Its block is empty by
+    // default, and the box then lays out nothing, so the link and the action stand in the entry as
+    // they would without it. A caller's block frames the two as one tab and leaves the divider
+    // outside; `min-w-0` stands beside it, so a long label still ends in an ellipsis in the frame.
+    $bodyClasses = WireKit::resolveClasses('overflow-nav', 'body', '', $scope);
+    $bodyClass = $bodyClasses === '' ? 'contents' : trim('min-w-0 '.$bodyClasses);
+
     $linkClasses = WireKit::resolveClasses('overflow-nav', 'link', implode(' ', [
         'inline-flex items-center whitespace-nowrap',
         'px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)]',
@@ -259,10 +266,12 @@
                      The label is a cut text with a tooltip: while it is cut, the whole name shows on
                      hover and on the link's keyboard focus, and it takes the link's type and color,
                      states included, through `inherit`. In the menu a long name wraps instead. --}}
-                <a data-wk-prose-skip @if($entry['href'] !== '') href="{{ $entry['href'] }}" @endif @if($entry['current']) aria-current="page" @endif {{ $entry['attributes']->class(['wk-overflow-nav-link', $linkClasses, 'wk-touch-row', 'min-w-0 max-w-full']) }}>@wirekitLast($entry['icon'] !== null || filled($rowAfter))<span class="{{ $partsInRow }}">@if($entry['icon'] !== null)<x-wirekit::icon :name="$entry['icon']" size="sm" aria-hidden="true" />@endif<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0">{{ $entry['label'] }}</x-wirekit::text>@wirekitLast(filled($rowAfter))<span class="inline-flex shrink-0 items-center">{{ $rowAfter }}</span>@endwirekitLast</span>@else<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0">{{ $entry['label'] }}</x-wirekit::text>@endwirekitLast</a>
-                @if($entry['action'])
-                    @include('wirekit::components.partials.overflow-nav-action', ['overflowAction' => $entry['action']])
-                @endif
+                <span data-wk-overflow-body class="{{ $bodyClass }}">
+                    <a data-wk-prose-skip @if($entry['href'] !== '') href="{{ $entry['href'] }}" @endif @if($entry['current']) aria-current="page" @endif {{ $entry['attributes']->class(['wk-overflow-nav-link', $linkClasses, 'wk-touch-row', 'min-w-0 max-w-full']) }}>@wirekitLast($entry['icon'] !== null || filled($rowAfter))<span class="{{ $partsInRow }}">@if($entry['icon'] !== null)<x-wirekit::icon :name="$entry['icon']" size="sm" aria-hidden="true" />@endif<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0">{{ $entry['label'] }}</x-wirekit::text>@wirekitLast(filled($rowAfter))<span class="inline-flex shrink-0 items-center">{{ $rowAfter }}</span>@endwirekitLast</span>@else<x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0">{{ $entry['label'] }}</x-wirekit::text>@endwirekitLast</a>
+                    @wirekitLast($entry['action'])
+                        @include('wirekit::components.partials.overflow-nav-action', ['overflowAction' => $entry['action']])
+                    @endwirekitLast
+                </span>
                 {{-- Inside the entry, so the width the row measures for the entry includes it and the
                      line goes with the entry when the entry goes into the menu. A border rather than a
                      fill, which forced colors would drop. --}}

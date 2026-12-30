@@ -80,6 +80,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'number-input', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -113,6 +116,30 @@
     [$min, $max] = \Pushery\WireKit\Support\NumericProp::ordered($min, $max);
     $step = \Pushery\WireKit\Support\NumericProp::positive($step, \Pushery\WireKit\Support\NumericProp::positive(config('wirekit.components.number-input.step', 1), 1), 'number-input', 'step');
     $startValue = \Pushery\WireKit\Support\NumericProp::from($attributes->get('value'), $min ?? 0);
+
+    // The field is as wide as the longest number it takes (Support\NumberFieldWidth), and one
+    // character more for its borders and the caret, counted in advances of the digit zero: the one
+    // the font stylesheet declares, which Chromium needs since it gives the bundled Inter Regular a
+    // `ch` of 0, and `ch` beside it, which grows where a text zoom draws the digits larger and leaves
+    // em and rem. It is 4rem at least, the width it has at the type the kit ships for up to five
+    // digits, and sixteen characters at most. Each width is a class of its own, written out, since
+    // the stylesheet holds only the classes the views name.
+    $fieldWidth = match (min(max(\Pushery\WireKit\Support\NumberFieldWidth::chars($min, $max, $step) + 1, 3), 16)) {
+        3 => 'w-[max(4rem,calc(3*var(--ch-wk-sans,1ch)),3ch)]',
+        4 => 'w-[max(4rem,calc(4*var(--ch-wk-sans,1ch)),4ch)]',
+        5 => 'w-[max(4rem,calc(5*var(--ch-wk-sans,1ch)),5ch)]',
+        6 => 'w-[max(4rem,calc(6*var(--ch-wk-sans,1ch)),6ch)]',
+        7 => 'w-[max(4rem,calc(7*var(--ch-wk-sans,1ch)),7ch)]',
+        8 => 'w-[max(4rem,calc(8*var(--ch-wk-sans,1ch)),8ch)]',
+        9 => 'w-[max(4rem,calc(9*var(--ch-wk-sans,1ch)),9ch)]',
+        10 => 'w-[max(4rem,calc(10*var(--ch-wk-sans,1ch)),10ch)]',
+        11 => 'w-[max(4rem,calc(11*var(--ch-wk-sans,1ch)),11ch)]',
+        12 => 'w-[max(4rem,calc(12*var(--ch-wk-sans,1ch)),12ch)]',
+        13 => 'w-[max(4rem,calc(13*var(--ch-wk-sans,1ch)),13ch)]',
+        14 => 'w-[max(4rem,calc(14*var(--ch-wk-sans,1ch)),14ch)]',
+        15 => 'w-[max(4rem,calc(15*var(--ch-wk-sans,1ch)),15ch)]',
+        default => 'w-[max(4rem,calc(16*var(--ch-wk-sans,1ch)),16ch)]',
+    };
 
     // A value that is no finite number cannot be written as an attribute: PHP 8.5 warns when NAN or
     // INF is cast to text, and Laravel turns the warning into an exception. The field shows none, as
@@ -178,11 +205,15 @@
     // Error detection: explicit prop or Laravel validation bag
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // Base input classes — same foundation as standard input
     $inputClasses = WireKit::resolveClasses('number-input', 'base', implode(' ', [
         // The field keeps its width in a narrow row; the prefix and suffix beside it give way.
-        'block w-16 shrink-0',
+        'block shrink-0 '.$fieldWidth,
         'font-[family-name:var(--font-wk-sans)]',
         'tracking-[var(--font-wk-letter-spacing)]',
         'bg-[var(--color-wk-bg-input)]',
@@ -204,6 +235,11 @@
         // without a position: the focused field rises above both buttons, as a focused child of
         // `[data-wk-button-group]` does.
         'focus-visible:z-[1]',
+        // A field marked `aria-invalid="true"` from outside, by a component that writes its
+        // message elsewhere or by a check in the browser, draws the colors of `error` without a
+        // message of its own; the steppers follow it below.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         // Hide native spinner arrows
@@ -252,6 +288,9 @@
         // is the field's own line.
         'border-y-[length:var(--border-wk-width)]',
         $buttonBorderColor,
+        // And the color of `error` when the field carries `aria-invalid="true"` from outside, so the
+        // frame stays one color all around.
+        'group-has-[[aria-invalid=true]]/wk-number:border-[var(--color-wk-border-error)]',
         'hover:bg-[var(--color-wk-bg-active)]',
         'hover:text-[color:var(--color-wk-text)]',
         'cursor-pointer',
@@ -287,6 +326,15 @@
         default => 'rounded-e-[var(--radius-wk-md)]',
     };
 
+    // Whether the caller gave a prefix or a suffix. `0` is one, and a test of its truthiness would
+    // drop it; an empty string or `false` is none.
+    $hasPrefix = ! in_array($prefix, [null, false, ''], true);
+    $hasSuffix = ! in_array($suffix, [null, false, ''], true);
+    // The whole text of a prefix or suffix, for the title of the span that cuts it with an
+    // ellipsis in a row too narrow for all of it, or under a reader's wider text spacing.
+    $prefixWhole = $hasPrefix ? \Pushery\WireKit\Support\SlotContent::textOf($prefix) : '';
+    $suffixWhole = $hasSuffix ? \Pushery\WireKit\Support\SlotContent::textOf($suffix) : '';
+
     // Build aria-describedby from hint + error
     $describedBy = trim(($hint && !$hasError ? $id . '-hint' : '') . ' ' . ($hasError ? $id . '-error' : ''));
     // What leaving the field did to a typed value, read again whenever the field is focused.
@@ -295,8 +343,8 @@
     // so it describes the field next, before the field's message.
     $describedBy = trim(implode(' ', array_filter([
         $id.'-adjusted',
-        $prefix ? $id.'-prefix' : '',
-        $suffix ? $id.'-suffix' : '',
+        $hasPrefix ? $id.'-prefix' : '',
+        $hasSuffix ? $id.'-suffix' : '',
         $describedBy,
     ], static fn (string $part): bool => $part !== '')));
     // A caller's aria-describedby joins this list, because the control is what it describes
@@ -384,6 +432,11 @@
         'errorRegion' => \Pushery\WireKit\Support\CssIdentifier::idSelector($id.'-error'),
     ]);
 
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 {{-- The stepper's arithmetic — precision snapping plus step-grid alignment —
@@ -404,7 +457,7 @@
      value as it appeared. --}}
 <div {{ $outerAttributes }}
     @if($inAlignedRow) data-wk-field @endif
-    class="relative space-y-1.5 min-w-0"
+    @class(['relative min-w-0', 'space-y-1.5' => $optimisticConfig === null || $inAlignedRow, 'flex flex-col gap-1.5' => $optimisticConfig !== null && ! $inAlignedRow])
     @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif
     data-wk-server-value="{{ $startValue }}"
     x-data="wirekitNumberInput({ min: {{ $min !== null ? $min : 'null' }}, max: {{ $max !== null ? $max : 'null' }}, step: {{ $step }}, bound: {{ $boundModel ? 'true' : 'false' }}, minAction: {{ \Pushery\WireKit\Support\AlpinePayload::from(is_string($minAction) && trim($minAction) !== '' ? trim($minAction) : null) }}, minActionLabel: {{ \Pushery\WireKit\Support\AlpinePayload::from(filled($minActionLabel) ? \Pushery\WireKit\Support\SlotContent::textOf($minActionLabel) : '') }}, decreaseLabel: {{ \Pushery\WireKit\Support\AlpinePayload::from($decreaseLabel) }}, adjusted: {{ \Pushery\WireKit\Support\AlpinePayload::from(['highest' => __('wirekit::Set to :value, the highest value allowed.'), 'lowest' => __('wirekit::Set to :value, the lowest value allowed.'), 'changed' => __('wirekit::Set to :value.')]) }}, locale: {{ \Pushery\WireKit\Support\AlpinePayload::from(\Pushery\WireKit\Support\IcuLocale::tag()) }}, separators: {{ \Pushery\WireKit\Support\AlpinePayload::from(\Pushery\WireKit\Support\LocalizedNumber::separators()) }} })"
@@ -414,8 +467,11 @@
          component reads and writes its parent's properties through `this`, never
          the reverse, so `bind: 'value'` only resolves this way round.
 
-         `display: contents` because the wrapper above is a `space-y-1.5` stack —
-         a real box here would make label, field and message one flow item. --}}
+         `display: contents` keeps label, field and messages parts of the field's own
+         layout, where a real box would make them one. A `space-y` stack reaches only the
+         children of the element it is on, here this wrapper alone, which has no box to
+         take a margin, so with the layer the field spaces its parts with a flex gap. In a
+         row that lines its fields up the row's tracks space them, as without the layer. --}}
     <div x-data="wirekitOptimistic({{ $optimisticConfig }})" style="display: contents">
 @endif
     @if($label)
@@ -436,16 +492,16 @@
          but the last, so a line that appeared as a child of its own, or a template standing in
          for it, would move the spacing of every number field, changed or not. --}}
     <div>
-    <div class="flex items-center">
+    <div class="group/wk-number flex items-center">
         {{-- What leaving the field did, for a screen reader: present from the first render and
              empty, because a live region that arrives with its text announces nothing. It is
              out of flow, so the row keeps its layout. --}}
         <span id="{{ $id }}-adjusted" class="sr-only" role="status" x-text="adjustment"></span>
         {{-- Prefix — inline before the stepper group. In a row too narrow for all of it, the
              prefix and suffix are cut with an ellipsis, and the steppers and the field keep
-             their size. --}}
-        @if($prefix)
-            <span id="{{ $id }}-prefix" class="min-w-0 truncate pe-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $prefix }}</span>
+             their size. Each carries its whole text in its title. --}}
+        @if($hasPrefix)
+            <span id="{{ $id }}-prefix" class="min-w-0 truncate pe-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]"@if($prefixWhole !== '') title="{{ $prefixWhole }}"@endif>{{ $prefix }}</span>
         @endif
 
         {{-- Decrease button — disabled at min boundary.
@@ -457,7 +513,11 @@
              buttons do. Leaving them focusable cost a form of N quantity fields
              2N extra stops that duplicate a key the field already handles, and
              a stepper click while focus sits on the button announces nothing:
-             the value changes inside the spinbutton the reader has just left. --}}
+             the value changes inside the spinbutton the reader has just left.
+             The one exception is − at `min` with an action of its own
+             (`minAction`): ArrowDown stops at `min` and duplicates nothing
+             there, so − takes a stop while it carries the action
+             (`decreaseTabIndex`), or the keyboard could not reach it. --}}
         <button
             type="button"
             tabindex="-1"
@@ -467,7 +527,7 @@
             @if($fieldLocked) disabled aria-disabled="true" @endif
             :disabled="decreaseOff"
             :aria-disabled="decreaseOff"
-            @if($hasMinAction) :aria-label="decreaseName" @endif
+            @if($hasMinAction) :aria-label="decreaseName" :tabindex="decreaseTabIndex" @endif
             @click="pressDecrease()"
         >
             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" @if($hasMinAction) x-show="showsMinus" @endif><path d="M3 8h10" stroke="currentColor" stroke-width="2" fill="none"/></svg>
@@ -529,8 +589,8 @@
         </button>
 
         {{-- Suffix — inline after the stepper group --}}
-        @wirekitLast($suffix)
-            <span id="{{ $id }}-suffix" class="min-w-0 truncate ps-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $suffix }}</span>
+        @wirekitLast($hasSuffix)
+            <span id="{{ $id }}-suffix" class="min-w-0 truncate ps-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]"@if($suffixWhole !== '') title="{{ $suffixWhole }}"@endif>{{ $suffix }}</span>
         @endwirekitLast
     </div>
     {{-- The same sentence for the eye, there only while it says something. Hidden from
@@ -540,14 +600,22 @@
     </template>
     </div>
 
-    @if($inAlignedRow && ! ($hasError && $errorMessage) && ! $hint)
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. It comes first among the messages, and empty it takes
+             no room and no track (see input). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if($inAlignedRow && ! $errorShown && ! $hint)
         {{-- Nothing below the field, and the track still ends here, or the row's next field would
              be pulled up into it. --}}
         <span data-wk-field-part="message" aria-hidden="true"></span>
     @endif
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hint)
+    @if(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 @if($optimisticConfig)

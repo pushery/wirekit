@@ -34,7 +34,7 @@ use UnitEnum;
  * **Unicode must stay literal.** `json_encode` escapes non-ASCII as `\u00fc` by
  * default, and Alpine's CSP tokenizer understands only `\n`, `\t`, `\r`, `\\`
  * and the quote — every other backslash is dropped, keeping the letters. So
- * `Grüße` arrives as `Gru00fce`: not an error, just quietly wrong text. That
+ * `Grüße` arrives as `Gru00fce`: not an error, just wrong text. That
  * describes @alpinejs/csp 3.16.3, and the tokenizers Livewire 4.0.0 and 4.3.5
  * bundle. The 3.17.2 tokenizer decodes a four-digit escape of that kind, and
  * still drops the backslash of a hex or a code-point escape. A page runs
@@ -53,7 +53,7 @@ use UnitEnum;
  * character into an HTML attribute. So each becomes U+FFFD, the replacement
  * character, which is also what the HTML parser itself puts in place of a NUL in
  * an attribute value. Replaced rather than removed, so two words a stray control
- * character separated do not quietly become one.
+ * character separated do not become one.
  *
  * Invalid UTF-8 becomes U+FFFD the same way: text from a Latin-1 column, or from
  * a `substr()` that cut a character in half. Blade's `{{ }}` writes the same
@@ -64,7 +64,7 @@ use UnitEnum;
  * which would end the attribute it sits in — so it must be echoed through
  * Blade's `{{ }}`, which escapes it to `&quot;`. The browser decodes that back
  * before Alpine ever sees the expression. Echoing this through `{!! !!}` breaks
- * the markup; that is what the accompanying guard test checks for.
+ * the markup.
  *
  * **A character reference in the value must not end the string.** `{{ }}` escapes an
  * ampersand, and an application that has called `Blade::withoutDoubleEncoding()`
@@ -109,8 +109,6 @@ use UnitEnum;
  *   attribute + Alpine directive      -> AlpinePayload::from(), always through `{{ }}`
  *   attribute a script parses as JSON -> AlpinePayload::json(), always through `{{ }}`
  *   inline `<script>`                 -> Js::from
- *
- * A guard in the package's own suite holds the boundaries.
  */
 final class AlpinePayload
 {
@@ -217,7 +215,7 @@ final class AlpinePayload
     }
 
     /**
-     * The same, for a value that must arrive in JavaScript as a string.
+     * `from()` for a value that must arrive in JavaScript as a string.
      *
      * A prop written straight into a single-quoted JS literal, as in
      * `x-data="wirekitModal('{{ $name }}')"`, is not protected by `{{ }}`: the browser decodes
@@ -227,11 +225,9 @@ final class AlpinePayload
      *     value  "plain-name"       ->  wirekitFoo('plain-name')         <- fine
      *     encoded, either value     ->  wirekitFoo("…")                  <- one argument
      *
-     * The cast is the point, and `from()` alone would have been the wrong fix. A prop
-     * holding `5` reaches JavaScript as the string `'5'` today; `from(5)` would emit the
-     * number `5`, so any `=== '5'` in a factory would quietly stop matching. Casting
-     * first preserves the type the caller already gets, which makes the change a
-     * security fix and nothing else.
+     * The cast keeps the type. A prop holding `5` reaches JavaScript as the string `'5'`;
+     * `from(5)` would emit the number `5`, and a `=== '5'` in a factory would stop matching
+     * without an error.
      *
      * `null` casts to `''`, which is what Blade already echoed for it.
      *

@@ -137,8 +137,12 @@ final class FitText
      * @param  ComponentAttributeBag|null  $textAttributes  attributes of the visible text, such as a
      *                                                      binding that writes it while the copies keep
      *                                                      the text the server rendered
+     * @param  bool  $fewestLines  over several lines, whether the text takes the fewest lines the floor
+     *                             allows; otherwise it keeps the lines it takes at its own size and
+     *                             shrinks only as far as a word of it needs, so a text of several
+     *                             words still breaks between them. On one line it changes nothing.
      */
-    public static function box(Htmlable|string $content, ComponentAttributeBag $attributes, bool $wrap = true, ?string $text = null, ?ComponentAttributeBag $textAttributes = null): HtmlString
+    public static function box(Htmlable|string $content, ComponentAttributeBag $attributes, bool $wrap = true, ?string $text = null, ?ComponentAttributeBag $textAttributes = null, bool $fewestLines = true): HtmlString
     {
         $html = $content instanceof Htmlable ? $content->toHtml() : e($content);
         $copy = $text ?? self::plain($html);
@@ -146,13 +150,14 @@ final class FitText
         $mode = $wrap ? 'lines' : 'line';
 
         $box = $attributes->merge([
-            'data-wk-fit-box' => $mode,
+            'data-wk-fit-box' => $wrap && ! $fewestLines ? 'words' : $mode,
             'data-wk-fit' => $copy,
         ]);
 
-        // Over several lines each step counts the words as well, one to a line, so a size that
-        // breaks a word the floor keeps whole is refused. The line feeds are written as character
-        // references, so the markup stays on one line.
+        // Over several lines each step counts the words, one to a line: after the text's lines, or
+        // alone where the text keeps its lines. Either way a size that breaks a word the floor keeps
+        // whole is refused. The line feeds are written as character references, so the markup stays
+        // on one line.
         $words = $wrap ? ' data-wk-fit-words="'.str_replace("\n", '&#10;', e(self::words($copy))).'"' : '';
         $open = '';
 

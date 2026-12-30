@@ -244,6 +244,7 @@ font-[number:var(--font-wk-heading-weight)]
 for
 forcing
 form
+four
 framework
 free-form
 from
@@ -410,6 +411,7 @@ our
 out
 outcome
 outer
+outside
 over
 own
 p-0
@@ -599,6 +601,7 @@ two
 typed
 un
 unbound
+under
 unknown
 unknown-alias
 unless
@@ -650,6 +653,7 @@ work
 would
 writes
 written
+wrote
 xl
 xs
 yMMMdjmm

@@ -252,7 +252,7 @@
     {{ ($interactive && $tag !== 'button' ? $attributes->except('tabindex') : ($tag === 'button' ? $attributes->except('type') : $attributes))->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-touch-row' => $control && ! $avatarOnly, 'wk-touch-target' => $avatarOnly, $classes])) }}
 >
     @if($avatarSrc)
-        <img data-wk-prose-skip src="{{ $avatarSrc }}" alt="{{ $avatarAlt }}" class="h-[var(--size-wk-sm)] w-[var(--size-wk-sm)] rounded-full object-cover" />
+        <img data-wk-prose-skip src="{{ $avatarSrc }}" alt="{{ $avatarAlt }}" loading="lazy" class="h-[var(--size-wk-sm)] w-[var(--size-wk-sm)] rounded-full object-cover" />
     @elseif($avatarInitials)
         {{-- The primitive, not a copy of it: a copy drifts in color, border, text size and
              weight. The color is not cosmetic: the palette derives it from the initials, so

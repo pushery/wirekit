@@ -16,6 +16,12 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader dismisses a banner that has a dismiss-key and keeps persist on, its default',
+        // A banner with a key is dismissible unless `dismissible` says otherwise, and a strip never is.
+        'written_with' => [
+            'persist' => ['value' => true, 'default' => true],
+            'dismissible' => ['value' => true, 'default' => true],
+            'strip' => ['value' => false, 'default' => false],
+        ],
     ],
     [
         'component' => 'app-rail',
@@ -24,6 +30,7 @@ return [
         'stores' => ['local', 'cookie'],
         'store_from' => 'persist-driver',
         'written' => 'when the reader widens or narrows an expandable rail',
+        'written_with' => ['expandable' => ['value' => true, 'default' => false]],
     ],
     [
         'component' => 'card',
@@ -32,6 +39,7 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader opens or closes a collapsible card',
+        'written_with' => ['collapsible' => ['value' => true, 'default' => false]],
     ],
     [
         'component' => 'color-picker',
@@ -40,6 +48,10 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader settles on a color: at the end of a drag, on a swatch, a recent color, the eyedropper or a typed value; it keeps the last eight',
+        'written_with' => [
+            'popover' => ['value' => true, 'default' => false],
+            'with-recents' => ['value' => true, 'default' => true],
+        ],
     ],
     [
         'component' => 'external-link-question',
@@ -48,6 +60,8 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader trusts a host, with remember set to browser, its default',
+        // The default comes from `components.external-link-question.remember` in the configuration.
+        'written_with' => ['remember' => ['value' => 'browser', 'default' => 'browser']],
     ],
     [
         'component' => 'reading-bookmark',
@@ -56,6 +70,7 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader comes to rest after scrolling further than the threshold; removed once the reader is back at the top',
+        'written_with' => null,
     ],
     [
         'component' => 'shortcuts',
@@ -64,6 +79,7 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader turns off the shortcuts on a single key; removed when the reader turns them on again',
+        'written_with' => null,
     ],
     [
         'component' => 'sidebar',
@@ -72,6 +88,7 @@ return [
         'stores' => ['local', 'cookie'],
         'store_from' => 'persist-driver',
         'written' => 'when the reader folds or unfolds a collapsible sidebar',
+        'written_with' => ['collapsible' => ['value' => true, 'default' => false]],
     ],
     [
         'component' => 'sidebar',
@@ -80,6 +97,7 @@ return [
         'stores' => ['local', 'cookie'],
         'store_from' => 'persist-driver',
         'written' => 'when the reader drags a resizable sidebar to a width, or moves its edge with the keys',
+        'written_with' => ['resizable' => ['value' => true, 'default' => false]],
     ],
     [
         'component' => 'sidebar.collapsible',
@@ -88,6 +106,16 @@ return [
         'stores' => ['local'],
         'store_from' => null,
         'written' => 'when the reader opens or closes the section',
+        'written_with' => ['foldable' => ['value' => true, 'default' => true]],
+    ],
+    [
+        'component' => 'sidebar.group',
+        'key' => '{persist}',
+        'key_from' => 'persist',
+        'stores' => ['local'],
+        'store_from' => null,
+        'written' => 'when the reader opens or closes a collapsible group',
+        'written_with' => ['collapsible' => ['value' => true, 'default' => false]],
     ],
     [
         'component' => 'theme-controller',
@@ -96,5 +124,6 @@ return [
         'stores' => ['local', 'cookie'],
         'store_from' => 'wirekit.theme.storage',
         'written' => 'when the reader picks light or dark; picking the system theme removes it',
+        'written_with' => null,
     ],
 ];

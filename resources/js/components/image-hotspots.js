@@ -15,11 +15,23 @@
  * reaches a label under the pointer while the focus stands elsewhere, and a press that hid a label
  * is marked as handled, so a modal or a drawer around the image stays open on it.
  *
- * No listeners of its own, so nothing to release: the one on the window is bound in the view, and
- * Alpine removes it with the component.
+ * Where the server had no size of the image, the ratio of the phone's crop comes from here. The
+ * image's size is read once its file has loaded: the box the browser draws it in, whose ratio is
+ * the one a reader sees, also for an SVG without a size of its own, and the size the file reports
+ * where the image is not drawn, such as inside a closed panel. The ratio is reckoned from that size
+ * and the crop the box carries at the time, and bound to the box, so a Livewire update that writes
+ * the server's style back, or hands the box another crop, keeps it.
+ *
+ * Lifecycle resources held on `this`:
+ *   - _measuring ({ image, measure }): the `load` listener on the image, removed in destroy(),
+ *     and null-guarded inside the listener against a load after it.
+ *   - _stopTheFirstMeasure: the first reading of a file that arrived before the start, handed to
+ *     measureOnceStarted and taken back in destroy() where it has not run yet.
+ * The listener on the window is bound in the view, and Alpine removes it with the component.
  */
 import { focusClicked } from '../utils/focus-clicked.js';
 import { isComposing } from '../utils/ime.js';
+import { measureOnceStarted } from '../utils/measure-once-started.js';
 import { prefersReducedMotion, scrollBehavior } from '../utils/motion.js';
 
 /** Whether the device hovers: Tailwind's hover variants, the label's among them, apply only then. */
@@ -27,12 +39,60 @@ function deviceHovers() {
     return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
 }
 
+/** A width and a height above 0, or null. */
+function sizeOf(width, height) {
+    const w = Number(width);
+    const h = Number(height);
+
+    return w > 0 && h > 0 ? { width: w, height: h } : null;
+}
+
+/** A side of a ratio, without the long tail a measured fraction brings. */
+const side = (value) => String(Math.round(value * 1000) / 1000);
+
 export default function wirekitImageHotspots() {
     return {
         // The index of the marker pressed last, or null.
         active: null,
         // The indexes of the markers whose label Escape hid.
         quieted: [],
+        // The size of the image as the page read it once the file had loaded; null before.
+        imageSize: null,
+        _measuring: null,
+        _stopTheFirstMeasure: null,
+
+        init() {
+            this._measureImage();
+        },
+
+        destroy() {
+            this._stopTheFirstMeasure?.();
+            this._stopTheFirstMeasure = null;
+
+            if (this._measuring) {
+                this._measuring.image.removeEventListener('load', this._measuring.measure);
+                this._measuring = null;
+            }
+        },
+
+        /**
+         * The style of a crop's box the server had no size for: the ratio from the image's size and
+         * the part's width and height in percent, which the box names,
+         * `data-wk-hotspots-measure="40 100"`, over the ratio the server wrote, which holds the
+         * part's place until the file arrives. An object, which Alpine sets property by property
+         * beside the server's style.
+         *
+         * @param {Element} box
+         */
+        cropStyle(box) {
+            const part = String(box?.getAttribute?.('data-wk-hotspots-measure') ?? '').split(' ');
+            const crop = sizeOf(part[0], part[1]);
+            const size = this.imageSize;
+
+            return crop === null || size === null
+                ? {}
+                : { '--wk-hotspot-crop-ratio': `${side(size.width * crop.width)} / ${side(size.height * crop.height)}` };
+        },
 
         /**
          * A marker was pressed: give it the focus, mark its card, and tell the page which target it
@@ -111,6 +171,48 @@ export default function wirekitImageHotspots() {
                 .filter((marker) => marker.matches(':focus-visible') || (hovers && marker.matches(':hover')))
                 .map((marker) => Number(marker.getAttribute('data-wk-hotspot')))
                 .filter((index) => ! this.isQuiet(index));
+        },
+
+        /**
+         * Read the image's size once its file has loaded, and again on every load, so another file
+         * in the same place is read as well. Read for every image, also one the server knew the size
+         * of: an update can take that size away while the file stays, and loads it no second time.
+         */
+        _measureImage() {
+            const root = this.$root;
+            const image = root && typeof root.querySelector === 'function' ? root.querySelector('picture > img') : null;
+
+            if (! image || typeof image.addEventListener !== 'function') {
+                return;
+            }
+
+            const measure = () => {
+                // Null-guard against a load that fires after destroy().
+                if (! this._measuring) {
+                    return;
+                }
+
+                // The drawn box first where a crop waits for the size: an SVG without a size of its
+                // own reports 0, or a size the browser assumes for it, and is drawn in the ratio of
+                // its view box. A box of 0 is an image that is not drawn, which leaves the size the
+                // file reports. Elsewhere the file's size is all, and no layout is read for it.
+                const waits = typeof image.closest === 'function' && image.closest('[data-wk-hotspots-measure]') !== null;
+                const drawn = waits && typeof image.getBoundingClientRect === 'function' ? image.getBoundingClientRect() : null;
+                const size = sizeOf(drawn?.width, drawn?.height) ?? sizeOf(image.naturalWidth, image.naturalHeight);
+
+                if (size !== null) {
+                    this.imageSize = size;
+                }
+            };
+
+            this._measuring = { image, measure };
+            image.addEventListener('load', measure);
+
+            // A file that arrived before the start is read with the other components started in
+            // this task, once it is done, so the page is laid out once for all of them.
+            if (image.complete) {
+                this._stopTheFirstMeasure = measureOnceStarted(measure);
+            }
         },
 
         /** Scroll the strip sideways until the card of `index` is in view, when the strip shows. */

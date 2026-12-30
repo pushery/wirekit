@@ -308,6 +308,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'otp-input', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -349,6 +352,10 @@
 
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // One box per size: width, height, the digit's text size and the corner. `md` is the
     // default.
@@ -390,9 +397,11 @@
         'disabled:cursor-not-allowed',
     ]), $scope);
 
+    // A box marked `aria-invalid="true"` by the page, or by the binding of a required message,
+    // draws the border of `error`.
     $stateClasses = $hasError
         ? 'border-[var(--color-wk-border-error)]'
-        : 'border-[var(--color-wk-border-strong)]';
+        : 'border-[var(--color-wk-border-strong)] [&[aria-invalid=true]]:border-[var(--color-wk-border-error)]';
 
     $wrapperClasses = WireKit::resolveClasses('otp-input', 'wrapper', implode(' ', [
         'space-y-1.5',
@@ -502,7 +511,18 @@
     // `enterkeyhint` belongs to the boxes as well: the on-screen keyboard reads it on the field it
     // types into (Support\FieldAttributes). What else the keyboard reads there follows the alphabet.
     // So does `tabindex`: the boxes are the tab stops, and on the wrapper it took none of them out.
-    [$boxAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, ['enterkeyhint', 'tabindex']);
+    [$boxAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, ['enterkeyhint', 'tabindex', 'aria-invalid', 'aria-errormessage']);
+    // `aria-invalid` and `aria-errormessage` from the page go to every box as well, as the component's
+    // own `aria-invalid` does: a box is what a reader lands on, and on the wrapper they mark nothing.
+    // While the code has an error of its own the boxes write `aria-invalid` themselves, and the
+    // binding of a required message keeps the page's mark as its answer where it has no message to
+    // give.
+    if ($hasError) {
+        $boxAttributes = $boxAttributes->except('aria-invalid');
+    }
+
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($boxAttributes, 'aria-invalid');
+    $pageInvalid = $pageInvalid === true ? 'true' : (is_string($pageInvalid) && $pageInvalid !== '' ? $pageInvalid : null);
     $wrapperAttributes = $attributes
         ->except(['name', 'dusk', 'aria-label', 'aria-labelledby', 'aria-describedby', 'autocomplete', ...array_keys($groupListeners->getAttributes())])
         ->whereDoesntStartWith(['wire:model', 'data-']);
@@ -635,7 +655,7 @@
                 @if($hasError)
                     aria-invalid="true"
                 @elseif($requiredMessageId)
-                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
                 @endif
                 {{-- Digit 0 only. `autofocus` is honored on the first element in
                      the document carrying it and silently ignored on the rest, so
@@ -695,9 +715,17 @@
         @endwirekitLast
     </div>
 
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hint)
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. It comes before the hint, and empty it takes no room
+             (see input). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 

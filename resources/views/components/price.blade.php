@@ -26,6 +26,10 @@
     // The amount is the lowest of several, the price of the cheapest variant of a product: a word
     // before it, "from" in the application's language, says so on screen and to a screen reader.
     'from' => false,
+    // The amount is a reference price standing on its own, a recommended retail price on a line under
+    // the price: muted and in the body weight, as a named `base` amount is drawn in front of a price.
+    // The name, "UVP" or "RRP", is the caller's text beside it.
+    'reference' => false,
     // At most this many decimals, for a price that has more than its currency: a price per piece
     // such as 0.045 €. Never fewer than the currency's own, and trailing zeros drop back to them.
     'maxPrecision' => null,
@@ -58,6 +62,11 @@
     $minorUnits = BooleanProp::from($minorUnits, false, 'price', 'minorUnits');
     $currencyMinorUnits = BooleanProp::from($currencyMinorUnits, false, 'price', 'currencyMinorUnits');
     $from = BooleanProp::from($from, false, 'price', 'from');
+    $reference = BooleanProp::from($reference, false, 'price', 'reference');
+    // A price stands out in the heading weight and the text color; a reference price stands back in
+    // the body weight and the muted color, the classes a named `base` amount carries.
+    $amountWeight = $reference ? 'font-[number:var(--font-wk-body-weight)]' : 'font-[number:var(--font-wk-heading-weight)]';
+    $amountColor = $reference ? 'text-[color:var(--color-wk-text-muted)]' : 'text-[color:var(--color-wk-text)]';
     $fitFloor = \Pushery\WireKit\Support\FitText::prop($fit, 'price');
     // A name only when it holds text: a blank one falls back to the hidden "Previous price". Markup
     // such as an `<abbr>` is shown as markup and read as its text where the line is measured.
@@ -250,16 +259,16 @@
         if ($formattedBase !== null) {
             // A named amount is a reference price and is not struck; see the markup below.
             $fitParts[] = $hasBaseLabel
-                ? '<span class="font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]">'.e($baseLabel).' <bdi'.$amountLang.'>'.e($formattedBase).'</bdi></span>'
-                : '<del class="font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]" style="text-decoration: line-through; text-decoration-color: var(--color-wk-text-muted); text-decoration-thickness: from-font;">'
-                    .'<span class="sr-only">'.e(__('wirekit::Previous price')).'</span><bdi'.$amountLang.'>'.e($formattedBase).'</bdi></del>';
+                ? '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]')).'">'.e($baseLabel).' <bdi'.$amountLang.'>'.e($formattedBase).'</bdi></span>'
+                : '<del class="'.e(\Pushery\WireKit\Support\CompactClasses::map('font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]')).'" style="text-decoration: line-through; text-decoration-color: var(--color-wk-text-muted); text-decoration-thickness: from-font;">'
+                    .'<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('sr-only')).'">'.e(__('wirekit::Previous price')).'</span><bdi'.$amountLang.'>'.e($formattedBase).'</bdi></del>';
         }
 
         if ($from) {
-            $fitParts[] = '<span class="font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]">'.e(__('wirekit::from')).'</span>';
+            $fitParts[] = '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('font-[number:var(--font-wk-body-weight)] text-[color:var(--color-wk-text-muted)]')).'">'.e(__('wirekit::from')).'</span>';
         }
 
-        $fitParts[] = '<bdi'.$amountLang.' class="text-[color:var(--color-wk-text)]">'.e($formattedAmount).'</bdi>';
+        $fitParts[] = '<bdi'.$amountLang.' class="'.e(\Pushery\WireKit\Support\CompactClasses::map($amountColor)).'">'.e($formattedAmount).'</bdi>';
 
         // What a reader sees, which the copies measure: the screen reader's "Previous price" is not
         // part of the line.
@@ -271,7 +280,7 @@
         $fitted = \Pushery\WireKit\Support\FitText::box(
             new \Illuminate\Support\HtmlString(implode(' ', $fitParts)),
             new \Illuminate\View\ComponentAttributeBag(array_filter([
-                'class' => $sizeClasses.' font-[number:var(--font-wk-heading-weight)]',
+                'class' => \Pushery\WireKit\Support\CompactClasses::list($sizeClasses.' '.$amountWeight),
                 'style' => $fitFloor !== '' ? '--wk-fit-floor: '.$fitFloor.';' : null,
             ])),
             false,
@@ -343,9 +352,9 @@
          text a screen reader reads with the amount: "from €19.99", after a struck price
          "Previous price €24.99, from €19.99". --}}
     @if($from)
-        <span class="inline-flex items-baseline gap-x-1.5"><span class="{{ $sizeClasses }} text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::from') }}</span> <bdi{{ $amountLang }} data-wk-prose-skip class="{{ $sizeClasses }} font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]">{{ $formattedAmount }}</bdi></span>
+        <span class="inline-flex items-baseline gap-x-1.5"><span class="{{ $sizeClasses }} text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::from') }}</span> <bdi{{ $amountLang }} data-wk-prose-skip class="{{ $sizeClasses }} {{ $amountWeight }} {{ $amountColor }}">{{ $formattedAmount }}</bdi></span>
     @else
-    <bdi{{ $amountLang }} data-wk-prose-skip class="{{ $sizeClasses }} font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]">
+    <bdi{{ $amountLang }} data-wk-prose-skip class="{{ $sizeClasses }} {{ $amountWeight }} {{ $amountColor }}">
         {{ $formattedAmount }}
     </bdi>
     @endif

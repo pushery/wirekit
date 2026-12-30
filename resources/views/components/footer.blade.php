@@ -92,11 +92,24 @@
     // footer, and the rule leaves that part to the caller.
     $ownPaddingInline = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'padding', ['s', 'e', 'l', 'r']);
     $ownBackground = \Pushery\WireKit\Support\UtilityClasses::callerHas($attributes, \Pushery\WireKit\Support\UtilityClasses::BACKGROUND_COLOR);
+
+    // The row of `brand` and `legal`, and the default slot under it. The slot stands as far below
+    // the row as the divider of a footer with columns stands above it. On a narrow screen the row
+    // centers its two parts, unless the default slot follows: the slot holds the caller's own
+    // markup, a button or a form the footer cannot center, so the row starts at the inline start,
+    // where the slot does.
+    $bottomRow = \Pushery\WireKit\Support\SlotContent::given($brand ?? null) || \Pushery\WireKit\Support\SlotContent::given($legal ?? null);
+    // The divider separates the link columns from that row. A footer without columns has nothing
+    // above the row to separate, so the row follows the footer's top border with no second line.
+    $hasColumns = \Pushery\WireKit\Support\SlotContent::given($columns ?? null);
+    $filledSlot = $slot->hasActualContent();
+    $rowAlignClass = $filledSlot ? 'items-start sm:items-center' : 'items-center';
+    $slotClass = $innerMaxClass.' mx-auto'.($bottomRow ? ' mt-[var(--space-wk-lg)]' : '');
 @endphp
 
 <footer {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }} @if($ownMarginAbove) data-wk-footer-own-margin @endif @if($ownPaddingAbove) data-wk-footer-own-padding @endif @if($ownPaddingInline) data-wk-footer-own-inline-padding @endif @if($ownBackground) data-wk-footer-own-background @endif @if($ownMax) data-wk-footer-own-max @endif @if($animateAttr) {!! $animateAttr !!} data-replayable="true" @endif>
     <div class="{{ $innerMaxClass }} mx-auto">
-        @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($columns ?? null))
+        @wirekitLast($hasColumns)
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[var(--space-wk-xl)] mb-[var(--space-wk-xl)]">
                 {{ $columns }}
             </div>
@@ -107,12 +120,15 @@
          spans the full footer-content-area width (footer's px-lg padding,
          not the max-w-container-xl content boundary). Real-world footer
          pattern: legal/brand row separated from columns by a line that
-         visually crosses the entire footer, not just the inner content. --}}
-    @if(\Pushery\WireKit\Support\SlotContent::given($brand ?? null) || \Pushery\WireKit\Support\SlotContent::given($legal ?? null))
-        <div class="my-[var(--space-wk-lg)] border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border-subtle)]"></div>
+         visually crosses the entire footer, not just the inner content.
+         It stands only below columns. --}}
+    @if($bottomRow)
+        @if($hasColumns)
+            <div class="my-[var(--space-wk-lg)] border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border-subtle)]"></div>
+        @endif
 
         <div class="{{ $innerMaxClass }} mx-auto">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-[var(--space-wk-md)]">
+            <div class="flex flex-col sm:flex-row {{ $rowAlignClass }} justify-between gap-[var(--space-wk-md)]">
                 @if(\Pushery\WireKit\Support\SlotContent::given($brand ?? null))
                     <div>{{ $brand }}</div>
                 @endif
@@ -126,8 +142,8 @@
         </div>
     @endif
 
-    @wirekitLast($slot->hasActualContent())
-        <div class="{{ $innerMaxClass }} mx-auto">
+    @wirekitLast($filledSlot)
+        <div class="{{ $slotClass }}">
             {{ $slot }}
         </div>
     @endwirekitLast

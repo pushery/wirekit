@@ -55,9 +55,46 @@ final class CompactClassAttributes
 
     private const ARGS_END = "\0";
 
+    /**
+     * An echo inside a tag, up to its first `}}`: it never reaches past that, so a pattern built on it
+     * cannot run on into the next tag to look for what follows. A Blade comment is not one.
+     */
+    private const TAG_ECHO = '\{\{(?!--)(?:(?!\}\}).)*\}\}';
+
     /** The template with every class list of its HTML elements routed through CompactClasses. */
     public static function rewrite(string $template): string
     {
+        [$out] = self::walk($template);
+
+        // A PHP tag rather than an inline `@php(...)`: Blade takes an inline `@php(` ahead of a later
+        // `@php ... @endphp` block for the opening of that block.
+        return $out === $template
+            ? $template
+            : '<?php '.self::SWITCH.' = '.self::CALL.'enabled(); ?>'.$out;
+    }
+
+    /**
+     * Where each tag of a template opens that the scan cannot read, as the offset of its `<`. Such
+     * a tag is copied unchanged, so its classes keep their full names.
+     *
+     * @internal Called by the package's tests, which hold the kit's own views to it.
+     *
+     * @return list<int>
+     */
+    public static function unreadable(string $template): array
+    {
+        return self::walk($template)[1];
+    }
+
+    /**
+     * The template with every tag the scan reads rewritten, and the offset of the `<` of each tag it
+     * cannot read, which it copies unchanged.
+     *
+     * @return array{string, list<int>}
+     */
+    private static function walk(string $template): array
+    {
+        $unread = [];
         $out = '';
         $offset = 0;
         $length = strlen($template);
@@ -78,6 +115,7 @@ final class CompactClassAttributes
             $tag = self::tag($template, $at);
 
             if ($tag === null) {
+                $unread[] = $at;
                 $out .= '<';
                 $offset = $at + 1;
 
@@ -91,11 +129,7 @@ final class CompactClassAttributes
 
         $out .= substr($template, $offset);
 
-        // A PHP tag rather than an inline `@php(...)`: Blade takes an inline `@php(` ahead of a later
-        // `@php ... @endphp` block for the opening of that block.
-        return $out === $template
-            ? $template
-            : '<?php '.self::SWITCH.' = '.self::CALL.'enabled(); ?>'.$out;
+        return [$out, $unread];
     }
 
     /**
@@ -138,18 +172,20 @@ final class CompactClassAttributes
         $length = strlen($template);
         $i = $at + 1;
 
-        if (preg_match('/\G(?:[a-zA-Z][\w:.-]*|\{\{\s*\$\w+\s*\}\})/', $template, $name, 0, $i) !== 1) {
+        if (preg_match('/\G(?:[a-zA-Z][\w:.-]*|'.self::TAG_ECHO.')/s', $template, $name, 0, $i) !== 1) {
             return null;
         }
 
         $i += strlen($name[0]);
-        // `<x-button>`, `<x-slot:footer>` and `<livewire:…>` are components; `<{{ $tag }}>` is an
-        // element whose name a view chose.
+        // `<x-button>`, `<x-slot:footer>` and `<livewire:…>` are components; `<{{ $tag }}>` and
+        // `<{{ $link ? 'a' : 'span' }}>` are elements whose name a view chose.
         $component = str_starts_with(strtolower($name[0]), 'x-') || (! str_starts_with($name[0], '{{') && str_contains($name[0], ':'));
         // A form field keeps the classes the stylesheet asks of fields by name. An element whose name
-        // a view chose is asked at render time, by the name it gets.
+        // a view chose is asked at render time, by the name it gets: a variable is cast as it stands,
+        // any other expression inside parentheses, so the cast reads all of it.
+        $nameCode = trim(substr($name[0], 2, -2));
         $field = str_starts_with($name[0], '{{')
-            ? '\\Pushery\\WireKit\\Support\\CompactClasses::isField((string) '.trim(substr($name[0], 2, -2)).')'
+            ? '\\Pushery\\WireKit\\Support\\CompactClasses::isField((string) '.(preg_match('/^\$\w+$/', $nameCode) === 1 ? $nameCode : '('.$nameCode.')').')'
             : in_array(strtolower($name[0]), ['input', 'select', 'textarea'], true);
         $out = '<'.$name[0];
         // The classes the element carries under their own names, from every part that writes or
@@ -190,6 +226,21 @@ final class CompactClassAttributes
                 $end = $raw ? self::after($template, '!!}', $i + 3) : self::after($template, '}}', $i + 2);
                 $echo = substr($template, $i, $end - $i);
 
+                // An echo followed by `=` writes the name of an attribute, `{{ $directive }}="…"`:
+                // the name is only known when the page renders, so the value is copied as written.
+                if (preg_match('/\G\s*=\s*(?=["\'])/', $template, $equals, 0, $end) === 1) {
+                    $close = self::quoted($template, $end + strlen($equals[0]));
+
+                    if ($close === null) {
+                        return null;
+                    }
+
+                    $out .= substr($template, $i, $close - $i);
+                    $i = $close;
+
+                    continue;
+                }
+
                 if (! $component) {
                     $context = [...$context, ...self::literalWords($echo)];
                 }
@@ -202,12 +253,21 @@ final class CompactClassAttributes
 
             // A Blade directive on the tag, `@class([...])` or `@if($open) open @endif`; an Alpine
             // shorthand such as `@click="…"` is an attribute and is read below.
-            if ($template[$i] === '@' && preg_match('/\G@[\w:.-]+\s*=/', $template, $unused, 0, $i) !== 1) {
+            if ($template[$i] === '@' && preg_match('/\G@(?:[\w:.-]|'.self::TAG_ECHO.')+\s*=/s', $template, $unused, 0, $i) !== 1) {
                 if (preg_match('/\G@(\w+)/', $template, $directive, 0, $i) !== 1) {
                     return null;
                 }
 
                 $j = $i + strlen($directive[0]);
+
+                // A `@php … @endphp` block between the attributes is PHP, passed over whole.
+                if (strtolower($directive[1]) === 'php' && preg_match('/\G[ \t]*\(/', $template, $unused, 0, $j) !== 1) {
+                    $end = self::phpDirectiveEnd($template, $i);
+                    $out .= substr($template, $i, $end - $i);
+                    $i = $end;
+
+                    continue;
+                }
 
                 if (preg_match('/\G[ \t]*\(/', $template, $paren, 0, $j) === 1) {
                     $open = $j + strlen($paren[0]) - 1;
@@ -235,7 +295,7 @@ final class CompactClassAttributes
                 continue;
             }
 
-            if (preg_match('/\G[^\s"\'>\/=]+/', $template, $attribute, 0, $i) !== 1) {
+            if (preg_match('/\G(?:'.self::TAG_ECHO.'|[^\s"\'>\/=])+/s', $template, $attribute, 0, $i) !== 1) {
                 return null;
             }
 

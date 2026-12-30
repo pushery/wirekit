@@ -148,12 +148,18 @@
         $core = '';
         if (preg_match_all('/\d/u', $raw, $digits, PREG_OFFSET_CAPTURE) > 0) {
             $start = $digits[0][0][1];
-            $end = $digits[0][count($digits[0]) - 1][1] + 1;
+            $last = $digits[0][count($digits[0]) - 1];
+            // The offsets count bytes, and a digit of a script of its own, Persian `۵` or
+            // Arabic-Indic `٥`, takes two of them, so the number ends after the whole last digit.
+            $end = $last[1] + strlen($last[0]);
 
             // A sign directly in front of the first digit belongs to the number,
-            // not to the prefix — otherwise a negative delta counts upward.
+            // not to the prefix — otherwise a negative delta counts upward. The
+            // minus sign U+2212, which Swedish and Persian write, is one as well.
             if ($start > 0 && ($raw[$start - 1] === '-' || $raw[$start - 1] === '+')) {
                 $start--;
+            } elseif ($start >= 3 && substr($raw, $start - 3, 3) === "\u{2212}") {
+                $start -= 3;
             }
 
             $targetPrefix = substr($raw, 0, $start);
@@ -175,6 +181,15 @@
         $decimalPosition = $decimalSeparator === '' ? false : mb_strrpos($core, $decimalSeparator);
         $targetDecimals = $decimalPosition === false ? 0 : mb_strlen($core) - $decimalPosition - 1;
         $core = $decimalSeparator === '' ? $core : str_replace($decimalSeparator, '.', $core);
+
+        // The minus sign reads as `-`, and a digit of the locale's own script as the ASCII digit
+        // it stands for, so a Persian or Bengali application's number counts to its value.
+        // Without intl, LocalizedNumber writes ASCII digits itself.
+        $core = str_replace("\u{2212}", '-', $core);
+
+        if (class_exists(\IntlChar::class)) {
+            $core = preg_replace_callback('/\d/u', static fn (array $digit): string => (string) \IntlChar::charDigitValue($digit[0]), $core) ?? $core;
+        }
 
         // A value with no digits at all ("N/A", an em dash) counts to zero and
         // keeps its text, which is the honest answer:
@@ -265,6 +280,7 @@
     $classes = WireKit::resolveClasses('stat', 'base', implode(' ', [
         'flex flex-col gap-[var(--gap-wk-xs)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'rounded-[var(--radius-wk-lg)]',
         'border-[length:var(--border-wk-width)]',
         'border-[var(--color-wk-border)]',
@@ -466,7 +482,10 @@
                         <span aria-hidden="true">{{ $trendIcon }}</span>
                         <span class="sr-only">{{ $trendLabel }}</span>
                     @endif
-                    {{ $change }}
+                    {{-- In a `<bdi>`, as a price writes its delta: a change such as "+12%" reads from
+                         the left, and on a page that reads from the right its sign would otherwise
+                         stand after the digits. --}}
+                    <bdi>{{ $change }}</bdi>
                 </span>
             @endif
             {{-- The description is a flex item beside the change, never narrower than its longest

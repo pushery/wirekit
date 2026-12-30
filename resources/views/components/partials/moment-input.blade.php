@@ -50,6 +50,7 @@
                             @if($momentInputReadonly) readonly @endif
                             @if($momentInputRequired) aria-required="true" @endif
                             @if($momentInputServerError) aria-invalid="true" @else :aria-invalid="momentInputInvalid() ? 'true' : null" @endif
+                            @if(($momentInputErrorMessage ?? null) !== null) aria-errormessage="{{ $momentInputErrorMessage }}" @endif
                             @if($momentInputFirstId !== null) :id="part.first ? {{ \Pushery\WireKit\Support\AlpinePayload::string($momentInputFirstId) }} : null" @endif
                             :placeholder="part.placeholder"
                             :inputmode="part.inputmode"

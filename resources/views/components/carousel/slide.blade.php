@@ -17,6 +17,10 @@
     // slide identically — the same reasoning that gates `role="region"` on a caller-supplied
     // name everywhere else in this library, rather than on a name the component made up.
     'label' => null,
+    // The language of `label` where it differs from the page's. An `aria-label` takes the language
+    // of its element, and `lang` on the slide would reach everything it holds, so with a language
+    // the name comes through `aria-labelledby` from a hidden element that carries it.
+    'labelLang' => null,
     'scope' => null,
 ])
 
@@ -38,6 +42,15 @@
         'snap-start shrink-0 grow-0',
         'w-full',
     ]), $scope);
+
+    // `filled()`, never `??`: an interpolated caller value over a record with no title arrives as
+    // an empty string, and `aria-label=""` is not a name. A caller's own `aria-label` or
+    // `aria-labelledby` wins, so the two spellings never collide on one tag.
+    $named = filled($label) && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby');
+    $labelLang = \Pushery\WireKit\Support\LanguageTag::of($labelLang);
+    $labelId = $named && $labelLang !== null
+        ? \Pushery\WireKit\Support\DomId::unique(null, 'wk-carousel-slide-label-')
+        : null;
 @endphp
 
 {{-- role="group" + aria-roledescription="slide", per APG's non-tabbed carousel.
@@ -47,13 +60,11 @@
     data-wk-carousel-slide
     role="group"
     aria-roledescription="{{ __('wirekit::slide') }}"
-    {{-- `filled()`, never `??`: an interpolated caller value over a record with no title
-         arrives as an empty string, and `aria-label=""` is not a name — it leaves the group
-         nameless while looking wired. Same gate, same reason, as every named region here.
-         A caller-supplied `aria-label` / `aria-labelledby` still wins, so the two spellings
-         never collide on one tag. --}}
-    @if(filled($label) && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby')) aria-label="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}" @endif
+    @if($labelId !== null) aria-labelledby="{{ $labelId }}" @elseif($named) aria-label="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}" @endif
     {{ $attributes->except('role')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
+    {{-- Hidden, and still the name: `aria-labelledby` reads an element it points at even where it is
+         not rendered, and the hidden element keeps the label out of the slide's reading order. --}}
+    @if($labelId !== null)<span id="{{ $labelId }}" lang="{{ $labelLang }}" hidden>{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}</span>@endif
     {{ $slot }}
 </div>

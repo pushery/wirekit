@@ -107,7 +107,7 @@
     // morph markers around it: it comes or goes after the label and moves nothing before it. Its
     // class goes through CompactClasses, as a class attribute in the markup does.
     $shortcutPart = $shortcutText === '' ? '' : new \Illuminate\Support\HtmlString(
-        '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('ms-auto shrink-0 ps-[var(--padding-wk-x-md)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] tabular-nums')).'" aria-hidden="true">'.e($shortcutText).'</span>'
+        '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('ms-auto shrink-0 ps-[var(--padding-wk-x-md)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] tabular-nums')).'" aria-hidden="true" data-wk-shortcut-hint>'.e($shortcutText).'</span>'
     );
 @endphp
 

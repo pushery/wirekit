@@ -99,7 +99,12 @@
         <span class="inline-flex">@include('wirekit::components.partials.energy-label-image', $energyImage)<span class="sr-only">{{ $statement }}</span></span>
     @endif
     @wirekitLast(filled($sheet))
-        <x-wirekit::link :href="$sheet" :target="$target" size="sm">{{ __('wirekit::Product information sheet') }}</x-wirekit::link>
+        {{-- The name of the sheet is a single word in several languages ("Produktdatenblatt"), and a
+             flex row is never narrower than the min-content width of its widest item. Breaking
+             anywhere lowers that width, so the row narrows to its card and the word breaks at the
+             edge, at a syllable where the browser can hyphenate the document's language. The
+             link's own break-word rule leaves the width as it is. --}}
+        <x-wirekit::link :href="$sheet" :target="$target" size="sm"><span class="[overflow-wrap:anywhere] hyphens-auto">{{ __('wirekit::Product information sheet') }}</span></x-wirekit::link>
     @endwirekitLast
 </span>
 @endif

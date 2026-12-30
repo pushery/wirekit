@@ -4,9 +4,10 @@
 @props([
     'label' => '',
     'icon' => null,
-    // Whether the section starts expanded. The default comes from the configuration
-    // (`components.sidebar.collapsible.open`), so an application whose boxes start open sets it once.
-    'open' => config('wirekit.components.sidebar.collapsible.open', false),
+    // Whether the section starts expanded. Open unless the call or the configuration
+    // (`components.sidebar.collapsible.open`) says otherwise. A fold `persist` stored for the reader
+    // wins over either.
+    'open' => config('wirekit.components.sidebar.collapsible.open', true),
     // Optional localStorage key. When set, the open/closed state survives a reload —
     // same semantics as the sidebar component's own `persist`. Null keeps it ephemeral.
     'persist' => null,
@@ -28,6 +29,16 @@
     // the browser neither lays out nor hands to Alpine. Once built, they stay. The default comes
     // from the configuration (`components.sidebar.collapsible.lazy`).
     'lazy' => config('wirekit.components.sidebar.collapsible.lazy', false),
+    // Fetches the entries of a section the server draws closed from this address the first time
+    // they are needed, instead of holding them in the page. The address answers with the entries in
+    // a sidebar that carries the props of the page's sidebar, or with the entries alone. Only an
+    // address on the page's own origin is asked, and it answers itself: a redirect, to another origin
+    // or to a login page, counts as an answer that fails. A section the server draws open renders its
+    // slot, and asks the address only when the slot is empty.
+    'entriesSrc' => null,
+    // The address of a page that lists the section's entries. The head is then a link to it: where
+    // JavaScript runs it folds the section, and where it does not it leads there.
+    'entriesHref' => null,
     'scope' => null,
 ])
 
@@ -66,7 +77,7 @@
     // Blade compiles an unbound attribute to a string, and 'false' is truthy — so
     // `prop="false"` would otherwise mean the opposite of what the call site reads as, silently.
     // Normalized against each prop's own default so a cast never flips a feature that was on.
-    $open = BooleanProp::from($open, BooleanProp::from(config('wirekit.components.sidebar.collapsible.open', false)), 'sidebar.collapsible', 'open');
+    $open = BooleanProp::from($open, BooleanProp::from(config('wirekit.components.sidebar.collapsible.open', true)), 'sidebar.collapsible', 'open');
     $forceOpen = BooleanProp::from($forceOpen, false, 'sidebar.collapsible', 'forceOpen');
     $foldable = BooleanProp::from($foldable, true, 'sidebar.collapsible', 'foldable');
 
@@ -91,9 +102,32 @@
     $lazy = BooleanProp::from($lazy, BooleanProp::from(config('wirekit.components.sidebar.collapsible.lazy', false)), 'sidebar.collapsible', 'lazy');
     $open = $open || $forceOpen;
 
+    $entriesSrc = is_string($entriesSrc) && trim($entriesSrc) !== '' ? trim($entriesSrc) : null;
+    $entriesHref = is_string($entriesHref) && trim($entriesHref) !== '' ? trim($entriesHref) : null;
+
+    // A section with an address holds no entries while the server draws it closed, and asks for
+    // them when it is drawn open with an empty slot. One that does not fold shows its entries with
+    // the page, so it has nothing to wait for.
+    $fetchesEntries = $entriesSrc !== null && $foldable && (! $open || ! \Pushery\WireKit\Support\SlotContent::given($slot));
+
     // Only a section the server draws closed holds its entries back: an open one shows them with
     // the page, and one that does not fold has no closed state.
-    $lazyEntries = $lazy && $foldable && ! $open;
+    $lazyEntries = ! $fetchesEntries && $lazy && $foldable && ! $open;
+
+    // The head leads to the page of the section's entries wherever no script folds the section.
+    $headLink = $entriesHref !== null && $foldable;
+    $headTag = $headLink ? 'a' : 'button';
+
+    if (config('app.debug')) {
+        if (! $foldable && ($entriesSrc !== null || $entriesHref !== null)) {
+            $entriesWarning = '[wirekit] sidebar.collapsible: `entries-src` and `entries-href` act on a section that folds. '
+                .'This one does not fold, so it shows the entries of its slot with the page, and its head is a row to read.';
+        } elseif ($entriesSrc !== null && ! \Pushery\WireKit\Support\SameOrigin::holds($entriesSrc)) {
+            $entriesWarning = '[wirekit] sidebar.collapsible: `entries-src` names an address on another origin, "'.$entriesSrc.'". '
+                .'A section asks only an address on the page\'s own origin, since the entries it puts in the page start as its '
+                .'components, so this one stays empty.';
+        }
+    }
 
     $variant = WireKit::validateProp('sidebar.collapsible', 'variant', $variant, ['default', 'heading']);
 
@@ -253,6 +287,9 @@
 @if(isset($foldInListboxWarning))
     <div x-data="wirekitDevWarning({ message: {{ \Pushery\WireKit\Support\AlpinePayload::from($foldInListboxWarning) }} })" hidden></div>
 @endif
+@if(isset($entriesWarning))
+    <div x-data="wirekitDevWarning({ message: {{ \Pushery\WireKit\Support\AlpinePayload::from($entriesWarning) }} })" hidden></div>
+@endif
 @if($foldable)
 <div
     x-data="wirekitSidebarDisclosure({ open: {{ $open ? 'true' : 'false' }}, forceOpen: {{ $forceOpen ? 'true' : 'false' }}, persist: {{ $persist === null ? 'null' : \Pushery\WireKit\Support\AlpinePayload::from($persist) }} })"
@@ -266,11 +303,24 @@
          (icon + label + chevron) is unreadable at 3.5rem and there is nothing to
          disclose there — the children are force-shown as a flat icon list below,
          matching the static sidebar.group's rail behavior. --}}
-    <button
+    {{-- With `entries-href` the head is a link to the page of the section's entries, so a reader
+         without JavaScript reaches them there. Alpine gives it the role and the state of a button,
+         and its click and the Enter and Space keys fold the section instead of leaving the page.
+         `data-wk-prose-skip` stands first in both forms: inside prose the link would otherwise take
+         prose's link rules, and on the button it changes nothing. --}}
+    <{{ $headTag }} data-wk-prose-skip
+        @if($headLink)
+        href="{{ $entriesHref }}"
+        x-bind:role="'button'"
+        x-bind:aria-expanded="isOpen ? 'true' : 'false'"
+        x-on:click.prevent="toggle()"
+        x-on:keydown.space="pressHead($event)"
+        @else
         type="button"
         x-on:click="toggle()"
         aria-expanded="{{ $open ? 'true' : 'false' }}"
         :aria-expanded="isOpen ? 'true' : 'false'"
+        @endif
         aria-controls="{{ $panelId }}"
         {{-- With no label the trigger's only contents are the aria-hidden icon and the
              aria-hidden chevron, so it reaches a screen reader as a bare "button"
@@ -280,8 +330,9 @@
              and names the root, not this button. --}}
         @if((string) $label === '') aria-label="{{ __('wirekit::Section') }}" @endif
         {{-- A lazy section builds its entries as the pointer or the focus reaches its head, so the
-             components in them have started by the time the head is pressed. --}}
-        @if($lazyEntries) x-on:pointerenter="prepare()" x-on:focus="prepare()" @endif
+             components in them have started by the time the head is pressed, and a section with an
+             address asks for them then. --}}
+        @if($lazyEntries || $fetchesEntries) x-on:pointerenter="prepare()" x-on:focus="prepare()" @endif
         data-wk-rail-gone class="wk-touch-row {{ $triggerClasses }}"
     >
         @if($icon)
@@ -337,20 +388,22 @@
         >
             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
         </svg>
-    </button>
+    </{{ $headTag }}>
 
     {{-- Collapsible children — shown/hidden with Alpine when the sidebar is expanded.
          In the collapsed rail they are FORCE-SHOWN as a flat, centered icon list
          (the indent is dropped via ps-0) instead of being hidden: the section icons
-         stay reachable, matching the static sidebar.group. The `typeof collapsed`
-         guard is mandatory — a sidebar.collapsible used inside a NON-collapsible
-         <x-wirekit::sidebar> has no `collapsed` in Alpine scope, so a bare
-         `open || collapsed` would throw a ReferenceError there. --}}
+         stay reachable, matching the static sidebar.group. `childrenVisible()` checks
+         that `collapsed` is in scope: a sidebar that does not collapse has none, and a
+         bare `open || collapsed` would throw a ReferenceError there. --}}
     {{-- `x-cloak` only on a section the server renders closed, as in sidebar.group. --}}
     {{-- A lazy section's entries wait in a template, the panel's first element, until the section
-         first shows them (`utils/lazy-entries.js`). --}}
+         first shows them (`utils/lazy-entries.js`). A section with an address holds an empty one
+         that names it, and its entries arrive from there. --}}
     <div id="{{ $panelId }}" x-show="childrenVisible()" x-collapse @unless($open) x-cloak @endunless class="{{ $childClasses }}{{ $foldFlat }}">
-        @wirekitLast($lazyEntries)
+        @wirekitLast($fetchesEntries)
+            <template data-wk-lazy-entries data-wk-entries-src="{{ $entriesSrc }}"></template>
+        @elseif($lazyEntries)
             <template data-wk-lazy-entries>{{ $slot }}</template>
         @else
             {{ $slot }}
@@ -363,7 +416,7 @@
 @else
 {{-- A section that does not fold: the trigger's row to read and the entries indented below it,
      with no disclosure, no Alpine state and no seed script. The root keeps the group and its name.
-     In the collapsed icon rail the head hides as the trigger does, and the entries stand as a
+     In the collapsed icon rail the head hides as the trigger does, and the entries form a
      flat column of icons. --}}
 <div
     @if($groupRole) role="{{ $groupRole }}" @endif

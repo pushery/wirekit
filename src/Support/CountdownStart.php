@@ -59,7 +59,7 @@ final class CountdownStart
                 'unit' => $segment['unit'],
                 'text' => $index === 0
                     ? self::leading($segment['value'], $separators, $locale, $intlAvailable)
-                    : str_pad((string) $segment['value'], 2, '0', STR_PAD_LEFT),
+                    : self::digits($segment['value'], 2, $locale, $intlAvailable),
             ];
         }
 
@@ -116,11 +116,41 @@ final class CountdownStart
     {
         $intlAvailable ??= extension_loaded('intl');
 
-        if (! $separators || (! LocalizedNumber::hasFormatter() && ! $intlAvailable)) {
+        if (! $separators) {
+            return self::digits($value, 1, $locale, $intlAvailable);
+        }
+
+        if (! LocalizedNumber::hasFormatter() && ! $intlAvailable) {
             return (string) $value;
         }
 
         return LocalizedNumber::format((float) $value, precision: 0, locale: $locale, intlAvailable: $intlAvailable);
+    }
+
+    /**
+     * A unit value in the locale's own digits, ungrouped, with at least `$width` of them, as the
+     * script writes it: a page in Persian shows its whole clock in Persian digits. Without intl the
+     * digits stay ASCII.
+     */
+    private static function digits(int $value, int $width, string $locale, ?bool $intlAvailable): string
+    {
+        if ($intlAvailable ?? extension_loaded('intl')) {
+            try {
+                $formatter = new \NumberFormatter(IcuLocale::usable($locale), \NumberFormatter::DECIMAL);
+                $formatter->setAttribute(\NumberFormatter::MIN_INTEGER_DIGITS, $width);
+                $formatter->setAttribute(\NumberFormatter::GROUPING_USED, 0);
+                $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 0);
+                $text = $formatter->format($value);
+            } catch (\Throwable) {
+                $text = false;
+            }
+
+            if (is_string($text) && $text !== '') {
+                return $text;
+            }
+        }
+
+        return str_pad((string) $value, $width, '0', STR_PAD_LEFT);
     }
 
     /**

@@ -141,7 +141,12 @@ final class ApexChartsAdapter implements ChartAdapter
                 ],
                 'background' => 'transparent',
             ],
-            'dataLabels' => ['enabled' => false],
+            // A value at every point crowds a line or a bar chart, so labels stay off. A treemap
+            // is the exception: its cells carry no axis and no legend entry, and the label is the
+            // only place that says which category a cell stands for. ApexCharts writes each
+            // cell's name (`x`) there and leaves out a cell too small for it. A developer's own
+            // `'dataLabels' => ['enabled' => false]` still turns them off.
+            'dataLabels' => ['enabled' => $type === 'treemap'],
             'legend' => [
                 'show' => true,
                 'position' => 'top',

@@ -31,6 +31,10 @@
     // not become this component without every gap growing by a third. `row` and `stack` take
     // the same prop.
     'scale' => 'space',
+    // The gap between the rows of the grid, a rung on the same ladder as `gap`, which then spaces
+    // the columns. A list that wraps into rows wants them closer together than its columns.
+    // Unset, `gap` spaces both. `row` takes the same prop.
+    'rowGap' => null,
     'align' => null,
     'as' => 'div',
     'scope' => null,
@@ -244,8 +248,20 @@
     // Two maps written out rather than one with a token name assembled at runtime: Tailwind
     // generates an arbitrary utility only from a literal it can read, and a composed class
     // would render a gap that silently does nothing.
+    $rungs = ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+    $gapRung = WireKit::validateProp('grid', 'gap', $gap, $rungs);
+
+    // An unknown rung is reported, and the grid keeps its one gap rather than taking the first
+    // rung of the list, which would close up its rows.
+    $rowGapRung = null;
+
+    if ($rowGap !== null && trim((string) $rowGap) !== '') {
+        $validated = WireKit::validateProp('grid', 'rowGap', trim((string) $rowGap), $rungs);
+        $rowGapRung = in_array(trim((string) $rowGap), $rungs, true) ? $validated : null;
+    }
+
     $gapClasses = $scale === 'gap'
-        ? match (WireKit::validateProp('grid', 'gap', $gap, ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'])) {
+        ? match ($gapRung) {
             'none' => '',
             'xs' => 'gap-[var(--gap-wk-xs,0.25rem)]',
             'sm' => 'gap-[var(--gap-wk-sm,0.5rem)]',
@@ -254,7 +270,7 @@
             'xl' => 'gap-[var(--gap-wk-xl,1.5rem)]',
             '2xl' => 'gap-[var(--gap-wk-2xl,2rem)]',
         }
-        : match (WireKit::validateProp('grid', 'gap', $gap, ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'])) {
+        : match ($gapRung) {
             'none' => '',
             'xs' => 'gap-[var(--space-wk-xs,0.25rem)]',
             'sm' => 'gap-[var(--space-wk-sm,0.5rem)]',
@@ -263,6 +279,52 @@
             'xl' => 'gap-[var(--space-wk-xl,2.5rem)]',
             '2xl' => 'gap-[var(--space-wk-2xl,4rem)]',
         };
+
+    // With `rowGap`, one axis each: `gap-x` from `gap` and `gap-y` from `rowGap`, every class
+    // written out for the same reason as above. A developer's `gap-y-…` replaces only the
+    // second, and a `gap-…` both (Support\UtilityClasses::yieldToCaller).
+    if ($rowGapRung !== null) {
+        $gapClasses = implode(' ', array_filter([
+            $scale === 'gap'
+                ? match ($gapRung) {
+                    'none' => '',
+                    'xs' => 'gap-x-[var(--gap-wk-xs,0.25rem)]',
+                    'sm' => 'gap-x-[var(--gap-wk-sm,0.5rem)]',
+                    'md' => 'gap-x-[var(--gap-wk-md,0.75rem)]',
+                    'lg' => 'gap-x-[var(--gap-wk-lg,1rem)]',
+                    'xl' => 'gap-x-[var(--gap-wk-xl,1.5rem)]',
+                    '2xl' => 'gap-x-[var(--gap-wk-2xl,2rem)]',
+                }
+                : match ($gapRung) {
+                    'none' => '',
+                    'xs' => 'gap-x-[var(--space-wk-xs,0.25rem)]',
+                    'sm' => 'gap-x-[var(--space-wk-sm,0.5rem)]',
+                    'md' => 'gap-x-[var(--space-wk-md,1rem)]',
+                    'lg' => 'gap-x-[var(--space-wk-lg,1.5rem)]',
+                    'xl' => 'gap-x-[var(--space-wk-xl,2.5rem)]',
+                    '2xl' => 'gap-x-[var(--space-wk-2xl,4rem)]',
+                },
+            $scale === 'gap'
+                ? match ($rowGapRung) {
+                    'none' => '',
+                    'xs' => 'gap-y-[var(--gap-wk-xs,0.25rem)]',
+                    'sm' => 'gap-y-[var(--gap-wk-sm,0.5rem)]',
+                    'md' => 'gap-y-[var(--gap-wk-md,0.75rem)]',
+                    'lg' => 'gap-y-[var(--gap-wk-lg,1rem)]',
+                    'xl' => 'gap-y-[var(--gap-wk-xl,1.5rem)]',
+                    '2xl' => 'gap-y-[var(--gap-wk-2xl,2rem)]',
+                }
+                : match ($rowGapRung) {
+                    'none' => '',
+                    'xs' => 'gap-y-[var(--space-wk-xs,0.25rem)]',
+                    'sm' => 'gap-y-[var(--space-wk-sm,0.5rem)]',
+                    'md' => 'gap-y-[var(--space-wk-md,1rem)]',
+                    'lg' => 'gap-y-[var(--space-wk-lg,1.5rem)]',
+                    'xl' => 'gap-y-[var(--space-wk-xl,2.5rem)]',
+                    '2xl' => 'gap-y-[var(--space-wk-2xl,4rem)]',
+                },
+        ]));
+    }
 
     $alignClasses = match ($align === null ? null : WireKit::validateProp('grid', 'align', $align, ['start', 'center', 'end', 'stretch'])) {
         'start' => 'items-start',

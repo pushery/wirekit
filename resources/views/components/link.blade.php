@@ -90,6 +90,14 @@
     // `text`'s `inherit` family emits no class either.
     $familyClasses = $sizeClasses === '' ? '' : 'font-[family-name:var(--font-wk-sans)]';
 
+    // A link with a size of its own stands on its own, and is a target of its own: at least 24px
+    // tall and wide on any pointer, 44px on a coarse pointer and inside `data-wk-touch`, its text in
+    // the middle (`wk-link-target` in the stylesheet). A link without a size sits in a sentence and
+    // takes its height from the line, which WCAG 2.5.8 allows. `inline-block` lets the padding make
+    // room for itself, and a display in the developer's `class` replaces it. Both stand outside the
+    // block, so a personalization of the link's look keeps the target.
+    $targetClasses = $sizeClasses === '' ? '' : 'wk-link-target inline-block';
+
     // `quiet` keeps the line, so the words still read as a link without their color, and draws it
     // in the border color: lighter than the text, as a line under many links on a screen wants to
     // be. Under the pointer and on focus the line takes the link's own color, through the
@@ -184,9 +192,9 @@
     // </a>. Newlines inside the tag would render as a trailing space and
     // extend the underline past the link text.
     $extLink = $external && $announceNewTab
-        ? '<svg class="inline-block h-3.5 w-3.5 ms-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>'
+        ? '<svg class="'.e(\Pushery\WireKit\Support\CompactClasses::map('inline-block h-3.5 w-3.5 ms-0.5')).'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>'
         : '';
-    $newTabHint = $opensNewTab && $announceNewTab ? '<span class="relative"><span class="sr-only">'.e(__('wirekit::(opens in new tab)')).'</span></span>' : '';
+    $newTabHint = $opensNewTab && $announceNewTab ? '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('relative')).'"><span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('sr-only')).'">'.e(__('wirekit::(opens in new tab)')).'</span></span>' : '';
 
     // Each branch ends on its closing tag with `@else` or `@endif` right after it, for the same
     // reason: a line break between them would be text after every link this component renders.
@@ -211,5 +219,5 @@
          `type="submit"`. Reading the bag and excluding `type` from it emits exactly one
          attribute, and the caller's value wins when they gave one. --}}
     @if($as === 'button') type="{{ $attributes->get('type', 'button') }}" @endif
-    {{ $attributes->except($as === 'button' ? ['rel', 'type'] : ['rel'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
+    {{ $attributes->except($as === 'button' ? ['rel', 'type'] : ['rel'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, array_values(array_filter([$targetClasses, $classes])))) }}
 >{{ $slot }}{!! $extLink !!}{!! $newTabHint !!}</{{ $as }}>@endif

@@ -83,6 +83,7 @@
         'flex h-full flex-col',
         'rounded-[var(--radius-wk-lg)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'p-[var(--padding-wk-x-lg)]',
         'font-[family-name:var(--font-wk-sans)]',
         $featuredClasses,

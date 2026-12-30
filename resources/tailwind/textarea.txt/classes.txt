@@ -70,6 +70,8 @@
 @supports
 [&:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]
 [&:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [&[readonly]]:bg-[var(--color-wk-bg-muted)]
 [overflow-wrap:anywhere]
 a
@@ -115,9 +117,9 @@ announcement
 announcing
 another
 answer
+answers
 anticipate
 any
-appear
 appearing
 appears
 appended
@@ -157,6 +159,7 @@ auto
 auto-derived
 auto-invokes
 automatic
+b
 back
 background
 badge
@@ -169,7 +172,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -211,6 +213,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 called
@@ -242,8 +245,6 @@ circle
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -285,7 +286,6 @@ controls
 copies
 copy
 corner
-costs
 could
 count
 counted
@@ -294,7 +294,6 @@ counterFor
 counterFormat
 counterMax
 counterValue
-counterpart
 counting
 counts
 crossed
@@ -313,7 +312,9 @@ data-wk-counter-over
 data-wk-counter-phrases
 data-wk-counter-separators
 data-wk-field
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-kbd-guess
@@ -326,12 +327,14 @@ data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-ref-scope
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -365,18 +368,18 @@ design
 detection
 developer
 did
+differ
 difference
 different
 differs
 direction
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
 discrete
-dismiss
-dismissible
 dispatches
 dist/wirekit.css
 div
@@ -386,7 +389,6 @@ documented
 does
 dot
 drag-select
-drawer
 drawing
 drawn
 draws
@@ -415,7 +417,6 @@ enabled
 end
 ends
 ensures
-enter
 entities
 enum
 error
@@ -425,8 +426,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 exactly
@@ -445,6 +446,7 @@ falls
 false
 feature
 feedback
+few
 field
 field-help
 field-sizing
@@ -497,7 +499,6 @@ for
 forced-colors
 forces
 form
-four
 fourth
 fragment
 free-text
@@ -528,16 +529,12 @@ green
 grid
 grow
 grows
-guard
-guarded
 guess
 h-4
-had
 half
 halves
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -547,6 +544,7 @@ have
 head
 header
 hear
+hears
 height
 held
 help
@@ -574,6 +572,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 iOS-zoom
 icon
 icon-only
@@ -656,6 +655,7 @@ let
 lets
 level
 lg
+lie
 light
 like
 limit
@@ -665,6 +665,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -698,7 +699,6 @@ may
 md
 mean
 meant
-mechanism
 medium
 meet
 meets
@@ -728,7 +728,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 ms-auto
@@ -754,7 +753,6 @@ newline
 next
 no
 no-break
-no-op
 nobody
 node
 none
@@ -768,6 +766,7 @@ null
 number
 numbers
 numeric
+object
 of
 off
 offset
@@ -783,7 +782,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -794,6 +792,7 @@ optimistic-announcer
 optimistic-ui
 optimisticArgs
 option
+options
 opts
 or
 order
@@ -846,7 +845,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -913,7 +911,6 @@ refusal
 refuses
 region
 registers
-regularly
 reject
 rejected
 relative
@@ -951,6 +948,7 @@ ring
 role
 roll
 rollback
+room
 root
 rounded
 rounded-[var(--radius-wk-md)]
@@ -1077,7 +1075,6 @@ sweep
 switch
 switched
 tab
-tabbed
 tabindex
 table
 tabular-nums
@@ -1088,6 +1085,7 @@ taken
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -1123,6 +1121,7 @@ thing
 things
 thirteen
 this
+those
 three
 through
 tick
@@ -1143,6 +1142,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 towards
 track
 tracking-[var(--font-wk-letter-spacing)]
@@ -1176,6 +1176,7 @@ unrelated
 unsteady
 until
 up
+update
 usable
 use
 user
@@ -1199,6 +1200,7 @@ visually
 w-4
 w-full
 w-max
+waiting
 waits
 walk
 warn
@@ -1223,7 +1225,7 @@ whose
 widening
 wider
 width
-window
+will
 wins
 wire:id
 wire:key

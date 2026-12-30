@@ -24,11 +24,50 @@ namespace Pushery\WireKit\Charts;
  *
  * A scatter and a bubble chart read by point instead: one row per point, named by its dataset, with
  * its `x`, its `y` and, for a bubble, its size in columns of their own, headed by the axis titles
- * where the chart has them. A row by position put the points of different datasets beside each
- * other there, under the `x` of the first, and a bubble's size stood nowhere.
+ * where the chart has them. A row by position would put the points of different datasets beside
+ * each other there, under the `x` of the first, and leave out a bubble's size.
+ *
+ * A table of more rows than `MOST_ROWS_IN_THE_MARKUP` hands its rows to the browser as text
+ * (`rowsJson()`), which writes them into the table, so a chart of many points does not send each of
+ * them as markup.
  */
 final class ChartDataTable
 {
+    /**
+     * The most rows the server writes into a table. A longer table carries its rows as text beside
+     * it, and the browser writes them in when the reader opens the table, or once the page has
+     * loaded for a table kept out of sight (resources/js/components/chart-rows.js). A chart of every
+     * minute of a day has 1,440 rows: written as markup, they make up most of the page, though few
+     * readers open the table.
+     */
+    public const MOST_ROWS_IN_THE_MARKUP = 100;
+
+    /**
+     * Whether the browser writes the rows of this table rather than the server.
+     *
+     * @param  array{columns: list<string>, rows: list<array{label: string, cells: list<string>}>}  $table
+     */
+    public static function rowsInTheBrowser(array $table): bool
+    {
+        return count($table['rows']) > self::MOST_ROWS_IN_THE_MARKUP;
+    }
+
+    /**
+     * The rows of a table as the text of a `<script type="application/json">`: one list per row, its
+     * label first and then its cells, each as the table writes it. `<` and `>` are escaped, so a
+     * label that holds a closing script tag cannot end the block, and text that is not UTF-8 arrives
+     * with a replacement character rather than leaving the table without rows.
+     *
+     * @param  array{columns: list<string>, rows: list<array{label: string, cells: list<string>}>}  $table
+     */
+    public static function rowsJson(array $table): string
+    {
+        $rows = array_map(static fn (array $row): array => [$row['label'], ...$row['cells']], $table['rows']);
+        $json = json_encode($rows, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return is_string($json) ? $json : '[]';
+    }
+
     /**
      * @param  list<mixed>  $labels  The chart's labels, as its axis reads them (`ChartDates::onAxis()`).
      * @param  list<mixed>  $datasets  The datasets without their addresses (`ChartPointLinks::extract()`).

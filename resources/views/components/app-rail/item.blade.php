@@ -160,6 +160,11 @@
     // Text, for the tooltip's name line and its `text`, which escape it once themselves.
     $labelText = $label !== '' ? \Pushery\WireKit\Support\SlotContent::textOf($label) : \Pushery\WireKit\Support\SlotContent::plain($slot);
 
+    // A name under its icon is fitted: it shrinks before a word of it breaks. It keeps the lines it
+    // takes at its own size, so a name of several words still wraps between them and shrinks only
+    // as far as its widest word needs, never onto fewer lines.
+    $labelFitted = $labelsBelow;
+
     // The counter's sentences, only beside a counter: without one they describe nothing. A string
     // is one sentence, as it always was; a list is one sentence per waiting item.
     $badgeLabel = \Pushery\WireKit\Support\ListProp::renumbered($badgeLabel);
@@ -342,9 +347,10 @@
         // `max-width`, so this bound holds in every build. (The reset's class name is not
         // written out here: Tailwind reads this file as text and would compile it bare.)
         //
-        // A long compound word breaks at a syllable with a hyphen, where the document's `lang`
-        // tells the browser how; `break-words` stays the fallback for a word it cannot
-        // hyphenate.
+        // A name with a word that does not fit shrinks before the word breaks (`$labelFitted`,
+        // FitText in the link partial). A word wider than the entry even at the floor breaks at a
+        // syllable with a hyphen where the document's `lang` tells the browser how; `break-words`
+        // stays the fallback for a word it cannot hyphenate.
         ...($labelsBelow ? [
             'group-data-[labels=below]/wk-rail:max-w-full',
             'group-data-[labels=below]/wk-rail:break-words',

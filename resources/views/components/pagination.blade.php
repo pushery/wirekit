@@ -395,7 +395,7 @@
         // it gave one (`WireKit::formatNumbersUsing()`), else grouped the locale's way, `10.514` in
         // German. Escaped after formatting, since a formatter of the application's own is code the
         // view does not know.
-        $emphasize = fn (int $value): string => '<span class="font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]">'.e(\Pushery\WireKit\Support\LocalizedNumber::integer($value)).'</span>';
+        $emphasize = fn (int $value): string => '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]')).'">'.e(\Pushery\WireKit\Support\LocalizedNumber::integer($value)).'</span>';
 
         // The markup is substituted after translation, never passed through
         // it. Laravel's translator also honors :Placeholder and :PLACEHOLDER

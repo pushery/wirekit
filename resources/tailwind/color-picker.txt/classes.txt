@@ -110,6 +110,7 @@ args
 arguments
 aria-atomic
 aria-describedby
+aria-errormessage
 aria-expanded
 aria-haspopup
 aria-haspopup/aria-expanded
@@ -125,6 +126,7 @@ aria-valuenow
 aria-valuetext
 arm
 around
+arrive
 arrives
 arrow
 arrow-key
@@ -194,6 +196,7 @@ brand
 brand_color
 break
 brightness
+brings
 browser
 bubbles
 builds
@@ -279,6 +282,7 @@ cursor
 cursor-crosshair
 cursor-pointer
 custom
+data-wk-field-error
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-picker-color
@@ -355,6 +359,7 @@ errorRegion
 escape
 escapes
 escaping
+even
 event
 events
 every
@@ -378,6 +383,7 @@ feature
 feed
 field
 file
+files
 fill
 fills
 find
@@ -434,6 +440,7 @@ get
 gets
 getter
 give
+given
 gives
 global
 glyph
@@ -598,6 +605,7 @@ native-on-mobile
 nativeOnMobile
 needed
 needs
+neither
 nesting
 network
 never
@@ -608,6 +616,7 @@ no-op
 noColorLabel
 non-window
 none
+nor
 not
 note
 nothing
@@ -779,6 +788,7 @@ ring
 role
 rollback
 rolls
+room
 root
 round
 rounded-[var(--radius-wk-lg)]
@@ -977,6 +987,7 @@ unrelated
 until
 untranslated
 up
+update
 uppercase
 use
 useNative
@@ -1009,6 +1020,7 @@ w-[var(--size-wk-md)]
 w-[var(--size-wk-sm)]
 w-[var(--size-wk-target-min)]
 w-full
+waiting
 waits
 warning
 was
@@ -1030,6 +1042,7 @@ whole
 whose
 why
 wider
+will
 window
 window-scoped
 winning

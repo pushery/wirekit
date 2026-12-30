@@ -224,10 +224,7 @@
             />
             {{-- The knob's travel lives in dist/wirekit.css, keyed off the
                  input's :checked. Not peer-checked: that variant only reaches
-                 siblings of the peer, and the knob is a grandchild — the class
-                 sat here doing nothing while an Alpine :class binding quietly did
-                 the work. One mechanism, in the place that can actually see the
-                 checkbox. --}}
+                 siblings of the peer, and the knob is a grandchild. --}}
             {{-- The track is painted as the toggle's is: filled in the strong border color, on which
                  the knob in the page color holds the 3:1 it needs against the track it sits on,
                  since the knob is what shows the state (WCAG 1.4.11), and edged in the muted text
@@ -341,26 +338,19 @@
             </x-slot:trigger>
 
             @foreach(['light' => 'sun', 'dark' => 'moon', 'system' => 'system'] as $modeValue => $modeIcon)
-                {{-- both halves of the state are bound, and for one reason: the stored mode lives
-                     in the reader's browser, so the server does not know which of the three is on.
-                     Same reason the trigger's label is bound.
+                {{-- The state is bound, and for one reason: the stored mode lives in the reader's
+                     browser, so the server does not know which of the three is on. Same reason the
+                     trigger's label is bound.
 
                      That is also why `dropdown.item`'s own `active` prop cannot carry this. It is
                      a server-side boolean, evaluated at render time, and there is no true value to
-                     give it here — every row would be handed `false` and the item's `$activeClasses`
-                     would resolve to the empty string for all three. So the item's active pair is
-                     reproduced as an Alpine binding instead.
+                     give it here: every row would be handed `false`.
 
-                     `aria-checked` cannot hold this on its own, and the reason is worth writing
-                     down so the class binding does not get deleted as redundant: the package ships
-                     no `[aria-checked]` rule for a menu row, so the attribute is announced and
-                     invisible. Both lines stay, one per audience.
-
-                     The class pair is copied verbatim from `dropdown.item`'s non-danger `$activeClasses`
-                     — weight and text color, never a background, because hover and focus already own
-                     the surface and a third one would be indistinguishable from them at exactly the
-                     moment it matters. Keep the two in step: if that pair changes there, it changes
-                     here. Written literally rather than assembled so the Tailwind scanner sees it. --}}
+                     `aria-checked` carries both audiences. A reader hears it, and the item draws a
+                     `menuitemradio` row whose `aria-checked` is `true` as it draws its current
+                     entry, by weight and text color, never a background: hover and focus already
+                     own the surface, and a third one would be indistinguishable from them at
+                     exactly the moment it matters. --}}
                 {{-- `menuitemradio`, not `menuitem` + `aria-current`, which is why the item
                      component has a `role` prop. The three modes are mutually exclusive
                      by construction — the loop is the whole set and `select()` writes exactly
@@ -381,7 +371,6 @@
                     aria-checked="{{ $modeValue === 'system' ? 'true' : 'false' }}"
                     x-bind:aria-checked="mode === {{ \Pushery\WireKit\Support\AlpinePayload::string($modeValue) }} ? 'true' : 'false'"
                     x-bind:aria-disabled="fixed ? 'true' : null"
-                    x-bind:class="mode === {{ \Pushery\WireKit\Support\AlpinePayload::string($modeValue) }} ? 'font-medium text-[color:var(--color-wk-accent-text)]' : ''"
                 >@wirekitLast($modeValue === 'system')<span x-text="systemLabel">{{ $optionLabels['system'] }}</span>@else{{ $optionLabels[$modeValue] ?? $modeValue }}@endwirekitLast</x-wirekit::dropdown.item>
             @endforeach
         </x-wirekit::dropdown>

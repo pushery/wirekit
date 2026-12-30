@@ -160,7 +160,6 @@ anything
 anywhere
 apart
 app
-appear
 appears
 application
 application-widget
@@ -229,7 +228,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -271,6 +269,7 @@ bg-[var(--color-wk-warning-text)]
 bg-muted
 bg-transparent
 bind
+bindings
 binds
 blade-heroicons
 blade-icons
@@ -336,6 +335,7 @@ but
 button
 buttons
 by
+bytes
 cache
 calibrated
 call
@@ -391,8 +391,6 @@ class
 class-shaped
 classes
 classic
-clearTimeout
-clears
 client-only
 climbs
 clipping
@@ -448,12 +446,10 @@ copies
 copy
 corner
 cornerLabel
-costs
 could
 couldn
 count
 counter
-counterpart
 counts
 cover
 covered
@@ -469,9 +465,11 @@ danger
 dark
 data
 data-c
+data-ck
 data-column
 data-r
 data-replayable
+data-rk
 data-table
 data-wk-announcer
 data-wk-badge-after
@@ -487,6 +485,7 @@ data-wk-kbd-single
 data-wk-lazy-panel-host
 data-wk-prose-skip
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -541,6 +540,7 @@ dev
 developer
 dialect
 dialog
+differ
 different
 differentiates
 differently
@@ -566,7 +566,6 @@ done
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -611,7 +610,6 @@ end
 endpoints
 ends
 ensures
-enter
 entries
 entry
 enum
@@ -624,7 +622,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 exactly
@@ -656,6 +653,7 @@ false
 families
 family
 feature
+few
 fewest
 field
 file
@@ -766,8 +764,6 @@ grid
 gridcell
 grows
 guarantees
-guard
-guarded
 guess
 h-1.5
 h-12
@@ -788,7 +784,6 @@ hand-written
 handed
 handler
 handlers
-handles
 hands
 hangs
 hard
@@ -957,6 +952,7 @@ lets
 letter
 lg
 library
+lie
 lift
 lifted
 light
@@ -990,6 +986,7 @@ localizable
 log
 logs
 long
+look
 looks
 lookup
 lose
@@ -1030,7 +1027,6 @@ md
 mean
 meant
 measure
-mechanism
 medium
 meets
 menus
@@ -1070,7 +1066,6 @@ mouseleave
 move
 moveFocus
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -1100,7 +1095,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 non-editable
@@ -1118,6 +1112,7 @@ noun
 nowrap
 null
 number
+object
 occurrence
 of
 off
@@ -1147,6 +1142,7 @@ opportunity
 opposite
 optimistic-ui
 option
+options
 or
 order
 org
@@ -1222,7 +1218,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 polite
 popover
 popovers
@@ -1238,7 +1233,6 @@ present
 presentational
 preserves
 preset
-press
 prevent
 preview
 pricing-card
@@ -1311,7 +1305,6 @@ region
 registered
 registers
 registry
-regularly
 rel
 relative
 relaxed
@@ -1557,7 +1550,6 @@ switches
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 table-navigation
@@ -1629,6 +1621,7 @@ they
 thing
 third
 this
+those
 three
 through
 throw
@@ -1706,7 +1699,6 @@ unique
 unknown
 unknown-alias
 unless
-unlike
 unsaved
 unsaved-changes
 unsteady

@@ -197,10 +197,28 @@
  */
 @font-face {
     font-family: 'Lato Fallback';
+    font-weight: 400;
     src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
     size-adjust: 99.58%;
     ascent-override: 99.12%;
     descent-override: 21.39%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Lato ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Arial Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Lato Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 93.16%;
+    ascent-override: 105.95%;
+    descent-override: 22.86%;
     line-gap-override: 0.0%;
 }
 

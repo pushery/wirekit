@@ -117,7 +117,7 @@ final class KitIcons
             $symbols .= '<symbol id="'.self::ID_PREFIX.$name.'" viewBox="'.$glyph['viewBox'].'">'.$glyph['body'].'</symbol>';
         }
 
-        return new HtmlString('<svg aria-hidden="true" focusable="false" width="0" height="0" class="absolute overflow-hidden" data-wk-glyphs>'.$symbols.'</svg>');
+        return new HtmlString('<svg aria-hidden="true" focusable="false" width="0" height="0" class="'.e(CompactClasses::map('absolute overflow-hidden')).'" data-wk-glyphs>'.$symbols.'</svg>');
     }
 
     /** @return list<string> */

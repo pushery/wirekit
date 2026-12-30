@@ -1,4 +1,5 @@
 --border-wk-width
+--ch-wk-sans
 --color-wk-accent-text
 --color-wk-bg-hover
 --color-wk-bg-muted
@@ -59,6 +60,9 @@
 @endwirekitLast
 @php
 @props
+[--wk-swatch-size:max(var(--size-wk-md),2lh)]
+[--wk-swatch-size:max(var(--size-wk-sm),2lh)]
+[--wk-swatch-size:max(var(--size-wk-xs),2lh)]
 [--wk-swatch-size:var(--size-wk-md)]
 [--wk-swatch-size:var(--size-wk-sm)]
 [--wk-swatch-size:var(--size-wk-xs)]
@@ -80,6 +84,8 @@ actually
 address
 adds
 admits
+advance
+advances
 after
 again
 against
@@ -102,11 +108,10 @@ announce_error
 announced
 announcing
 another
-answer
+answers
 anticipate
 any
 anywhere
-appear
 appears
 application
 applies
@@ -141,6 +146,7 @@ auto-derived
 auto-invokes
 autofocus
 available
+b
 background
 background-color
 background-image
@@ -152,7 +158,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -177,6 +182,7 @@ border-[var(--color-wk-border)]
 border-[var(--color-wk-border-strong)]
 border-b-2
 both
+bottom
 bound
 box
 brand
@@ -192,6 +198,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -209,8 +216,10 @@ case
 cast
 cell
 center
+ch
 change
 changes
+characters
 check
 checkbox
 checkboxes
@@ -224,8 +233,6 @@ circle
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -260,11 +267,9 @@ controls
 copies
 copy
 corner
-costs
 could
 count
 counted
-counterpart
 covers
 crossed
 cursor-help
@@ -275,7 +280,9 @@ d
 danger-text
 dark
 data-wk-arrow-ring
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-fill
 data-wk-kbd-guess
 data-wk-kbd-platform
@@ -285,6 +292,7 @@ data-wk-label-after
 data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-swatch
 data-wk-swatch-fill
 data-wk-swatch-option
@@ -295,6 +303,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -322,14 +331,15 @@ describes
 description
 design
 developer
+differ
 different
 differs
+digit
 direction
 directives
+directly
 disabled
 disables
-dismiss
-dismissible
 dispatches
 div
 do
@@ -338,7 +348,6 @@ documented
 does
 dot
 draw
-drawer
 drawing
 drawn
 draws
@@ -364,7 +373,6 @@ empty
 end
 ends
 ensures
-enter
 enters
 entry
 enum
@@ -375,8 +383,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 exactly
@@ -391,6 +399,7 @@ failed
 fails
 false
 feature
+few
 field
 field-help
 fields
@@ -424,6 +433,7 @@ focusableTrigger
 follow
 followed
 follows
+font
 font-[family-name:var(--font-wk-mono,ui-monospace,monospace)]
 font-[family-name:var(--font-wk-sans)]
 font-medium
@@ -463,19 +473,16 @@ grid
 group
 group-hover/swatch:border-[var(--color-wk-border-strong-hover)]
 group/swatch
-guard
-guarded
+grows
 guess
 h-4
-h-[var(--size-wk-md)]
-h-[var(--size-wk-sm)]
-h-[var(--size-wk-xs)]
-had
+h-[max(var(--size-wk-md),2lh)]
+h-[max(var(--size-wk-sm),2lh)]
+h-[max(var(--size-wk-xs),2lh)]
 half
 halves
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -514,6 +521,7 @@ how
 however
 http
 https
+hundred
 icon
 icon-only
 id
@@ -575,6 +583,7 @@ labels
 lands
 lang
 language
+larger
 last
 later
 lazy
@@ -588,9 +597,9 @@ leaving
 left
 legend
 legitimately
-let
 lets
 lg
+lie
 lies
 light
 like
@@ -601,6 +610,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -629,13 +639,11 @@ mask
 mask-image
 masked
 match
-max-w-[8rem]
+max-w-[max(8rem,calc(16*var(--ch-wk-sans,1ch)),16ch)]
 max-w-[var(--size-wk-tooltip-max)]
 may
 md
 mean
-meant
-mechanism
 medium
 meets
 menus
@@ -648,9 +656,9 @@ min-w-5
 min-w-6
 min-w-7
 min-w-[24px]
-min-w-[var(--size-wk-md)]
-min-w-[var(--size-wk-sm)]
-min-w-[var(--size-wk-xs)]
+min-w-[max(var(--size-wk-md),2lh)]
+min-w-[max(var(--size-wk-sm),2lh)]
+min-w-[max(var(--size-wk-xs),2lh)]
 mints
 mismatch
 modal
@@ -663,7 +671,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -687,7 +694,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-scaling-stroke
@@ -697,6 +703,7 @@ not
 nothing
 null
 number
+object
 of
 off
 offset
@@ -712,7 +719,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operation
@@ -766,7 +772,6 @@ peer-focus-visible:ring-[length:var(--ring-wk-width)]
 peer-focus-visible:ring-[var(--color-wk-ring)]
 peer-focus-visible:ring-offset-[length:var(--ring-wk-offset)]
 peer-focus-visible:ring-offset-[var(--color-wk-ring-offset)]
-pending
 per
 per-instance
 photo
@@ -782,7 +787,6 @@ platform
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 politely
@@ -843,9 +847,9 @@ reference
 refuses
 region
 registers
-regularly
 rejected
 relative
+rem
 remove
 removing
 render
@@ -871,6 +875,7 @@ ring
 rings
 role
 roll
+room
 root
 round
 rounded
@@ -887,6 +892,7 @@ same
 sat
 say
 says
+scale
 scheme
 scope
 screen
@@ -932,6 +938,7 @@ single
 single-key
 site
 sits
+sixteen
 size
 size-[1em]
 size-[var(--size-wk-md)]
@@ -951,6 +958,7 @@ space-y-1.5
 span
 spans
 spellings
+spreads
 square
 sr-only
 stack
@@ -995,7 +1003,6 @@ sweep
 switch
 switched
 tab
-tabbed
 tabindex
 table
 tag
@@ -1004,6 +1011,7 @@ take
 takes
 tall
 taller
+tap
 target
 technology
 teleport
@@ -1034,6 +1042,7 @@ therefore
 these
 they
 this
+those
 though
 through
 tick
@@ -1085,6 +1094,7 @@ unlike
 unsteady
 until
 up
+update
 usable
 use
 uses
@@ -1104,6 +1114,7 @@ visibly
 visually
 w-4
 w-max
+waiting
 waits
 walk
 warning
@@ -1127,7 +1138,7 @@ whose
 widening
 wider
 width
-window
+will
 winning
 wins
 wire:id
@@ -1191,3 +1202,5 @@ x2
 y1
 y2
 z-[var(--z-wk-tooltip)]
+zero
+zoom

@@ -81,6 +81,9 @@
     $inAlignedRow = BooleanProp::from($alignFields, false)
         && ! ($wkField instanceof \Pushery\WireKit\Support\FieldControl);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'range-slider', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -112,6 +115,10 @@
     // Without a `name`, the bag files this field's error under the property its `wire:model`
     // binds (FieldError::nameOf).
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes) ?? $name;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     /*
      * The Laravel validation bag, which this control never consulted. Every other form
      * control resolves `error` from `FieldError::message($errors, $name, $error)`, so after a failed
@@ -411,6 +418,12 @@
             'reverted' => __('wirekit::Could not save. Change undone.'),
         ],
     ]);
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($error) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div
@@ -517,9 +530,6 @@
              load-bearing: the thumbs extend above + below the 8px
              track and the tooltip-style value-badge sits even further
              above the thumb, so any clipping here would hide them.
-             We use an inline style (not a Tailwind utility class) so
-             the drift suite's reverse-diff scanner can't mis-trace
-             the class name from this comment block.
              --}}
         {{-- A click on the track brings the nearer handle to that point: the way to set a value
              with one pointer and no drag (WCAG 2.5.7). `wk-range-track` gives the 8px track a
@@ -529,9 +539,11 @@
              bar's is: how far it reaches is part of what shows where the values stand, and the
              edge holds 3:1 against the page (WCAG 1.4.11). The edge is a shadow, which the
              chosen range covers where it runs, and the range takes the accent's text tone,
-             which stands apart from the light track at 3:1 or more in every theme. --}}
+             which stands apart from the light track at 3:1 or more in every theme. With an error
+             the edge takes the error color, as a field's border does: the group carries
+             `aria-invalid="true"` for the slider's own error and for one the page sets. --}}
         <div
-            class="wk-range-track relative h-2 rounded-full bg-[var(--color-wk-bg-muted)] inset-ring-[length:max(1px,var(--border-wk-width))] inset-ring-[var(--color-wk-border-strong)]"
+            class="wk-range-track relative h-2 rounded-full bg-[var(--color-wk-bg-muted)] inset-ring-[length:max(1px,var(--border-wk-width))] inset-ring-[var(--color-wk-border-strong)] [[aria-invalid=true]_&]:inset-ring-[var(--color-wk-border-error)]"
             style="overflow: visible;"
             x-ref="track"
             @unless($disabled)
@@ -820,11 +832,16 @@
          was left standing, so for as long as the slider could show an error it also
          printed its hint twice and minted `id="…-hint"` twice — an ambiguous idref for
          the very describedby composed above. One emitter, and only one. --}}
-    @wirekitLast($error)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error }}</p>
-    @elseif($hint)
+    @if($errorAwaited || $error)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room and no track (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error ?: '' }}</p>
+    @endif
+    @wirekitLast(! $error && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
-    @elseif($inAlignedRow)
+    @elseif(! $error && $inAlignedRow)
         {{-- Nothing below the slider, and the track still ends here, or the row's next field
              would be pulled up into it. --}}
         <span data-wk-field-part="message" aria-hidden="true"></span>

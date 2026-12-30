@@ -189,9 +189,11 @@
         $hasHelp => 'flex items-center gap-[var(--gap-wk-xs)]',
         default => '',
     };
-    // The slot's own attributes stay on the legend; the prop form starts from an empty bag.
-    $legendAttributes = ($legendIsSlot ? $legend->attributes : new \Illuminate\View\ComponentAttributeBag)
-        ->class(array_values(array_filter([$legendClasses, $legendRowClasses], filled(...))));
+    // The slot's own attributes stay on the legend; the prop form starts from an empty bag. The
+    // legend's own classes join them in the tag itself, where they come out under their short names
+    // while compact classes are on, as every other class list of an element's tag does.
+    $legendAttributes = $legendIsSlot ? $legend->attributes : new \Illuminate\View\ComponentAttributeBag;
+    $legendClassList = array_values(array_filter([$legendClasses, $legendRowClasses], filled(...)));
 @endphp
 
 <fieldset @if($group->name !== null) name="{{ $group->name }}" @endif @if($legendRow && ! $namedByCaller) aria-labelledby="{{ $legendTextId }}" @endif @if($fieldsetDescribedBy !== null) aria-describedby="{{ $fieldsetDescribedBy }}" @endif {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}>
@@ -211,19 +213,24 @@
          a row that also holds a question mark or a mark. --}}
     @if($hasLegend)
         @if($legendRow)
-            <legend data-wk-label-row data-wk-sr-host {{ $legendAttributes }}>@if($hasLabelAfter)<span class="inline-flex min-w-0 items-center gap-[var(--gap-wk-xs)]">@endif<span id="{{ $legendTextId }}" data-wk-field-label>{{ $legend }}@wirekitLast($required && $requiredMark)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span><span class="sr-only" data-wk-required-word> {{ __('wirekit::(required)') }}</span>@endwirekitLast</span>@if($hasHelp)@include('wirekit::components.partials.field-help', ['helpText' => $help, 'helpName' => $legendText, 'helpId' => $helpId, 'helpButton' => $helpButton, 'helpField' => (string) (filled($helpField) ? $helpField : ($group->name ?? ''))])@endif @if($hasLabelAfter)</span>@include('wirekit::components.partials.label-after', ['labelAfter' => $labelAfter])@endif</legend>
+            <legend data-wk-label-row data-wk-sr-host {{ $legendAttributes->class($legendClassList) }}>@if($hasLabelAfter)<span class="inline-flex min-w-0 items-center gap-[var(--gap-wk-xs)]">@endif<span id="{{ $legendTextId }}" data-wk-field-label>{{ $legend }}@wirekitLast($required && $requiredMark)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span><span class="sr-only" data-wk-required-word> {{ __('wirekit::(required)') }}</span>@endwirekitLast</span>@if($hasHelp)@include('wirekit::components.partials.field-help', ['helpText' => $help, 'helpName' => $legendText, 'helpId' => $helpId, 'helpButton' => $helpButton, 'helpField' => (string) (filled($helpField) ? $helpField : ($group->name ?? ''))])@endif @if($hasLabelAfter)</span>@include('wirekit::components.partials.label-after', ['labelAfter' => $labelAfter])@endif</legend>
         @else
             {{-- A required group says so in its caption: the asterisk is drawn and hidden from a
                  screen reader, as on a field's label, and the word in the legend is read instead.
                  `data-wk-required-word` keeps the word out of a name the kit shows on screen,
                  such as the question before leaving. --}}
-            <legend data-wk-field-label data-wk-sr-host {{ $legendAttributes }}>{{ $legend }}@wirekitLast($required && $requiredMark)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span><span class="sr-only" data-wk-required-word> {{ __('wirekit::(required)') }}</span>@endwirekitLast</legend>
+            <legend data-wk-field-label data-wk-sr-host {{ $legendAttributes->class($legendClassList) }}>{{ $legend }}@wirekitLast($required && $requiredMark)<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span><span class="sr-only" data-wk-required-word> {{ __('wirekit::(required)') }}</span>@endwirekitLast</legend>
         @endif
     @endif
     @if(! $asField)
-        @if($groupMessage !== null)
-            <p data-wk-prose-skip id="{{ $group->errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="{{ $errorClasses }}">{{ $groupMessage }}</p>
-        @elseif($group->hint !== null)
+        @if(($announceError && $group->canShowMessage()) || $groupMessage !== null)
+            {{-- With `announce-error` the group's error paragraph stands from the first render, empty
+                 while there is no error, so a message a Livewire update brings changes a live region the
+                 page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+                 dist/wirekit.css). --}}
+            <p data-wk-prose-skip data-wk-field-error id="{{ $group->errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="{{ $errorClasses }}">{{ $groupMessage ?? '' }}</p>
+        @endif
+        @if($groupMessage === null && $group->hint !== null)
             <p data-wk-prose-skip id="{{ $group->hintId }}" class="{{ $hintClasses }}">{{ $group->hint }}</p>
         @endif
     @endif
@@ -250,9 +257,10 @@
     {{-- The message of a set that stands for one field follows its controls, as a field's follows
          the field. --}}
     @wirekitLast($asField)
-        @wirekitLast($groupMessage !== null)
-            <p data-wk-prose-skip id="{{ $group->errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="{{ $errorClasses }}">{{ $groupMessage }}</p>
-        @elseif($group->hint !== null)
+        @if(($announceError && $group->canShowMessage()) || $groupMessage !== null)
+            <p data-wk-prose-skip data-wk-field-error id="{{ $group->errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="{{ $errorClasses }}">{{ $groupMessage ?? '' }}</p>
+        @endif
+        @wirekitLast($groupMessage === null && $group->hint !== null)
             <p data-wk-prose-skip id="{{ $group->hintId }}" class="{{ $hintClasses }}">{{ $group->hint }}</p>
         @endwirekitLast
     @endwirekitLast

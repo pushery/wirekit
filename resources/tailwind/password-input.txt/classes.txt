@@ -68,6 +68,8 @@
 @include
 @php
 @props
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 a
 able
@@ -115,10 +117,10 @@ announces
 announcing
 another
 answer
+answers
 anticipate
 any
 anything
-appear
 appears
 appended
 application
@@ -177,7 +179,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -221,6 +222,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 called
@@ -254,8 +256,6 @@ class
 classes
 classic
 clear
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -265,7 +265,6 @@ close
 closes
 coarse
 code
-collapse
 collapsed
 collapses
 color
@@ -303,7 +302,6 @@ costs
 could
 count
 counted
-counterpart
 credential
 crossed
 current-password
@@ -318,6 +316,7 @@ d
 danger-text
 dark
 data-wk-field
+data-wk-field-error
 data-wk-field-label
 data-wk-field-messages
 data-wk-field-part
@@ -333,12 +332,14 @@ data-wk-lit
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-ref-scope
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -370,17 +371,17 @@ describes
 description
 design
 developer
+differ
 difference
 different
 differs
 direction
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
-dismiss
-dismissible
 dispatches
 display
 disqualifying
@@ -390,7 +391,6 @@ document
 documented
 does
 dot
-drawer
 drawing
 drawn
 draws
@@ -421,7 +421,6 @@ end
 end-0
 ends
 ensures
-enter
 entirely
 entry
 enum
@@ -432,8 +431,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 exactly
@@ -452,6 +451,7 @@ fade
 failure
 false
 feature
+few
 field
 field-help
 fields
@@ -470,11 +470,11 @@ flags
 flat
 flex
 flex-1
+flex-col
 flex-wrap
 flight
 flips
 floor
-flow
 fn
 focus
 focus-ring
@@ -510,6 +510,7 @@ function-valued
 further
 g
 gap
+gap-1.5
 gap-[var(--gap-wk-xs)]
 gap-x-[var(--gap-wk-sm)]
 gap-y-[var(--gap-wk-xs)]
@@ -529,7 +530,6 @@ grammar
 greater
 grid
 guard
-guarded
 guards
 guess
 h-1
@@ -537,13 +537,11 @@ h-4
 h-[var(--size-wk-lg)]
 h-[var(--size-wk-md)]
 h-[var(--size-wk-sm)]
-had
 half
 halves
 handed
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -582,6 +580,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 hydrated
 hydration
 iOS-zoom
@@ -623,7 +622,6 @@ isPending
 isolate
 isolation
 it
-item
 items-center
 its
 itself
@@ -661,10 +659,10 @@ leaving
 left
 legend
 legitimately
-let
 lets
 lg
 library
+lie
 light
 like
 line
@@ -673,6 +671,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 lit
@@ -711,7 +710,6 @@ may
 md
 mean
 means
-meant
 mechanism
 medium
 meets
@@ -744,7 +742,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -772,7 +769,6 @@ new-password
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -799,7 +795,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -809,6 +804,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 opts
 or
 order
@@ -936,7 +932,6 @@ refuses
 region
 registers
 registration
-regularly
 reject
 relative
 remove
@@ -971,6 +966,7 @@ ring
 role
 roll
 rollback
+room
 root
 rounded
 rounded-[var(--radius-wk-md)]
@@ -1054,8 +1050,9 @@ something
 sorts
 source
 space
+space-y
 space-y-1.5
-spacing
+spaces
 span
 spans
 spellings
@@ -1117,7 +1114,6 @@ sweep
 switch
 switched
 tab
-tabbed
 tabindex
 table
 tag
@@ -1126,6 +1122,7 @@ take
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -1159,6 +1156,7 @@ they
 thing
 third
 this
+those
 thought
 three
 through
@@ -1183,6 +1181,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 towards
 track
 tracking-[var(--font-wk-letter-spacing)]
@@ -1220,6 +1219,7 @@ unsteady
 until
 untouched
 up
+update
 usable
 use
 user
@@ -1242,6 +1242,7 @@ visually
 w-4
 w-full
 w-max
+waiting
 waits
 walk
 warning
@@ -1267,7 +1268,6 @@ wider
 width
 widths
 will
-window
 wins
 wire:id
 wire:key

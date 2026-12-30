@@ -15,6 +15,7 @@ import { wirekitCodeJoins } from './utils/code-joins.js';
 import { installRuntime } from './runtime.js';
 import { installSharedTooltips } from './utils/shared-tooltips.js';
 import wirekitChartJs from './components/chart.js';
+import wirekitChartRows from './components/chart-rows.js';
 import wirekitDropdown from './components/dropdown.js';
 import wirekitSubmenu from './components/submenu.js';
 import wirekitTooltip from './components/tooltip.js';
@@ -177,6 +178,7 @@ export default function (Alpine) {
     installSharedTooltips(typeof window === 'undefined' ? null : window, () => wirekitTooltip);
 
     Alpine.data('wirekitChartJs', wirekitChartJs);
+    Alpine.data('wirekitChartRows', wirekitChartRows);
     Alpine.data('wirekitDropdown', wirekitDropdown);
     Alpine.data('wirekitSubmenu', wirekitSubmenu);
     Alpine.data('wirekitTooltip', wirekitTooltip);
@@ -306,6 +308,7 @@ export {
     // The shared runtime, which `register()` installs and a bundled app may install itself.
     installRuntime,
     wirekitChartJs,
+    wirekitChartRows,
     wirekitDropdown,
     wirekitSubmenu,
     wirekitTooltip,

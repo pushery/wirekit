@@ -70,9 +70,8 @@ and
 announced
 announcing
 another
-answer
+answers
 anticipate
-appear
 appears
 applies
 arams
@@ -107,7 +106,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -140,6 +138,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -166,8 +165,6 @@ circle
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -198,10 +195,8 @@ controls
 copies
 copy
 corner
-costs
 could
 count
-counterpart
 crossed
 cursor-help
 cut
@@ -219,12 +214,14 @@ data-wk-label-after
 data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -251,14 +248,13 @@ describes
 description
 design
 developer
+differ
 different
 differs
 direction
 directives
 disabled
 disables
-dismiss
-dismissible
 dispatches
 div
 do
@@ -266,7 +262,6 @@ document
 documented
 does
 dot
-drawer
 drawing
 drawn
 draws
@@ -290,7 +285,6 @@ empty
 end
 ends
 ensures
-enter
 enum
 error
 escape
@@ -298,7 +292,6 @@ escapes
 escaping
 evaluated
 event
-events
 ever
 every
 exactly
@@ -309,6 +302,7 @@ factory
 fade
 false
 feature
+few
 field
 field-help
 fields
@@ -345,7 +339,6 @@ for
 forced-colors
 forces
 form
-four
 fragment
 fresh
 from
@@ -368,16 +361,12 @@ goes
 grammar
 greater
 grid
-guard
-guarded
 guess
 h-4
-had
 half
 halves
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -386,6 +375,7 @@ hatch
 have
 head
 hear
+hears
 height
 help
 helpButton
@@ -396,7 +386,6 @@ helpText
 here
 hidden
 hide
-hides
 high
 hoists
 hold
@@ -409,6 +398,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 icon
 icon-only
 id
@@ -470,9 +460,9 @@ leaving
 left
 legend
 legitimately
-let
 lets
 lg
+lie
 light
 like
 line
@@ -481,6 +471,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -509,8 +500,6 @@ max-w-[var(--size-wk-tooltip-max)]
 may
 md
 mean
-meant
-mechanism
 medium
 meets
 menus
@@ -534,7 +523,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -556,7 +544,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -564,6 +551,7 @@ nor
 not
 nothing
 null
+object
 of
 off
 offset
@@ -578,13 +566,13 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
 opposite
 optimistic-ui
 option
+options
 or
 order
 original
@@ -611,7 +599,6 @@ partial
 parts
 passed
 patches
-pending
 per
 per-instance
 phrasing
@@ -623,7 +610,6 @@ platform
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 popover
 popovers
@@ -671,7 +657,6 @@ ref
 reference
 refuses
 registers
-regularly
 relative
 removing
 render
@@ -786,7 +771,6 @@ sweep
 switch
 switched
 tab
-tabbed
 tabindex
 table
 tag
@@ -795,6 +779,7 @@ take
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -822,6 +807,7 @@ therefore
 these
 they
 this
+those
 through
 tick
 timer
@@ -839,6 +825,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 towards
 tracking-[var(--font-wk-letter-spacing)]
 transformed
@@ -860,7 +847,6 @@ under
 unique
 unknown
 unless
-unlike
 unsteady
 until
 up
@@ -901,7 +887,6 @@ whose
 widening
 wider
 width
-window
 wins
 wire:id
 wire:key

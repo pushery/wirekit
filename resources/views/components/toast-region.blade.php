@@ -133,7 +133,10 @@
     $toastClasses = WireKit::resolveClasses('toast-region', 'toast', implode(' ', [
         'pointer-events-auto',
         'w-80 max-w-[calc(100vw-2rem)]',
-        'flex items-start gap-[var(--gap-wk-md)]',
+        // The row wraps: where the message's longest word does not fit between the icon and the
+        // button that dismisses the toast, as when the type grows on a phone, the message takes a
+        // line of its own rather than breaking the word.
+        'flex flex-wrap items-start gap-[var(--gap-wk-md)]',
         'p-[var(--padding-wk-y-md)]',
         'rounded-[var(--radius-wk-md)]',
         'border-[length:var(--border-wk-width)]',
@@ -303,7 +306,9 @@
 
                  focusin/focusout alongside mouseenter/mouseleave — a keyboard user
                  who tabs to a toast's action watched it disappear mid-reach, because
-                 only the pointer paused the auto-dismiss. --}}
+                 only the pointer paused the auto-dismiss. Each binding names its
+                 reason, so the pointer leaving does not restart a countdown the focus
+                 still holds, nor the focus leaving one the pointer holds. --}}
             {{-- A stable hook for the toast element, which carries no live role of
                  its own and would otherwise have nothing to be selected by. --}}
             data-wk-toast
@@ -313,10 +318,10 @@
                  attribute above stays what everything selects on. --}}
             :data-wk-toast-id="toast.id"
             :data-intent="['success','warning','danger'].includes(toast.variant) ? toast.variant : 'info'"
-            @mouseenter="pause(toast.id)"
-            @mouseleave="resume(toast.id)"
-            @focusin="pause(toast.id)"
-            @focusout="resume(toast.id)"
+            @mouseenter="pause(toast.id, 'pointer')"
+            @mouseleave="resume(toast.id, 'pointer')"
+            @focusin="pause(toast.id, 'focus')"
+            @focusout="resume(toast.id, 'focus')"
             :class="[
                 {{ \Pushery\WireKit\Support\AlpinePayload::string($toastClasses) }},
                 toast.variant === 'success' ? {{ \Pushery\WireKit\Support\AlpinePayload::string(trim($variantMap['success']['border'].' '.$variantMap['success']['bg'].' '.$variantMap['success']['surface'])) }} : '',
@@ -325,16 +330,20 @@
                 toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant) ? {{ \Pushery\WireKit\Support\AlpinePayload::string(trim($variantMap['info']['border'].' '.$variantMap['info']['bg'].' '.$variantMap['info']['surface'])) }} : '',
             ]"
         >
-            {{-- Variant icon --}}
+            {{-- Variant icon. The icon, the title and the message bind their color as a list, as the
+                 toast does above. An object holds each class once, and in the tinted style every
+                 variant writes the title and the message in the same class, so an object would
+                 keep only the last variant's condition and drop the class from the other three. A
+                 list adds the classes whose condition holds, and takes away only those it added. --}}
             <div
                 aria-hidden="true"
                 class="shrink-0 mt-0.5"
-                :class="{
-                    {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['icon']) }}: toast.variant === 'success',
-                    {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['icon']) }}: toast.variant === 'warning',
-                    {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['icon']) }}: toast.variant === 'danger',
-                    {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['icon']) }}: toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant),
-                }"
+                :class="[
+                    toast.variant === 'success' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['icon']) }} : '',
+                    toast.variant === 'warning' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['icon']) }} : '',
+                    toast.variant === 'danger' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['icon']) }} : '',
+                    toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant) ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['icon']) }} : '',
+                ]"
             >
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     {{-- SVG namespace gotcha: <template> elements inside <svg>
@@ -353,28 +362,30 @@
                 </svg>
             </div>
 
-            {{-- Content: title + message. A typed token with no break point in either, a file name or
-                 an email address, breaks rather than widening the toast past the screen. --}}
-            <div class="flex-1 min-w-0 [overflow-wrap:break-word]">
+            {{-- Content: title + message. `max-w-full` keeps the column's automatic minimum width, which
+                 is its longest word, and caps it at the toast: a typed token with no break point, a file
+                 name or an email address, breaks rather than widening the toast past the screen, and a
+                 word does not break while a line of its own holds it. --}}
+            <div class="flex-1 max-w-full [overflow-wrap:break-word]">
                 <template x-if="toast.title">
                     <div
                         class="font-[number:var(--font-wk-heading-weight)]"
-                        :class="{
-                            {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['text']) }}: toast.variant === 'success',
-                            {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['text']) }}: toast.variant === 'warning',
-                            {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['text']) }}: toast.variant === 'danger',
-                            {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['text']) }}: toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant),
-                        }"
+                        :class="[
+                            toast.variant === 'success' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['text']) }} : '',
+                            toast.variant === 'warning' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['text']) }} : '',
+                            toast.variant === 'danger' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['text']) }} : '',
+                            toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant) ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['text']) }} : '',
+                        ]"
                         x-text="toast.title"
                     ></div>
                 </template>
                 <div
-                    :class="{
-                        {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['muted']) }}: toast.variant === 'success',
-                        {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['muted']) }}: toast.variant === 'warning',
-                        {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['muted']) }}: toast.variant === 'danger',
-                        {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['muted']) }}: toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant),
-                    }"
+                    :class="[
+                        toast.variant === 'success' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['success']['muted']) }} : '',
+                        toast.variant === 'warning' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['warning']['muted']) }} : '',
+                        toast.variant === 'danger' ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['danger']['muted']) }} : '',
+                        toast.variant === 'info' || !['success','warning','danger'].includes(toast.variant) ? {{ \Pushery\WireKit\Support\AlpinePayload::string($variantMap['info']['muted']) }} : '',
+                    ]"
                     x-text="toast.message"
                 ></div>
             </div>

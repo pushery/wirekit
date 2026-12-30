@@ -7,6 +7,7 @@
  * + wire:model. No third-party library — all conversions live in utils/color.js.
  */
 import { hsvToRgb, rgbToHsv, rgbToHex, parseColor, formatColor } from '../utils/color.js';
+import { asciiOfTypedText } from '../utils/typed-digits.js';
 import { position } from '../utils/floating.js';
 import { onFormReset } from '../utils/form-reset.js';
 import { createFocusTrap } from '../utils/focus-trap.js';
@@ -122,6 +123,9 @@ export default function wirekitColorPicker(config = {}) {
         invalidInput: false,
         recents: [],
         _recentsKey: config.recentsKey || 'wk-color-picker-recents',
+        // `with-recents="false"`: the picker keeps no recent colors and neither reads nor writes
+        // the browser's storage. Left out, it keeps them, as the prop's default does.
+        _withRecents: config.withRecents !== false,
         // The cleared readout, translated on the server. This file has no translator and
         // the string is spoken through an aria-live region, so it travels with the config.
         // The English fallback keeps a directly-constructed factory working.
@@ -181,7 +185,12 @@ export default function wirekitColorPicker(config = {}) {
             }
 
             this._applyStart();
-            this._loadRecents();
+            // A picker without recents leaves the storage unread as well: the list under the key
+            // may be another picker's, and a page that turns recents off may not touch the
+            // browser's storage at all.
+            if (this._withRecents) {
+                this._loadRecents();
+            }
             // Decide native-vs-popover once at mount. `(pointer: coarse)` is the
             // touch-primary discriminator (true on phones/tablets, false on
             // desktops — including desktops with a touchscreen but a mouse as
@@ -726,7 +735,10 @@ export default function wirekitColorPicker(config = {}) {
                 return;
             }
 
-            const parsed = parseColor(withHash(value) ?? value);
+            // A color an input method writes in full width reads as its ASCII form
+            // (utils/typed-digits.js).
+            const typed = asciiOfTypedText(value);
+            const parsed = parseColor(withHash(typed) ?? typed);
             if (!parsed) {
                 this.invalidInput = true;
 
@@ -891,12 +903,16 @@ export default function wirekitColorPicker(config = {}) {
          * — never a timer, and nothing new had to be invented to find it.
          */
         _commitRecent() {
-            const hex = this.hex;
-            this.recents = [hex, ...this.recents.filter((c) => c !== hex)].slice(0, 8);
-            try {
-                window.localStorage.setItem(this._recentsKey, JSON.stringify(this.recents));
-            } catch {
-                // storage blocked / full — ignore
+            // A picker without recents still commits: the value reaches the layer and the
+            // server through `_commit()` either way, only the list and its key are left out.
+            if (this._withRecents) {
+                const hex = this.hex;
+                this.recents = [hex, ...this.recents.filter((c) => c !== hex)].slice(0, 8);
+                try {
+                    window.localStorage.setItem(this._recentsKey, JSON.stringify(this.recents));
+                } catch {
+                    // storage blocked / full — ignore
+                }
             }
             this._commit();
         },

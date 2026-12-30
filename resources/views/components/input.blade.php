@@ -53,6 +53,13 @@
     // border with no message. `error` always wins when both are set.
     'success' => null,
     'size' => config('wirekit.components.input.size', 'md'),
+    // The width of the field in characters, for a field in the cell of a matrix or beside a short
+    // value: the field is as wide as that many characters of its font, where it would otherwise
+    // take the width of its line. It writes the HTML `size` attribute, which `size` above, the scale of the field,
+    // leaves to this prop. The browser reads that attribute on a field of text, search, url, tel,
+    // email or password only, so a field of any other type, a number or a date among them, keeps
+    // its width.
+    'chars' => null,
     'type' => 'text',
     // Monospace the field value — for SKUs, measurements, codes, hashes. Swaps the
     // input font to --font-wk-mono; off by default. The <x-slot:leading>
@@ -197,8 +204,14 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'input', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     use Pushery\WireKit\WireKit;
 
@@ -274,6 +287,10 @@
     // Error detection: explicit prop or Laravel validation bag
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // Success / valid state — only when there is no error (error wins). A string
     // value renders a green confirmation message below the field; `true` shows the
@@ -284,6 +301,11 @@
     $hasSuccess = ! $hasError && $success !== null && ! BooleanProp::isFalse($success);
     // A message as text or as markup, as `hint` takes it; `true` alone is the state without one.
     $successMessage = is_string($success) || $success instanceof \Illuminate\Contracts\Support\Htmlable ? $success : null;
+    // Whether the caller gave a prefix or a suffix. `0` is one, the leading digit of an area code
+    // before the number, and a test of its truthiness would drop it; an empty string or `false`
+    // is none. Every part that depends on a prefix or a suffix reads these.
+    $hasPrefix = ! in_array($prefix, [null, false, ''], true);
+    $hasSuffix = ! in_array($suffix, [null, false, ''], true);
     // One description list for the control: the component's own id first, then a caller's
     // aria-describedby. Written as separate attributes, the parser kept only the first copy,
     // so a caller's description was dropped or pushed the component's own out.
@@ -295,8 +317,8 @@
     $describedBy = trim(implode(' ', array_filter([
         // The text before and after the value belongs to it (`https://`, a unit), so it describes
         // the field before the field's message does.
-        $prefix ? $id.'-prefix' : '',
-        $suffix ? $id.'-suffix' : '',
+        $hasPrefix ? $id.'-prefix' : '',
+        $hasSuffix ? $id.'-suffix' : '',
         $hasError ? $id.'-error' : ($hasSuccess && $successMessage ? $id.'-success' : ($hint ? $id.'-hint' : '')),
         $showsFormatHint ? $id.'-format-hint' : '',
         (string) $attributes->get('aria-describedby', ''),
@@ -321,6 +343,16 @@
     // behind the date with empty field after it; a grid item stretches across the field and the
     // icon keeps the end edge. The other engines center the text either way.
     $isNativeTemporal = in_array($type, ['date', 'time', 'datetime-local'], true);
+    // A whole number of characters above zero, on a field whose width the browser takes from `size`.
+    // The HTML attribute applies to the six types of text below and to no other: Blink and WebKit
+    // draw a number field twenty characters wide, or as wide as its `min` and `max`, whatever its
+    // `size`. Anything else leaves the field the width of its line.
+    $chars = filled($chars) ? \Pushery\WireKit\Support\NumericProp::int($chars, 0, 'input', 'chars') : 0;
+    $takesSize = in_array(strtolower((string) $type), ['text', 'search', 'url', 'tel', 'email', 'password'], true);
+    if ($chars > 0 && ! $takesSize && config('app.debug')) {
+        logger()->debug(sprintf('WireKit input: `chars` is ignored on a field of type %s, whose width the browser does not take from `size`. A short number goes in a field of type text with `inputmode="numeric"`.', (string) $type));
+    }
+    $chars = $chars > 0 && $takesSize ? $chars : null;
 
     // Base classes: all values reference design tokens — no hardcoded colors or sizes
     //
@@ -335,7 +367,7 @@
     // Laravel validation errors, :user-invalid handles client-side HTML5
     // constraint violations. Both produce the same red border + red focus ring.
     $inputClasses = WireKit::resolveClasses('input', 'base', implode(' ', [
-        $isNativeTemporal ? 'grid items-center w-full' : 'block w-full',
+        $isNativeTemporal ? 'grid items-center w-full' : ($chars === null ? 'block w-full' : 'block w-auto max-w-full'),
         $fontFamilyClass,
         'tracking-[var(--font-wk-letter-spacing)]',
         'bg-[var(--color-wk-bg-input)]',
@@ -356,6 +388,12 @@
         'focus-visible:ring-offset-[var(--color-wk-ring-offset)]',
         '[&:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]',
         '[&:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]',
+        // A field marked `aria-invalid="true"` from outside, by a component that writes its
+        // message elsewhere or by a check in the browser, draws the colors of `error` without a
+        // message of its own. These come after the pointer's color in the stylesheet, so they
+        // hold under the pointer too.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
     ]), $scope);
@@ -374,27 +412,32 @@
     };
 
     // Size classes: height, padding, font size, radius — all from sizing tokens
+    // A minimum height rather than a height: at the default type the value is shorter than the
+    // token, so the field keeps its size, and with a larger type (the font scale, or a browser
+    // that grows the text and not the rem) the field grows with its value instead of cutting it.
+    // The field and its frame stand at the start of their track (`self-start`): in an aligned row
+    // they are grid items, and a minimum height would stretch them to the tallest control there.
     $sizeClasses = match ($size) {
         'sm' => implode(' ', [
-            'h-[var(--size-wk-sm)]',
+            'min-h-[var(--size-wk-sm)]',
             'px-[var(--padding-wk-x-sm)]',
             'text-[length:var(--text-wk-sm)]',
             'rounded-[var(--radius-wk-sm)]',
         ]),
         'md-compact' => implode(' ', [
-            'h-[var(--size-wk-md-compact)]',
+            'min-h-[var(--size-wk-md-compact)]',
             'px-[var(--padding-wk-x-md)]',
             'text-[length:var(--text-wk-sm)]',
             'rounded-[var(--radius-wk-md)]',
         ]),
         'md' => implode(' ', [
-            'h-[var(--size-wk-md)]',
+            'min-h-[var(--size-wk-md)]',
             'px-[var(--padding-wk-x-md)]',
             'text-[length:var(--text-wk-md)]',
             'rounded-[var(--radius-wk-md)]',
         ]),
         'lg' => implode(' ', [
-            'h-[var(--size-wk-lg)]',
+            'min-h-[var(--size-wk-lg)]',
             'px-[var(--padding-wk-x-lg)]',
             'text-[length:var(--text-wk-lg)]',
             'rounded-[var(--radius-wk-md)]',
@@ -407,10 +450,10 @@
     // 'md-compact' stays in the context where the drift class-detector's
     // shape-marker pass correctly treats it as a dispatch key, not a class.
     $prefixWrapperSizeClass = match ($size) {
-        'sm' => 'rounded-[var(--radius-wk-sm)] h-[var(--size-wk-sm)]',
-        'md-compact' => 'rounded-[var(--radius-wk-md)] h-[var(--size-wk-md-compact)]',
-        'lg' => 'rounded-[var(--radius-wk-md)] h-[var(--size-wk-lg)]',
-        default => 'rounded-[var(--radius-wk-md)] h-[var(--size-wk-md)]',
+        'sm' => 'rounded-[var(--radius-wk-sm)] min-h-[var(--size-wk-sm)]',
+        'md-compact' => 'rounded-[var(--radius-wk-md)] min-h-[var(--size-wk-md-compact)]',
+        'lg' => 'rounded-[var(--radius-wk-md)] min-h-[var(--size-wk-lg)]',
+        default => 'rounded-[var(--radius-wk-md)] min-h-[var(--size-wk-md)]',
     };
     $prefixInputPadClass = match ($size) {
         'sm' => 'px-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)]',
@@ -418,6 +461,11 @@
         'lg' => 'px-[var(--padding-wk-x-lg)] text-[length:var(--text-wk-lg)]',
         default => 'px-[var(--padding-wk-x-md)] text-[length:var(--text-wk-md)]',
     };
+    // The whole text of a prefix or suffix, for the title of the span that cuts it with an
+    // ellipsis: a narrow frame does, on a phone or in a narrow column, and so does a reader's
+    // wider text spacing. A pointer reads it there, and a screen reader reads the span whole.
+    $prefixWhole = $hasPrefix ? \Pushery\WireKit\Support\SlotContent::textOf($prefix) : '';
+    $suffixWhole = $hasSuffix ? \Pushery\WireKit\Support\SlotContent::textOf($suffix) : '';
 
     // Trailing affordances (clearable / copyable) route the field through the
     // flex wrapper so the buttons sit as inline siblings. The Alpine island that
@@ -440,7 +488,7 @@
     // flex wrapper.
     $hasLeading = \Pushery\WireKit\Support\SlotContent::given($leading ?? null);
     $hasTrailing = \Pushery\WireKit\Support\SlotContent::given($trailing ?? null);
-    $useWrapper = $prefix || $suffix || $hasAffordances || $hasLeading || $hasTrailing;
+    $useWrapper = $hasPrefix || $hasSuffix || $hasAffordances || $hasLeading || $hasTrailing;
 @endphp
 
 @php
@@ -484,6 +532,12 @@
     // layer's element, which marks the boundary (CallerModel::onField()).
     $modelScope = $optimisticConfig && \Pushery\WireKit\Support\CallerModel::binds($attributes);
     $attributes = $modelScope ? \Pushery\WireKit\Support\CallerModel::onField($attributes) : $attributes;
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0" @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($optimisticConfig) x-data="wirekitOptimistic({{ $optimisticConfig }})" @endif>
@@ -504,7 +558,11 @@
              to the actual content width instead of a hardcoded value. --}}
         <div
             @class([
-            'flex items-center',
+            // A field of a number of characters keeps its frame around its parts, as wide as they are.
+            $chars === null ? 'flex items-center' : 'inline-flex items-center max-w-full',
+            // At the start of its track in an aligned row, where the frame is a grid item: with a
+            // minimum height it would stretch to the tallest control of the row, as the field below does.
+            'self-start',
             // The frame is the field a finger aims at, so on a coarse pointer it takes the 44px
             // floor and the input inside gives its own up (dist/wirekit.css). Without the marker
             // a framed field stayed 40px tall on a phone while a plain one grew to 44.
@@ -526,6 +584,9 @@
             // :has() so we don't need any JS sync between input and wrapper.
             'has-[:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]',
             'has-[:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]',
+            // And an `aria-invalid="true"` from outside, as on a field without a frame.
+            'has-[[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+            'has-[[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
             // One border and one ring color per state, as on the field without a frame.
             $hasError
                 ? 'border-[var(--color-wk-border-error)] has-[:focus-visible]:ring-[var(--color-wk-danger-text)]'
@@ -541,17 +602,20 @@
                 <span class="shrink-0 inline-flex items-center ps-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text-subtle)]">{{ $leading }}</span>
             @endif
 
-            @if($prefix)
+            @if($hasPrefix)
                 {{-- The prefix keeps its width while it fits beside the field. A longer one, such as
                      the host before a path, is cut with an ellipsis, so the field keeps half of the
-                     frame to type in. --}}
-                <span id="{{ $id }}-prefix" class="min-w-0 truncate select-none ps-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text-subtle)] text-[length:var(--text-wk-md)] font-[family-name:var(--font-wk-sans)]">{{ $prefix }}</span>
+                     frame to type in, and its whole text stands in its title. Beside a field of a
+                     number of characters it keeps its width while it fits in the frame at all,
+                     since that field gives way first. --}}
+                <span id="{{ $id }}-prefix" class="min-w-0 truncate select-none ps-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text-subtle)] text-[length:var(--text-wk-md)] font-[family-name:var(--font-wk-sans)]"@if($prefixWhole !== '') title="{{ $prefixWhole }}"@endif>{{ $prefix }}</span>
             @endif
 
             <input
                 id="{{ $id }}"
                 @if($name !== '') name="{{ $name }}" @endif
                 type="{{ $type }}"
+                @if($chars !== null) size="{{ $chars }}" @endif
                 @if($groupDigits)
                     x-wk-grouped-digits
                     data-wk-grouped-locale="{{ $groupedLocale }}"
@@ -564,7 +628,7 @@
                 {{-- Marks a field beside a prefix or a suffix. On a touch screen the stylesheet hands
                      its minimum width back to its classes through this marker (dist/wirekit.css), so
                      it keeps the half of the frame the classes below give it there too. --}}
-                @if($prefix || $suffix) data-wk-affixed @endif
+                @if($hasPrefix || $hasSuffix) data-wk-affixed @endif
                 @if($required) required @elseif($fieldRequired) aria-required="true" @endif
                 @if($disabled) disabled @endif
                 @if($readonly) readonly @endif
@@ -582,15 +646,27 @@
                 @endif
                 {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [
                     'wk-field', // 16px iOS-zoom floor on phones (dist/wirekit.css)
-                    'w-full h-full bg-transparent border-none shadow-none',
+                    // As tall as the frame, which may grow with a larger type, so the value stands in
+                    // the middle of it. Only a field without a height of its own stretches: `h-full`
+                    // here, in a frame whose height is a minimum, leaves it as tall as its line and
+                    // at the top.
+                    $chars === null ? 'w-full' : 'w-auto',
+                    'self-stretch bg-transparent border-none shadow-none',
                     // The field grows from nothing into the room the frame leaves, so the parts
-                    // beside it keep their own width while they fit.
+                    // beside it keep their own width while they fit. A field of a number of
+                    // characters grows no wider than those characters, so the frame closes around
+                    // it, and in a frame narrower than the field and its parts together the field
+                    // gives way while a prefix or a suffix keeps its width.
                     'flex-1',
+                    'max-w-fit' => $chars !== null,
                     // A flex item keeps the width of its content unless told otherwise, so in a
                     // frame narrower than that the field would reach past the edge of the frame.
                     // Beside a prefix or a suffix it keeps half of the frame, and the text gives way.
-                    'min-w-0' => ! $prefix && ! $suffix,
-                    'min-w-1/2' => $prefix || $suffix,
+                    // A field of a number of characters keeps no half: beside a part wider than
+                    // itself, half of the frame is more than its characters, and the part would be
+                    // cut where its parent has room for both.
+                    'min-w-0' => $chars !== null || (! $hasPrefix && ! $hasSuffix),
+                    'min-w-1/2' => $chars === null && ($hasPrefix || $hasSuffix),
                     'block' => ! $isNativeTemporal,
                     'grid items-center' => $isNativeTemporal,
                     $fontFamilyClass,
@@ -599,13 +675,13 @@
                     'focus:outline-hidden focus:ring-0',
                     'disabled:opacity-[var(--opacity-wk-disabled)] disabled:cursor-not-allowed',
                     $prefixInputPadClass,
-                    'ps-1' => (bool) $prefix || $hasLeading,
-                    'pe-1' => (bool) $suffix || $hasAffordances || $hasTrailing,
+                    'ps-1' => $hasPrefix || $hasLeading,
+                    'pe-1' => $hasSuffix || $hasAffordances || $hasTrailing,
                 ])) }}
             />
 
-            @if($suffix)
-                <span id="{{ $id }}-suffix" class="min-w-0 truncate select-none pe-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text-subtle)] text-[length:var(--text-wk-md)] font-[family-name:var(--font-wk-sans)]">{{ $suffix }}</span>
+            @if($hasSuffix)
+                <span id="{{ $id }}-suffix" class="min-w-0 truncate select-none pe-[var(--padding-wk-x-md)] text-[color:var(--color-wk-text-subtle)] text-[length:var(--text-wk-md)] font-[family-name:var(--font-wk-sans)]"@if($suffixWhole !== '') title="{{ $suffixWhole }}"@endif>{{ $suffix }}</span>
             @endif
 
             @if($hasTrailing)
@@ -681,6 +757,7 @@
             id="{{ $id }}"
             @if($name !== '') name="{{ $name }}" @endif
             type="{{ $type }}"
+            @if($chars !== null) size="{{ $chars }}" @endif
             @if($groupDigits)
                 x-wk-grouped-digits
                 data-wk-grouped-locale="{{ $groupedLocale }}"
@@ -699,8 +776,9 @@
                 x-bind:aria-busy="isPending"
                 x-on:change="run($event.target.value)"
             @endif
+            @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
             {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
-            {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $inputClasses, $stateClasses, $sizeClasses])) }}
+            {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', 'self-start', $inputClasses, $stateClasses, $sizeClasses])) }}
         />
     @endif
 
@@ -739,19 +817,31 @@
         <div class="flex items-start gap-[var(--gap-wk-sm)]">
             <div class="min-w-0 flex-1">
     @endif
-    @if($inAlignedRow && ! $counter && $insertTokens === [] && ! $showsFormatHint && ! ($reserveMessage || ($hasError && $errorMessage) || ($hasSuccess && $successMessage) || $hint))
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error. A message that arrives with a Livewire update then changes a live
+             region the page already has, and a screen reader announces it; a region that arrives
+             together with its text is a new node, and nothing is said. It comes first among the
+             messages, so an update finds it in the same place and changes its text.
+
+             Empty, it takes no room and no track (`data-wk-field-error`, dist/wirekit.css): the part
+             after it, a message or the spacer below, keeps both. --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if($inAlignedRow && ! $counter && $insertTokens === [] && ! $showsFormatHint && ! ($reserveMessage || $errorShown || ($hasSuccess && $successMessage) || $hint))
         {{-- Nothing below the control, and the track still ends here, or the row's next field
              would be pulled up into it. --}}
         <span data-wk-field-part="message" aria-hidden="true"></span>
     @endif
-    @if($reserveMessage && ! (($hasError && $errorMessage) || ($hasSuccess && $successMessage) || $hint))
+    @if($reserveMessage && ! ($errorShown || ($hasSuccess && $successMessage) || $hint))
         <p data-wk-prose-skip aria-hidden="true" class="select-none text-[length:var(--text-wk-sm)]">&nbsp;</p>
     @endif
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hasSuccess && $successMessage)
+    @if(! $errorShown && $hasSuccess && $successMessage)
         <p data-wk-prose-skip id="{{ $id }}-success" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-success-text)]">{{ $successMessage }}</p>
-    @elseif($hint)
+    @elseif(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
     @if($counter)

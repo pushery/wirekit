@@ -1,0 +1,2 @@
+/*! WireKit per page v2.76.0 | MIT License | https://wirekit.app | bundled packages: wirekit.auto.js */
+import{b as r}from"./chunk-MMDL6HP6.js";var t=/[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Tibetan}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Hiragana}\p{Script=Katakana}]/u;function e(a){return r(a).normalize("NFD").replace(/(\P{M})(\p{M}+)/gu,(i,p)=>t.test(p)?i:p).toLowerCase()}export{e as a};

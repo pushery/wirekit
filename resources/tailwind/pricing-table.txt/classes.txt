@@ -119,6 +119,7 @@ either
 element
 else
 equal
+error
 evaluates
 every
 exactly
@@ -221,7 +222,6 @@ name
 names
 need
 new
-nine
 no
 noise
 not
@@ -238,7 +238,6 @@ only
 opening
 optimistic-ui
 or
-other
 otherwise
 out
 outermost
@@ -250,7 +249,6 @@ padding
 page
 pass
 passes
-passthrough
 pattern
 per
 phone
@@ -275,7 +273,6 @@ px-[var(--padding-wk-x-md)]
 py-[var(--padding-wk-y-sm)]
 qualified
 queued
-quietly
 raised
 rather
 re-initializes
@@ -300,6 +297,7 @@ rule
 runtime
 s
 same
+say
 says
 scanned
 scanner

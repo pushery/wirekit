@@ -10,6 +10,7 @@
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
+--color-wk-info-text
 --color-wk-overlay
 --color-wk-rail-
 --color-wk-rail-bg
@@ -75,6 +76,7 @@
 --wk-fit-floor
 --wk-nav-pad
 --wk-scrollbar-inset
+--wk-sidebar-head-min
 --wk-sidebar-w
 --z-wk-drawer
 --z-wk-sticky
@@ -194,7 +196,6 @@ app
 app-rail
 app-shell
 apparatus
-appear
 appeared
 appearing
 appears
@@ -254,8 +255,8 @@ auto-rendered
 autofocus
 automatic
 avatar
-avoids
 away
+axe
 axes
 axis
 back
@@ -329,7 +330,6 @@ bound
 boundary
 bounds
 box
-boxes
 branch
 branches
 brand
@@ -349,12 +349,14 @@ building
 builds
 built
 bump
+bundle
 bundled
 but
 button
 button:first-child
 buttons
 by
+bytes
 cache
 call
 called
@@ -386,9 +388,11 @@ centers
 cfg
 chained
 change
+changed
 changes
 characters
 check
+checker
 checks
 chevron
 child
@@ -409,7 +413,6 @@ class
 classes
 classic
 clear
-clearTimeout
 cleared
 clears
 click
@@ -492,18 +495,17 @@ correction
 corrects
 cosmetic
 cost
-costs
 could
 count
 counter
 counter/dot
-counterpart
 counters
 counting
 counts
 couple
 coupled
 cover
+covered
 crossed
 cube
 cue
@@ -536,6 +538,7 @@ data-wk-disclosure-arrow
 data-wk-disclosure-seed-key
 data-wk-disclosure-seed-on
 data-wk-disclosure-seed-turn
+data-wk-entries-src
 data-wk-fill
 data-wk-grip
 data-wk-icon-nudge
@@ -563,11 +566,15 @@ data-wk-seed-on
 data-wk-seed-width-key
 data-wk-seed-width-max
 data-wk-seed-width-min
+data-wk-shell-foot-collapse
+data-wk-shortcut-hint
 data-wk-sidebar-collapse
 data-wk-sidebar-collapse-toggle
 data-wk-sidebar-drawer
 data-wk-sidebar-drawer-close
 data-wk-sidebar-drawer-toggle
+data-wk-sidebar-head
+data-wk-sidebar-rows
 data-wk-sidebar-scroller
 data-wk-sidebar-slot-icon
 data-wk-sidebar-toggle
@@ -602,6 +609,7 @@ declaration
 declarations
 declare
 declared
+declares
 decorative
 deduper
 default
@@ -641,6 +649,7 @@ developer-supplied
 dialog
 did
 diff
+differ
 difference
 different
 differently
@@ -660,8 +669,6 @@ disclose
 disclosed
 disclosure
 disclosure-persist-seed
-dismiss
-dismissible
 display
 dist/wirekit.css
 dist/wirekit.css.
@@ -724,6 +731,7 @@ elements
 elevated
 ellipsis
 else
+elseif
 elsewhere
 email
 emission
@@ -739,9 +747,12 @@ end-[calc(var(--padding-wk-x-lg)_+_var(--wk-scrollbar-inset,0px))]
 ends
 enough
 ensures
-enter
 entirely
 entries
+entries-href
+entries-src
+entriesHref
+entriesSrc
 entry
 enum
 equal
@@ -756,7 +767,6 @@ evaluated
 evaluator
 even
 event
-events
 ever
 every
 everything
@@ -803,6 +813,7 @@ far
 farthest
 fault
 feature
+fetches
 few
 fewer
 fewest
@@ -884,6 +895,7 @@ forces
 forcing
 foreground
 form
+forms
 four
 fragment
 fragments
@@ -944,9 +956,9 @@ grouping
 groups
 grows
 guard
-guarded
 guess
 guide
+h-0
 h-3.5
 h-5
 h-full
@@ -964,7 +976,6 @@ handleGrip
 handleSteps
 handler
 handlers
-handles
 hands
 hangs
 happen
@@ -981,6 +992,7 @@ head-heading
 header
 heading
 hear
+hears
 height
 help
 helper
@@ -1015,6 +1027,7 @@ hovered
 how
 however
 href
+hundred
 icon
 icon-only
 icons
@@ -1044,6 +1057,7 @@ indicator
 individual
 inert
 inference
+info
 information
 inherit
 inherited
@@ -1201,6 +1215,7 @@ local
 localStorage
 location
 logical
+login
 logs
 lone
 long
@@ -1215,6 +1230,7 @@ lost
 loud
 lower
 lying
+m-auto
 m8.25
 mac
 machinery
@@ -1223,7 +1239,6 @@ main
 maintained
 make
 makes
-mandatory
 many
 map
 maps
@@ -1287,7 +1302,7 @@ min
 min-content
 min-h-0
 min-h-[calc(1lh_+_var(--padding-wk-y-sm)_*_2)]
-min-h-[var(--size-wk-xs)]
+min-h-[var(--wk-sidebar-head-min,var(--size-wk-xs))]
 min-w-0
 min-w-5
 min-w-6
@@ -1304,7 +1319,6 @@ mismatch
 miss
 missing
 mistake
-modal
 mode
 model
 module
@@ -1438,6 +1452,7 @@ or
 order
 ordinary
 org
+origin
 origin-center
 original
 other
@@ -1503,7 +1518,6 @@ past
 patches
 pattern
 pb-[2px]
-pending
 per
 per-instance
 per-item
@@ -1556,7 +1570,6 @@ precisely
 present
 presentational
 preserving
-press
 prev
 prevent
 preview
@@ -1650,7 +1663,6 @@ refused
 refuses
 region
 registers
-regularly
 reimplemented
 rel
 related
@@ -2026,7 +2038,6 @@ symptom
 system
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -2056,6 +2067,7 @@ test
 text
 text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-danger-text)]
+text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-text)]
 text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-text-muted)]
@@ -2098,6 +2110,7 @@ third
 this
 those
 thought
+thousand
 three
 through
 throw
@@ -2215,6 +2228,7 @@ unsteady
 unstyled
 untidy
 until
+until-found
 untoned
 unusable
 unvalidated
@@ -2256,6 +2270,7 @@ visit
 visits
 visual
 visually
+w-0
 w-1
 w-3.5
 w-5

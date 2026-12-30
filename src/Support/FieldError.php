@@ -128,6 +128,25 @@ final class FieldError
     }
 
     /**
+     * Whether a message from the bag can still reach the field after this render: it reads the
+     * bag under a key, its `name` or the property its `wire:model` binds, and its error is not off.
+     *
+     * A control with `announce-error` keeps its error paragraph on the page while this holds,
+     * empty until a message arrives, so a message a Livewire update brings changes a live region
+     * the page already has and is announced. A field with no key has nothing to wait for from the
+     * bag, and a message given to it directly shows in the paragraph whether it waited or not. A
+     * caller who writes `announce-error` on the control itself says a message will come anyway,
+     * through a property bound to `error`, and `$asked` keeps the paragraph waiting without a key
+     * too. An error that is off waits for nothing either way.
+     *
+     * @param  iterable<array-key, mixed>|string|Stringable|false|null  $error
+     */
+    public static function awaits(Stringable|string|null $key, iterable|string|Stringable|false|null $error, bool $asked = false): bool
+    {
+        return ($asked || filled($key)) && ! self::isOff($error);
+    }
+
+    /**
      * The message a field shows, or null when it shows none.
      *
      * The caller's own message wins. Without one, the first message the bag holds for the field

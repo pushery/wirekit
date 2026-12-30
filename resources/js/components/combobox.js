@@ -179,6 +179,34 @@ export default function wirekitCombobox(config = {}) {
         },
 
         /**
+         * The chosen option's full label while the field shows its shorter `selectedLabel`, and an
+         * empty string otherwise.
+         *
+         * The text in the field is what a screen reader reads as the field's value, so a field that
+         * shows "+49" would name no country at all, and a code several countries share would name
+         * several. A hidden element carries this text into the field's accessible name beside the
+         * field's own. It empties as soon as the field shows anything else: the reader is typing a
+         * new search, and the old choice no longer describes what the field holds.
+         */
+        get chosenName() {
+            if (this._free) {
+                return '';
+            }
+
+            const match = this._knownOption(this.selected, this.allOptions);
+
+            if (! match || ! match.selectedLabel || match.selectedLabel === match.label) {
+                return '';
+            }
+
+            if (this._searchable && this.query !== chosenText(match)) {
+                return '';
+            }
+
+            return match.label;
+        },
+
+        /**
          * The filtered options bucketed by group, in first-seen order.
          *
          * Each option keeps `_idx`, its position in the flat filtered list, so

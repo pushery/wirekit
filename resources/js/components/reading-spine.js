@@ -34,6 +34,10 @@
  *     in destroy(), and null-guarded in its callback.
  *   - _railDraw (one coalesced measurement a frame) — canceled in destroy().
  *   - _railReadyFrame (a requestAnimationFrame id) — canceled in destroy().
+ *   - _roomObserver (a ResizeObserver on the page, the spine and its headings'
+ *     column, for `expand="always-md"`) — disconnected in destroy(), and
+ *     null-guarded in its callback.
+ *   - _roomDecision (one coalesced decision a frame) — canceled in destroy().
  *   - _collapseTimer, _sectionEventTimer (timeouts) — cleared in destroy().
  *
  * Honors `prefers-reduced-motion: reduce` — the global reduced-motion rule in
@@ -162,6 +166,9 @@ export default (options = {}) => ({
 
     _hovering: false,
     _focused: false,
+    // Whether the page opened the spine: `always`, or `always-md` where the expanded spine fits
+    // beside the text. It is what the spine returns to once pointer and focus have left it.
+    _pageOpen: false,
     // Set by Escape: the reader folded the spine, and it stays folded until the pointer and the
     // focus have both left it.
     _dismissed: false,
@@ -178,6 +185,9 @@ export default (options = {}) => ({
     _railObserver: null,
     _railDraw: null,
     _railReadyFrame: 0,
+    _expandFrame: 0,
+    _roomObserver: null,
+    _roomDecision: null,
     _sectionEventTimer: null,
     _lastDispatchedIndex: -1,
     _seq: 0,
@@ -231,33 +241,155 @@ export default (options = {}) => ({
     },
 
     /**
-     * Whether the spine starts expanded.
+     * Whether the page opens the spine: `always` everywhere, `always-md` where it fits.
      *
-     * A method rather than three lines inside init() so the decision can be
-     * tested on its own: init() goes on to collect headings and attach
-     * observers, so a test of the expansion rule would otherwise need a whole
-     * document to ask a question about two booleans.
+     * A method, because the answer is asked again whenever the room changes.
      *
-     * `matchMedia` is read once, here, rather than watched — this is a starting
-     * position, not a responsive binding. The spine's own hover and focus
-     * handlers own the state from this point on, and re-deciding it on a resize
-     * would fight them.
+     * `always-md` asks two things: a viewport of `md` or wider, and room for the
+     * expanded spine beside the column its headings stand in (_roomToExpand()).
+     * The breakpoint alone says nothing about the room: in a frame just past
+     * `md`, or beside an article that runs close to the spine's edge, the
+     * expanded list would lie over the ends of the lines. Where it does not fit,
+     * the spine stays collapsed and opens on hover and focus, as `hover` does.
+     *
+     * The answer follows the layout (followTheRoom()) and belongs to the page:
+     * while pointer or focus is in the spine the reader's state holds, and once
+     * both have left, the spine returns to what the page decided (_settle()).
      */
     initialExpanded() {
         if (this.forceExpanded) {
             return true;
         }
 
-        return this.forceExpandedMd && window.matchMedia('(min-width: 768px)').matches;
+        return this.forceExpandedMd && window.matchMedia('(min-width: 768px)').matches && this._roomToExpand();
+    },
+
+    /**
+     * The page's state for `always-md`, decided in the first frame after init() and again
+     * whenever the room can have changed.
+     *
+     * It reaches `expanded` only while neither pointer nor focus is in the spine: a reader there
+     * holds the state, an Escape they pressed included, until both have left. A pointer that
+     * crosses the spine on its way to the scrollbar leaves it as the page set it.
+     */
+    _decideFromThePage() {
+        this._pageOpen = this.initialExpanded();
+
+        if (! this._hovering && ! this._focused) {
+            this.expanded = this._pageOpen;
+        }
+    },
+
+    /**
+     * Decide again, at most once a frame, whenever the room can have changed: the frame the page
+     * stands in takes another width, a web font or a theme rewraps the column, or the spine gets
+     * its box only once a hidden frame is shown.
+     */
+    followTheRoom() {
+        if (typeof ResizeObserver !== 'function') return;
+
+        this._roomDecision = frameCoalesce(() => this._decideFromThePage());
+        this._roomObserver = new ResizeObserver(() => {
+            // A notification the browser queued before destroy() can arrive after it.
+            if (! this._roomObserver) return;
+            this._roomDecision?.schedule();
+        });
+        this._observeTheRoom();
+    },
+
+    /** Observe what the room is read between: the page, the spine, and the headings with their column. */
+    _observeTheRoom() {
+        if (! this._roomObserver) return;
+
+        const page = typeof document !== 'undefined' ? document.documentElement : null;
+        const boxes = [page, this.$root, ...(this.items || []).flatMap((item) => [item.el, item.el?.parentElement])];
+
+        for (const box of new Set(boxes)) {
+            if (box) this._roomObserver.observe(box);
+        }
+    },
+
+    /**
+     * Whether the expanded spine stays clear of the text: its expanded width,
+     * counted inward from the edge it is pinned to, against the column the
+     * collected headings stand in.
+     *
+     * The column is the box of each heading's parent as well as the heading's
+     * own: a heading may be only as wide as its words, a balanced title for
+     * one, while the paragraphs beside it run the whole width of the element
+     * that holds them both.
+     *
+     * The side is read from where the spine stands rather than from `position`,
+     * so `start`, `end` and a right-to-left page need no table of their own.
+     * Nothing to measure, such as a spine that is not laid out yet, reads as no
+     * room.
+     */
+    _roomToExpand() {
+        const own = this.$root?.getBoundingClientRect?.();
+        const boxes = (this.items || [])
+            .flatMap((item) => [item.el, item.el?.parentElement])
+            .map((el) => el?.getBoundingClientRect?.())
+            .filter((box) => box && box.width > 0);
+
+        if (! own || own.width <= 0 || boxes.length === 0) {
+            return false;
+        }
+
+        const left = Math.min(...boxes.map((box) => box.left));
+        const right = Math.max(...boxes.map((box) => box.right));
+        const width = this._expandedWidth();
+
+        return own.left + own.width / 2 >= (left + right) / 2
+            ? own.right - width >= right
+            : own.left + width <= left;
+    },
+
+    /** The expanded width in pixels, read from `--reading-spine-width-expanded`, and 16rem where it cannot be read. */
+    _expandedWidth() {
+        const style = typeof getComputedStyle === 'function' && this.$root ? getComputedStyle(this.$root) : null;
+        const raw = style ? String(style.getPropertyValue('--reading-spine-width-expanded')).trim() : '';
+        const value = parseFloat(raw);
+        const rootSize = () => (typeof getComputedStyle === 'function' && typeof document !== 'undefined'
+            ? parseFloat(getComputedStyle(document.documentElement).fontSize)
+            : NaN) || 16;
+
+        if (! Number.isFinite(value) || value <= 0) {
+            return 16 * rootSize();
+        }
+
+        if (raw.endsWith('rem')) {
+            return value * rootSize();
+        }
+
+        if (raw.endsWith('em')) {
+            return value * (parseFloat(style.fontSize) || rootSize());
+        }
+
+        return value;
     },
 
     init() {
         // Before anything else, so the first paint is already in the right state.
-        if (this.initialExpanded()) {
+        if (this.forceExpanded) {
+            this._pageOpen = true;
             this.expanded = true;
         }
 
         this.items = this.collectHeadings();
+
+        // `always-md` measures the room beside the headings' column, which takes the spine laid
+        // out: until Alpine has started it, `x-cloak` keeps it out of the layout. A frame later it
+        // stands where it is pinned, and the decision still comes before that frame is painted.
+        if (this.forceExpandedMd) {
+            const later = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
+
+            this._expandFrame = later(() => {
+                this._expandFrame = 0;
+                this._decideFromThePage();
+            });
+            this.followTheRoom();
+        }
+
         this.baseLevel = this.shallowestLevel(this.items);
         this.assignIds(this.items);
         if (this.numbered) this.computeNumbering(this.items);
@@ -446,6 +578,10 @@ export default (options = {}) => ({
 
         this.updateSectionFills();
         this.recomputeActive();
+
+        // The room is read against these headings now, and their column can be another one.
+        this._observeTheRoom();
+        this._roomDecision?.schedule();
 
         // The links the `x-for` renders for the new list are measured once they are there.
         this._railDraw?.schedule();
@@ -734,8 +870,23 @@ export default (options = {}) => ({
             this._railReadyFrame = 0;
         }
 
+        if (this._roomObserver) {
+            this._roomObserver.disconnect();
+            this._roomObserver = null;
+        }
+
+        if (this._roomDecision) {
+            this._roomDecision.cancel();
+            this._roomDecision = null;
+        }
+
         if (this._sectionEventTimer) clearTimeout(this._sectionEventTimer);
         if (this._collapseTimer) clearTimeout(this._collapseTimer);
+        if (this._expandFrame) {
+            if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._expandFrame);
+            clearTimeout(this._expandFrame);
+            this._expandFrame = 0;
+        }
     },
 
     expandOnHover() {
@@ -777,11 +928,15 @@ export default (options = {}) => ({
         this._focused = false;
         this._settle();
     },
-    /** Expanded while pointer or focus is in the spine and the reader has not folded it. */
+    /**
+     * Expanded while pointer or focus is in the spine and the reader has not folded it. Once both
+     * have left, the spine stays as the page set it: open where the page opened it, folded
+     * everywhere else.
+     */
     _settle() {
         if (!this._hovering && !this._focused) this._dismissed = false;
 
-        this.expanded = (this._hovering || this._focused) && !this._dismissed;
+        this.expanded = (this._hovering || this._focused) ? !this._dismissed : this._pageOpen;
     },
 
     /**
@@ -794,6 +949,8 @@ export default (options = {}) => ({
      * miss the press meant for it. A press that folded the spine is marked handled, so a dialog
      * around it leaves that press alone. A spine that is open because the page opened it, with
      * neither pointer nor focus in it, is not this reader's to dismiss and lets the key pass.
+     * Folded while the reader is in it, such a spine opens again once pointer and focus have
+     * both left, as the page set it.
      *
      * @param {KeyboardEvent} [event]
      */

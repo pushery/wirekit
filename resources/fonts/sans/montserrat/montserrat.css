@@ -302,10 +302,48 @@
  */
 @font-face {
     font-family: 'Montserrat Fallback';
+    font-weight: 400;
     src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
     size-adjust: 114.48%;
     ascent-override: 84.56%;
     descent-override: 21.92%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Montserrat ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Arial Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Montserrat Fallback';
+    font-weight: 500;
+    src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+    size-adjust: 116.28%;
+    ascent-override: 83.25%;
+    descent-override: 21.59%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Montserrat Fallback';
+    font-weight: 600;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 109.2%;
+    ascent-override: 88.65%;
+    descent-override: 22.99%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Montserrat Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+    size-adjust: 111.15%;
+    ascent-override: 87.09%;
+    descent-override: 22.58%;
     line-gap-override: 0.0%;
 }
 

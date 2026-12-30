@@ -283,8 +283,28 @@ let pressed = false;
 let settling = null;
 
 /** Whether a press is under way: the pointer is down, or it is up and its click is not sent yet. */
-function pressUnderWay() {
+export function pressUnderWay() {
     return pressed || settling !== null;
+}
+
+/** What else waits for the end of a press, beside the fields and forms of this module. */
+const waitingCallbacks = [];
+
+/**
+ * Run `fn` once no press is under way: now, or when the press under way is over and its click is
+ * sent. Whatever takes or gives back room above a control waits the way a field's message does, so
+ * the control stays under the pointer until the release has landed on it.
+ *
+ * @param {() => void} fn
+ */
+export function afterPress(fn) {
+    if (! pressUnderWay()) {
+        fn();
+
+        return;
+    }
+
+    waitingCallbacks.push(fn);
 }
 
 /** End the wait `delay` milliseconds from now, in a task of its own, so a click sent meanwhile is through. */
@@ -319,6 +339,10 @@ function pressOver() {
 
     for (const form of forms) {
         sweepForm(form);
+    }
+
+    for (const fn of waitingCallbacks.splice(0)) {
+        fn();
     }
 }
 

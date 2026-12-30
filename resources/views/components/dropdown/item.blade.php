@@ -103,23 +103,38 @@
         'cursor-pointer',
     ]), $scope);
 
-    // Color classes — danger variant or default neutral text
-    $colorClasses = $danger
-        ? 'text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)]'
-        : 'text-[color:var(--color-wk-text)] hover:bg-[var(--color-wk-bg-hover)]';
+    // Color classes: the destructive color, the accent of the current entry, or the neutral text.
+    // One text color per state, never two side by side. Between two utilities that set one
+    // property, the compiled stylesheet decides by its own order and not by the class attribute,
+    // and Tailwind writes the neutral color after the accent. `danger` keeps its own color: an
+    // active destructive item is still destructive.
+    $colorClasses = match (true) {
+        $danger => 'text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)]',
+        $active => 'text-[color:var(--color-wk-accent-text)] hover:bg-[var(--color-wk-bg-hover)]',
+        default => 'text-[color:var(--color-wk-text)] hover:bg-[var(--color-wk-bg-hover)]',
+    };
 
     // Disabled state — muted appearance, no pointer events
     $disabledClasses = $disabled
         ? 'opacity-[var(--opacity-wk-disabled)] pointer-events-none'
         : '';
 
-    // The current entry. Weight and color only: hover and focus own the surface, and a third
-    // background would be indistinguishable from them at exactly the moment it matters. This
-    // stays legible while an item is hovered and while it holds focus, which a surface cannot.
-    // `danger` keeps its own color — an active destructive item is still destructive.
-    $activeClasses = $active && ! $danger
-        ? 'font-medium text-[color:var(--color-wk-accent-text)]'
-        : ($active ? 'font-medium' : '');
+    // The current entry. Weight and color only, the color set above: hover and focus own the
+    // surface, and a third background would be indistinguishable from them at exactly the moment
+    // it matters. This stays legible while an item is hovered and while it holds focus, which a
+    // surface cannot.
+    $activeClasses = $active ? 'font-medium' : '';
+
+    // The checked entry of a group built from items, `menuitemradio` or `menuitemcheckbox` with
+    // `aria-checked`, as the theme controller's modes are. It is drawn as the current entry is,
+    // from the attribute itself, so a state that only the browser knows needs no class of its own
+    // and shows from the first paint. The variant's selector outranks the neutral color, whatever
+    // the order of the two in the stylesheet.
+    $checkedClasses = match (true) {
+        ! in_array($role, ['menuitemradio', 'menuitemcheckbox'], true) => '',
+        $danger => 'aria-checked:font-medium',
+        default => 'aria-checked:font-medium aria-checked:text-[color:var(--color-wk-accent-text)]',
+    };
 
     // Render as <a> when href is provided, otherwise <button>
     $tag = $href !== null ? 'a' : 'button';
@@ -162,7 +177,7 @@
         .'<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('shrink-0 ms-auto inline-flex items-center justify-center px-[var(--padding-wk-x-sm)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-xs)] font-[number:var(--font-wk-heading-weight)] tabular-nums bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)]')).'" data-wk-dropdown-item-badge>'.e($badgeText).'</span>'
     );
     $shortcutPart = $shortcutText === '' ? '' : new \Illuminate\Support\HtmlString(
-        '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map(\Illuminate\Support\Arr::toCssClasses(['ms-auto' => $badgeText === null, 'shrink-0 ps-[var(--padding-wk-x-md)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] tabular-nums']))).'" aria-hidden="true">'.e($shortcutText).'</span>'
+        '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map(\Illuminate\Support\Arr::toCssClasses(['ms-auto' => $badgeText === null, 'shrink-0 ps-[var(--padding-wk-x-md)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] tabular-nums']))).'" aria-hidden="true" data-wk-shortcut-hint>'.e($shortcutText).'</span>'
     );
     $newTabHint = $opensNewTab
         ? new \Illuminate\Support\HtmlString('<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('sr-only')).'"> '.e(__('wirekit::(opens in new tab)')).'</span>')
@@ -188,7 +203,7 @@
     {{-- The busy state of the one action `loading-target` names, as on a button: `disabled` is inert on a
          link, so a link item takes the treatment of a disabled link while the action is in flight. --}}
     @if($loadingTarget !== null) @if($tag === 'button') wire:loading.attr="{{ $disableOnLoading ? 'disabled' : 'aria-busy' }}" @else wire:loading.class="opacity-[var(--opacity-wk-disabled)] pointer-events-none" @endif wire:target="{{ $loadingTarget }}" @endif
-    {{ $attributes->except(['rel', 'type', 'role', 'tabindex'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-touch-row', $classes, $colorClasses, $activeClasses, $disabledClasses])) }}
+    {{ $attributes->except(['rel', 'type', 'role', 'tabindex'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-touch-row', $classes, $colorClasses, $activeClasses, $checkedClasses, $disabledClasses])) }}
 >{{--
     The parts of the item touch: no text of this template stands between them. A `<button>` keeps
     a run of white space as a flex item in Blink and WebKit, where another flex container drops

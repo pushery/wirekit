@@ -74,6 +74,7 @@
 @php
 @props
 @wirekit:otp-complete
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 a
 able
@@ -125,12 +126,12 @@ announcement
 announcing
 another
 answer
+answers
 anticipate
 any
 anything
 anywhere
 apart
-appear
 appears
 appended
 appending
@@ -143,6 +144,7 @@ arguments
 aria-atomic
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-hidden
 aria-invalid
 aria-label
@@ -196,7 +198,6 @@ because
 become
 becomes
 becoming
-been
 before
 behave
 behaved
@@ -222,6 +223,7 @@ bool
 boolean
 booting
 boots
+border
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-border)]
 border-[var(--color-wk-border-error)]
@@ -250,6 +252,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 called
@@ -295,7 +298,6 @@ class
 classes
 classic
 clear
-clearTimeout
 clearing
 clears
 click
@@ -352,12 +354,10 @@ copy
 copying
 corner
 correction
-costs
 could
 count
 counted
 counter
-counterpart
 crossed
 cursor-help
 cut
@@ -365,6 +365,7 @@ cuts
 d
 danger-text
 dark
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-kbd-guess
@@ -380,6 +381,7 @@ data-wk-prose-skip
 data-wk-ref-scope
 data-wk-required-check
 data-wk-required-message
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -387,6 +389,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -427,6 +430,7 @@ desktop
 developer
 device
 did
+differ
 different
 differently
 differs
@@ -434,14 +438,13 @@ digit
 digits
 direction
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
 discard
 discards
-dismiss
-dismissible
 dispatched
 dispatches
 display
@@ -453,7 +456,6 @@ documented
 does
 doing
 dot
-drawer
 drawing
 drawn
 draws
@@ -506,8 +508,8 @@ escapes
 escaping
 evaluate
 evaluated
+even
 event
-events
 ever
 every
 everything
@@ -531,6 +533,7 @@ fallback
 false
 far
 feature
+few
 field
 field-help
 fields
@@ -625,14 +628,12 @@ groups
 grow
 grows
 guard
-guarded
 guess
 h-4
 h-[calc(var(--size-wk-lg)*2_-_var(--size-wk-md))]
 h-[var(--size-wk-lg)]
 h-[var(--size-wk-md)]
 h-[var(--size-wk-sm)]
-had
 half
 halves
 hand
@@ -640,7 +641,6 @@ handed
 handled
 handler
 handlers
-handles
 hands
 hanging
 hangs
@@ -787,11 +787,11 @@ legend
 legitimate
 legitimately
 length
-let
 lets
 letter
 letters
 lg
+lie
 lifts
 light
 like
@@ -801,6 +801,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 literal
@@ -848,7 +849,6 @@ mean
 meaning
 meaningful
 meant
-mechanism
 medium
 meets
 menus
@@ -912,7 +912,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -949,7 +948,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -960,6 +958,7 @@ optimistic-announcer
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 orders
@@ -1018,7 +1017,6 @@ plus
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -1090,7 +1088,6 @@ refuses
 region
 registered
 registers
-regularly
 reject
 rejecting
 rejects
@@ -1137,6 +1134,7 @@ right
 role
 roll
 rollback
+room
 roomier
 root
 rounded
@@ -1290,7 +1288,6 @@ switched
 syncs
 syntax
 tab
-tabbed
 tabindex
 table
 tabular-nums
@@ -1301,6 +1298,7 @@ takes
 taking
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -1336,6 +1334,7 @@ these
 they
 thing
 this
+those
 through
 thumbs
 tick
@@ -1403,6 +1402,7 @@ unsafe-eval
 unsteady
 until
 up
+update
 upward
 usable
 use
@@ -1433,6 +1433,7 @@ w-[var(--size-wk-md)]
 w-[var(--size-wk-sm)]
 w-fit
 w-max
+waiting
 waits
 walk
 warning
@@ -1457,7 +1458,7 @@ why
 widening
 wider
 width
-window
+will
 wins
 wire:id
 wire:key

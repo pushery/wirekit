@@ -108,6 +108,8 @@ aria-allowed-attr
 aria-atomic
 aria-busy
 aria-checked
+aria-checked:font-medium
+aria-checked:text-[color:var(--color-wk-accent-text)]
 aria-controls
 aria-current
 aria-disabled
@@ -256,6 +258,7 @@ come
 comes
 common
 comparison
+compiled
 compiles
 component
 composed
@@ -277,6 +280,7 @@ context
 context-menu
 contract
 control
+controller
 controls
 convention
 conventional
@@ -311,6 +315,7 @@ data-wk-prose-skip
 data-wk-submenu
 data-wk-submenu-panel
 debug
+decides
 declaration
 declarations
 declares
@@ -605,6 +610,7 @@ keypress
 keys
 kind
 know
+knows
 label
 labelFallback
 labels
@@ -703,6 +709,7 @@ mistake
 mixed
 mode
 model
+modes
 moment
 morph
 most
@@ -790,6 +797,7 @@ outcome
 outer
 outermost
 outline
+outranks
 outside
 over
 overflow

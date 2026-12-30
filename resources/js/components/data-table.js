@@ -47,7 +47,7 @@
  * The intents a cell may wear — the same seven `<x-wirekit::badge>` validates
  * against, and the same seven the Blade class table carries. Module scope
  * because two methods read it: the built-in status-word scan and the
- * row-declared intent. Two copies of a closed list is how one of them quietly
+ * row-declared intent. Two copies of a closed list is how one of them
  * stops accepting a word the other does.
  */
 const KNOWN_INTENTS = ['primary', 'accent', 'info', 'success', 'warning', 'danger', 'neutral'];

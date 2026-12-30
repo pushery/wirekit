@@ -77,9 +77,10 @@
         'dark' => 'dark bg-[var(--color-wk-bg)] text-[color:var(--color-wk-text)]',
         // The accent fill sets the focus ring to its foreground for what sits on it, as a filled
         // banner does: the page ring is the accent's own color in the default preset. A heading, a
-        // link, a prose and a text on it take that foreground too, through `--wk-fill-ink` (see
-        // announcement-banner.blade.php).
-        'accent' => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
+        // link, a prose and a text on it take that foreground too, through `--wk-fill-ink`, and a
+        // filled primary or info button fills with it and writes its label in the accent, through
+        // `--wk-fill-control` and `--wk-fill-control-ink` (see announcement-banner.blade.php).
+        'accent' => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-accent-fg)] [--wk-fill-control-ink:var(--color-wk-accent)]',
     };
 
     // The accent is a filled surface: `data-wk-fill` says so wherever the classes hand the words

@@ -165,6 +165,7 @@ cursor-pointer
 custom
 cx
 cy
+dangerous
 dark
 darker
 data-driven
@@ -342,6 +343,7 @@ loading
 locale
 lockScroll
 locks
+looks
 loop
 lose
 lost
@@ -454,7 +456,6 @@ puts
 px-[var(--space-wk-sm)]
 py-[var(--space-wk-xs)]
 qualified
-quietly
 rather
 ratio
 reach

@@ -93,16 +93,14 @@ export function overlayRoot() {
         // is not symmetry for its own sake. Writing the container yourself is the
         // more robust route, not a workaround: it sits in the markup Livewire
         // morphs, so it is never briefly absent and no navigation timing has to be
-        // right. The reader who takes that route was getting a region a screen
-        // reader announces as "region" and nothing else — precisely the state the
-        // localization work was done to remove, reaching precisely the readers it
-        // was meant to reach.
+        // right. Without a name a screen reader announces an adopted container as a
+        // bare region.
         //
         // Only what is missing is filled in. A developer who wrote their own label
         // has translated it in their own catalog, and overwriting it would take
         // their translation away in the name of localization. `aria-labelledby`
         // counts as a label too — a container pointed at a heading is named, and
-        // adding `aria-label` next to it would win over the reference and quietly
+        // adding `aria-label` next to it would win over the reference and
         // replace the name they chose.
         if (! root.getAttribute('role')) {
             root.setAttribute('role', 'region');

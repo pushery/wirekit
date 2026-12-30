@@ -78,15 +78,15 @@ final class TranslationKeyCollisionsCheck extends VerifyCheck
                 // name — and it is the flat-namespace problem itself that makes that silence
                 // expensive, because the legacy-key bridge keeps that application's wording
                 // flowing into the component.
-                $plain = str_starts_with((string) $key, BaseLocaleJsonLoader::NAMESPACE)
-                    ? substr((string) $key, strlen(BaseLocaleJsonLoader::NAMESPACE))
+                $plain = str_starts_with((string) $key, BaseLocaleJsonLoader::KEY_PREFIX)
+                    ? substr((string) $key, strlen(BaseLocaleJsonLoader::KEY_PREFIX))
                     : (string) $key;
 
                 $hasPlain = array_key_exists($plain, $app);
                 $hasNamespaced = $plain !== $key && array_key_exists($key, $app);
 
                 // Both spellings in one catalog. Not a collision — a fork. The namespaced entry
-                // is the one the bridge steps aside for, so the plain one has quietly stopped
+                // is the one the bridge steps aside for, so the plain one has stopped
                 // reaching WireKit while still looking like it governs the component. Whoever
                 // adopted the new key almost certainly meant to retire the old one, and nothing
                 // else in the system will ever mention that they did not.
@@ -164,13 +164,13 @@ final class TranslationKeyCollisionsCheck extends VerifyCheck
         // own strings, and deleting it is then the whole fix, so the message names that route.
         $plainKeys = [];
         foreach (array_keys($reportable) as $key) {
-            $plainKeys[] = substr((string) $key, strlen(BaseLocaleJsonLoader::NAMESPACE));
+            $plainKeys[] = substr((string) $key, strlen(BaseLocaleJsonLoader::KEY_PREFIX));
         }
 
         $appUses = $this->applicationUsesTranslationKeys($plainKeys);
 
         foreach ($reportable as $key => $locales) {
-            $plain = substr((string) $key, strlen(BaseLocaleJsonLoader::NAMESPACE));
+            $plain = substr((string) $key, strlen(BaseLocaleJsonLoader::KEY_PREFIX));
 
             // The ways out, most-likely first. The last one is last because it is the one
             // that creates a second copy, and it carries the step that is easy to miss:
@@ -257,7 +257,7 @@ final class TranslationKeyCollisionsCheck extends VerifyCheck
         $intentional = 0;
 
         foreach ($ambiguous as $key => $locales) {
-            $plain = substr((string) $key, strlen(BaseLocaleJsonLoader::NAMESPACE));
+            $plain = substr((string) $key, strlen(BaseLocaleJsonLoader::KEY_PREFIX));
             $duplicated = array_keys(array_filter($locales));
 
             if ($duplicated === []) {

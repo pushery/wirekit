@@ -319,7 +319,7 @@ class CspAuditCommand extends Command
 
             if (($verdicts[$i]['ok'] ?? false) === true) {
                 // Parsing and resolving are not the same as evaluating, and the gap
-                // between them is where a control dies quietly. Collected apart and
+                // between them is where a control dies without an error. Collected apart and
                 // never counted as a failure: the rule behind it over-approximates a
                 // runtime question, and a finding that turns out to be nothing costs
                 // this command the credibility of the findings that are not.

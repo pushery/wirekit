@@ -336,13 +336,18 @@
                                 $cellOn = \Pushery\WireKit\Support\BooleanProp::orNull($val) === true;
                             @endphp
                             {{-- `gridcell` only inside a grid: the role is defined as a cell
-                                 of one, and a <td> outside a grid is already a cell. --}}
+                                 of one, and a <td> outside a grid is already a cell.
+
+                                 The button of an editable cell writes its row and column key once, as
+                                 `data-rk` and `data-ck`. Its bindings pass `$el`, and the matrix reads the
+                                 keys from the cell around that element, so the keys stand in no binding.
+                                 `data-r` and `data-c` are the cell's place, which the arrow keys move by. --}}
                             <td @if($isCompositeGrid) role="gridcell" @endif class="{{ $cellBox }}">
                                 @switch($cellType)
                                     @case('tristate')
                                         <button
                                             type="button"
-                                            data-r="{{ $ri }}" data-c="{{ $ci }}"
+                                            data-r="{{ $ri }}" data-c="{{ $ci }}" data-rk="{{ $rk }}" data-ck="{{ $ck }}"
                                             tabindex="{{ $tabindex }}"
                                             {{-- Navigation is unconditional and activation is not. A read-only
                                                  matrix still puts a focusable cell inside a role="grid", and a
@@ -353,13 +358,13 @@
                                             @keydown="moveFocus($event, {{ (int) $ri }}, {{ (int) $ci }})"
                                             @unless($isEditable) aria-disabled="true" @endunless
                                             @if($isEditable)
-                                                @click="activate({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
-                                                @keydown.enter.prevent="activate({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
-                                                @keydown.space.prevent="activate({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
+                                                @click="activate($el)"
+                                                @keydown.enter.prevent="activate($el)"
+                                                @keydown.space.prevent="activate($el)"
                                             @endif
                                             aria-label="{{ $row['label'].', '.$col['label'].': '.$stateWords[$cellWord] }}"
-                                            :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::string($row['label'].', '.$col['label'].': ') }} + tristateLabel({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
-                                            :class="isChanged({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) ? 'ring-[length:var(--ring-wk-width)] ring-[var(--color-wk-warning-text)]' : ''"
+                                            :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::string($row['label'].', '.$col['label'].': ') }} + tristateLabel($el)"
+                                            :class="isChanged($el) ? 'ring-[length:var(--ring-wk-width)] ring-[var(--color-wk-warning-text)]' : ''"
                                             class="{{ $cellButton }}"
                                         >
                                             {{-- Shape differentiates the three states (colorblind-safe);
@@ -367,38 +372,38 @@
                                                  in aria-label. The mark of the state the cell starts in
                                                  stands before the script; the other two wait under
                                                  `x-cloak`. --}}
-                                            <svg x-show="tristateValue({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) === 'allow'" @unless($cellWord === 'allow') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-success-text)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5 6.5-7"/></svg>
-                                            <svg x-show="tristateValue({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) === 'deny'" @unless($cellWord === 'deny') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-danger-text)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-                                            <svg x-show="tristateValue({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) === 'inherit'" @unless($cellWord === 'inherit') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-text-subtle)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 8h8"/></svg>
+                                            <svg x-show="tristateValue($el) === 'allow'" @unless($cellWord === 'allow') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-success-text)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5 6.5-7"/></svg>
+                                            <svg x-show="tristateValue($el) === 'deny'" @unless($cellWord === 'deny') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-danger-text)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                                            <svg x-show="tristateValue($el) === 'inherit'" @unless($cellWord === 'inherit') x-cloak @endunless aria-hidden="true" class="h-4 w-4 text-[color:var(--color-wk-text-subtle)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 8h8"/></svg>
                                         </button>
                                         @break
 
                                     @case('toggle')
                                         <button
                                             type="button"
-                                            data-r="{{ $ri }}" data-c="{{ $ci }}"
+                                            data-r="{{ $ri }}" data-c="{{ $ci }}" data-rk="{{ $rk }}" data-ck="{{ $ck }}"
                                             tabindex="{{ $tabindex }}"
                                             role="switch"
                                             {{-- The cell as the server holds it, read as toggleOn() reads it: on for
                                                  every value a switch reads as on. --}}
                                             aria-checked="{{ $cellOn ? 'true' : 'false' }}"
-                                            :aria-checked="toggleOn({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) ? 'true' : 'false'"
+                                            :aria-checked="toggleOn($el) ? 'true' : 'false'"
                                             {{-- See the tristate cell above: navigation is unconditional, and a
                                                  non-editable switch says so instead of accepting an Enter that
                                                  changes nothing. --}}
                                             @keydown="moveFocus($event, {{ (int) $ri }}, {{ (int) $ci }})"
                                             @unless($isEditable) aria-disabled="true" @endunless
                                             @if($isEditable)
-                                                @click="toggleCell({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
-                                                @keydown.enter.prevent="toggleCell({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
-                                                @keydown.space.prevent="toggleCell({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})"
+                                                @click="toggleCell($el)"
+                                                @keydown.enter.prevent="toggleCell($el)"
+                                                @keydown.space.prevent="toggleCell($el)"
                                             @endif
                                             aria-label="{{ $row['label'].', '.$col['label'].': '.($cellOn ? __('wirekit::On') : __('wirekit::Off')) }}"
-                                            :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::from($row['label'].', '.$col['label'].': ') }} + (toggleOn({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }}) ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::On')) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Off')) }})"
+                                            :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::from($row['label'].', '.$col['label'].': ') }} + (toggleOn($el) ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::On')) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Off')) }})"
                                             class="{{ $cellButton }}"
                                         >
-                                            <span x-show="toggleOn({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})" @unless($cellOn) x-cloak @endunless class="h-2.5 w-2.5 rounded-full bg-[var(--color-wk-success-text)]"></span>
-                                            <span x-show="!toggleOn({{ \Pushery\WireKit\Support\AlpinePayload::string($rk) }}, {{ \Pushery\WireKit\Support\AlpinePayload::string($ck) }})" @if($cellOn) x-cloak @endif class="h-2.5 w-2.5 rounded-full border-[length:var(--border-wk-width)] border-[var(--color-wk-border-strong)]"></span>
+                                            <span x-show="toggleOn($el)" @unless($cellOn) x-cloak @endunless class="h-2.5 w-2.5 rounded-full bg-[var(--color-wk-success-text)]"></span>
+                                            <span x-show="!toggleOn($el)" @if($cellOn) x-cloak @endif class="h-2.5 w-2.5 rounded-full border-[length:var(--border-wk-width)] border-[var(--color-wk-border-strong)]"></span>
                                         </button>
                                         @break
 

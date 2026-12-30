@@ -71,7 +71,7 @@
     // closed where one stands open at a time.
     $multiple = BooleanProp::from(\Pushery\WireKit\Support\AwareProp::read('multiple', ['faq'], false));
     $open = $open === null
-        ? $multiple && BooleanProp::from(config('wirekit.components.accordion.item.open', false))
+        ? $multiple && BooleanProp::from(config('wirekit.components.accordion.item.open', true))
         : BooleanProp::from($open, false, 'faq-item', 'open');
 
     use Pushery\WireKit\Support\FaqCollector;

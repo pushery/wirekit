@@ -53,7 +53,7 @@ export default function wirekitContextMenu() {
         // No `_focusIndex` here, deliberately. A focused entry held as a number while
         // `_getItems()` reads the list back from the DOM each time lets the number and the list
         // describe different pages: `utils/roving-focus.js` opens with why an index captured
-        // before a morph survives it and points, quietly, into a list that no longer exists.
+        // before a morph survives it and points into a list that no longer exists.
         // Like dropdown, menubar and submenu, `handleKeydown()` below resolves the current
         // entry from `document.activeElement` on every press.
         _navCleanup: null,

@@ -42,6 +42,7 @@
 --size-wk-md
 --size-wk-sm
 --size-wk-xs
+--spacing
 --text-wk-2xs
 --text-wk-lg
 --text-wk-md
@@ -187,6 +188,7 @@ collapsed
 color
 colored
 column
+comes
 comment
 common
 compare
@@ -194,7 +196,6 @@ compiles
 component
 computed
 concentric
-consistent
 console
 content
 control
@@ -205,6 +206,7 @@ corner
 cosmetic
 costs
 could
+count
 crash
 crc32-palette
 crossed
@@ -212,6 +214,7 @@ currentColor
 cursor
 cursor-pointer
 cuts
+cutting
 cx
 cy
 dashed
@@ -238,6 +241,7 @@ difference
 dim
 dims
 directly
+disc
 discard
 discs
 display
@@ -260,11 +264,13 @@ dropdown
 dropdown-trigger
 duration-[var(--transition-wk-duration)]
 each
+eager
 echoed
 either
 element
 elevated
 else
+em
 emit
 emitted
 emitting
@@ -290,6 +296,7 @@ fact
 fallback
 false
 feature
+fetches
 fg
 fill
 filled
@@ -311,6 +318,7 @@ focus-visible:ring-offset-[var(--color-wk-ring-offset)]
 focus:outline-hidden
 focusable
 folded
+follows
 font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-body-weight)]
@@ -346,16 +354,17 @@ group-data-[settling]
 group-hover/wk-profile:text-[color:var(--color-wk-text)]
 group/wk-profile
 grows
-h-16
 h-2
 h-2.5
 h-3
 h-3.5
 h-3/5
-h-[var(--size-wk-lg)]
-h-[var(--size-wk-md)]
+h-[max(--spacing(16),2lh)]
+h-[max(var(--size-wk-lg),2lh)]
+h-[max(var(--size-wk-md),2lh)]
+h-[max(var(--size-wk-sm),2lh)]
+h-[max(var(--size-wk-xs),2lh)]
 h-[var(--size-wk-sm)]
-h-[var(--size-wk-xs)]
 h-full
 had
 half
@@ -395,7 +404,6 @@ img
 imports
 in
 incantation
-independent
 indicator
 individual
 inert
@@ -408,7 +416,6 @@ initials-fallback
 inline
 inline-flex
 inner
-input
 inserted
 inside
 instanceof
@@ -436,13 +443,18 @@ label
 labels
 ladder
 lands
+larger
 later
 layer
 layout
+lazy
+leading-none
 leaves
+length
 lets
 letters
 lg
+lh
 light
 like
 line
@@ -453,6 +465,7 @@ listens
 literal
 live
 live-region
+loading
 logical
 long
 longer
@@ -468,6 +481,7 @@ margin
 marks
 markup
 match
+max-width
 may
 md
 mean
@@ -477,6 +491,7 @@ menu
 merely
 min-w-0
 min-width
+minimum
 minus
 mirrors
 mismatch
@@ -494,6 +509,7 @@ named
 narrow-but-open
 nav-item
 navigation
+near
 needs
 negative
 neighbor
@@ -517,6 +533,7 @@ often
 on
 once
 one
+ones
 online
 only
 open
@@ -559,6 +576,7 @@ per
 per-app
 permanently
 person
+picture
 place
 places
 plain
@@ -577,7 +595,6 @@ profile
 prominent
 prop
 props
-provide
 purpose
 px
 px-[var(--padding-wk-x-lg)]
@@ -687,7 +704,6 @@ site
 sits
 sitting
 size
-sizing
 slot
 sm
 small
@@ -709,6 +725,7 @@ state
 status
 status-variant
 statusVariant
+stay
 stays
 still
 stood
@@ -721,6 +738,7 @@ stroke
 stroke-width
 style
 submit
+such
 summary
 supplied
 surface
@@ -729,6 +747,7 @@ surrounds
 synthesize
 synthesized
 synthesizes
+system
 tab
 tabindex
 tag
@@ -761,6 +780,7 @@ thin
 thing
 this
 those
+thread
 through
 tighter
 title
@@ -795,23 +815,23 @@ usage
 use
 used
 v4
-values
 variant
 via
 view
 viewBox
 visible
 visually
-w-16
 w-2
 w-2.5
 w-3
 w-3.5
 w-3/5
-w-[var(--size-wk-lg)]
-w-[var(--size-wk-md)]
+w-[max(--spacing(16),2lh)]
+w-[max(var(--size-wk-lg),2lh)]
+w-[max(var(--size-wk-md),2lh)]
+w-[max(var(--size-wk-sm),2lh)]
+w-[max(var(--size-wk-xs),2lh)]
 w-[var(--size-wk-sm)]
-w-[var(--size-wk-xs)]
 w-full
 walks
 warns

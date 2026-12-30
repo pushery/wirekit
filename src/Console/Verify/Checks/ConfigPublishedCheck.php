@@ -179,7 +179,7 @@ final class ConfigPublishedCheck extends VerifyCheck
      * Whether a flattened config path sits under one of the developer-keyed nodes.
      *
      * A `*` in a pattern matches exactly one segment, never a run of them, so a pattern
-     * cannot quietly widen into its neighbors as the config grows.
+     * cannot widen into its neighbors as the config grows.
      */
     private static function isOpaqueConfigPath(string $path): bool
     {

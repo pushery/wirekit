@@ -22,7 +22,7 @@
              The text is bound rather than passed, because it changes with the state
              and `text` renders once. The binding resolves against the column's own
              Alpine scope, which this partial already reads for `:aria-expanded`. --}}
-        <x-wirekit::tooltip :focusable-trigger="false" :class="$collapsePlacementClasses ?? ''">
+        <x-wirekit::tooltip :focusable-trigger="false" :class="$collapsePlacementClasses ?? ''" data-wk-sidebar-collapse-host>
             <x-slot:content>
                 <span x-text="collapsed
                     ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Expand sidebar')) }}

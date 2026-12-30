@@ -16,6 +16,12 @@ use Illuminate\Support\Js;
  * manifest, from the kit's components and from a page's own markup alike, becomes an import of
  * that module, with a preload of each file the modules will ask for.
  *
+ * The imports are the text of a start module that the package's route serves for the names in
+ * its path, and the page carries only its tag. A policy that admits scripts by their origin
+ * admits it, and one that admits inline scripts by hash needs no hash for it, since its text
+ * changes from page to page and no page writes it. Its imports are static, so the factories are
+ * registered before Alpine starts.
+ *
  * @internal Called by `@wirekitScripts` and `Http\WritePageScripts`; not a developer-facing API.
  */
 final class PageScripts
@@ -94,6 +100,10 @@ final class PageScripts
     }
 
     /**
+     * The preloads of every file the page's modules ask for, and the tag of the module that starts
+     * them: the start module of the page's factories, or the runtime itself on a page that starts
+     * none.
+     *
      * @param  list<string>  $factories
      * @param  array{build: string, runtime: array{file: string, preload: list<string>}, factories: array<string, array{file: string, preload: list<string>}>}  $manifest
      */
@@ -118,15 +128,60 @@ final class PageScripts
             $links .= '<link rel="modulepreload"'.$nonce.' href="'.e(self::url($published, $file, $version)).'">'."\n";
         }
 
-        $imports = 'import { register } from '.self::literal(self::url($published, $manifest['runtime']['file'], $version)).';';
+        $start = $factories === []
+            ? self::url($published, $manifest['runtime']['file'], $version)
+            : url('/wirekit/auto-start/'.implode(',', $factories).'.js').'?v='.self::startKey($published, $version);
+
+        return $links.'<script type="module"'.$attributes.' src="'.e($start).'" data-navigate-once="true"></script>'."\n";
+    }
+
+    /**
+     * The start module of a page that starts these factories: it imports the runtime and each
+     * factory, from where the page's preloads fetch them, and hands the factories to `register()`.
+     * Returned with the key its URL is kept for a year at, or null where the names are not sorted
+     * and unique, as the page writes them, where one has no module in the bundle, or where the
+     * package carries no manifest.
+     *
+     * @param  list<string>  $names
+     * @return array{module: string, key: string}|null
+     */
+    public static function start(array $names): ?array
+    {
+        $manifest = self::manifest();
+        $canonical = array_values(array_unique($names));
+        sort($canonical);
+
+        if ($manifest === false || $names === [] || $canonical !== $names) {
+            return null;
+        }
+
+        foreach ($names as $name) {
+            if (! isset($manifest['factories'][$name])) {
+                return null;
+            }
+        }
+
+        $published = self::published();
+        $version = $manifest['build'];
+        $module = 'import { register } from '.self::literal(self::url($published, $manifest['runtime']['file'], $version)).';';
         $handed = [];
 
-        foreach ($factories as $index => $name) {
-            $imports .= ' import f'.$index.' from '.self::literal(self::url($published, $manifest['factories'][$name]['file'], $version)).';';
+        foreach ($names as $index => $name) {
+            $module .= ' import f'.$index.' from '.self::literal(self::url($published, $manifest['factories'][$name]['file'], $version)).';';
             $handed[] = $name.': f'.$index;
         }
 
-        return $links.'<script type="module"'.$attributes.' data-navigate-once="true">'.$imports.' register({ '.implode(', ', $handed).' });</script>'."\n";
+        return ['module' => $module.' register({ '.implode(', ', $handed).' });'."\n", 'key' => self::startKey($published, $version)];
+    }
+
+    /**
+     * The key in a start module's URL: the build, and a digest of the address its imports start
+     * from, the published copy or the route. A module kept for a year then never imports from the
+     * other place, nor from an address the application has since moved its assets to.
+     */
+    private static function startKey(bool $published, string $version): string
+    {
+        return $version.'.'.substr(hash('sha256', self::url($published, '', '')), 0, 8);
     }
 
     /**
@@ -156,11 +211,13 @@ final class PageScripts
      * manifest is current, or from the package's route. Decided once for the whole directory,
      * since a chunk of one build has another name in the next. The manifest carries a fingerprint
      * of every file of its build, so a copy published before an update differs from the package's
-     * manifest even where the update changed only the code inside one factory's module.
+     * manifest even where the update changed only the code inside one factory's module. With
+     * `wirekit.assets.route_only` on, the route serves it as it serves the stylesheet.
      */
     private static function published(): bool
     {
-        return ! AssetTags::publishedIsStale(public_path('vendor/wirekit/auto/manifest.json'), AssetTags::distPath('auto/manifest.json'));
+        return ! AssetTags::routeOnly()
+            && ! AssetTags::publishedIsStale(public_path('vendor/wirekit/auto/manifest.json'), AssetTags::distPath('auto/manifest.json'));
     }
 
     /**

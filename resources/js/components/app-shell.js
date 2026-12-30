@@ -3,6 +3,35 @@ import { holdPageInert, releasePageInert } from '../utils/overlay.js';
 import { watchCurrent } from '../utils/watch-current.js';
 
 /**
+ * Whether an app shell without `viewport` flows: the page scrolls past its content as a document,
+ * and nothing between that content and the page is a scroll container.
+ *
+ * In that mode the shell grows with its content, so its row, its content column and `main` scroll
+ * nothing. As scroll containers they would hold every sticky element inside them, a reading
+ * spine's rail, a sticky panel or the head of a table, to a box that moves with the text, and it
+ * would leave the window with that box. While the shell flows the stylesheet clips their overflow,
+ * and `overflow: clip` makes no scroll container (dist/wirekit.css, "An app shell that flows").
+ *
+ * A shell the page gives a height of its own, as a preview box does, keeps `main` as its scroller.
+ * It flows only while `main` shows all it holds, down and across. Where its content does not fit
+ * the shell or runs wider than `main`, it does not flow, and `main` scrolls what it holds.
+ *
+ * @param {boolean} flowing - Whether the shell flows now.
+ * @param {{ scrollHeight: number, clientHeight: number, scrollWidth: number, clientWidth: number }} scroller - `main`, or the row where the shell holds none.
+ * @param {{ scrollHeight: number, clientHeight: number }} shell - The shell's root.
+ * @returns {boolean}
+ */
+export function shellFlows(flowing, scroller, shell) {
+    if (scroller.scrollWidth > scroller.clientWidth + 1) {
+        return false;
+    }
+
+    return flowing
+        ? shell.scrollHeight <= shell.clientHeight + 1
+        : scroller.scrollHeight <= scroller.clientHeight + 1;
+}
+
+/**
  * App shell — the off-canvas navigation drawer, and only below the breakpoint.
  *
  * The shell's navigation is two columns standing beside the content on a wide screen and
@@ -42,6 +71,8 @@ export default function wirekitAppShell(config = {}) {
         _armTimer: null,
         _arm: null,
         _onInterimEscape: null,
+        _flowObserver: null,
+        _flowFrame: 0,
 
         sidebarOpen: false,
 
@@ -152,6 +183,56 @@ export default function wirekitAppShell(config = {}) {
                     this._releaseTrap();
                 }
             });
+
+            this._watchFlow();
+        },
+
+        /**
+         * Marks a shell without `viewport` as flowing while `shellFlows()` says so, measured again
+         * whenever the shell or its `main` changes size. The marker goes on in the frame after a
+         * change, so the layout it changes is never part of the change being observed.
+         */
+        _watchFlow() {
+            const shell = this.$root;
+
+            if (! shell || typeof shell.hasAttribute !== 'function' || shell.hasAttribute('data-wk-viewport') || typeof ResizeObserver !== 'function') {
+                return;
+            }
+
+            const main = shell.querySelector?.('.wk-main') ?? null;
+            const scroller = main ?? shell.querySelector?.(':scope > [data-wk-print-expand]') ?? null;
+
+            if (! scroller) {
+                return;
+            }
+
+            const sync = () => {
+                this._flowFrame = 0;
+
+                if (! shell.isConnected) {
+                    return;
+                }
+
+                const flowing = shell.hasAttribute('data-wk-shell-flows');
+                const flows = shellFlows(flowing, scroller, shell);
+
+                if (flows !== flowing) {
+                    shell.toggleAttribute('data-wk-shell-flows', flows);
+                }
+            };
+
+            sync();
+
+            this._flowObserver = new ResizeObserver(() => {
+                if (! this._flowFrame) {
+                    this._flowFrame = requestAnimationFrame(sync);
+                }
+            });
+            this._flowObserver.observe(shell);
+
+            if (main) {
+                this._flowObserver.observe(main);
+            }
         },
 
         /**
@@ -165,8 +246,13 @@ export default function wirekitAppShell(config = {}) {
          * is placed by its edge rather than by its own box, which is still parked or sliding
          * when this runs.
          *
-         * Without a menu button of the shell's own that takes up room, the properties come off
+         * Without a menu button of the shell's own that takes up room, those properties come off
          * and the row keeps its default, one shell bar at the top of the drawer.
+         *
+         * Either way the drawer learns how far the close button reaches in from its edge,
+         * `--wk-drawer-close-room`, read where the button then stands. A head row that stands
+         * beside the button in its band, the brand of a rail or the head of a sidebar, keeps
+         * that much clear (the band rules in dist/wirekit.css).
          */
         _alignClose() {
             const panel = this.$refs?.drawer;
@@ -176,29 +262,75 @@ export default function wirekitAppShell(config = {}) {
                 return;
             }
 
-            for (const name of ['--wk-drawer-close-top', '--wk-drawer-close-h', '--wk-drawer-close-inset', '--wk-drawer-head']) {
+            for (const name of ['--wk-drawer-close-top', '--wk-drawer-close-h', '--wk-drawer-close-inset', '--wk-drawer-head', '--wk-drawer-close-room']) {
                 panel.style.removeProperty(name);
             }
 
-            const box = shell.querySelector?.('[data-wk-sidebar-toggle]')?.getBoundingClientRect?.();
-
-            if (! box || box.width === 0 || box.height === 0) {
-                return;
-            }
-
-            const frame = shell.getBoundingClientRect();
-            const top = box.top - frame.top;
-            // The inset from the drawer's own edge: its left edge for a drawer at the start of a
-            // page read from the left, or at the end of one read from the right.
+            // The drawer's own edge: its left edge for a drawer at the start of a page read from
+            // the left, or at the end of one read from the right.
             const rtl = typeof getComputedStyle === 'function' && getComputedStyle(shell).direction === 'rtl';
             const fromLeft = (panel.getAttribute?.('data-wk-drawer-side') !== 'end') !== rtl;
-            const inset = fromLeft ? box.left - frame.left : frame.right - box.right;
+            const box = shell.querySelector?.('[data-wk-sidebar-toggle]')?.getBoundingClientRect?.();
 
-            panel.style.setProperty('--wk-drawer-close-top', `${top}px`);
-            panel.style.setProperty('--wk-drawer-close-h', `${box.height}px`);
-            panel.style.setProperty('--wk-drawer-close-inset', `${inset}px`);
-            // The columns start as far below the close button as it stands below the top edge.
-            panel.style.setProperty('--wk-drawer-head', `${Math.max(0, top * 2 + box.height)}px`);
+            if (box && box.width > 0 && box.height > 0) {
+                const frame = shell.getBoundingClientRect();
+                const inset = fromLeft ? box.left - frame.left : frame.right - box.right;
+                let top = box.top - frame.top;
+
+                // A column beside the one at the button's edge starts at the top of the drawer,
+                // with its head at the head's own height. A bar that wrapped onto a second row
+                // holds the menu button in its first row, higher than the middle of that head,
+                // so the close button takes the middle of the head instead and the two read as
+                // one row. A menu button that stands lower keeps its spot.
+                const beside = this._besideHead(panel)?.getBoundingClientRect?.();
+                const drawer = panel.getBoundingClientRect?.();
+
+                if (beside && drawer && beside.height > 0) {
+                    top = Math.max(top, beside.top - drawer.top + (beside.height - box.height) / 2);
+                }
+
+                panel.style.setProperty('--wk-drawer-close-top', `${top}px`);
+                panel.style.setProperty('--wk-drawer-close-h', `${box.height}px`);
+                panel.style.setProperty('--wk-drawer-close-inset', `${inset}px`);
+                // The column at the button's edge starts as far below the close button as it
+                // stands below the top edge.
+                panel.style.setProperty('--wk-drawer-head', `${Math.max(0, top * 2 + box.height)}px`);
+            }
+
+            // Read against the drawer's own box: the drawer is still parked or sliding, and the
+            // button moves with it, so the distance between the two is the one the open drawer has.
+            const close = panel.querySelector?.('[data-wk-drawer-close]')?.getBoundingClientRect?.();
+            const edge = panel.getBoundingClientRect?.();
+
+            if (close && edge && close.width > 0) {
+                panel.style.setProperty('--wk-drawer-close-room', `${Math.max(0, fromLeft ? close.right - edge.left : edge.right - close.left)}px`);
+            }
+        },
+
+        /**
+         * The head row of the column beside the one at the close button's edge, or null.
+         *
+         * Only a drawer of two columns has one: the rail and the menu side by side. The column
+         * at the button's edge is the first for a drawer from the start and the last for one from
+         * the end, as in the stylesheet's band rules, so the other one is the column beside it.
+         *
+         * @param {HTMLElement} panel
+         * @returns {Element|null}
+         */
+        _besideHead(panel) {
+            if (typeof panel?.querySelectorAll !== 'function' || panel.matches?.('aside')) {
+                return null;
+            }
+
+            const columns = [...panel.querySelectorAll(':scope > aside')];
+
+            if (columns.length < 2) {
+                return null;
+            }
+
+            const beside = panel.getAttribute?.('data-wk-drawer-side') === 'end' ? columns[0] : columns[columns.length - 1];
+
+            return beside.querySelector?.('[data-wk-sidebar-head], [data-wk-rail-brand]') ?? null;
         },
 
         /**
@@ -238,6 +370,14 @@ export default function wirekitAppShell(config = {}) {
             if (this._onViewportChange) {
                 this._viewport?.removeEventListener?.('change', this._onViewportChange);
                 this._onViewportChange = null;
+            }
+
+            this._flowObserver?.disconnect();
+            this._flowObserver = null;
+
+            if (this._flowFrame) {
+                cancelAnimationFrame(this._flowFrame);
+                this._flowFrame = 0;
             }
         },
 

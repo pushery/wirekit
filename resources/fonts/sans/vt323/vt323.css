@@ -87,10 +87,11 @@
  */
 @font-face {
     font-family: 'VT323 Fallback';
+    font-weight: 400;
     src: local('Courier New'), local('Courier'), local('Liberation Mono');
     size-adjust: 66.66%;
     ascent-override: 120.02%;
-    descent-override: 30.00%;
+    descent-override: 30.0%;
     line-gap-override: 0.0%;
 }
 

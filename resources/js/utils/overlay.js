@@ -5,6 +5,7 @@
  * Both Modal and Drawer share identical logic for these concerns.
  */
 import { createFocusTrap } from './focus-trap.js';
+import { letItTakeTheFocus, namedElement, targetText } from './named-target.js';
 import { createDiscardGuard } from './discard-guard.js';
 import { isComposing } from './ime.js';
 import { keepLazyEntriesThroughRenders } from './lazy-entries.js';
@@ -725,12 +726,32 @@ export function createOverlay({
     let dismissing = false;
 
     /**
+     * The target the latest `wirekit:focus` named while the overlay was open, or after it closed
+     * and before it handed focus back, and whether that hand-back is still to come.
+     *
+     * An action that closes the overlay and removes its trigger names where the reader continues
+     * in the same response: Livewire sends the close and `wirekit:focus` one after the other. The
+     * close hands focus back a task later, and `wirekit:focus` places it in a microtask or a few
+     * frames on, so either can come last, and the hand-back would take the focus from the element
+     * the page named and park it on the trigger's surviving ancestor. Handed back to that element
+     * instead, the two agree in either order.
+     */
+    let requestedTarget = null;
+    let returnPending = false;
+
+    // The panel the trap was armed on, so that a target inside the overlay itself, a field the
+    // page focused while the overlay stood open, is never where a close sends focus.
+    let trappedPanel = null;
+
+    const holdsElement = (el) => [rootEl, trappedPanel].some((root) => root && typeof root.contains === 'function' && root.contains(el));
+
+    /**
      * Where focus should land when the trap deactivates.
      *
-     * Order: an explicit target the developer named > the original opener, if it
-     * is still in the document > the nearest surviving ancestor of the opener >
-     * the document body (the browser's own answer, and the one this exists to
-     * avoid).
+     * Order: the element a `wirekit:focus` named while the overlay was open or closing > an
+     * explicit target the developer named > the original opener, if it is still in the document >
+     * the nearest surviving ancestor of the opener > the document body (the browser's own answer,
+     * and the one this exists to avoid).
      *
      * Except on a dismissal, where a surviving opener comes first: a keyboard user who backs out
      * of a delete belongs on the row they were on, not on the list heading. The order cannot
@@ -743,12 +764,23 @@ export function createOverlay({
      * @returns {HTMLElement}
      */
     const resolveReturnFocus = (focusedBefore) => {
+        // A request answers one hand-back, the one it came before.
+        const requested = requestedTarget;
+        requestedTarget = null;
+        returnPending = false;
+
         const opener = openedFrom && openedFrom !== document.body && openedFrom.isConnected
             ? openedFrom
             : focusedBefore;
 
         if (dismissing && opener && opener.isConnected) {
             return opener;
+        }
+
+        const requestedElement = requested === null ? null : namedElement(document, requested);
+
+        if (requestedElement && requestedElement.isConnected && ! holdsElement(requestedElement)) {
+            return letItTakeTheFocus(requestedElement);
         }
 
         if (focusReturnTo) {
@@ -778,7 +810,9 @@ export function createOverlay({
      * Focus never moved into the panel and stands where it stood when the overlay opened: on the
      * opener after a key, on <body> after a click in WebKit, which focuses no clicked button. It
      * goes where the trap would send it, and the way focus-trap sends it: a task later and without
-     * scrolling, unless the overlay has opened again meanwhile and its own trap places focus.
+     * scrolling, unless the overlay has opened again meanwhile and its own trap places focus. The
+     * target is chosen in that task as well, as focus-trap chooses it, so a `wirekit:focus` sent
+     * right after the close counts here too.
      *
      * @param {() => boolean} reopened - whether the overlay is open again by the time focus moves
      */
@@ -787,14 +821,17 @@ export function createOverlay({
             return;
         }
 
-        const target = resolveReturnFocus(document.activeElement ?? document.body);
-
-        if (! target || target === document.body || typeof target.focus !== 'function') {
-            return;
-        }
+        const focusedBefore = document.activeElement ?? document.body;
 
         setTimeout(() => {
-            if (! reopened() && target.isConnected && document.activeElement !== target) {
+            if (reopened()) {
+                return;
+            }
+
+            const target = resolveReturnFocus(focusedBefore);
+
+            if (target && target !== document.body && typeof target.focus === 'function'
+                && target.isConnected && document.activeElement !== target) {
                 target.focus({ preventScroll: true });
             }
         }, 0);
@@ -831,6 +868,7 @@ export function createOverlay({
         _trap: null,
         _showHandler: null,
         _closeHandler: null,
+        _focusRequestHandler: null,
         _navCleanup: null,
         _leaveCleanup: null,
         // Stops following the bound property; set when the overlay is bound with `wire:model`.
@@ -868,6 +906,17 @@ export function createOverlay({
 
             window.addEventListener(showEvent, this._showHandler);
             window.addEventListener(closeEvent, this._closeHandler);
+
+            // Where the page sends the focus while this overlay is open or on its way out is
+            // where it hands the focus back, see `requestedTarget`.
+            this._focusRequestHandler = (e) => {
+                const target = targetText(e?.detail?.target);
+
+                if (target !== null && (this.isOpen || returnPending)) {
+                    requestedTarget = target;
+                }
+            };
+            window.addEventListener('wirekit:focus', this._focusRequestHandler);
 
             // Listen for stack-changed broadcasts so this instance refreshes
             // its `isTopmost` flag whenever any other overlay opens or closes.
@@ -969,6 +1018,10 @@ export function createOverlay({
             }
             window.removeEventListener(showEvent, this._showHandler);
             window.removeEventListener(closeEvent, this._closeHandler);
+            if (this._focusRequestHandler) {
+                window.removeEventListener('wirekit:focus', this._focusRequestHandler);
+                this._focusRequestHandler = null;
+            }
             if (this._stackHandler) {
                 window.removeEventListener('wirekit-overlay-stack-changed', this._stackHandler);
             }
@@ -991,6 +1044,10 @@ export function createOverlay({
             this.preparePanel();
             this.isOpen = true;
             dismissing = false;
+            // A request made before this opening was answered by the close before it, or by nobody.
+            requestedTarget = null;
+            returnPending = false;
+            trappedPanel = null;
             openedFrom = openerOf(from);
 
             // Snapshot the opener's ancestor chain while it is still attached —
@@ -1075,6 +1132,7 @@ export function createOverlay({
                         return;
                     }
 
+                    trappedPanel = panelEl;
                     this._trap = createFocusTrap(panelEl, {
                         // ESC closes when either the overlay is generally
                         // dismissible or the caller opted into the
@@ -1131,6 +1189,8 @@ export function createOverlay({
             // Only Escape reaches this while the overlay is still open: every other close sets
             // `isOpen` false before it deactivates the trap. So this close is a dismissal.
             dismissing = true;
+            // focus-trap hands focus back a task after this, on its own.
+            returnPending = true;
             this.isOpen = false;
             this._trap = null;
             discardGuard.disarm();
@@ -1168,6 +1228,9 @@ export function createOverlay({
 
             // Before the trap lets go: the element it returns focus to is on the page behind.
             releasePageInertHold();
+
+            // The hand-back comes a task later, and a `wirekit:focus` until then names its target.
+            returnPending = returnFocus;
 
             // Deactivate focus trap (returns focus to trigger automatically)
             if (this._trap) {

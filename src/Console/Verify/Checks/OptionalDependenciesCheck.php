@@ -7,6 +7,7 @@ namespace Pushery\WireKit\Console\Verify\Checks;
 use BaconQrCode\Renderer\ImageRenderer;
 use Pushery\WireKit\Console\Verify\VerifyCheck;
 use Pushery\WireKit\Console\VerifyInstallationCommand;
+use Pushery\WireKit\Support\AssetTags;
 use Pushery\WireKit\WireKit;
 
 /**
@@ -184,6 +185,7 @@ final class OptionalDependenciesCheck extends VerifyCheck
 
         if (in_array($major, $tested, true)) {
             $this->reportPass(sprintf('apexcharts %s (%s) is within the tested range %s', $subject, $source, $range));
+            $this->checkApexChartsSecurityRelease($installed, $major);
 
             return;
         }
@@ -196,6 +198,56 @@ final class OptionalDependenciesCheck extends VerifyCheck
             $subject,
             $source,
             $range,
+        ));
+    }
+
+    /**
+     * Name the security release of ApexCharts where the installed version predates it.
+     *
+     * 8.10.1 keeps markup in a series name, a category or a label from running where ApexCharts
+     * writes it into a tooltip, into a legend through a formatter or into the HTML of its
+     * server-side rendering, and a CSV cell from starting a spreadsheet formula. It came without an
+     * advisory, so `npm audit` says nothing, and this line is where an installation hears of it.
+     *
+     * On major 8 the fix is an update within the major, and the line is a WARN, so a gate on
+     * `--fail-on=warning` asks for it. No release of 5, 6 or 7 carries the fix, and moving to 8 is
+     * a larger request, so there it is information: WireKit hands its own labels and names to
+     * ApexCharts as text in every version, and what stays open is a formatter set through
+     * `window.Apex`, the CSV export of the toolbar and server-side rendering.
+     *
+     * Only the installed version is read. A declared range says which releases may install, not
+     * which one runs.
+     */
+    private function checkApexChartsSecurityRelease(?string $installed, int $major): void
+    {
+        $release = VerifyInstallationCommand::APEXCHARTS_SECURITY_RELEASE;
+
+        if ($installed === null || preg_match('/^v?(\d+\.\d+\.\d+)/', trim($installed), $m) !== 1 || version_compare($m[1], $release, '>=')) {
+            return;
+        }
+
+        if ($major === (int) $release) {
+            $this->reportWarn(sprintf(
+                'apexcharts %s predates %s, the security release that keeps markup in a series name, a '
+                .'category or a label from running in a tooltip, a formatted legend or server-side '
+                .'rendering, and a CSV cell from starting a spreadsheet formula. Update to %s or later.',
+                $installed,
+                $release,
+                $release,
+            ));
+
+            return;
+        }
+
+        $this->reportInfo(sprintf(
+            'apexcharts %s: no %d.x release carries the fix of %s, the security release for markup in '
+            .'names and labels and for formulas in CSV cells. WireKit hands its own labels and names '
+            .'to ApexCharts as text, so a formatter set through window.Apex, the CSV export and '
+            .'server-side rendering are what stay open until a move to %s or later.',
+            $installed,
+            $major,
+            $release,
+            $release,
         ));
     }
 
@@ -324,9 +376,11 @@ final class OptionalDependenciesCheck extends VerifyCheck
         }
 
         // Step 3: adapter-bundle presence — wirekit-apex.js needs to be
-        // accessible at the public asset path.
+        // accessible at the public asset path, or comes through the package route.
         $publishedAdapterBundle = public_path('vendor/wirekit/wirekit-apex.js');
-        if (file_exists($publishedAdapterBundle)) {
+        if (AssetTags::routeOnly()) {
+            $this->reportPass('dist/wirekit-apex.js comes through the package route (wirekit.assets.route_only)');
+        } elseif (file_exists($publishedAdapterBundle)) {
             $this->reportPass('dist/wirekit-apex.js published to public/vendor/wirekit/');
         } else {
             $this->reportWarn(

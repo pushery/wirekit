@@ -303,6 +303,7 @@ export default function wirekitEditor(config = {}) {
                         ...(config.ariaLabel ? { 'aria-label': config.ariaLabel } : {}),
                         ...(config.ariaDescribedby ? { 'aria-describedby': config.ariaDescribedby } : {}),
                         ...(config.ariaInvalid ? { 'aria-invalid': 'true' } : {}),
+                        ...(config.ariaErrormessage ? { 'aria-errormessage': config.ariaErrormessage } : {}),
                         ...(config.ariaRequired ? { 'aria-required': 'true' } : {}),
                         ...(config.ariaDisabled ? { 'aria-disabled': 'true' } : {}),
                     },
@@ -727,7 +728,8 @@ export default function wirekitEditor(config = {}) {
                 return;
             }
 
-            if (invalid) {
+            // A field the page marked invalid stays marked while no required message shows.
+            if (invalid || config.ariaInvalid === true) {
                 surface.setAttribute('aria-invalid', 'true');
             } else {
                 surface.removeAttribute('aria-invalid');
@@ -850,7 +852,8 @@ export default function wirekitEditor(config = {}) {
         },
 
         // Reactive active-state for the toolbar. Reading `_version` registers it as an
-        // Alpine dependency so `:aria-pressed` / `:class` re-evaluate on every transaction.
+        // Alpine dependency, so a binding that calls it re-evaluates on every transaction:
+        // the `:aria-pressed` of each command, whose state the toolbar draws the pressed look from.
         isActive(name, attrs = {}) {
             return this._version >= 0 && this.editor ? this.editor.isActive(name, attrs) : false;
         },
@@ -897,7 +900,7 @@ export default function wirekitEditor(config = {}) {
          * The buttons are read out of the DOM on every press rather than counted once
          * at init. The vocabulary is server-rendered and Livewire replaces the markup
          * on every round trip, so an index captured earlier would survive the morph and
-         * point into a list that no longer exists — and it would do it quietly, landing
+         * point into a list that no longer exists — and it would do it without an error, landing
          * focus on the wrong command or on nothing.
          *
          * The tab stop moves only when focus actually did. A press that moved nothing

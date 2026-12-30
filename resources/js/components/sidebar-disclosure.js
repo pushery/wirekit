@@ -49,11 +49,8 @@ function tellSections(key, from, open) {
  * `sidebar.collapsible`.
  *
  * The two differ only in chrome: a group is a section heading, a collapsible
- * looks like a nav row with an icon. Their state was already one
- * implementation, emitted into `x-data` by a PHP helper. Alpine's CSP build
- * rejects the method shorthand that helper produced, so under a strict
- * Content-Security-Policy neither section could be folded — the chevron sat
- * there and the click did nothing.
+ * looks like a nav row with an icon. Their state is one factory, because
+ * Alpine's CSP build cannot parse the methods it needs in the template.
  *
  * @param {Object}       config
  * @param {boolean}      [config.open]       state on a first visit, before storage
@@ -66,7 +63,13 @@ function tellSections(key, from, open) {
  *
  * A section drawn closed with `lazy` builds its entries the first time it shows them
  * (`utils/lazy-entries.js`): from `childrenVisible()`, which every way of showing them passes
- * through, and from `prepare()`, which its head calls on the pointer or the focus.
+ * through, and from `prepare()`, which its head calls on the pointer or the focus. A section with
+ * `entries-src` asks its address for them on the same two occasions, and builds them when they
+ * arrive.
+ *
+ * A head drawn as a link (`entries-href`) leads to that address without JavaScript. With it, the
+ * view gives the link the role of a button, its click folds instead of following the link, and
+ * `pressHead()` answers the Space key, which a link does not answer itself.
  */
 export default function wirekitSidebarDisclosure(config = {}) {
     // This instance's place in the registry above. Held in the closure rather than on the
@@ -114,10 +117,25 @@ export default function wirekitSidebarDisclosure(config = {}) {
         /**
          * Build the entries of a lazy section before it opens, on the pointer or the focus on its
          * head, so the Alpine components in them have started by the time the reader presses it.
-         * A section that is not lazy, or is built, is left alone.
+         * A section with an address asks for its entries here. A section that is neither, or is
+         * built, is left alone.
          */
         prepare() {
             buildLazyEntries(sectionEntriesTemplate(this.$root));
+        },
+
+        /**
+         * The Space key on a head drawn as a link: it folds the section, as on a button, and does
+         * not scroll the page. A held key repeats the event, and only the first press folds.
+         *
+         * @param {KeyboardEvent} event
+         */
+        pressHead(event) {
+            event.preventDefault();
+
+            if (event.repeat !== true) {
+                this.toggle();
+            }
         },
 
         toggle() {

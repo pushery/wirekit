@@ -5,7 +5,7 @@
 {{-- The rail module's link, factored out because the item renders it either inside a
      tooltip or bare, and the two branches must not become two copies of the same anchor.
      Every variable it reads ($linkAttributes, $linkDescribedBy, $icon, $iconClasses, $labelClasses,
-     $labelText, $truncate, $labelsTooltip, $badge, $badgeSentence, $liveBadge, $opensNewTab) is resolved in the
+     $labelText, $labelFitted, $truncate, $labelsTooltip, $badge, $badgeSentence, $liveBadge, $opensNewTab) is resolved in the
      including view —
      @include shares the including scope, so nothing has to be passed.
 
@@ -66,7 +66,15 @@
     @elseif($truncate)
         <x-wirekit::text as="span" truncate="tooltip" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" data-wk-rail-label class="{{ $labelClasses }}" x-bind:data-wk-tooltip-disabled="{{ $labelsTooltip ? '! $data.expanded' : 'false' }}">{{ $labelText }}</x-wirekit::text>
     @else
-        <span data-wk-rail-label class="{{ $labelClasses }}">{{ $labelText }}</span>
+        {{-- Under the icon a name shrinks down to the fit floor before a word of it breaks. Blink and
+             Gecko hyphenate no capitalized English word, so without the fitting a name such as "Push
+             Notifications" would break inside its second word, without a hyphen, at the edge of the
+             column. The name keeps the lines it takes at its own size: one of several words still
+             breaks between them, and shrinks only as far as its widest word needs. A word wider than
+             the column even at the floor breaks, at the largest size that breaks it into no more
+             lines than the floor does: with a hyphen at a syllable where the page's `lang` allows one
+             that fits the line, and inside the word otherwise. --}}
+        <span data-wk-rail-label class="{{ $labelClasses }}">@wirekitLast($labelFitted){{ \Pushery\WireKit\Support\FitText::box($labelText, new \Illuminate\View\ComponentAttributeBag(), fewestLines: false) }}@else{{ $labelText }}@endwirekitLast</span>
     @endif
     @php($badgeText = \Pushery\WireKit\Support\LocalizedNumber::countOrNull($badge))
     @if($badgeText !== null || $liveBadge !== null)
@@ -106,6 +114,9 @@
          the glyph on the column's axis, so the square is a hit area rather than a size: centered,
          out of flow and transparent, it reaches past the item into the scroller's inset. The
          stylesheet draws it under a coarse pointer and on `data-wk-touch` only, and the span
-         itself takes no pointer event. --}}
-    <span class="wk-touch-target pointer-events-none absolute inset-0" aria-hidden="true"></span>
+         itself takes no pointer event. The span is a point at the middle of the item, with no
+         box of its own: the square is centered on it either way, and a box over the whole item
+         would lie over the name, where a contrast checker such as axe finds the name covered and
+         leaves its contrast undecided. --}}
+    <span class="wk-touch-target pointer-events-none absolute inset-0 m-auto h-0 w-0" aria-hidden="true"></span>
 </{{ $railTag }}>

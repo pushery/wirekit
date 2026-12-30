@@ -162,6 +162,10 @@ export default function wirekitEventCalendar(config = {}) {
     // Joins attendee names the way the locale joins a list — "A, B, and C", "A, B und C" — so
     // the one word the catalog has to supply is the "with" in front of it.
     const listFormat = new Intl.ListFormat(labelLocale, { style: 'long', type: 'conjunction' });
+    // The views that have been on screen, for `hasShown()`. A plain set rather than a property of
+    // the component: it only grows, and every template that reads it reads `view` as well, so it
+    // is asked again whenever the view changes.
+    const shownViews = new Set();
 
     return {
         // Handles set while the component runs, declared so that they are its own: Alpine stores a
@@ -498,6 +502,24 @@ export default function wirekitEventCalendar(config = {}) {
             this.view = v;
             this.$dispatch('view-change', { view: v });
         },
+        /**
+         * Whether the content of a view stands in the page: from the first time the view shows on,
+         * also while another view shows.
+         *
+         * Each view draws its content from templates that build when this answers true. A view the
+         * calendar never shows builds nothing, and has nothing to keep current while the reader
+         * steps through the dates: a week calendar holds no month grid and no agenda. A view that
+         * showed once stays built, so going back to it builds nothing again. Reading `view` here
+         * makes a template ask again whenever the view changes, whether the switcher, the server
+         * or a script changed it.
+         */
+        hasShown(name) {
+            if (this.view === name) {
+                shownViews.add(name);
+            }
+
+            return shownViews.has(name);
+        },
         // Radio-group keyboard model for the view switcher: arrows move and
         // select (selection follows focus, per the ARIA radio pattern),
         // wrapping at the ends. Focus lands on the newly active radio.
@@ -526,10 +548,13 @@ export default function wirekitEventCalendar(config = {}) {
          * arrow function, none of which the CSP build parses. The reads have to
          * stay, and stay first: an effect tracks
          * only what it touches, and the deferral means the measurement itself
-         * runs after the DOM has caught up rather than against the old one.
+         * runs after the DOM has caught up rather than against the old one. The
+         * days are read only while the agenda shows: a hidden agenda has no
+         * labels to measure, and reading them would work out its fourteen days
+         * for a view that is not on screen.
          */
         measureAgendaOnChange() {
-            const tracked = [this.view, this.agendaDays];
+            const tracked = [this.view, this.view === 'agenda' ? this.agendaDays : null];
 
             this.$nextTick(() => this._measureAgendaTime());
 
@@ -667,6 +692,13 @@ export default function wirekitEventCalendar(config = {}) {
             const d = new Date();
             d.setHours(h, 0, 0, 0);
             return hourFormat.format(d);
+        },
+        // Every hour's label, one to a line. The day-name header and the all-day band hold it
+        // unseen in their first column, so each of the three grids of the week view sizes that
+        // column to the widest label, as the hour grid does with the labels it shows, and the
+        // day columns of all three start at the same place in any language and at any text size.
+        get hourLabelsText() {
+            return this.hours.map((h) => this.hourLabel(h)).join('\n');
         },
         // Overlap-split layout: greedily assign each day's timed events to the
         // first free column, then size every block to 1/columns width.
@@ -840,7 +872,8 @@ export default function wirekitEventCalendar(config = {}) {
 
             return names.length === 0
                 ? this.eventLabel(e)
-                : `${this.eventLabel(e)}, ${this._withNamesText.replace(':names', listFormat.format(names))}`;
+                // A function, so a `$&` or `$$` in a name stays text.
+                : `${this.eventLabel(e)}, ${this._withNamesText.replace(':names', () => listFormat.format(names))}`;
         },
         // The spoken form of one day, for the month view's "+N more" control.
         //

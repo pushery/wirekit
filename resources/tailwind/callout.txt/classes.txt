@@ -66,6 +66,7 @@ attribute
 auto
 auto-derived
 auto-icon
+automatic
 axe
 axis
 back
@@ -75,6 +76,7 @@ bar
 base
 be
 because
+beside
 bg
 bg-[color-mix(in_srgb,var(--color-wk-accent)_10%,var(--color-wk-bg-elevated))]
 bg-[color-mix(in_srgb,var(--color-wk-danger)_10%,var(--color-wk-bg-elevated))]
@@ -104,6 +106,7 @@ bottom-0
 box
 break
 break-word
+breaking
 breaks
 button
 buttons
@@ -112,6 +115,7 @@ call
 caller
 callout
 canonical
+caps
 carried
 carries
 cast
@@ -119,6 +123,7 @@ class
 clip-rule
 color
 colored
+column
 compiles
 complementary
 component
@@ -162,6 +167,7 @@ fill
 fill-rule
 finds
 first
+fit
 flags
 flex
 flex-1
@@ -178,6 +184,7 @@ generic
 genuinely
 given
 gives
+grows
 h
 h-5
 has
@@ -218,15 +225,17 @@ list
 live
 load
 long
+longest
 looks
 marker
 markers
 match
+max-w-full
 mb-[var(--space-wk-xs)]
 mean
 message
 min-content
-min-w-0
+minimum
 mixes
 moving
 mt-0.5
@@ -262,6 +271,7 @@ overflowing
 own
 page
 pass
+past
 path
 per
 persistent
@@ -276,6 +286,7 @@ primary
 prop
 props
 prose
+pushing
 put
 px-[var(--padding-wk-x-md)]
 py-[var(--padding-wk-x-md)]
@@ -323,6 +334,7 @@ spurious
 stands
 start-0
 status
+still
 stripe
 styles
 success
@@ -360,8 +372,10 @@ trades
 true
 truthy
 two
+type
 typed
 unbound
+under
 unknown
 until
 use
@@ -378,11 +392,15 @@ was
 what
 whatever
 when
+where
 which
+whole
 whose
+wider
 width
 wins
 with
+word
 words
 worse
 would

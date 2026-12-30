@@ -40,6 +40,7 @@
 --size-wk-xs
 --space-wk-sm
 --space-wk-xs
+--spacing
 --text-wk-2xs
 --text-wk-lg
 --text-wk-md
@@ -128,12 +129,12 @@ announces
 announcing
 another
 answer
+answers
 anticipate
 any
 anyone
 anything
 app
-appear
 appears
 appended
 application
@@ -149,6 +150,7 @@ aria-atomic
 aria-checked
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-hidden
 aria-invalid
 aria-label
@@ -303,9 +305,7 @@ classes
 classic
 clean
 clear
-clearTimeout
 clearable
-clears
 click
 clickable
 client-only
@@ -340,7 +340,6 @@ config/wirekit.php
 configuration
 configured
 conflicting
-consistent
 console
 container
 content
@@ -356,7 +355,6 @@ costs
 could
 count
 counted
-counterpart
 counts
 crc32-palette
 credibility
@@ -370,6 +368,7 @@ cursor-pointer
 custom
 cut
 cuts
+cutting
 cx
 cy
 d
@@ -378,6 +377,7 @@ dark
 dashed
 data-size
 data-wk-avatar
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-kbd-guess
@@ -394,6 +394,7 @@ data-wk-ref-scope
 data-wk-required-check
 data-wk-required-message
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-status-shape
 data-wk-testimonial
@@ -408,6 +409,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -452,6 +454,7 @@ deterministic
 develop
 developer
 diamond
+differ
 different
 differs
 dims
@@ -464,8 +467,6 @@ disagree
 disappears
 disc
 discs
-dismiss
-dismissible
 dispatches
 display
 displaying
@@ -483,7 +484,6 @@ double-ring
 doubled
 down
 draw
-drawer
 drawing
 drawn
 draws
@@ -497,6 +497,7 @@ duration-75
 duration-[var(--transition-wk-duration)]
 each
 eadonly
+eager
 ease-in
 ease-out
 echo
@@ -509,6 +510,7 @@ elements
 elevated
 ellipsis
 else
+em
 email
 embeds
 emit
@@ -518,7 +520,6 @@ end
 end-0
 ends
 ensures
-enter
 enters
 entry
 enum
@@ -532,7 +533,6 @@ evaluated
 evaluates
 even
 event
-events
 ever
 every
 everybody
@@ -561,6 +561,8 @@ failed
 fallback
 false
 feature
+fetches
+few
 fg
 field
 field-help
@@ -659,10 +661,8 @@ gray
 greater
 grid
 group
-guard
-guarded
+grows
 guess
-h-16
 h-2
 h-2.5
 h-3
@@ -671,9 +671,11 @@ h-3/5
 h-4
 h-6
 h-8
-h-[var(--size-wk-lg)]
-h-[var(--size-wk-md)]
-h-[var(--size-wk-sm)]
+h-[max(--spacing(16),2lh)]
+h-[max(var(--size-wk-lg),2lh)]
+h-[max(var(--size-wk-md),2lh)]
+h-[max(var(--size-wk-sm),2lh)]
+h-[max(var(--size-wk-xs),2lh)]
 h-[var(--size-wk-xs)]
 h-full
 had
@@ -683,7 +685,6 @@ halves
 handled
 handler
 handlers
-handles
 hands
 hangs
 hape
@@ -727,6 +728,7 @@ hoverable
 hovered
 how
 however
+hundred
 hydration
 icon
 icon-only
@@ -742,7 +744,6 @@ imports
 in
 include
 including
-independent
 indicator
 individual
 inert
@@ -825,10 +826,12 @@ leaving
 left
 legend
 legitimately
-let
+length
 lets
 letters
 lg
+lh
+lie
 light
 like
 line
@@ -837,6 +840,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 lit
@@ -845,6 +849,7 @@ little
 live
 live-region
 lives
+loading
 localized
 logical
 logo
@@ -878,6 +883,7 @@ masked
 match
 max
 max-w-[var(--size-wk-tooltip-max)]
+max-width
 maxPrecision
 maximum
 may
@@ -886,7 +892,6 @@ mean
 means
 meant
 measure
-mechanism
 medium
 meets
 menus
@@ -920,7 +925,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -934,6 +938,7 @@ naming
 narrow
 native
 natively
+near
 nearest
 need
 needed
@@ -950,7 +955,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-optimistic
@@ -963,6 +967,7 @@ nteractive
 null
 number
 numeric
+object
 object-cover
 observeServerValue
 observed
@@ -984,7 +989,6 @@ opacity-100
 opacity-70
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operation
@@ -997,6 +1001,7 @@ optimistic-ui
 optimisticArgs
 option
 optional
+options
 or
 order
 original
@@ -1074,7 +1079,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 policy
 polite
@@ -1108,7 +1112,6 @@ properties
 property
 props
 prose
-provide
 proxy
 purpose
 push
@@ -1171,7 +1174,6 @@ refuses
 regenerated
 region
 registers
-regularly
 reject
 relative
 reliably
@@ -1222,6 +1224,7 @@ ring-[var(--color-wk-bg-elevated)]
 role
 roll
 rollback
+room
 root
 rounded
 rounded-[var(--radius-wk-lg)]
@@ -1312,7 +1315,6 @@ site
 sits
 size
 sizes
-sizing
 skip
 slot
 sm
@@ -1394,8 +1396,8 @@ sweep
 switch
 switched
 synced
+system
 tab
-tabbed
 tabbing
 tabindex
 table
@@ -1407,6 +1409,7 @@ takes
 taking
 tall
 taller
+tap
 target
 tech
 technology
@@ -1450,6 +1453,7 @@ thing
 things
 this
 those
+thread
 three
 threshold
 through
@@ -1473,6 +1477,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 toward
 towards
 tracking-[var(--font-wk-letter-spacing)]
@@ -1539,7 +1544,6 @@ visibility
 visible
 visibly
 visually
-w-16
 w-2
 w-2.5
 w-3
@@ -1548,13 +1552,15 @@ w-3/5
 w-4
 w-6
 w-8
-w-[var(--size-wk-lg)]
-w-[var(--size-wk-md)]
-w-[var(--size-wk-sm)]
-w-[var(--size-wk-xs)]
+w-[max(--spacing(16),2lh)]
+w-[max(var(--size-wk-lg),2lh)]
+w-[max(var(--size-wk-md),2lh)]
+w-[max(var(--size-wk-sm),2lh)]
+w-[max(var(--size-wk-xs),2lh)]
 w-auto
 w-full
 w-max
+waiting
 waits
 walk
 warning
@@ -1586,6 +1592,7 @@ wider
 width
 width/height
 widths
+will
 window
 winning
 wins

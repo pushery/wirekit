@@ -420,6 +420,13 @@
 
     $pillClass = 'inline-flex items-center px-[var(--padding-wk-x-sm)] py-0.5 rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-xs)] capitalize';
 
+    // The disc of an avatar cell: its token, or 1.8 lines of its initials where that is larger, the
+    // line set to the font size. That is the proportion the disc has at the default type, 24px around
+    // 13px, so it keeps its size there, and with a larger type, from the font scale or a browser's
+    // text zoom, it grows with the initials instead of letting them run out of it. `lh` rather than
+    // `em`: a text zoom grows the font a box draws and leaves `em` as the page asks for it.
+    $avatarDiscSize = 'w-[max(var(--size-wk-xs),1.8lh)] h-[max(var(--size-wk-xs),1.8lh)] leading-none';
+
     // The link cell wears the link component's own default look, resolved through the link
     // component's personalization key, so a developer who restyled links restyles these too.
     // The focus ring is the link's too, the kit's rather than the browser's. The cell is cloned per
@@ -618,7 +625,7 @@
                             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
                             {{ __('wirekit::Columns') }}
                         </button>
-                        <div x-show="isOpen" x-cloak x-ref="colMenu" id="{{ $columnsPanelId }}" role="group" aria-labelledby="{{ $columnsButtonId }}" class="fixed z-[var(--z-wk-dropdown)] w-[12rem] max-h-[70vh] overflow-y-auto p-[var(--padding-wk-x-sm)] bg-[var(--color-wk-bg-elevated)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]">
+                        <div x-show="isOpen" x-cloak x-ref="colMenu" id="{{ $columnsPanelId }}" role="group" aria-labelledby="{{ $columnsButtonId }}" class="fixed z-[var(--z-wk-dropdown)] w-[12rem] max-h-[70vh] overflow-y-auto p-[var(--padding-wk-x-sm)] bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-md)] shadow-[var(--shadow-wk-lg)]">
                             <template x-for="col in columns" :key="col.key">
                                 <label class="flex items-center gap-[var(--gap-wk-sm)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text)] rounded-[var(--radius-wk-sm)] hover:bg-[var(--color-wk-bg-active)] cursor-pointer">
                                     <input type="checkbox" :checked="isColumnVisible(col.key)" @change="toggleColumn(col.key)" class="{{ $checkboxClass }}" />
@@ -837,7 +844,7 @@
                                 <template x-if="col.cellType === 'number' && ! rowIntent(row, col)">
                                     <span :class="avatarText(row, col) ? 'inline-flex items-center gap-[var(--gap-wk-sm)]' : ''">
                                         <template x-if="avatarText(row, col)">
-                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
+                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
                                         </template>
                                         <span>
                                             <span class="tabular-nums block" :class="prominenceClass(col)" x-text="cellText(row, col)"></span>
@@ -855,7 +862,7 @@
                                 <template x-if="col.cellType === 'code' && ! rowIntent(row, col)">
                                     <span :class="avatarText(row, col) ? 'inline-flex items-center gap-[var(--gap-wk-sm)]' : ''">
                                         <template x-if="avatarText(row, col)">
-                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
+                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
                                         </template>
                                         <span>
                                             <span class="font-[family-name:var(--font-wk-mono,ui-monospace,monospace)] block" :class="prominenceClass(col)" x-text="cellText(row, col)"></span>
@@ -874,7 +881,7 @@
                                 <template x-if="col.cellType === 'link' && cellHref(row, col) && ! rowIntent(row, col)">
                                     <span :class="avatarText(row, col) ? 'inline-flex items-center gap-[var(--gap-wk-sm)]' : ''">
                                         <template x-if="avatarText(row, col)">
-                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
+                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
                                         </template>
                                         <span>
                                             <a data-wk-prose-skip :href="cellHref(row, col)" class="block w-fit {{ $linkClass }}" x-text="cellText(row, col)"></a>
@@ -890,7 +897,7 @@
                                 <template x-if="isPlainCell(row, col) && ! rowIntent(row, col)">
                                     <span :class="avatarText(row, col) ? 'inline-flex items-center gap-[var(--gap-wk-sm)]' : ''">
                                         <template x-if="avatarText(row, col)">
-                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
+                                            <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
                                         </template>
                                         <span>
                                             <span class="block" :class="prominenceClass(col)" x-text="cellText(row, col)"></span>
@@ -975,7 +982,7 @@
                                     @else
                                         <span @if($startCell['avatar'] !== '') class="inline-flex items-center gap-[var(--gap-wk-sm)]" @endif>
                                             @if($startCell['avatar'] !== '')
-                                                <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center w-[var(--size-wk-xs)] h-[var(--size-wk-xs)] rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" @if(is_array($startTint)) style="background-color: {{ $startTint['bg'] }}; color: {{ $startTint['fg'] }}" @endif>{{ $startCell['avatar'] }}</span>
+                                                <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" @if(is_array($startTint)) style="background-color: {{ $startTint['bg'] }}; color: {{ $startTint['fg'] }}" @endif>{{ $startCell['avatar'] }}</span>
                                             @endif
                                             <span>
                                                 @if($startCell['kind'] === 'link')

@@ -10,15 +10,32 @@
     // The page's own still, shown until the video plays. A provider's thumbnail would be a request
     // to the provider, so it is never fetched.
     'poster' => null,
+    // How the still loads, in the words of an image's own props: 'lazy' or 'eager', a fetch
+    // priority of 'high', 'low' or 'auto', and the files each screen may take with the width the
+    // still has in the layout. A video that stands first on a page loads its still as the first
+    // image of a page does: eager, at high priority, in the size the screen needs.
+    'posterLoading' => 'lazy',
+    'posterFetchpriority' => null,
+    'posterSrcset' => null,
+    'posterSizes' => null,
     'ratio' => '16/9',
     // Captions and subtitles for a file or a stream: arrays with `src`, and `srclang`, `label`,
     // `kind` (captions, subtitles, descriptions) and `default` as a <track> takes them.
     'tracks' => [],
+    // Whether the element asks for its file and its tracks with CORS: 'anonymous', or
+    // 'use-credentials' to send the reader's cookies along. A track from another origin loads
+    // only with it, and that host then answers the requests for the file with CORS as well. A
+    // provider's player is no element of this view, so there it changes nothing.
+    'crossorigin' => null,
     // A muted loop with a pause button, which starts when it is seen.
     'background' => false,
     // Whether the page holds the reader's consent for the provider, and the name of that consent.
     'consented' => false,
     'consent' => null,
+    // The address of the page's privacy policy. Set, the notice before a provider's player links
+    // to it in the kit's own words, so the reader can read what the page does with the consent
+    // before giving it.
+    'privacyHref' => null,
     'scope' => null,
 ])
 
@@ -43,6 +60,12 @@
 
     $src = UrlProp::source(is_string($src) || $src instanceof \Stringable || is_bool($src) ? $src : null);
     $poster = UrlProp::source(is_string($poster) || $poster instanceof \Stringable || is_bool($poster) ? $poster : null);
+    $posterLoading = WireKit::validateProp('video', 'posterLoading', is_string($posterLoading) ? $posterLoading : 'lazy', ['lazy', 'eager']);
+    $posterFetchpriority = $posterFetchpriority === null || $posterFetchpriority === ''
+        ? null
+        : WireKit::validateProp('video', 'posterFetchpriority', is_scalar($posterFetchpriority) ? (string) $posterFetchpriority : '', ['auto', 'high', 'low']);
+    $posterSrcset = UrlProp::source(is_string($posterSrcset) || $posterSrcset instanceof \Stringable ? $posterSrcset : null);
+    $posterSizes = is_string($posterSizes) && trim($posterSizes) !== '' ? trim($posterSizes) : null;
     $title = SlotContent::textOf($title);
     $title = $title !== '' ? $title : __('wirekit::Video');
     $ratio = WireKit::validateProp('video', 'ratio', is_string($ratio) ? $ratio : '16/9', ['16/9', '4/3', '1/1', '9/16', '21/9']);
@@ -65,6 +88,26 @@
     }
 
     $consentName = is_string($consent) && trim($consent) !== '' ? trim($consent) : (string) $kind;
+
+    // An address with a scheme a link does not follow is no address: the notice keeps its sentence.
+    // The link reads the address as Support\UrlProp does, so it is handed over as given.
+    $privacyHref = SafeUrl::href(is_string($privacyHref) || $privacyHref instanceof \Stringable ? $privacyHref : null);
+    $privacyHref = $privacyHref !== '' ? $privacyHref : null;
+
+    // `crossorigin` alone is 'anonymous', as the attribute reads in HTML, and a value is read in
+    // any case. Any other value is reported and leaves the attribute off, as without the prop:
+    // read as 'anonymous', a typo would have the browser ask a host without CORS for the file in
+    // a way that host refuses.
+    $crossoriginValue = is_string($crossorigin) ? strtolower(trim($crossorigin)) : $crossorigin;
+
+    if ($crossoriginValue === true) {
+        $crossoriginValue = 'anonymous';
+    } elseif ($crossoriginValue === null || $crossoriginValue === false || $crossoriginValue === '') {
+        $crossoriginValue = null;
+    } elseif (! in_array($crossoriginValue, ['anonymous', 'use-credentials'], true)) {
+        StrictnessGate::reject('video', 'crossorigin', is_scalar($crossorigin) ? (string) $crossorigin : get_debug_type($crossorigin), 'anonymous or use-credentials', 'no crossorigin attribute');
+        $crossoriginValue = null;
+    }
 
     // Each track as a <track> takes it, its address read as an image's would be.
     $trackList = [];
@@ -135,7 +178,7 @@
         $focusRing,
     ]), $scope);
 
-    $noticeClasses = WireKit::resolveClasses('video', 'notice', 'absolute inset-0 flex flex-col items-center justify-center gap-[var(--gap-wk-sm)] p-[var(--padding-wk-x-md)] text-center text-[length:var(--text-wk-sm)] bg-[var(--color-wk-bg-muted)]', $scope);
+    $noticeClasses = WireKit::resolveClasses('video', 'notice', 'absolute inset-0 flex flex-col items-center justify-center gap-[var(--gap-wk-sm)] p-[var(--padding-wk-x-md)] text-center text-[length:var(--text-wk-sm)] bg-[var(--color-wk-bg-muted)] text-[color:var(--color-wk-text)]', $scope);
 
     $toggleClasses = 'wk-touch-target absolute end-[var(--padding-wk-x-sm)] bottom-[var(--padding-wk-y-sm)] flex items-center justify-center size-[var(--size-wk-sm)] rounded-full bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] cursor-pointer hover:bg-[var(--color-wk-bg-hover)] '.$focusRing;
 
@@ -149,8 +192,9 @@
     x-data="wirekitVideo({{ AlpinePayload::from($config) }})"
     {{ $attributes->class(UtilityClasses::yieldToCaller($attributes, [$rootClasses])) }}
 >
-    @if($poster !== null)
-    <img data-wk-prose-skip src="{{ $poster }}" alt="" loading="lazy" decoding="async" data-wk-video-poster class="absolute inset-0 size-full object-cover" x-show="! isPlaying()">
+    {{-- A set alone is a poster as well, drawn without `src` as an image with only a `srcset` is. --}}
+    @if($poster !== null || $posterSrcset !== null)
+    <img data-wk-prose-skip @if($poster !== null) src="{{ $poster }}" @endif @if($posterSrcset !== null) srcset="{{ $posterSrcset }}" @endif @if($posterSizes !== null) sizes="{{ $posterSizes }}" @endif alt="" loading="{{ $posterLoading }}" @if($posterFetchpriority !== null) fetchpriority="{{ $posterFetchpriority }}" @endif decoding="async" data-wk-video-poster class="absolute inset-0 size-full object-cover" x-show="! isPlaying()">
     @endif
 
     @if($provider)
@@ -159,7 +203,7 @@
     <div x-ref="stage" wire:ignore class="absolute inset-0 [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:size-full [&>iframe]:border-0" x-show="isPlaying()" x-cloak></div>
 
     <div data-wk-video-notice class="{{ $noticeClasses }}" x-show="state === 'consent'" @if($state !== 'consent') x-cloak @endif>
-        <p data-wk-prose-skip class="m-0 max-w-[var(--size-wk-modal-sm)] text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::This video is on :provider. Loading it sends data to :provider.', ['provider' => $providerName]) }}</p>
+        <p data-wk-prose-skip class="m-0 max-w-[var(--size-wk-modal-sm)] text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::This video is on :provider. Loading it sends data to :provider.', ['provider' => $providerName]) }}@wirekitLast($privacyHref !== null) <x-wirekit::link :href="$privacyHref" data-wk-video-privacy>{{ __('wirekit::Privacy policy') }}</x-wirekit::link>@endwirekitLast</p>
         <x-wirekit::button intent="neutral" size="sm" data-wk-video-load x-on:click="requestConsent()">{{ __('wirekit::Load the video') }}</x-wirekit::button>
     </div>
     @else
@@ -170,6 +214,7 @@
         wire:ignore
         preload="none"
         playsinline
+        @if($crossoriginValue !== null) crossorigin="{{ $crossoriginValue }}" @endif
         @if($background) muted loop x-on:error="failed()" @else controls @endif
         class="absolute inset-0 size-full {{ $background ? 'object-cover' : 'object-contain' }}"
         x-show="isPlaying() || background"

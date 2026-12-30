@@ -17,6 +17,13 @@ export const CARD_REASONS_ATTRIBUTE = 'data-wk-card-reasons';
  */
 export const CARD_OPEN_ATTRIBUTE = 'data-wk-card-open';
 
+/**
+ * The attribute that starts the card open because the configuration says so, where the call gave
+ * no `open`: a fold the reader remembers wins over it, as it does over a card that starts closed.
+ * Read once, in `init()`, for the same reason as the one above.
+ */
+export const CARD_STARTS_OPEN_ATTRIBUTE = 'data-wk-card-starts-open';
+
 /** A field a response rejected. */
 const REJECTED = '[aria-invalid="true"]';
 
@@ -96,6 +103,8 @@ export default function wirekitCardDisclosure(config = {}) {
 
             if (this.$root && typeof this.$root.hasAttribute === 'function' && this.$root.hasAttribute(CARD_OPEN_ATTRIBUTE)) {
                 this._forced = true;
+            } else if (this.$root && typeof this.$root.hasAttribute === 'function' && this.$root.hasAttribute(CARD_STARTS_OPEN_ATTRIBUTE)) {
+                this.isOpen = true;
             }
 
             this.isOpen = this._forced || readPersistedFlag(this._persist, this.isOpen);

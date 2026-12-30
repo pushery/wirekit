@@ -18,7 +18,7 @@
     // hears the field's `aria-required` instead, so the sentence names the symbol in words and
     // shows it in brackets, in the label's color, the brackets hidden with it.
     $classes = WireKit::resolveClasses('form.required-note', 'base', 'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]', $scope);
-    $wkMark = '<span aria-hidden="true">(<span class="text-[color:var(--color-wk-danger-text)]">*</span>)</span>';
+    $wkMark = '<span aria-hidden="true">(<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[color:var(--color-wk-danger-text)]')).'">*</span>)</span>';
     $wkSentence = e((string) __('wirekit::Required fields are marked with an asterisk :mark.', ['mark' => '__WK_REQUIRED_MARK__']));
     $wkSentence = new \Illuminate\Support\HtmlString(str_replace('__WK_REQUIRED_MARK__', $wkMark, $wkSentence));
 @endphp

@@ -46,11 +46,31 @@
     // one, sign included ("-5", "+8.4", "12%"). Text that begins with no number ("n/a", "new") has
     // no direction. Compared with 0 such text would be compared as characters, where "n/a" sorts
     // above "0" and "+5%" below it.
+    //
+    // A text is read the way the application's locale writes a number: in the locale's own digits
+    // as well, Persian (U+06F0 to U+06F9) or Arabic-Indic (U+0660 to U+0669), each read as the
+    // ASCII digit it stands for where intl is there (without it, LocalizedNumber writes ASCII
+    // digits itself), and with the locale's decimal separator, so a Swedish `0,4` is four tenths
+    // and a German `1.234,5` is 1234.5. The number it begins with is the size the direction is
+    // announced with.
     $deltaSign = null;
+    $deltaTextNumber = null;
     if (is_int($delta) || is_float($delta)) {
         $deltaSign = $delta <=> 0;
-    } elseif (is_string($delta) && preg_match('/^\s*([+-]?)\s*(\d[\d.,]*|\.\d+)/', $delta, $deltaMatch) === 1) {
-        $deltaSign = (float) str_replace(',', '.', $deltaMatch[2]) === 0.0 ? 0 : ($deltaMatch[1] === '-' ? -1 : 1);
+    } elseif (is_string($delta)) {
+        $deltaReading = strtr($delta, ["\u{066B}" => '.', "\u{066C}" => '']);
+
+        if (class_exists(\IntlChar::class)) {
+            $deltaReading = preg_replace_callback('/\d/u', static fn (array $digit): string => (string) \IntlChar::charDigitValue($digit[0]), $deltaReading) ?? $deltaReading;
+        }
+
+        if (preg_match('/^\s*([+-]?)\s*(\d[\d.,]*|\.\d+)/', $deltaReading, $deltaMatch) === 1) {
+            $decimalMark = str_contains(strtr(\Pushery\WireKit\Support\LocalizedNumber::format(1.5, precision: 1), ["\u{066B}" => '.']), ',') ? ',' : '.';
+            $deltaTextNumber = (float) ($decimalMark === ','
+                ? str_replace(['.', ','], ['', '.'], $deltaMatch[2])
+                : str_replace(',', '', $deltaMatch[2]));
+            $deltaSign = $deltaTextNumber === 0.0 ? 0 : ($deltaMatch[1] === '-' ? -1 : 1);
+        }
     }
 
     // Auto-derive intent from delta if not explicitly set
@@ -77,17 +97,19 @@
     $deltaMagnitude = null;
     if ($delta !== null) {
         $deltaText = is_string($delta) ? ltrim($delta, '+') : (string) $delta;
+        $writeDelta = static fn (float $number): string => $deltaFormat === 'percent'
+            ? \Pushery\WireKit\Support\LocalizedNumber::percent($number, 6)
+            : \Pushery\WireKit\Support\LocalizedNumber::format($number, maxPrecision: 6);
 
         if (is_numeric($deltaText)) {
-            $writeDelta = static fn (float $number): string => $deltaFormat === 'percent'
-                ? \Pushery\WireKit\Support\LocalizedNumber::percent($number, 6)
-                : \Pushery\WireKit\Support\LocalizedNumber::format($number, maxPrecision: 6);
             $deltaNumber = (float) $deltaText;
             $formattedDelta = ($deltaNumber > 0 ? '+' : '').$writeDelta($deltaNumber);
             $deltaMagnitude = $writeDelta(abs($deltaNumber));
         } else {
             $formattedDelta = $deltaFormat === 'percent' ? "{$deltaText}%" : $deltaText;
-            $deltaMagnitude = abs((float) $deltaText).($deltaFormat === 'percent' ? '%' : '');
+            $deltaMagnitude = $deltaTextNumber !== null
+                ? $writeDelta(abs($deltaTextNumber))
+                : abs((float) $deltaText).($deltaFormat === 'percent' ? '%' : '');
         }
     }
 
@@ -160,8 +182,10 @@
     <span class="flex items-baseline gap-[var(--space-wk-sm,0.5rem)]">
         <span class="{{ $valueSizeClass }} font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)] tabular-nums">
             {{-- A value that is not finite is written as PHP writes it, `NAN` or `INF`, without the
-                 warning PHP 8.5 raises when one is cast; every other value as Blade writes it. --}}
-            {{ is_float($value) ? \Pushery\WireKit\Support\NumericProp::text($value) : $value }}
+                 warning PHP 8.5 raises when one is cast; every other value as Blade writes it. In a
+                 `<bdi>`, as a price writes its amounts: a number reads from the left, and on a page
+                 that reads from the right a sign before it would otherwise stand after the digits. --}}
+            <bdi>{{ is_float($value) ? \Pushery\WireKit\Support\NumericProp::text($value) : $value }}</bdi>
         </span>
         @wirekitLast($formattedDelta !== null)
             {{-- `role="img"` because the name below has to survive: `aria-label` is
@@ -170,11 +194,14 @@
                  no direction and the documented announcement never happening. A span
                  with an image role is the same shape the sparkline below uses: the
                  visible glyph stays, and the name says what it means. --}}
+            {{-- The delta in a `<bdi>` of its own, as a price writes its delta: the `+` this
+                 component sets before the number has no direction of its own, and on a page that
+                 reads from the right it would stand after the digits, "8.4%+". --}}
             <span
                 @if($deltaAriaLabel) role="img" aria-label="{{ $deltaAriaLabel }}" @endif
                 class="{{ $deltaClasses }} text-[length:var(--text-wk-sm)] font-[number:var(--font-wk-heading-weight)] tabular-nums"
             >
-                {{ $formattedDelta }}
+                <bdi>{{ $formattedDelta }}</bdi>
             </span>
         @endwirekitLast
     </span>

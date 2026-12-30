@@ -1259,7 +1259,7 @@ final class BladeParser
      *
      * Deliberately narrow: the residual echo openers, and the parenthesized directive form that
      * substitution leaves behind when it cannot close it. A bare `@` is not matched, because it
-     * is ordinary inside a string, and over-matching here quietly downgrades a real violation to
+     * is ordinary inside a string, and over-matching here downgrades a real violation to
      * "could not check" — the one direction in which being wrong leaves no trace. An escaped
      * `@{{`, `@{!!` or `@@if(` is not matched either: Blade writes each of them as text.
      */

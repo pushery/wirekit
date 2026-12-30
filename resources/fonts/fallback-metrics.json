@@ -5,7 +5,7 @@
     "fallbackFamily": "Google Sans Code Fallback",
     "family": "Google Sans Code",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/google-sans-code/GoogleSansCode-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/google-sans-code/GoogleSansCode-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -27,6 +27,60 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "96.62%",
+        "descentOverride": "28.6%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/google-sans-code/GoogleSansCode-Medium.latin.woff2",
+        "reference": "Courier New",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1932,
+          "avgCharWidth": 0.6,
+          "descent": -572,
+          "lineGap": 0,
+          "unitsPerEm": 2000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "96.62%",
+        "descentOverride": "28.6%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/google-sans-code/GoogleSansCode-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1932,
+          "avgCharWidth": 0.6,
+          "descent": -572,
+          "lineGap": 0,
+          "unitsPerEm": 2000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "mono/ibm-plex-mono": {
@@ -35,7 +89,7 @@
     "fallbackFamily": "IBM Plex Mono Fallback",
     "family": "IBM Plex Mono",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/ibm-plex-mono/IBMPlexMono-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/ibm-plex-mono/IBMPlexMono-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -57,6 +111,60 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "102.52%",
+        "descentOverride": "27.5%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/ibm-plex-mono/IBMPlexMono-Medium.latin.woff2",
+        "reference": "Courier New",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.6,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "102.52%",
+        "descentOverride": "27.5%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/ibm-plex-mono/IBMPlexMono-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.6,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "mono/jetbrains-mono": {
@@ -65,7 +173,7 @@
     "fallbackFamily": "JetBrains Mono Fallback",
     "family": "JetBrains Mono",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/jetbrains-mono/JetBrainsMono-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/jetbrains-mono/JetBrainsMono-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -87,6 +195,60 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "102.02%",
+        "descentOverride": "30.0%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/jetbrains-mono/JetBrainsMono-Medium.latin.woff2",
+        "reference": "Courier New",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1020,
+          "avgCharWidth": 0.6,
+          "descent": -300,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "102.02%",
+        "descentOverride": "30.0%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/jetbrains-mono/JetBrainsMono-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 1020,
+          "avgCharWidth": 0.6,
+          "descent": -300,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "mono/roboto-mono": {
@@ -95,7 +257,7 @@
     "fallbackFamily": "Roboto Mono Fallback",
     "family": "Roboto Mono",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/roboto-mono/RobotoMono-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/roboto-mono/RobotoMono-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -117,6 +279,60 @@
       "usedTypoMetrics": false,
       "zeroAdvance": 0.600098
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "104.79%",
+        "descentOverride": "27.1%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/roboto-mono/RobotoMono-Medium.latin.woff2",
+        "reference": "Courier New",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "100.0%",
+        "webFont": {
+          "ascent": 2146,
+          "avgCharWidth": 0.600098,
+          "descent": -555,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        }
+      },
+      "700": {
+        "ascentOverride": "104.79%",
+        "descentOverride": "27.1%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/roboto-mono/RobotoMono-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "100.0%",
+        "webFont": {
+          "ascent": 2146,
+          "avgCharWidth": 0.600098,
+          "descent": -555,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        }
+      }
+    },
     "zeroAdvance": "0.600098"
   },
   "mono/source-code-pro": {
@@ -125,7 +341,7 @@
     "fallbackFamily": "Source Code Pro Fallback",
     "family": "Source Code Pro",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/source-code-pro/SourceCodePro-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/source-code-pro/SourceCodePro-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -147,6 +363,60 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "98.42%",
+        "descentOverride": "27.3%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/source-code-pro/SourceCodePro-Medium.latin.woff2",
+        "reference": "Courier New",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 984,
+          "avgCharWidth": 0.6,
+          "descent": -273,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "98.42%",
+        "descentOverride": "27.3%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/source-code-pro/SourceCodePro-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "99.98%",
+        "webFont": {
+          "ascent": 984,
+          "avgCharWidth": 0.6,
+          "descent": -273,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "mono/space-mono": {
@@ -155,7 +425,7 @@
     "fallbackFamily": "Space Mono Fallback",
     "family": "Space Mono",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/mono/space-mono/SpaceMono-Regular.woff2",
+    "measuredFrom": "resources/fonts/mono/space-mono/SpaceMono-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -177,6 +447,34 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.612
     },
+    "weights": {
+      "700": {
+        "ascentOverride": "109.82%",
+        "descentOverride": "35.4%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/mono/space-mono/SpaceMono-Bold.latin.woff2",
+        "reference": "Courier New Bold",
+        "referenceFont": {
+          "ascent": 1705,
+          "avgCharWidth": 0.600098,
+          "descent": -615,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.600098
+        },
+        "sizeAdjust": "101.98%",
+        "webFont": {
+          "ascent": 1120,
+          "avgCharWidth": 0.612,
+          "descent": -361,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.612
+        }
+      }
+    },
     "zeroAdvance": "0.612"
   },
   "sans/dm-sans": {
@@ -185,7 +483,7 @@
     "fallbackFamily": "DM Sans Fallback",
     "family": "DM Sans",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/dm-sans/DMSans-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/dm-sans/DMSans-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -207,6 +505,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.656
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "91.02%",
+        "descentOverride": "28.44%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/dm-sans/DMSans-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "108.99%",
+        "webFont": {
+          "ascent": 992,
+          "avgCharWidth": 0.486859,
+          "descent": -310,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.663
+        }
+      },
+      "600": {
+        "ascentOverride": "96.33%",
+        "descentOverride": "30.1%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/dm-sans/DMSans-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "102.98%",
+        "webFont": {
+          "ascent": 992,
+          "avgCharWidth": 0.498121,
+          "descent": -310,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.672
+        }
+      },
+      "700": {
+        "ascentOverride": "94.7%",
+        "descentOverride": "29.59%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/dm-sans/DMSans-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "104.76%",
+        "webFont": {
+          "ascent": 992,
+          "avgCharWidth": 0.506732,
+          "descent": -310,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.678
+        }
+      }
+    },
     "zeroAdvance": "0.656"
   },
   "sans/ibm-plex-sans": {
@@ -215,7 +593,7 @@
     "fallbackFamily": "IBM Plex Sans Fallback",
     "family": "IBM Plex Sans",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/ibm-plex-sans/IBMPlexSans-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/ibm-plex-sans/IBMPlexSans-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -237,6 +615,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "98.8%",
+        "descentOverride": "26.51%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/ibm-plex-sans/IBMPlexSans-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "103.74%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.46344,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "600": {
+        "ascentOverride": "105.54%",
+        "descentOverride": "28.32%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/ibm-plex-sans/IBMPlexSans-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "97.12%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.469781,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "104.07%",
+        "descentOverride": "27.92%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/ibm-plex-sans/IBMPlexSans-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "98.49%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.476425,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "sans/inter": {
@@ -245,7 +703,7 @@
     "fallbackFamily": "Inter Fallback",
     "family": "Inter",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/inter/Inter-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/inter/Inter-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -267,6 +725,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.630859
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "89.21%",
+        "descentOverride": "22.21%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/inter/Inter-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "108.59%",
+        "webFont": {
+          "ascent": 1984,
+          "avgCharWidth": 0.485097,
+          "descent": -494,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.645508
+        }
+      },
+      "600": {
+        "ascentOverride": "95.63%",
+        "descentOverride": "23.81%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/inter/Inter-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "101.3%",
+        "webFont": {
+          "ascent": 1984,
+          "avgCharWidth": 0.490039,
+          "descent": -494,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.659668
+        }
+      },
+      "700": {
+        "ascentOverride": "94.67%",
+        "descentOverride": "23.57%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/inter/Inter-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "102.33%",
+        "webFont": {
+          "ascent": 1984,
+          "avgCharWidth": 0.494986,
+          "descent": -494,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.674316
+        }
+      }
+    },
     "zeroAdvance": "0.630859"
   },
   "sans/lato": {
@@ -275,7 +813,7 @@
     "fallbackFamily": "Lato Fallback",
     "family": "Lato",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/lato/Lato-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/lato/Lato-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -297,6 +835,34 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.58
     },
+    "weights": {
+      "700": {
+        "ascentOverride": "105.95%",
+        "descentOverride": "22.86%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/lato/Lato-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "93.16%",
+        "webFont": {
+          "ascent": 1974,
+          "avgCharWidth": 0.450624,
+          "descent": -426,
+          "lineGap": 0,
+          "unitsPerEm": 2000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.58
+        }
+      }
+    },
     "zeroAdvance": "0.58"
   },
   "sans/montserrat": {
@@ -305,7 +871,7 @@
     "fallbackFamily": "Montserrat Fallback",
     "family": "Montserrat",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/montserrat/Montserrat-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/montserrat/Montserrat-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -327,6 +893,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.662
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "83.25%",
+        "descentOverride": "21.59%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/montserrat/Montserrat-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "116.28%",
+        "webFont": {
+          "ascent": 968,
+          "avgCharWidth": 0.519455,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.667
+        }
+      },
+      "600": {
+        "ascentOverride": "88.65%",
+        "descentOverride": "22.99%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/montserrat/Montserrat-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "109.2%",
+        "webFont": {
+          "ascent": 968,
+          "avgCharWidth": 0.528218,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.673
+        }
+      },
+      "700": {
+        "ascentOverride": "87.09%",
+        "descentOverride": "22.58%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/montserrat/Montserrat-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "111.15%",
+        "webFont": {
+          "ascent": 968,
+          "avgCharWidth": 0.537687,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.679
+        }
+      }
+    },
     "zeroAdvance": "0.662"
   },
   "sans/noto-sans": {
@@ -335,7 +981,7 @@
     "fallbackFamily": "Noto Sans Fallback",
     "family": "Noto Sans",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/noto-sans/NotoSans-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/noto-sans/NotoSans-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -357,6 +1003,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.572
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "97.87%",
+        "descentOverride": "26.83%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/noto-sans/NotoSans-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "109.22%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.487912,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.572
+        }
+      },
+      "600": {
+        "ascentOverride": "103.79%",
+        "descentOverride": "28.45%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/noto-sans/NotoSans-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "102.99%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.498204,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.572
+        }
+      },
+      "700": {
+        "ascentOverride": "101.38%",
+        "descentOverride": "27.79%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/noto-sans/NotoSans-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "105.45%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.510086,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.572
+        }
+      }
+    },
     "zeroAdvance": "0.572"
   },
   "sans/nunito-sans": {
@@ -365,7 +1091,7 @@
     "fallbackFamily": "Nunito Sans Fallback",
     "family": "Nunito Sans",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/nunito-sans/NunitoSans-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/nunito-sans/NunitoSans-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -387,6 +1113,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "98.38%",
+        "descentOverride": "34.35%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/nunito-sans/NunitoSans-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "102.77%",
+        "webFont": {
+          "ascent": 1011,
+          "avgCharWidth": 0.459071,
+          "descent": -353,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "600": {
+        "ascentOverride": "105.56%",
+        "descentOverride": "36.86%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/nunito-sans/NunitoSans-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "95.77%",
+        "webFont": {
+          "ascent": 1011,
+          "avgCharWidth": 0.46328,
+          "descent": -353,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "103.36%",
+        "descentOverride": "36.09%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/nunito-sans/NunitoSans-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "97.82%",
+        "webFont": {
+          "ascent": 1011,
+          "avgCharWidth": 0.473168,
+          "descent": -353,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "sans/open-sans": {
@@ -395,7 +1201,7 @@
     "fallbackFamily": "Open Sans Fallback",
     "family": "Open Sans",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/open-sans/OpenSans-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/open-sans/OpenSans-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -417,6 +1223,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.571777
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "98.91%",
+        "descentOverride": "27.11%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/open-sans/OpenSans-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "108.06%",
+        "webFont": {
+          "ascent": 2189,
+          "avgCharWidth": 0.482734,
+          "descent": -600,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.571777
+        }
+      },
+      "600": {
+        "ascentOverride": "105.12%",
+        "descentOverride": "28.81%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/open-sans/OpenSans-SemiBold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "101.68%",
+        "webFont": {
+          "ascent": 2189,
+          "avgCharWidth": 0.491845,
+          "descent": -600,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.571777
+        }
+      },
+      "700": {
+        "ascentOverride": "101.38%",
+        "descentOverride": "27.79%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/open-sans/OpenSans-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "105.43%",
+        "webFont": {
+          "ascent": 2189,
+          "avgCharWidth": 0.509986,
+          "descent": -600,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.571777
+        }
+      }
+    },
     "zeroAdvance": "0.571777"
   },
   "sans/roboto": {
@@ -425,7 +1311,7 @@
     "fallbackFamily": "Roboto Fallback",
     "family": "Roboto",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/roboto/Roboto-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/roboto/Roboto-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Arial",
     "referenceFont": {
@@ -447,15 +1333,69 @@
       "usedTypoMetrics": false,
       "zeroAdvance": 0.562012
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "91.62%",
+        "descentOverride": "24.11%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/roboto/Roboto-Medium.latin.woff2",
+        "reference": "Arial",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.446716,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "101.26%",
+        "webFont": {
+          "ascent": 1900,
+          "avgCharWidth": 0.452354,
+          "descent": -500,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.568359
+        }
+      },
+      "700": {
+        "ascentOverride": "98.6%",
+        "descentOverride": "25.95%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/sans/roboto/Roboto-Bold.latin.woff2",
+        "reference": "Arial Bold",
+        "referenceFont": {
+          "ascent": 1854,
+          "avgCharWidth": 0.483729,
+          "descent": -434,
+          "lineGap": 67,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.556152
+        },
+        "sizeAdjust": "94.09%",
+        "webFont": {
+          "ascent": 1900,
+          "avgCharWidth": 0.455124,
+          "descent": -500,
+          "lineGap": 0,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.57373
+        }
+      }
+    },
     "zeroAdvance": "0.562012"
   },
   "sans/vt323": {
     "ascentOverride": "120.02%",
-    "descentOverride": "30.00%",
+    "descentOverride": "30.0%",
     "fallbackFamily": "VT323 Fallback",
     "family": "VT323",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/sans/vt323/VT323-Regular.woff2",
+    "measuredFrom": "resources/fonts/sans/vt323/VT323-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Courier New",
     "referenceFont": {
@@ -477,6 +1417,7 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.4
     },
+    "weights": {},
     "zeroAdvance": "0.4"
   },
   "serif/ibm-plex-serif": {
@@ -485,7 +1426,7 @@
     "fallbackFamily": "IBM Plex Serif Fallback",
     "family": "IBM Plex Serif",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/serif/ibm-plex-serif/IBMPlexSerif-Regular.woff2",
+    "measuredFrom": "resources/fonts/serif/ibm-plex-serif/IBMPlexSerif-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Times New Roman",
     "referenceFont": {
@@ -507,6 +1448,60 @@
       "usedTypoMetrics": false,
       "zeroAdvance": 0.6
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "85.55%",
+        "descentOverride": "22.95%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/ibm-plex-serif/IBMPlexSerif-Medium.latin.woff2",
+        "reference": "Times New Roman",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.404853,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "119.82%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.485076,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.6
+        }
+      },
+      "700": {
+        "ascentOverride": "88.56%",
+        "descentOverride": "23.76%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/ibm-plex-serif/IBMPlexSerif-Bold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "115.74%",
+        "webFont": {
+          "ascent": 1025,
+          "avgCharWidth": 0.499127,
+          "descent": -275,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.6
+        }
+      }
+    },
     "zeroAdvance": "0.6"
   },
   "serif/lora": {
@@ -515,7 +1510,7 @@
     "fallbackFamily": "Lora Fallback",
     "family": "Lora",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/serif/lora/Lora-Regular.woff2",
+    "measuredFrom": "resources/fonts/serif/lora/Lora-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Times New Roman",
     "referenceFont": {
@@ -537,6 +1532,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.621
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "85.32%",
+        "descentOverride": "23.24%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/lora/Lora-Medium.latin.woff2",
+        "reference": "Times New Roman",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.404853,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "117.9%",
+        "webFont": {
+          "ascent": 1006,
+          "avgCharWidth": 0.477332,
+          "descent": -274,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.626
+        }
+      },
+      "600": {
+        "ascentOverride": "90.01%",
+        "descentOverride": "24.52%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/lora/Lora-SemiBold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "111.76%",
+        "webFont": {
+          "ascent": 1006,
+          "avgCharWidth": 0.481977,
+          "descent": -274,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.631
+        }
+      },
+      "700": {
+        "ascentOverride": "89.15%",
+        "descentOverride": "24.28%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/lora/Lora-Bold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "112.85%",
+        "webFont": {
+          "ascent": 1006,
+          "avgCharWidth": 0.486641,
+          "descent": -274,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.636
+        }
+      }
+    },
     "zeroAdvance": "0.621"
   },
   "serif/merriweather": {
@@ -545,7 +1620,7 @@
     "fallbackFamily": "Merriweather Fallback",
     "family": "Merriweather",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/serif/merriweather/Merriweather-Regular.woff2",
+    "measuredFrom": "resources/fonts/serif/merriweather/Merriweather-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Times New Roman",
     "referenceFont": {
@@ -567,6 +1642,34 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6455
     },
+    "weights": {
+      "700": {
+        "ascentOverride": "84.55%",
+        "descentOverride": "23.46%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/merriweather/Merriweather-Bold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "116.37%",
+        "webFont": {
+          "ascent": 1968,
+          "avgCharWidth": 0.501859,
+          "descent": -546,
+          "lineGap": 0,
+          "unitsPerEm": 2000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.662
+        }
+      }
+    },
     "zeroAdvance": "0.6455"
   },
   "serif/noto-serif": {
@@ -575,7 +1678,7 @@
     "fallbackFamily": "Noto Serif Fallback",
     "family": "Noto Serif",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/serif/noto-serif/NotoSerif-Regular.woff2",
+    "measuredFrom": "resources/fonts/serif/noto-serif/NotoSerif-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Times New Roman",
     "referenceFont": {
@@ -597,6 +1700,86 @@
       "usedTypoMetrics": true,
       "zeroAdvance": 0.559
     },
+    "weights": {
+      "500": {
+        "ascentOverride": "87.58%",
+        "descentOverride": "24.0%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/noto-serif/NotoSerif-Medium.latin.woff2",
+        "reference": "Times New Roman",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.404853,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "122.06%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.494173,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.561
+        }
+      },
+      "600": {
+        "ascentOverride": "91.37%",
+        "descentOverride": "25.04%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/noto-serif/NotoSerif-SemiBold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "117.0%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.504542,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.563
+        }
+      },
+      "700": {
+        "ascentOverride": "89.36%",
+        "descentOverride": "24.49%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/noto-serif/NotoSerif-Bold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "119.62%",
+        "webFont": {
+          "ascent": 1069,
+          "avgCharWidth": 0.515868,
+          "descent": -293,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.565
+        }
+      }
+    },
     "zeroAdvance": "0.559"
   },
   "serif/playfair-display": {
@@ -605,7 +1788,7 @@
     "fallbackFamily": "Playfair Display Fallback",
     "family": "Playfair Display",
     "lineGapOverride": "0.0%",
-    "measuredFrom": "resources/fonts/serif/playfair-display/PlayfairDisplay-Regular.woff2",
+    "measuredFrom": "resources/fonts/serif/playfair-display/PlayfairDisplay-Regular.latin.woff2",
     "measuredWeight": 400,
     "reference": "Times New Roman",
     "referenceFont": {
@@ -626,6 +1809,86 @@
       "unitsPerEm": 1000,
       "usedTypoMetrics": true,
       "zeroAdvance": 0.6
+    },
+    "weights": {
+      "500": {
+        "ascentOverride": "95.37%",
+        "descentOverride": "22.12%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/playfair-display/PlayfairDisplay-Medium.latin.woff2",
+        "reference": "Times New Roman",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.404853,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "113.46%",
+        "webFont": {
+          "ascent": 1082,
+          "avgCharWidth": 0.459328,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.615
+        }
+      },
+      "600": {
+        "ascentOverride": "100.86%",
+        "descentOverride": "23.4%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/playfair-display/PlayfairDisplay-SemiBold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "107.27%",
+        "webFont": {
+          "ascent": 1082,
+          "avgCharWidth": 0.462615,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.63
+        }
+      },
+      "700": {
+        "ascentOverride": "100.15%",
+        "descentOverride": "23.23%",
+        "lineGapOverride": "0.0%",
+        "measuredFrom": "resources/fonts/serif/playfair-display/PlayfairDisplay-Bold.latin.woff2",
+        "reference": "Times New Roman Bold",
+        "referenceFont": {
+          "ascent": 1825,
+          "avgCharWidth": 0.431246,
+          "descent": -443,
+          "lineGap": 87,
+          "unitsPerEm": 2048,
+          "usedTypoMetrics": false,
+          "zeroAdvance": 0.5
+        },
+        "sizeAdjust": "108.04%",
+        "webFont": {
+          "ascent": 1082,
+          "avgCharWidth": 0.465922,
+          "descent": -251,
+          "lineGap": 0,
+          "unitsPerEm": 1000,
+          "usedTypoMetrics": true,
+          "zeroAdvance": 0.645
+        }
+      }
     },
     "zeroAdvance": "0.6"
   }

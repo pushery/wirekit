@@ -82,6 +82,13 @@
     // a second header above the code. The button stands on the code's background, so a line that
     // scrolls passes under it rather than through it, and the code keeps the button's width free at
     // its end, so a line that wraps ends before it.
+    //
+    // The background the button stands on runs the whole height of the block, along its end edge,
+    // and fades in toward the code. A line that scrolls fades out before the button instead of
+    // ending at a hard edge with its descenders below it, and the scroll shadow at the end edge
+    // stands under that strip, where a part of it below a button-high patch would read as a stray
+    // gray mark. The fade and the button fit inside the space the code keeps free at its end, so the
+    // last characters of a line scrolled to its end stay clear of both.
     $copyInCorner = $copy && ! $filename;
     $codeCornerClasses = $copyInCorner ? ' pe-[calc(var(--padding-wk-x-md)_+_var(--size-wk-touch-target,2.75rem))]' : '';
 
@@ -103,8 +110,9 @@
         <div
             @class([
                 'flex items-center justify-between gap-[var(--gap-wk-sm)] border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)] px-[var(--space-wk-md,1rem)] py-[var(--space-wk-xs,0.25rem)]' => ! $copyInCorner,
-                // Over the code's top corner and above its scroll shadows, on the code's background.
-                'absolute top-0 end-0 z-[1] flex items-center p-[var(--padding-wk-y-xs)] bg-[var(--color-wk-bg-muted)] rounded-es-[var(--radius-wk-sm)]' => $copyInCorner,
+                // Along the code's end edge, the whole height of the block, above its scroll shadows,
+                // on the code's background with a fade in front of it; the button stands at the top.
+                'absolute top-0 end-0 z-[1] bottom-0 flex items-start p-[var(--padding-wk-y-xs)] bg-[var(--color-wk-bg-muted)] before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-[var(--space-wk-md,1rem)] before:bg-linear-to-r before:from-transparent before:to-[var(--color-wk-bg-muted)] rtl:before:bg-linear-to-l' => $copyInCorner,
             ])
             @if($copyInCorner) data-wk-code-copy-corner @endif
             {{-- The copy lives in resources/js/components/code-block.js: a promise
