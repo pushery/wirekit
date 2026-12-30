@@ -423,8 +423,8 @@ class WireKit
 
         // Returned as-is, not cast. The file is strict_types, so this method's
         // `string` return rejects a block value of the wrong type: a number or an
-        // array raises a TypeError. Casting here would quietly turn those into "5"
-        // and "Array".
+        // array raises a TypeError. Casting here would turn those into "5" and
+        // "Array" without an error.
         return $value;
     }
 
@@ -639,8 +639,9 @@ class WireKit
      * The hash sources (`sha256-…`) of the inline scripts WireKit writes into a page.
      *
      * For a policy that admits inline scripts by hash instead of by nonce: list these in
-     * `script-src`. They cover the first-paint seeds of a remembered sidebar column and a
-     * remembered folding section, and the `@wirekitThemeScript` code while it is written into
+     * `script-src`. They cover the first-paint seeds of a remembered sidebar column, of a width
+     * the reader dragged a sidebar to, of a remembered folding section or card and of a banner
+     * that remembers its dismissal, and the `@wirekitThemeScript` code while it is written into
      * the page. Each script body is a constant, so the list is the same on every page, and a
      * nonce-based policy needs none of it.
      *
@@ -843,6 +844,21 @@ class WireKit
     }
 
     /**
+     * Tell WireKit which navigation icons the rows of HTML from an earlier request point at, by
+     * the alias each row gave its icon, so that the page writes their symbols.
+     *
+     * With `wirekit.icons.navigation_sprite` on, a row of a sidebar or an app rail points at a
+     * symbol that `@wirekitScripts` writes for every icon the rows of this render named. A section
+     * kept in a cache and written again names none, and its rows would show no icon: call this
+     * with the aliases of its icons before the scripts render. An alias no icon can be drawn for
+     * names nothing. The names are forgotten with the symbols after the request.
+     */
+    public static function nameNavigationIcons(string ...$aliases): void
+    {
+        Support\NavigationIcons::name(...$aliases);
+    }
+
+    /**
      * Give WireKit the application's own way of writing a number, for an application whose numbers
      * follow an account's settings rather than the language of the request:
      *
@@ -877,13 +893,16 @@ class WireKit
     /**
      * Code as a code block with `wrap` writes it: each run of hyphens inside a token stands with the
      * character after it in an element the stylesheet does not wrap, so `->` or `--force` never ends
-     * one line and starts the next.
+     * one line and starts the next, and each line that starts with an indent stands in an element
+     * that carries the indent, so the rest of the line, once it wraps, stands under its own text.
+     * A namespaced name may break after a backslash.
      *
      * For code a page writes into a rendered code block itself, which the block's slot never saw: a
      * Markdown pipeline that renders the block once and places each example into it. It takes markup,
      * so code that is text is escaped first. Tags and comments stay as they are and only the text
      * between them is joined, so the markup of a highlighter that runs on the server keeps its
-     * elements, and the text a copy reads stays the same.
+     * elements, and the text a copy reads stays the same. An element of that markup open across the
+     * start or the end of an indented line is closed before the line and opened again inside it.
      *
      *   $html = str_replace($slot, WireKit::codeJoins(e($code)), $block);
      */
@@ -895,14 +914,16 @@ class WireKit
     /**
      * The code of a rendered body as `<x-wirekit::prose>` writes its own: in each inline `<code>`
      * an operator stands together (`->`, `-=`, `--force`), and in each `<pre>` every run of hyphens
-     * stands with the character after it. A hyphen inside a name (`x-data`, `Retry-After`) stays a
-     * place where a line of running text may break.
+     * stands with the character after it, and each line that starts with an indent stands in an
+     * element that carries the indent, as in a code block with `wrap`, where a namespaced name may
+     * break after a backslash. A hyphen inside a name (`x-data`, `Retry-After`) stays a place where
+     * a line of running text may break.
      *
      * For a page that renders its Markdown into markup of its own rather than into a prose body. It
      * takes the rendered markup and joins only the text inside `<code>` and `<pre>`: tags and
      * comments stay as they are, and the text a copy reads stays the same. A `<pre>` with a
      * `tabindex`, a `<pre>` or `<code>` with `data-wk-prose-skip`, a `<pre>` that holds such a
-     * `<code>`, and code that already holds a join come back as they came.
+     * `<code>`, and code that already holds a join or a line come back as they came.
      *
      *   $body = WireKit::proseCodeJoins(Str::markdown($markdown));
      */
@@ -941,6 +962,25 @@ class WireKit
     public static function spelledOutClasses(string $classes): string
     {
         return Support\CompactClasses::spelledOut($classes);
+    }
+
+    /**
+     * Every utility the kit writes under a short name while `wirekit.styles.compact` is on, each once.
+     *
+     * For a check that reads an application's test files instead of a page: a selector or an
+     * expected absence on one of these utilities finds nothing on a page that writes its short name,
+     * unless the test writes the page out with spelledOutClasses() first. The list is the same
+     * whether the switch is on or off, so a test written while it is off still holds once it is on.
+     * A class that stands for several utilities, as the root of a button carries, is not listed;
+     * spelledOutClasses() writes it out as the utilities it stands for. The list names what a page
+     * may write under a short name, not what one element carries: beside a class of the caller's of
+     * the same kind, or on a form field, a utility of the list can keep its own name.
+     *
+     * @return list<string>
+     */
+    public static function compactUtilities(): array
+    {
+        return Support\CompactClasses::shortNamedUtilities();
     }
 
     /**

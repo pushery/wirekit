@@ -5,6 +5,7 @@
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
+--color-wk-info-text
 --color-wk-ring
 --color-wk-success-text
 --color-wk-text
@@ -120,14 +121,13 @@ and
 announced
 announcement
 announcing
-answer
+another
 answers
 anticipate
 any
 anything
 anywhere
 apart
-appear
 appears
 application
 applies
@@ -161,6 +161,7 @@ attributes
 auto
 auto-derived
 auto-invokes
+automatic
 away
 axis
 b
@@ -182,7 +183,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -225,6 +225,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -234,6 +235,7 @@ cancels
 cannot
 canonical
 cap
+caps
 capture
 card
 carries
@@ -244,6 +246,7 @@ cell
 center
 centered
 change
+changed
 changes
 channel
 characters
@@ -261,8 +264,6 @@ clamps
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -303,10 +304,8 @@ copies
 copy
 corner
 cost
-costs
 could
 count
-counterpart
 counts
 crossed
 cursor-help
@@ -331,6 +330,7 @@ data-wk-page-header-meta
 data-wk-page-header-title-row
 data-wk-prose-skip
 data-wk-scroll-inset
+data-wk-shortcut-hint
 data-wk-stuck
 data-wk-tip
 data-wk-tip-delay-hide
@@ -338,6 +338,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -352,7 +353,6 @@ decided
 decides
 declarations
 declared
-decoration
 default
 defaults
 del
@@ -376,7 +376,7 @@ designers
 developer
 dfn
 dialog
-did
+differ
 difference
 different
 differs
@@ -386,8 +386,6 @@ directive
 directives
 disabled
 disables
-dismiss
-dismissible
 dispatches
 distance
 div
@@ -399,7 +397,6 @@ does
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -430,7 +427,6 @@ end
 endif
 ends
 ensures
-enter
 enum
 error
 escape
@@ -440,7 +436,6 @@ evaluated
 even
 evens
 event
-events
 ever
 every
 everything
@@ -563,18 +558,14 @@ group
 grow
 grow-[999]
 grows
-guard
 guarded
 guess
 h-4
-had
 hair
 half
 halves
-hand-built
 handler
 handlers
-handles
 hands
 hangs
 happen
@@ -588,6 +579,7 @@ heading-focusable
 headingFocusable
 headingId
 hear
+hears
 height
 help
 helpButton
@@ -615,6 +607,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 i
 icon
 icon-only
@@ -628,6 +621,7 @@ includes
 indent
 indented
 inert
+info
 inherit
 init
 injection
@@ -663,7 +657,6 @@ items-start
 its
 itself
 just
-justify
 justify-between
 justify-center
 kbd
@@ -707,6 +700,7 @@ level
 levels
 lg
 library
+lie
 light
 lighter
 like
@@ -735,6 +729,7 @@ lives
 logs
 long
 longer
+longest
 longhand
 longhands
 look
@@ -759,11 +754,12 @@ match
 max-w-[var(--measure-wk)]
 max-w-[var(--measure-wk-wide)]
 max-w-[var(--size-wk-tooltip-max)]
+max-w-full
+maximum
 may
 md
 mean
 meanings
-meant
 measure
 mechanism
 medium
@@ -778,7 +774,7 @@ min-w-5
 min-w-6
 min-w-7
 min-w-[24px]
-min-width
+minimum
 mints
 mismatch
 modal
@@ -793,7 +789,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt
 mt-[var(--space-wk-xs)]
@@ -819,7 +814,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -831,6 +825,7 @@ nowhere
 nowrap
 null
 number
+object
 of
 off
 offset
@@ -845,7 +840,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -854,6 +848,7 @@ opportunity
 opposite
 optimistic-ui
 option
+options
 or
 order
 org
@@ -886,9 +881,9 @@ parts
 passed
 past
 patches
-pending
 per
 per-instance
+personalization
 phone
 phrasing
 physical
@@ -904,7 +899,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 popover
 popovers
@@ -929,7 +923,7 @@ prose
 proxy
 public
 pure
-push
+pushing
 put
 puts
 px-1
@@ -966,7 +960,6 @@ red
 ref
 refuses
 registers
-regularly
 relative
 relaxed
 relies
@@ -1149,7 +1142,6 @@ switch
 switched
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -1170,6 +1162,7 @@ template
 tend
 text
 text-[color:var(--color-wk-danger-text)]
+text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-text)]
 text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-text-muted)]
@@ -1279,7 +1272,6 @@ unexpected
 unique
 unknown
 unless
-unlike
 unset
 unsteady
 until

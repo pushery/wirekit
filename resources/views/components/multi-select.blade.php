@@ -78,8 +78,14 @@
 @php
     use Pushery\WireKit\Support\BooleanProp;
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'multi-select', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     use Pushery\WireKit\WireKit;
 
@@ -178,6 +184,10 @@
 
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // One placement vocabulary for every overlay that opens against a trigger.
     $placement = WireKit::validateProp('multi-select', 'placement', (string) $placement, \Pushery\WireKit\Support\FloatingPlacement::ALL);
@@ -219,9 +229,12 @@
         $disabled ? 'cursor-not-allowed opacity-[var(--opacity-wk-disabled)]' : 'cursor-text',
     ]), $scope);
 
+    // A field marked `aria-invalid="true"` by the page, or by the binding of a required message,
+    // draws the border of `error`: the frame around the field asks the field inside it, and the
+    // search field of the list draws its own border.
     $stateClasses = $hasError
         ? 'border-[var(--color-wk-border-error)]'
-        : 'border-[var(--color-wk-border-strong)]';
+        : 'border-[var(--color-wk-border-strong)] has-[[aria-invalid=true]]:border-[var(--color-wk-border-error)] [&[aria-invalid=true]]:border-[var(--color-wk-border-error)]';
 
     // Pill classes for selected values — py-1 for balanced vertical padding
     $pillClasses = implode(' ', [
@@ -513,9 +526,20 @@
     $attributes = $attributes->except('form');
     // What acts only on the field the reader types into goes to the search field: on the wrapper
     // `autofocus` focuses nothing, `tabindex` leaves the field's tab stop as it is and the
-    // on-screen keyboard reads none of the rest (Support\FieldAttributes). The search text is not
-    // the value, so neither `pattern` nor `maxlength` goes there.
-    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, [...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD, 'autofocus', 'tabindex']);
+    // on-screen keyboard reads none of the rest (Support\FieldAttributes). `dusk` goes there too:
+    // a browser test types into the field, and on the wrapper it reached nothing it could type into.
+    // The search text is not the value, so neither `pattern` nor `maxlength` goes there.
+    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, [...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD, 'autofocus', 'tabindex', 'dusk', 'aria-invalid', 'aria-errormessage']);
+    // `aria-invalid` and `aria-errormessage` from the page go to the field as well, the control a
+    // screen reader reaches: on the wrapper they mark nothing. While the field has an error of its own
+    // it writes `aria-invalid` itself, and the binding of a required message keeps the page's mark as
+    // its answer where it has no message to give.
+    if ($hasError) {
+        $fieldAttributes = $fieldAttributes->except('aria-invalid');
+    }
+
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($fieldAttributes, 'aria-invalid');
+    $pageInvalid = $pageInvalid === true ? 'true' : (is_string($pageInvalid) && $pageInvalid !== '' ? $pageInvalid : null);
     // A lazy multi-select holds the teleport of its list in a template of its own, which the browser
     // keeps out of the page until the factory builds it (utils/lazy-panel.js). The template stands
     // among the children of the element the list stood in: the root, or the optimistic layer inside
@@ -555,6 +579,7 @@
          not decode: `Grüße` would arrive in the listbox as `Gru00fce`, with nothing thrown.
          `Support/AlpinePayload.php` names the versions. --}}
     <div
+        @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
         {{ \Pushery\WireKit\Support\CallerModel::aroundRoot($attributes->except(['aria-describedby', 'aria-labelledby', 'autocomplete']))->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative'])) }}
         {{-- `focus` fires here as the reader enters the control as a whole; the model events fire its
              `blur` on this root when they leave (utils/focus-unit.js). --}}
@@ -624,7 +649,7 @@
                 @if($hasError)
                     aria-invalid="true"
                 @elseif($requiredMessageId)
-                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
                 @endif
                 @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if($callerLabelledBy) aria-labelledby="{{ $callerLabelledBy }}" @elseif($fieldAriaLabel !== null) aria-label="{{ $fieldAriaLabel }}" @endif
@@ -661,7 +686,7 @@
                                     @change="{{ $optimisticConfig ? 'run(nextWith(opt.value))' : 'toggleFromList(opt.value)' }}"
                                 />
                                 <span class="{{ $listBoxClasses }}" aria-hidden="true">
-                                    <svg class="hidden group-has-[:checked]:block pointer-events-none w-full h-full p-0.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                    <svg class="hidden [.peer:checked~*_&]:block pointer-events-none w-full h-full p-0.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                                 </span>
                                 <span class="wk-choice-text flex min-w-0 flex-col">
                                     <span x-text="opt.label"></span>
@@ -842,7 +867,7 @@
                 @if($hasError)
                     aria-invalid="true"
                 @elseif($requiredMessageId)
-                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+                    x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
                 @endif
                 @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 {{-- Wire an aria-label so WCAG 2.1 AA + axe label-rule are     --}}
@@ -1067,9 +1092,14 @@
         // The message stands last, after the field and every part with a state of its own, so it
         // is an echo rather than a block and Livewire writes no morph markers around it. It is
         // built right before the echo, so it runs on the path and in the scope the echo does.
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.e($errorMessage).'</p>')
-            : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ($inAlignedRow ? new \Illuminate\Support\HtmlString('<span data-wk-field-part="message" aria-hidden="true"></span>') : ''));
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ($inAlignedRow ? new \Illuminate\Support\HtmlString('<span data-wk-field-part="message" aria-hidden="true"></span>') : '')))
+        );
     @endphp
     {{ $messagePart }}
 </div>

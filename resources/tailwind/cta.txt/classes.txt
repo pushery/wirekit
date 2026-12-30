@@ -19,6 +19,8 @@
 --space-wk-section-sm
 --text-wk-2xl
 --text-wk-lg
+--wk-fill-control
+--wk-fill-control-ink
 --wk-fill-ink
 --wk-fill-surface
 @endif
@@ -27,6 +29,8 @@
 @php
 [--color-wk-ring-offset:transparent]
 [--color-wk-ring:var(--color-wk-accent-fg)]
+[--wk-fill-control-ink:var(--color-wk-accent)]
+[--wk-fill-control:var(--color-wk-accent-fg)]
 [--wk-fill-ink:currentColor]
 [--wk-fill-surface:transparent]
 a
@@ -59,6 +63,7 @@ both
 break
 budget
 bug
+button
 call
 call-to-action
 caller
@@ -95,6 +100,7 @@ every
 fallback
 fill
 filled
+fills
 first-allowed
 flags
 flex
@@ -122,6 +128,7 @@ identical
 if
 imports
 in
+info
 inside
 instanceof
 instead
@@ -139,6 +146,7 @@ keep
 keeps
 kept
 know
+label
 later
 leading-[var(--font-wk-heading-line-height,1.25)]
 level
@@ -185,6 +193,7 @@ parser
 php
 presentational
 preview
+primary
 produce
 props
 prose
@@ -288,3 +297,4 @@ words
 worse
 would
 wrapper
+writes

@@ -994,6 +994,29 @@ class WireKitServiceProvider extends ServiceProvider
             })->where('path', '.*');
         });
 
+        // The start module of a page under the per-page bundle, for the factories its path names
+        // (Support\PageScripts::start()). A file rather than a script in the page, so a policy that
+        // admits scripts by origin admits it without a nonce or a hash. Only names the manifest
+        // has, sorted and unique as a page writes them, are answered.
+        Route::group(['middleware' => $this->assetRouteMiddleware()], function (): void {
+            Route::get('wirekit/auto-start/{names}.js', function (string $names) {
+                $start = PageScripts::start(explode(',', $names));
+
+                if ($start === null) {
+                    abort(404);
+                }
+
+                return response($start['module'], 200, [
+                    'Content-Type' => 'application/javascript; charset=utf-8',
+                    'X-Content-Type-Options' => 'nosniff',
+                    // The key names the build and where the imports point. A page of another
+                    // release, or one rendered before the copy was published, asks with another
+                    // key and gets the module kept by nobody, as an entry of the bundle is.
+                    'Cache-Control' => request()->query('v') === $start['key'] ? 'public, max-age=31536000, immutable' : 'no-cache',
+                ]);
+            })->where('names', '[A-Za-z0-9_,]+');
+        });
+
         // The per-page bundle served from this package's own `dist/auto` while no current copy is
         // published (Support\PageScripts decides by the manifest). The path is resolved inside that
         // directory and nowhere else, and only a script or the manifest is served.

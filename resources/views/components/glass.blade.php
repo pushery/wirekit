@@ -36,9 +36,20 @@
     // severity down: `style-src` with a nonce rejects an unnonced `<link rel="stylesheet">`
     // and the surface renders unstyled.
     $wkGlassNonce = \Pushery\WireKit\WireKit::cspNonce();
+
+    // Each URL names the published file by a digest of its content, as every other asset of the
+    // kit does: a file published again, by `wirekit:glass install --force` after an update or by
+    // hand, is a new URL, so no browser or edge keeps serving the copy it replaced. A copy edited
+    // by hand is named by its own content. Where nothing is published the URL carries no version.
+    $wkGlassUrl = static function (string $file): string {
+        $path = public_path('vendor/wirekit/glass/'.$file);
+        $url = asset('vendor/wirekit/glass/'.$file);
+
+        return is_file($path) ? $url.'?v='.\Pushery\WireKit\Support\AssetTags::version($path) : $url;
+    };
 @endphp
-<link rel="stylesheet"@if($wkGlassNonce) nonce="{{ $wkGlassNonce }}"@endif href="{{ asset('vendor/wirekit/glass/wirekit-glass.css') }}">
-<script @if($wkGlassNonce)nonce="{{ $wkGlassNonce }}"@endif src="{{ asset('vendor/wirekit/glass/wirekit-glass.js') }}" defer></script>
+<link rel="stylesheet"@if($wkGlassNonce) nonce="{{ $wkGlassNonce }}"@endif href="{{ $wkGlassUrl('wirekit-glass.css') }}">
+<script @if($wkGlassNonce)nonce="{{ $wkGlassNonce }}"@endif src="{{ $wkGlassUrl('wirekit-glass.js') }}" defer></script>
 
 {{-- The filter block takes no room: its size is the SVG's own attributes and its position a
      class, never an inline style, which a `style-src` policy drops. --}}

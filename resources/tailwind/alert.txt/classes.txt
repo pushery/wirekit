@@ -64,6 +64,7 @@ at
 attribute
 auto
 auto-derived
+automatic
 avoid
 axis
 back
@@ -76,6 +77,7 @@ beat
 before
 belongs
 below
+beside
 between
 bg
 bg-[color-mix(in_srgb,var(--color-wk-accent)_10%,var(--color-wk-bg-elevated))]
@@ -98,6 +100,7 @@ border-[var(--color-wk-border)]
 both
 break
 break-word
+breaking
 breaks
 button
 by
@@ -107,6 +110,7 @@ caller-supplied
 calm
 can
 canonical
+caps
 cast
 change
 class
@@ -115,6 +119,7 @@ clip-rule
 color
 color-mix
 colors
+column
 compiles
 component
 components
@@ -160,10 +165,12 @@ fill-rule
 filled
 finds
 first
+fit
 fix
 flags
 flex
 flex-1
+flex-wrap
 flips
 focus
 focus-visible:outline-hidden
@@ -181,6 +188,7 @@ given
 gives
 goes
 gray
+grows
 h
 h-4
 h-5
@@ -201,6 +209,7 @@ in
 info
 inline
 inserted
+inside
 intent
 into
 is
@@ -218,16 +227,18 @@ leaving
 level
 line
 list
+longest
 looking
 marked
 marker
 match
 matching
+max-w-full
 mb-0.5
 mean
 message
 min-content
-min-w-0
+minimum
 moving
 mt-0.5
 mt-[var(--space-wk-sm)]
@@ -264,6 +275,7 @@ page
 paints
 parts
 passthrough
+past
 path
 paths
 per
@@ -279,6 +291,7 @@ produces
 prop
 props
 prose
+pushing
 px-[var(--padding-wk-x-md)]
 py-[var(--padding-wk-x-md)]
 quiet
@@ -333,6 +346,7 @@ starts
 state
 status
 stays
+still
 stray
 stroke
 stroke-linecap
@@ -380,6 +394,7 @@ truthy
 type
 typed
 unbound
+under
 unknown
 until
 use
@@ -404,6 +419,7 @@ which
 while
 who
 whole
+wider
 width
 wins
 with
@@ -412,6 +428,7 @@ wk-touch-target
 word
 would
 wrap
+wraps
 wrong-signpost
 x-cloak
 x-data

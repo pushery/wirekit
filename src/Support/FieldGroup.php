@@ -111,6 +111,16 @@ final class FieldGroup
     }
 
     /**
+     * Whether the group can show a message at all: one it was given, or one the bag files under
+     * its key. A group whose error is off, or one with neither, never shows one, so a view keeps
+     * no paragraph waiting for it.
+     */
+    public function canShowMessage(): bool
+    {
+        return $this->errorId !== null && ($this->error !== null || ($this->readsBag && $this->key !== null));
+    }
+
+    /**
      * The message a control with an entry of its own shows inside the set, in place of
      * FieldError::message().
      *

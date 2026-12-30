@@ -14,7 +14,7 @@
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Alpine.js](https://img.shields.io/badge/Alpine.js-%E2%9C%93-8BC0D0?logo=alpinedotjs&logoColor=white)](https://alpinejs.dev)
 
-A free, open-source UI component library for **Laravel Livewire** — build app dashboards and marketing pages with **Tailwind CSS v4** and **Alpine.js**, zero utility-class soup.
+A free, open-source UI component library for **Laravel Livewire** — build app dashboards and marketing pages with **Tailwind CSS v4** and **Alpine.js**.
 
 The library covers forms, navigation, overlays, layout, marketing, data display, and more — fully themeable, accessible by default (built and tested to WCAG 2.2 AA), and dark-mode aware.
 
@@ -63,8 +63,8 @@ It also writes the two directives into your layout, and creates one with Livewir
 
 ```blade
 <head>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @wirekitStyles
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     {{ $slot }}
@@ -131,15 +131,15 @@ Keep the override in a plain `:root {}` block. WireKit's defaults are unlayered,
 ## Optional Integrations
 
 - **Fonts** — Curated Google Fonts bundled locally for GDPR compliance. Configure via `config/wirekit.php`.
-- **Icons** — Stackable presets for `heroicons`, `lucide`, `phosphor`, `tabler` plus app/marketing extensions, with semantic aliases for common UI intents.
-- **Optimistic UI** — An opt-in bundle that shows an action's result before the server has confirmed it, then confirms silently or undoes itself audibly. Add `optimistic="yourMethod"` to a supported component and load `wirekit-optimistic.js`. Components that don't use it render byte-identically and pay nothing. See [Optimistic UI](https://docs.wirekit.app/extending/optimistic-ui).
+- **Icons** — Stackable presets for `heroicons`, `lucide`, `phosphor`, `tabler` plus a marketing extension, with semantic aliases for common UI intents.
+- **Optimistic UI** — An opt-in bundle that shows an action's result before the server has confirmed it, then confirms silently, or takes it back and announces that to a screen reader. Add `optimistic="yourMethod"` to a supported component and load `wirekit-optimistic.js`. Components that don't use it render byte-identically and pay nothing. See [Optimistic UI](https://docs.wirekit.app/extending/optimistic-ui).
 - **Charts** — Optional chart system with a Chart.js (MIT) adapter and an ApexCharts adapter. Switch the app default with one line: `'charts' => ['library' => 'apexcharts']` in `config/wirekit.php`, or override per-instance via `<x-wirekit-chart library="apexcharts" …>` for mixed-library pages. ApexCharts is **non-MIT** (free Community License under $2M USD revenue, Commercial License above) — WireKit ships only the adapter glue. See [Chart docs](https://docs.wirekit.app/components/chart) for the full terms.
 
 → **[Theming Guide](https://docs.wirekit.app/theming)** for fonts and presets · **[Icon docs](https://docs.wirekit.app/components/icon)** · **[Chart docs](https://docs.wirekit.app/components/chart)**
 
 ## Using WireKit with AI assistants
 
-WireKit ships first-class context for AI coding assistants so they author correct
+WireKit ships context for AI coding assistants so they author correct
 markup instead of guessing at props. From your project root:
 
 - `php artisan wirekit:list` — every component, grouped by category

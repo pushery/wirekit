@@ -183,6 +183,13 @@
     // The message of an empty required calendar, named by its grids. The id follows the
     // month labels', which the factory builds from the same base.
     $requiredMessageId = $required ? $idBase.'-required' : null;
+    // `aria-invalid` from the page goes to the grid, the control a reader lands in, with an
+    // `aria-errormessage` of the page; on the wrapper they mark nothing. The binding of a
+    // required message keeps the mark as its answer where it has no message to give.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageInvalid = $pageInvalid === true ? 'true' : (is_string($pageInvalid) && $pageInvalid !== '' ? $pageInvalid : null);
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
 
     $classes = WireKit::resolveClasses('calendar', 'base', implode(' ', array_filter([
         // wk-calendar: on phones (<640px) the dist/wirekit.css rule flips this to
@@ -459,7 +466,7 @@
     x-data="wirekitCalendar({ name: {{ $nameLiteral }}, idBase: {{ $idBaseLiteral }}, months: {{ $months }}, weekStartsOn: {{ $wkStart }}, range: {{ $range ? 'true' : 'false' }}, locale: {{ $calendarLocale }}, labelLocale: {{ $labelLocale }}, todayLabel: {{ $todayLiteral }}, unavailableLabel: {{ $unavailableLiteral }}, todayButtonLabel: {{ $todayButtonLiteral }}, openTo: {{ $openToLiteral }}, fixedWeeks: {{ $fixedWeeks ? 'true' : 'false' }}, presets: {{ $presetsLiteral }}, disabled: {{ $disabled ? 'true' : 'false' }}, readonly: {{ $readonly ? 'true' : 'false' }} })"
     {{-- `name` belongs to the hidden fields below, which render it; on this div it is not a valid
          attribute, and a `[name="…"]` lookup would find the calendar before its field. --}}
-    {{ $attributes->except('name')->whereDoesntStartWith('wire:model')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }} data-wk-sr-host
+    {{ $attributes->except(['name', 'aria-invalid', 'aria-errormessage'])->whereDoesntStartWith('wire:model')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }} data-wk-sr-host
     {{-- Named by the caller, the calendar is a group of its months, each of which keeps its own name. --}}
     @if(($callerLabelledBy || $callerLabel) && ! $attributes->has('role')) role="group" @endif
 >
@@ -639,7 +646,7 @@
                          the eye. Flush, it starts where the header's month starts. --}}
                     <div :id="monthLabelId(month.offset)"@if($datesLang) lang="{{ $datesLang }}"@endif class="{{ $monthNameClasses }}" :class="{ 'sr-only': months === 1 }" x-text="month.label"></div>
                     <table data-wk-prose-skip role="grid" @if($disabled) aria-disabled="true" @endif @if($readonly) aria-readonly="true" @endif class="w-full border-collapse" :aria-labelledby="monthLabelId(month.offset)"
-                        @if($required) aria-required="true" aria-describedby="{{ $requiredMessageId }}" x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null" @endif>
+                        @if($required) aria-required="true" aria-describedby="{{ $requiredMessageId }}" x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}" @endif @if($pageInvalid !== null) aria-invalid="{{ $pageInvalid }}" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif>
                         <thead>
                             <tr>
                                 @if($weekNumbers)
@@ -724,7 +731,7 @@
     {{-- Calendar grid. Collapsed, so no spacing opens between two cells and the band of a range
          runs on from one to the next, also where the page leaves out Tailwind's preflight. --}}
     <table data-wk-prose-skip role="grid" x-cloak @if($disabled) aria-disabled="true" @endif @if($readonly) aria-readonly="true" @endif class="w-full border-collapse" :aria-labelledby="monthLabelId(0)" @keydown="handleKeydown($event)"
-        @if($required) aria-required="true" aria-describedby="{{ $requiredMessageId }}" x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null" @endif>
+        @if($required) aria-required="true" aria-describedby="{{ $requiredMessageId }}" x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}" @endif @if($pageInvalid !== null) aria-invalid="{{ $pageInvalid }}" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif>
         <thead>
             <tr>
                 @if($weekNumbers)

@@ -282,14 +282,13 @@ class ComponentRegistry
      * that method — the JSON manifest, the API map, the docs pipeline — means
      * "the props this component declares", and an `@aware` key is not one: it
      * is a value the parent owns, which the child reads if it is there. Folding
-     * the two together would quietly widen every published surface.
+     * the two together would widen every published surface.
      *
      * The one question where they belong together is "is this attribute a name
      * the component knows?", because Blade accepts either spelling on the tag.
      * That union has a name of its own — `acceptedPropNames()` — and every reader
-     * of that question goes through it. It was spelled out at a single caller
-     * until a second one asked the same thing from `extractProps()` alone and
-     * reported a correct call as a typo.
+     * of that question goes through it: `extractProps()` alone would report a
+     * correct call as a typo.
      *
      * A class-based component has no `@aware`; the empty list is the honest
      * answer rather than a special case.

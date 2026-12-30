@@ -95,12 +95,15 @@
         // The size again as a property, which the text of a checkbox or a radio reads to keep a
         // swatch within its line (dist/wirekit.css, `.wk-choice-text [data-wk-swatch]`). A pill is
         // as tall as a circle of its size and at least as wide, so its target is never smaller.
+        // A pill is its token, or two lines of its label where that is larger, the line set to the
+        // font size: with a larger type, from the font scale or a browser's text zoom, it grows with
+        // its label, and the property follows, so the text around it keeps its line.
         ...($shape === 'pill' ? [
             'relative inline-flex shrink-0 items-center justify-center gap-[var(--gap-wk-xs)] align-middle whitespace-nowrap leading-none',
             match ($size) {
-                'sm' => 'h-[var(--size-wk-xs)] min-w-[var(--size-wk-xs)] px-[var(--padding-wk-x-xs)] text-[length:var(--text-wk-xs)] [--wk-swatch-size:var(--size-wk-xs)]',
-                'lg' => 'h-[var(--size-wk-md)] min-w-[var(--size-wk-md)] px-[var(--padding-wk-x-md)] text-[length:var(--text-wk-md)] [--wk-swatch-size:var(--size-wk-md)]',
-                default => 'h-[var(--size-wk-sm)] min-w-[var(--size-wk-sm)] px-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] [--wk-swatch-size:var(--size-wk-sm)]',
+                'sm' => 'h-[max(var(--size-wk-xs),2lh)] min-w-[max(var(--size-wk-xs),2lh)] px-[var(--padding-wk-x-xs)] text-[length:var(--text-wk-xs)] [--wk-swatch-size:max(var(--size-wk-xs),2lh)]',
+                'lg' => 'h-[max(var(--size-wk-md),2lh)] min-w-[max(var(--size-wk-md),2lh)] px-[var(--padding-wk-x-md)] text-[length:var(--text-wk-md)] [--wk-swatch-size:max(var(--size-wk-md),2lh)]',
+                default => 'h-[max(var(--size-wk-sm),2lh)] min-w-[max(var(--size-wk-sm),2lh)] px-[var(--padding-wk-x-sm)] text-[length:var(--text-wk-sm)] [--wk-swatch-size:max(var(--size-wk-sm),2lh)]',
             },
             'rounded-full bg-[var(--color-wk-surface)] text-[color:var(--color-wk-text)]',
         ] : [

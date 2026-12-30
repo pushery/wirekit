@@ -230,7 +230,8 @@ final class DialingCodes
             return null;
         }
 
-        $digits = preg_replace('/\\D+/', '', $national) ?? '';
+        // Read in ASCII digits, whatever script the keyboard typed them in (TypedDigits).
+        $digits = preg_replace('/\\D+/', '', TypedDigits::ascii($national)) ?? '';
 
         if ($digits === '') {
             return null;
@@ -282,6 +283,8 @@ final class DialingCodes
      */
     public static function split(string $value, ?string $prefer = null, ?array $among = null): ?array
     {
+        $value = TypedDigits::ascii($value);
+
         if (! str_starts_with($value, '+')) {
             return null;
         }

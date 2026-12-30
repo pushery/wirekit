@@ -79,6 +79,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'toggle', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -128,6 +131,12 @@
     // binds (FieldError::nameOf).
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes) ?? $name;
 
+    // Whether the caller gave the switch a label. `0` is one, and a test of its truthiness would
+    // drop it; `null`, `false` and an empty string are none. The text, its row and the name
+    // below read this, so the switch is named by the text it shows, or by the fallback when it
+    // shows none.
+    $hasLabel = ! in_array($label, [null, false, ''], true);
+
     // Accessible name fallback: if the caller provided neither a visible `label`
     // prop nor an `aria-label` attribute, generate a humanized label from the
     // `name` attribute so axe-core and screen readers still announce the switch
@@ -136,7 +145,7 @@
     // A caller's `id` is there so a label of theirs can reach the field, and the fallback name would
     // stand over that label or add its own words to it, so it steps aside, as it does on
     // tags-input and multi-select.
-    $hasAccessibleName = $label !== null || $attributes->has('aria-label') || $attributes->has('aria-labelledby') || filled($attributes->get('id'));
+    $hasAccessibleName = $hasLabel || $attributes->has('aria-label') || $attributes->has('aria-labelledby') || filled($attributes->get('id'));
     $fallbackAriaLabel = $hasAccessibleName ? null : ucfirst(str_replace(['-', '_'], ' ', (string) $name));
 
     // A field around this control with its error off turns it off here too (Support\FieldControl::errorOf()).
@@ -150,6 +159,10 @@
     // Error detection: explicit prop or Laravel validation bag
     $errorMessage = \Pushery\WireKit\Support\FieldError::message($groupOwnsBagEntry ? null : ($errors ?? null), $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && ! $groupOwnsBagEntry && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     // Whether this toggle answers for the group's message. A group error can be true of some of
     // its controls; announced on one that cannot resolve it, the reader hears "invalid" and a
     // sentence that switching it will not satisfy. `covers()` is not gated on this, so a
@@ -241,6 +254,14 @@
         default => ['peer-checked:bg-[var(--color-wk-accent)]', 'peer-checked:border-[var(--color-wk-accent-text)]'],
     };
 
+    // A rejected switch draws its edge in the error color in both states, as a checkbox draws its
+    // box: the fill keeps saying on or off, and the edge says the answer was refused, so the error
+    // shows at the control and not only in the sentence below it.
+    if ($isInvalid) {
+        $offTrack[0] = 'border-[var(--color-wk-border-error)]';
+        $onTrack[1] = 'peer-checked:border-[var(--color-wk-border-error)]';
+    }
+
     // The words for the state, when either is given. Where they go is the caller's choice.
     $hasStateText = filled($onLabel) || filled($offLabel);
 
@@ -248,7 +269,7 @@
     // flips the switch, so it takes the 44px floor of every interactive row (`wk-touch-row`). Its
     // content is centered by `items-center`. A switch alone keeps its size and answers a finger
     // through the hit area of `wk-touch-target`.
-    $rowMarker = ($label && ! $hideLabel) || $hasStateText ? 'wk-touch-row ' : '';
+    $rowMarker = ($hasLabel && ! $hideLabel) || $hasStateText ? 'wk-touch-row ' : '';
     $statePosition = WireKit::validateProp('toggle', 'statePosition', (string) $statePosition, ['end', 'start']);
 
     // Track: the neutral fill is the contrast-bound control border, see the arms above. WCAG 1.4.11
@@ -331,6 +352,12 @@
     // layer's element, which marks the boundary (CallerModel::onField()).
     $modelScope = $optimisticConfig && \Pushery\WireKit\Support\CallerModel::binds($attributes);
     $attributes = $modelScope ? \Pushery\WireKit\Support\CallerModel::onField($attributes) : $attributes;
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($isInvalid) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 {{-- `wk-toggle` is the marker that puts this subtree inside the library's reduced-motion
@@ -397,7 +424,7 @@
             <span class="wk-toggle-knob {{ $knobClasses }}" aria-hidden="true"></span>
         </span>
 
-        @if($label)
+        @if($hasLabel)
 @php
     // Read, not consumed: a declared `required` prop would take the attribute out of the bag,
     // and the bag is what delivers it to the native control. A bare `required` arrives as
@@ -442,10 +469,15 @@
         // and the gap beside it in, so text that belongs to the label does not run under the
         // switch. Without a visible label, or with the words of the state before the switch, there
         // is no such edge, and it begins at the switch.
-        $messageIndent = $label && ! $hideLabel && ! ($hasStateText && $statePosition === 'start') ? ' '.$sizing['indent'] : '';
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'.$messageIndent)).'">'.e($errorMessage).'</p>')
-            : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'.$messageIndent)).'">'.e($hint).'</p>') : '');
+        $messageIndent = $hasLabel && ! $hideLabel && ! ($hasStateText && $statePosition === 'start') ? ' '.$sizing['indent'] : '';
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'.$messageIndent)).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('[overflow-wrap:break-word] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'.$messageIndent)).'">'.e($hint).'</p>') : ''))
+        );
     @endphp
     {{ $messagePart }}
 </div>

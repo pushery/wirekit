@@ -54,10 +54,12 @@ export function splitFileName(name) {
  *     a second destroy() cannot call it twice.
  *   - _form + _formResetHandler (a `reset` listener on the input's own form).
  *   - _resetHandler (a window listener for `wirekit:file-upload-reset`).
+ *   - _screen (a `change` listener on the input, in the capture phase, added before every
+ *     other listener there).
  *   - _takeUpload (a `change` listener on the input, in the capture phase, while the input is
  *     `multiple` and bound).
- * The one thing held outside `this` is the cached root element below, which is released
- * with the component object itself.
+ * Held outside `this`, and released with the component object itself: the cached root element
+ * below, the two sets of `change` events and the count of checked selections.
  *
  * A selection on a `multiple` input bound with `wire:model` replaces the one before it, on the
  * property as in the list. Livewire's own handler appends every selection to the array the
@@ -77,6 +79,19 @@ export function splitFileName(name) {
  * `livewire-upload-finish`, or `livewire-upload-error` naming the files that failed, or
  * `livewire-upload-cancel` where one was canceled and none failed. Each row says whether its
  * file failed, and a canceled file leaves the list as it leaves the property.
+ *
+ * A page can check a selection before the field takes it: the files a reader picks, drops or
+ * takes with the camera first go out in `wirekit:file-upload-selecting`, a cancelable event that
+ * rises from the input with the files in `files`. `preventDefault()` refuses the selection, and
+ * `waitUntil()` hands over a check that takes time, such as measuring a photo, as a promise: it
+ * resolves to `false` to refuse the selection, to the files of the selection to take to take only
+ * those, or to anything else to take them all, and a check that fails refuses the selection. A
+ * file an answer names that is not one of the selection is left out, with a warning in the
+ * console. `waitUntil()` called once the event was dispatched, after an `await` in the listener
+ * for instance, throws an `InvalidStateError`, as `ExtendableEvent.waitUntil()` does. While a check
+ * runs the input holds the files listed before, so a form sent meanwhile sends nothing unchecked,
+ * and a refused selection leaves the list, the input and the property as they were. A selection
+ * nobody checks is taken in the same `change`, with nothing held back.
  *
  * @param {Object} config
  * @param {string} config.removeLabel  accessible name for the per-file remove button
@@ -122,6 +137,14 @@ export default function wirekitFileUpload(config = {}) {
         return rootEl;
     };
 
+    // The `change` events this component dispatches itself after a selection passed its check,
+    // and after a removal: they carry files already taken, so the check lets them through.
+    const passing = new WeakSet();
+    // The `change` events the check held back, refused or still waiting on the page.
+    const held = new WeakSet();
+    // Counts the selections checked, so a check that settles after a newer selection leaves it be.
+    let checked = 0;
+
     return {
         dragging: false,
         files: [],
@@ -155,6 +178,7 @@ export default function wirekitFileUpload(config = {}) {
         _uploadsSeparately: config.uploadSeparately === true,
         failedLabel: config.failedLabel || '',
         failedMessage: config.failedMessage || '',
+        _screen: null,
         _takeUpload: null,
         // Counts the selections this input has uploaded, so a selection uploading one file after
         // another can tell that a newer one replaced it.
@@ -223,6 +247,13 @@ export default function wirekitFileUpload(config = {}) {
                 window.addEventListener('wirekit:file-upload-reset', this._resetHandler);
             }
 
+            // In the capture phase and added first, so it runs before every other listener on the
+            // input: the upload below, Livewire's own and this view's list.
+            if (input && typeof input.addEventListener === 'function') {
+                this._screen = (event) => this._screenSelection(event);
+                input.addEventListener('change', this._screen, true);
+            }
+
             // In the capture phase, so it runs before Livewire's listener on the same input.
             if (this.model !== null && input?.multiple === true && typeof input.addEventListener === 'function') {
                 this._takeUpload = (event) => this._uploadSelection(event);
@@ -249,11 +280,153 @@ export default function wirekitFileUpload(config = {}) {
 
             this._resetHandler = null;
 
+            // The capturing listeners come off with the options object: an EventTarget that reads a
+            // bare `true` here as no options, as Node's does, would leave them on the input.
+            if (this._screen) {
+                this.$refs?.input?.removeEventListener('change', this._screen, { capture: true });
+            }
+
+            this._screen = null;
+
             if (this._takeUpload) {
-                this.$refs?.input?.removeEventListener('change', this._takeUpload, true);
+                this.$refs?.input?.removeEventListener('change', this._takeUpload, { capture: true });
             }
 
             this._takeUpload = null;
+        },
+
+        /**
+         * Let the page check a selection before the field takes it (see the note at the top).
+         *
+         * A selection nobody refuses and nobody waits on goes on in the same `change`. One the page
+         * refuses stops here, and the input gets back the files the list holds. One the page waits
+         * on stops here too, and the input holds the listed files until the check settles; then the
+         * files it takes go back on the input in a `change` of the component's own, which every
+         * other listener reads as a selection.
+         *
+         * @param {Event} event
+         */
+        _screenSelection(event) {
+            const input = this.$refs?.input;
+
+            if (! input || event?.target !== input || passing.has(event)) {
+                return;
+            }
+
+            const selection = input.files ? Array.from(input.files) : [];
+
+            if (selection.length === 0) {
+                return;
+            }
+
+            const checks = [];
+            // Open while the event is dispatched. A check handed over later comes after the
+            // selection went on or stopped, so it is refused as ExtendableEvent.waitUntil()
+            // refuses one, rather than left unread.
+            let open = true;
+            const selecting = new CustomEvent('wirekit:file-upload-selecting', {
+                bubbles: true,
+                cancelable: true,
+                detail: {
+                    files: selection.slice(),
+                    waitUntil: (check) => {
+                        if (! open) {
+                            throw new DOMException(
+                                '[wirekit] file-upload: waitUntil() was called after wirekit:file-upload-selecting was dispatched, '
+                                    + 'and the field does not wait for a check handed over that late. Call it while the listener runs, before any await.',
+                                'InvalidStateError',
+                            );
+                        }
+
+                        checks.push(check);
+                    },
+                },
+            });
+            const taken = input.dispatchEvent(selecting);
+            open = false;
+            const turn = ++checked;
+
+            if (taken && checks.length === 0) {
+                return;
+            }
+
+            event.stopImmediatePropagation();
+            held.add(event);
+            this._keepTheListedFiles();
+
+            if (! taken) {
+                return;
+            }
+
+            Promise.all(checks.map((check) => Promise.resolve(check)))
+                .then((answers) => this._filesTaken(selection, answers), (reason) => {
+                    // A check that fails refuses the selection, so a file it could not judge never
+                    // leaves the device. Nothing on the page says why, so the console does.
+                    console.error('[wirekit] file-upload: a check handed to waitUntil() failed, and the field refuses the selection.', reason);
+
+                    return [];
+                })
+                .then((files) => {
+                    if (turn !== checked || files.length === 0) {
+                        return;
+                    }
+
+                    const transfer = new DataTransfer();
+                    files.forEach((file) => transfer.items.add(file));
+                    input.files = transfer.files;
+
+                    const change = new Event('change', { bubbles: true });
+                    passing.add(change);
+                    input.dispatchEvent(change);
+                });
+        },
+
+        /**
+         * The files of a selection the checks take: none once one answers `false`, only the files
+         * of the selection an answer names where it names some, and all of them otherwise.
+         *
+         * @param {File[]} selection
+         * @param {Array<*>} answers
+         * @returns {File[]}
+         */
+        _filesTaken(selection, answers) {
+            let files = selection;
+
+            for (const answer of answers) {
+                if (answer === false) {
+                    return [];
+                }
+
+                if (answer && typeof answer === 'object' && typeof answer[Symbol.iterator] === 'function') {
+                    const named = Array.from(answer);
+                    const foreign = named.filter((file) => ! selection.includes(file));
+
+                    // Only files of the selection can be taken. A copy the check made, such as a
+                    // smaller photo, is a file of its own and is left out, which the console says.
+                    if (foreign.length > 0) {
+                        console.warn('[wirekit] file-upload: a check answered with files that are not among event.detail.files, '
+                            + 'and the field leaves them out. Answer with files of the selection.', foreign);
+                    }
+
+                    const kept = new Set(named);
+                    files = files.filter((file) => kept.has(file));
+                }
+            }
+
+            return files;
+        },
+
+        /** Give the input the files the list holds, without a `change`: nothing new was taken. */
+        _keepTheListedFiles() {
+            const input = this.$refs?.input;
+
+            if (! input) {
+                return;
+            }
+
+            const transfer = new DataTransfer();
+            this._rawFiles.forEach((file) => transfer.items.add(file));
+            input.files = transfer.files;
         },
 
         /**
@@ -476,7 +649,9 @@ export default function wirekitFileUpload(config = {}) {
 
                 if (state === 'failed') {
                     failed.push(file.name);
-                    this.fileAnnouncement = this.failedMessage.replace(':name', file.name);
+                    // A function, so a `$&` or `$$` in the file's name stays text rather than a
+                    // replacement pattern of `replace()`.
+                    this.fileAnnouncement = this.failedMessage.replace(':name', () => file.name);
                 }
 
                 arrived += state === 'uploaded' ? 1 : 0;
@@ -589,9 +764,21 @@ export default function wirekitFileUpload(config = {}) {
                 return;
             }
 
+            // The list shows the drop once the selection has passed the page's check, and the
+            // listeners of the `change` list it as they take it. Where none did, the drop lists it
+            // here; listing it twice would take the state the upload gave each row. One the check
+            // holds back is listed when it is taken, by the `change` the check sends then.
+            const change = new Event('change', { bubbles: true });
+            const dropped = Array.from(transfer.files);
+
             this.$refs.input.files = transfer.files;
-            this.handleFiles(transfer.files);
-            this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
+            this.$refs.input.dispatchEvent(change);
+
+            const listed = this._rawFiles.length === dropped.length && this._rawFiles.every((file, at) => file === dropped[at]);
+
+            if (! held.has(change) && ! listed) {
+                this.handleFiles(transfer.files);
+            }
         },
 
         /**
@@ -629,7 +816,11 @@ export default function wirekitFileUpload(config = {}) {
             this._rawFiles.forEach((f) => transfer.items.add(f));
 
             this.$refs.input.files = transfer.files;
-            this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
+
+            // The files that stay were checked when they were taken, so the check lets this through.
+            const change = new Event('change', { bubbles: true });
+            passing.add(change);
+            this.$refs.input.dispatchEvent(change);
 
             this._announce(removed.name);
             // Resolved here — synchronously, while the button that anchors the scope is

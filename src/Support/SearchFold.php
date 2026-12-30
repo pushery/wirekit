@@ -17,6 +17,9 @@ use Stringable;
  * in Devanagari or Thai or the voicing mark on a kana, and a letter that is no base with marks,
  * such as `ß`, stays itself.
  *
+ * A digit of any script folds to its ASCII digit and a full-width form to its ASCII character
+ * first (`TypedDigits`), as the browser folds them.
+ *
  * Not `iconv()` with `//TRANSLIT`: what it writes depends on the platform, and on some it turns
  * `München` into `M"unchen`, a character nobody types. Without the intl extension the text is only
  * lower-cased: an accented row is then found by typing its accent.
@@ -28,7 +31,7 @@ final class SearchFold
 
     public static function text(string|Stringable|null $value): string
     {
-        $text = (string) $value;
+        $text = TypedDigits::ascii((string) $value);
 
         if (class_exists(Normalizer::class)) {
             $decomposed = Normalizer::normalize($text, Normalizer::FORM_D);

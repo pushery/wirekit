@@ -293,7 +293,7 @@
                  the meaning; currentColor inherits the rung color. --}}
             @php
                 $statusGlyph = $statusDouble
-                    ? '<svg data-wk-check-double xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 15" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-auto shrink-0" aria-hidden="true"><path d="M1 8.2 4.4 11.6 10.8 4.2" /><path d="M7 8.2 10.4 11.6 16.8 4.2" /></svg>'
+                    ? '<svg data-wk-check-double xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 15" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('h-3 w-auto shrink-0')).'" aria-hidden="true"><path d="M1 8.2 4.4 11.6 10.8 4.2" /><path d="M7 8.2 10.4 11.6 16.8 4.2" /></svg>'
                     : null;
             @endphp
             @if($statusHasTime)

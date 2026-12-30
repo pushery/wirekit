@@ -30,17 +30,16 @@
     // layout, without hiding the header slot at lg and hand-placing a topbar in the
     // default slot.
     //
-    // A `sticky` header stops working in this mode, and the reason is structural rather
-    // than a bug to fix here. `position: sticky` sticks to the nearest scrolling ancestor;
-    // in `content` mode the header's nearest one is the content column, which carries
-    // `overflow-hidden` (see the comment on that element below) and therefore never
-    // scrolls. Nothing sticks to a container that does not move. In `shell` mode the
-    // header is outside that column, so its scrolling ancestor is the page and sticky
-    // behaves as written.
+    // A `sticky` header sticks to the nearest scroll container around it. In `content` mode
+    // that is the content column, which hides its overflow; while the shell flows with the
+    // page, the stylesheet clips it with `overflow: clip`, which makes no scroll container, so
+    // the header sticks to the page as it does in `shell` mode (`shellFlows()` in the shell's
+    // script). In a shell the page gives a height of its own the main region scrolls inside the
+    // column, and the header stands above it without moving.
     //
-    // With `viewport` the question dissolves rather than being answered: the main region
-    // becomes the scroller and the header sits above it without moving at all, so it needs
-    // no sticky. Reaching for `sticky` there is harmless and does nothing.
+    // With `viewport` the main region is the scroller too, and the header sits above it without
+    // moving at all, so it needs no sticky. Reaching for `sticky` there is harmless and does
+    // nothing.
     //
     // (The component tag for that region is deliberately not written here. Blade is a text
     // preprocessor and does not know it is inside a PHP comment — an `x-wirekit::` tag in
@@ -422,7 +421,7 @@
                      there to be opaque.
                      The single-column branch below carries the same background for the same
                      reason. --}}
-                class="wk-app-shell-nav max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))] max-lg:pt-[var(--wk-drawer-head,var(--size-wk-shell-bar,3.5rem))] absolute inset-y-0 {{ $drawerEdge }} z-[calc(var(--z-wk-sticky)+2)] flex transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:contents"
+                class="wk-app-shell-nav max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))] absolute inset-y-0 {{ $drawerEdge }} z-[calc(var(--z-wk-sticky)+2)] flex transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:contents"
                 {{-- Whether the rail has this drawer to itself. Only this template knows what else went
                      into it, and the rail has to: alone, it shows its names here, because a strip of
                      unnamed icons on a screen with no hover is no navigation at all. Beside a module
@@ -489,18 +488,21 @@
                      and a second tap lands on the close button rather than on whatever the drawer
                      drew in that corner, such as the rail's brand link. Without a menu button of
                      the shell's own, the row is one shell bar high at the top of the drawer, with a
-                     shell bar's inline inset. The columns start below it, so nothing of theirs sits
-                     under the button either.
+                     shell bar's inline inset. The column at the button's edge starts below it, or
+                     stands its head row beside it, and a column beside that one starts at the top
+                     (the band rules in dist/wirekit.css), so nothing of theirs sits under the button.
+                     The row spans the drawer and lets pointers through to what stands beside the
+                     button; only the button takes them.
 
                      The colors are the rail's roles, because the surface under it is the rail's.
                      Gone at the breakpoint, where this panel is layout and has nothing to close. --}}
-                <div data-wk-drawer-close-row @class(['absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
+                <div data-wk-drawer-close-row @class(['pointer-events-none absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
                     <button
                         type="button"
                         data-wk-drawer-close
                         x-on:click="sidebarOpen = false"
                         aria-label="{{ __('wirekit::Close') }}"
-                        class="wk-touch-target inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-rail-muted)] hover:bg-[var(--color-wk-rail-hover-bg)] hover:text-[color:var(--color-wk-rail-hover-fg)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-rail-ring)] transition-colors cursor-pointer"
+                        class="wk-touch-target pointer-events-auto inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-rail-muted)] hover:bg-[var(--color-wk-rail-hover-bg)] hover:text-[color:var(--color-wk-rail-hover-fg)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-rail-ring)] transition-colors cursor-pointer"
                     >
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -654,12 +656,12 @@
                      nothing collides, and a lone complementary region beside the content is a
                      reasonable thing for an application to have; a `presentation` default would
                      take that landmark away from every sidebar-only shell. --}}
-                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:bg-[var(--color-wk-bg-elevated)] max-lg:pt-[var(--wk-drawer-head,var(--size-wk-shell-bar,3.5rem))] max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 absolute inset-y-0 '.$drawerEdge.' z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
+                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:bg-[var(--color-wk-bg-elevated)] max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 absolute inset-y-0 '.$drawerEdge.' z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
                 x-cloak
             >
                 {{-- The drawer's own close control, for the reasons written on the console drawer
                      above: first in the panel, on the spot of the menu button that opened it, with
-                     the column starting below it.
+                     the column starting below it, or its head beside it.
 
                      Wrapped in a box that generates no box of its own, and the wrapper is not
                      decoration. This aside sizes and squares every direct child below the breakpoint,
@@ -669,13 +671,13 @@
 
                      The colors are the page's, because the surface under it is the elevated one. --}}
                 <div class="contents">
-                    <div data-wk-drawer-close-row @class(['absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
+                    <div data-wk-drawer-close-row @class(['pointer-events-none absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
                         <button
                             type="button"
                             data-wk-drawer-close
                             x-on:click="sidebarOpen = false"
                             aria-label="{{ __('wirekit::Close') }}"
-                            class="wk-touch-target inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:bg-[var(--color-wk-bg-hover)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors cursor-pointer"
+                            class="wk-touch-target pointer-events-auto inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:bg-[var(--color-wk-bg-hover)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors cursor-pointer"
                         >
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />

@@ -120,6 +120,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'select', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -181,6 +184,10 @@
     // Error detection: explicit prop or Laravel validation bag
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // Success / valid state — only when there is no error (error wins).
     // Tri-state (null | true | string message): `!== false` alone let the unbound
@@ -245,6 +252,12 @@
         'focus-visible:ring-[length:var(--ring-wk-width)]',
         'focus-visible:ring-offset-[length:var(--ring-wk-offset)]',
         'focus-visible:ring-offset-[var(--color-wk-ring-offset)]',
+        // A select marked `aria-invalid="true"` from outside, by a component that writes its
+        // message elsewhere or by a check in the browser, draws the colors of `error` without a
+        // message of its own. These come after the pointer's color in the stylesheet, so they
+        // hold under the pointer too.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         'cursor-pointer',
@@ -263,30 +276,33 @@
 
     // Size classes: height, padding, font size, radius — all from sizing tokens
     // pe-8 keeps the value clear of the arrow at the end of the box
+    // A minimum height rather than a height: at the default type the value is shorter than the
+    // token, so the field keeps its size, and with a larger type (the font scale, or a browser
+    // that grows the text and not the rem) the field grows with its value instead of cutting it.
     $sizeClasses = match ($size) {
         'sm' => implode(' ', [
-            'h-[var(--size-wk-sm)]',
+            'min-h-[var(--size-wk-sm)]',
             'px-[var(--padding-wk-x-sm)]',
             'pe-8',
             'text-[length:var(--text-wk-sm)]',
             'rounded-[var(--radius-wk-sm)]',
         ]),
         'md-compact' => implode(' ', [
-            'h-[var(--size-wk-md-compact)]',
+            'min-h-[var(--size-wk-md-compact)]',
             'px-[var(--padding-wk-x-md)]',
             'pe-8',
             'text-[length:var(--text-wk-sm)]',
             'rounded-[var(--radius-wk-md)]',
         ]),
         'md' => implode(' ', [
-            'h-[var(--size-wk-md)]',
+            'min-h-[var(--size-wk-md)]',
             'px-[var(--padding-wk-x-md)]',
             'pe-8',
             'text-[length:var(--text-wk-md)]',
             'rounded-[var(--radius-wk-md)]',
         ]),
         'lg' => implode(' ', [
-            'h-[var(--size-wk-lg)]',
+            'min-h-[var(--size-wk-lg)]',
             'px-[var(--padding-wk-x-lg)]',
             'pe-8',
             'text-[length:var(--text-wk-lg)]',
@@ -362,6 +378,12 @@
     $lazyOptionList = $writesList
         ? new \Illuminate\Support\HtmlString('<template data-wk-select-options'.($optionsKey !== null ? '="'.e($optionsKey).'"' : '').'>'.$lazyList.'</template>')
         : '';
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0" @if($optimisticConfig) x-data="wirekitOptimistic({{ $optimisticConfig }})" @endif>
@@ -468,11 +490,16 @@
         // The message stands last, after the field and every part with a state of its own, so it
         // is an echo rather than a block and Livewire writes no morph markers around it. It is
         // built right before the echo, so it runs on the path and in the scope the echo does.
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.e($errorMessage).'</p>')
-            : ($hasSuccess && $successMessage
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hasSuccess && $successMessage
                 ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-success" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-success-text)]')).'">'.e($successMessage).'</p>')
-                : ($showHint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ''));
+                : ($showHint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : '')))
+        );
     @endphp
     {{ $messagePart }}
 </div>

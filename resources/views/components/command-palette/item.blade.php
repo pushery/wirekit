@@ -179,12 +179,12 @@
     {{-- On a page with an empty field, the digit that chooses this entry; the palette counts it
          from the entry's place on the page. Decorative like the shortcut caps: a screen reader
          hears the key from the entry's `aria-keyshortcuts`, and the entry's name stays its text. --}}
-    <span x-show="digitOf($el)" x-cloak class="ms-auto flex items-center" aria-hidden="true">
+    <span x-show="digitOf($el)" x-cloak class="ms-auto flex items-center" aria-hidden="true" data-wk-shortcut-hint>
         <x-wirekit::kbd size="sm" x-text="digitOf($el)" />
     </span>
 
     @if($shortcut)
-        <span class="ms-auto flex items-center gap-[var(--gap-wk-xs)] text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" aria-hidden="true">
+        <span class="ms-auto flex items-center gap-[var(--gap-wk-xs)] text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" aria-hidden="true" data-wk-shortcut-hint>
             @foreach((array) $shortcut as $key)
                 {{-- The component, not a copy of it. The hand-rolled chip reproduced most of
                      kbd's classes and dropped two: `border-b-2`, which is the keycap edge that

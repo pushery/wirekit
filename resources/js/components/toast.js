@@ -216,6 +216,8 @@ export default function wirekitToast(config = {}) {
                 variant: detail.variant || 'info',
                 _timer: null,
                 _paused: false,
+                // What holds the countdown, by reason: see `pause()`.
+                _holds: {},
                 _remaining: duration,
                 _started: Date.now(),
             };
@@ -462,12 +464,27 @@ export default function wirekitToast(config = {}) {
         },
 
         /**
-         * Pause auto-dismiss on hover (preserves remaining time).
+         * Hold a toast's countdown for one reason, keeping the time that is left.
+         *
+         * The card holds it for the pointer resting on it and for the focus inside it, and the
+         * two come and go on their own: a pointer crosses a toast a keyboard reader is in, and a
+         * reader tabs through a toast the pointer rests on. Each reason is kept, and `resume()`
+         * restarts the countdown only once none holds the toast. A call without a reason holds
+         * and releases one shared reason.
+         *
          * @param {number} id
+         * @param {string} [reason]
          */
-        pause(id) {
+        pause(id, reason = 'call') {
             const toast = this.toasts.find((t) => t.id === id);
-            if (toast && toast._timer) {
+
+            if (! toast) {
+                return;
+            }
+
+            toast._holds[reason] = true;
+
+            if (toast._timer) {
                 clearTimeout(toast._timer);
                 toast._timer = null;
                 toast._paused = true;
@@ -476,12 +493,26 @@ export default function wirekitToast(config = {}) {
         },
 
         /**
-         * Resume auto-dismiss after hover out.
+         * Release one reason, and restart the countdown with the time that is left once no
+         * reason holds the toast.
+         *
          * @param {number} id
+         * @param {string} [reason]
          */
-        resume(id) {
+        resume(id, reason = 'call') {
             const toast = this.toasts.find((t) => t.id === id);
-            if (toast && toast._paused && toast._remaining > 0) {
+
+            if (! toast) {
+                return;
+            }
+
+            delete toast._holds[reason];
+
+            if (Object.keys(toast._holds).length > 0) {
+                return;
+            }
+
+            if (toast._paused && toast._remaining > 0) {
                 toast._paused = false;
                 toast._started = Date.now();
                 toast._timer = setTimeout(() => this.remove(id), timerDelay(toast._remaining));

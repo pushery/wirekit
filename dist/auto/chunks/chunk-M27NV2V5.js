@@ -1,0 +1,2 @@
+/*! WireKit per page v2.76.0 | MIT License | https://wirekit.app | bundled packages: wirekit.auto.js */
+function u(n,t){if(typeof t!="string"||t.trim()==="")return null;let e=n.getElementById(t);if(e)return e;try{return n.querySelector(t)}catch{return null}}function i(n){return typeof n=="number"?Number.isFinite(n)?String(n):null:typeof n=="string"&&n.trim()!==""?n:null}function o(n){return n.tabIndex<0&&!n.hasAttribute("tabindex")&&n.setAttribute("tabindex","-1"),n}export{u as a,i as b,o as c};

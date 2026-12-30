@@ -24,10 +24,12 @@ a
 above
 absolute
 action
+after
 against
 alone
 already
 always
+amounts
 an
 and
 announce
@@ -96,11 +98,14 @@ dark
 dash
 dashboard
 debug
+decimal
 default
 delta
 deltaFormat
 depend
 derived
+digit
+digits
 direction
 documented
 does
@@ -135,6 +140,7 @@ font-[number:var(--font-wk-heading-weight)]
 for
 formatter
 foundation
+four
 fragments
 free
 from
@@ -172,6 +178,7 @@ instead
 intent
 interactive
 interpolates
+intl
 invented
 is
 it
@@ -234,6 +241,7 @@ or
 order
 original
 other
+otherwise
 own
 page
 per
@@ -243,6 +251,7 @@ point
 precision
 prepends
 presentational
+price
 prohibited
 props
 prunes
@@ -261,6 +270,7 @@ renders
 reported
 resolves
 result
+right
 role
 row
 rule
@@ -274,6 +284,7 @@ see
 sees
 sentence
 set
+sets
 shape
 show
 shown
@@ -290,6 +301,8 @@ so
 sorts
 span
 sparkline
+stand
+stands
 static
 staying
 strict
@@ -305,6 +318,7 @@ tabular-nums
 takes
 technology
 template
+tenths
 text
 text-[color:var(--color-wk-danger-text)]
 text-[color:var(--color-wk-success-text)]

@@ -91,6 +91,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'file-upload', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -134,6 +137,18 @@
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `aria-invalid="true"` from the page marks the upload as its own error does, without a message:
+    // the file field carries it, with an `aria-errormessage` of the page, and the drop area draws
+    // the border of the error. Taken out of the attributes, so the wrapper writes neither.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageMarked = ! $hasError && ($pageInvalid === true || (is_string($pageInvalid) && strtolower(trim($pageInvalid)) === 'true'));
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
+    $attributes = $attributes->except(['aria-invalid', 'aria-errormessage']);
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The paragraph and the idref pointing at it move together. `$hasError` can
     // be true with nothing to say (`error=""` plus a bag hit), and a described-by
@@ -212,9 +227,9 @@
     // missing it by a couple of pixels. Deliberately the button's numbers rather
     // than new ones: the whole point of the variant is to stand next to buttons.
     $compactSizing = match ($size) {
-        'sm' => 'h-[var(--size-wk-sm)] px-[var(--padding-wk-x-sm)] rounded-[var(--radius-wk-sm)]',
-        'lg' => 'h-[var(--size-wk-lg)] px-[var(--padding-wk-x-lg)] rounded-[var(--radius-wk-md)]',
-        default => 'h-[var(--size-wk-md)] px-[var(--padding-wk-x-md)] rounded-[var(--radius-wk-md)]',
+        'sm' => 'h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))] px-[var(--padding-wk-x-sm)] rounded-[var(--radius-wk-sm)]',
+        'lg' => 'h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))] px-[var(--padding-wk-x-lg)] rounded-[var(--radius-wk-md)]',
+        default => 'h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))] px-[var(--padding-wk-x-md)] rounded-[var(--radius-wk-md)]',
     };
 
     // Dropzone base: dashed border with drag-highlight state via x-bind:class.
@@ -336,8 +351,9 @@
     $attributes = $attributes->except('form');
     // A caller's `autofocus` and `tabindex` go to the file field, the element the keyboard reaches:
     // on the wrapper the one focuses nothing and the other leaves the field's tab stop as it is
-    // (Support\FieldAttributes).
-    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, ['autofocus', 'tabindex']);
+    // (Support\FieldAttributes). `dusk` goes there as well, since a browser test attaches a file
+    // to the field and not to the wrapper.
+    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, ['autofocus', 'tabindex', 'dusk']);
 @endphp
 
 {{-- Alpine: tracks drag-over state + an array of selected file metadata for preview.
@@ -386,7 +402,7 @@
         for="{{ $uploadId }}"
         :class="dragging
             ? 'border-[var(--color-wk-accent-text)] bg-[var(--color-wk-bg-active)]'
-            : {{ \Pushery\WireKit\Support\AlpinePayload::string(($hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]').($disabled ? '' : ' hover:border-[var(--color-wk-accent-text)]')) }}"
+            : {{ \Pushery\WireKit\Support\AlpinePayload::string(($hasError || $pageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]').($disabled ? '' : ' hover:border-[var(--color-wk-accent-text)]')) }}"
         class="{{ $dropzoneClasses }}"
         @dragover.prevent="dragOver()"
         @dragleave.prevent="dragging = false"
@@ -422,7 +438,7 @@
             @if($disabled) disabled @endif
             @if($formOwner) form="{{ $formOwner }}" @endif
             {{ $fieldAttributes }}
-            @if($hasError) aria-invalid="true" @endif
+            @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
             @if($callerLabelledBy) aria-labelledby="{{ $callerLabelledBy }}" @elseif(\Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-label')) aria-label="{{ \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-label') }}" @endif
             {{-- The binding belongs on the control, not the wrapper — same shape
                  as segmented-control's hidden input. `whereStartsWith` keeps the
@@ -502,8 +518,11 @@
         <p data-wk-prose-skip id="{{ $hintId }}" class="mt-1.5 text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 
-    @wirekitLast($showsError)
-        {{-- Error message — aria-describedby'd above, and visually distinguished. --}}
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="mt-1.5 text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
+    @wirekitLast($errorAwaited || $showsError)
+        {{-- Error message — aria-describedby'd above, and visually distinguished. With
+             `announce-error` it stands in the field from the first render, empty while there is no
+             error, so a message a Livewire update brings changes a live region the page already has
+             and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="mt-1.5 text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $showsError ? $errorMessage : '' }}</p>
     @endwirekitLast
 </div>

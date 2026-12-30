@@ -42,6 +42,10 @@ import { watchModelEvents } from '../utils/model-events.js';
 import { hasModelBinding, jsonValue, observeServerValue, WK_SERVER_VALUE_ATTRIBUTE } from '../utils/server-value.js';
 import { isComposing } from '../utils/ime.js';
 
+// The commas a reader types: the ASCII one, the full-width and the ideographic comma of a
+// Chinese or a Japanese input method, and the Arabic comma of a Persian or an Arabic keyboard.
+const COMMAS = new RegExp(`[,${String.fromCharCode(0xff0c, 0x3001, 0x060c)}]`);
+
 /**
  * A sentence template with its `:key` placeholders filled, or '' when there is no template.
  *
@@ -72,7 +76,7 @@ export default function wirekitTagsInput(config = {}) {
     // `$nextTick`, by which time the button has gone with its chip. The walk from
     // a detached node reaches nothing.
     //
-    // A `?? this.$el` fallback would fail quietly: a button answers
+    // A `?? this.$el` fallback would fail without an error: a button answers
     // `querySelectorAll` perfectly well and has no chips inside it, so the list
     // would come back empty and focus would go to the text field rather than to
     // the new last chip. `toast.js` holds its region the same way, for the same
@@ -266,6 +270,9 @@ export default function wirekitTagsInput(config = {}) {
          * full set stops the pieces, and the rest of the reader's text stays in the field,
          * which turns read-only, as a refused `addTag()` leaves it.
          *
+         * A comma of another script counts as well (`COMMAS`), the one a Chinese input method
+         * or a Persian keyboard types.
+         *
          * Not while an input method composes: the comma may still be converted. The
          * composition's end calls this again.
          */
@@ -275,9 +282,9 @@ export default function wirekitTagsInput(config = {}) {
             const input = this.$refs.input;
             const value = typeof input?.value === 'string' ? input.value : '';
 
-            if (! value.includes(',')) return;
+            if (! COMMAS.test(value)) return;
 
-            const pieces = value.split(',');
+            const pieces = value.split(COMMAS);
             const rest = pieces.pop();
             const added = [];
             let duplicate = null;

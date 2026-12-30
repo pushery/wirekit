@@ -21,7 +21,7 @@
  *
  * Installed once per page, one listener on `window` that lives as long as the page.
  */
-import { focusTargetAround } from './focus-around.js';
+import { focusTargetAround, isDrawn } from './focus-around.js';
 import { controlIsDisabled } from './fieldset-disabled.js';
 import { FOCUSABLE } from './first-control.js';
 import { timerDelay } from './timer-delay.js';
@@ -55,7 +55,7 @@ function reachable(line) {
 
     return [...line.querySelectorAll(FOCUSABLE)].filter((el) => ! controlIsDisabled(el)
         && el.tabIndex >= 0
-        && el.getClientRects().length > 0
+        && isDrawn(el)
         && ! el.closest('[inert]'));
 }
 

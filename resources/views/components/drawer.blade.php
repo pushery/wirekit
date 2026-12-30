@@ -215,6 +215,9 @@
 
     // Slide transition classes — direction depends on position. A translation is physical, so an
     // edge that follows the direction of the page slides from the other side on a page read from the right.
+    // The transition puts them on the panel by name while it runs, so its attributes write them
+    // through CompactClasses, as a class attribute is written: with compact classes on, they come
+    // from the same stylesheet as the panel's own classes, in Tailwind's order.
     $enterStart = match ($position) {
         'left' => '-translate-x-full',
         'right' => 'translate-x-full',
@@ -292,8 +295,8 @@
                 x-ref="panel"
                 x-show="isOpen"
                 x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="{{ $enterStart }}"
-                x-transition:enter-end="{{ $enterEnd }}"
+                x-transition:enter-start="{{ \Pushery\WireKit\Support\CompactClasses::map($enterStart) }}"
+                x-transition:enter-end="{{ \Pushery\WireKit\Support\CompactClasses::map($enterEnd) }}"
                 @if($dialogId !== null) id="{{ $dialogId }}" @endif
                 role="dialog"
                 {{-- Dynamic aria-modal so a stacked drawer-over-modal (or
@@ -328,6 +331,6 @@
 
     {{-- The dialog the question about discarded changes is asked in, when the drawer asks one. --}}
     @wirekitLast($discardQuestionText !== null)
-        @include('wirekit::components.partials.discard-question', ['question' => $discardQuestionText, 'lockScroll' => $lockScroll, 'scope' => $scope, 'lazy' => $lazy])
+        @include('wirekit::components.partials.discard-question', ['question' => $discardQuestionText, 'lockScroll' => $lockScroll, 'scope' => $scope])
     @endwirekitLast
 </div>

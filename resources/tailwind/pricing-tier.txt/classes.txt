@@ -140,7 +140,6 @@ announcing
 annual
 anonymous
 another
-answer
 answers
 anticipate
 any
@@ -148,7 +147,6 @@ anyone
 anywhere
 apart
 app
-appear
 appears
 application
 applied
@@ -205,7 +203,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -304,6 +301,7 @@ button
 buttons
 by
 bypass
+bytes
 cache
 calendar
 calibrated
@@ -330,6 +328,7 @@ caught
 cell
 center
 change
+changed
 changes
 characters
 cheapest
@@ -352,8 +351,6 @@ class
 class-ordering
 classes
 classic
-clearTimeout
-clears
 client-only
 client-side
 climbs
@@ -404,7 +401,6 @@ corner
 costs
 could
 count
-counterpart
 counts
 cover
 covered
@@ -442,6 +438,7 @@ data-wk-pricing-name
 data-wk-pricing-price
 data-wk-pricing-tier
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -496,6 +493,7 @@ develop
 developer
 dialect
 dialog
+differ
 different
 differs
 digit
@@ -524,7 +522,6 @@ does
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -561,7 +558,6 @@ en
 end
 ends
 ensures
-enter
 entry
 enum
 enum-alias
@@ -573,7 +569,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 exactly
@@ -604,6 +599,7 @@ family
 feature
 featured
 featuredLabel
+few
 fewer
 fewest
 field
@@ -717,8 +713,6 @@ grid
 group
 grows
 guarantees
-guard
-guarded
 guess
 h-1.5
 h-12
@@ -729,7 +723,6 @@ h-6
 h-7
 h-8
 h-full
-had
 half
 halves
 hand
@@ -737,7 +730,6 @@ hand-built
 hand-written
 handler
 handlers
-handles
 hands
 hang
 hangs
@@ -747,6 +739,7 @@ harder
 has
 hatch
 have
+heading
 hear
 hears
 height
@@ -778,6 +771,7 @@ how
 however
 href
 hue
+hundred
 icon
 icon-only
 icons
@@ -889,6 +883,7 @@ letter
 letters
 lg
 library
+lie
 lift
 lifted
 light
@@ -970,7 +965,6 @@ mean
 meaning
 meant
 measure
-mechanism
 medium
 member
 menus
@@ -1017,7 +1011,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-md)]
 mt-[var(--space-wk-xs)]
@@ -1046,7 +1039,6 @@ new
 newline
 next
 no
-no-op
 no-underline
 nobody
 node
@@ -1063,6 +1055,7 @@ nowrap
 null
 number
 numeric
+object
 occurrence
 odd
 of
@@ -1142,7 +1135,6 @@ past
 patches
 path
 payment
-pending
 per
 per-instance
 per-set
@@ -1172,7 +1164,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 policy
 popover
 popovers
@@ -1191,7 +1182,6 @@ present
 presentational
 preserves
 preset
-press
 preview
 price
 priceLabel
@@ -1262,7 +1252,6 @@ refuses
 registered
 registers
 registry
-regularly
 reimplemented
 rel
 relative
@@ -1431,6 +1420,7 @@ stadium
 stand
 stand-in
 standard
+standing
 stands
 start
 state
@@ -1485,7 +1475,6 @@ symbol
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -1564,6 +1553,7 @@ they
 thing
 third
 this
+those
 three
 through
 throw
@@ -1642,7 +1632,6 @@ units
 unknown
 unknown-alias
 unless
-unlike
 unrelated
 unsteady
 until
@@ -1717,7 +1706,6 @@ wider
 widest
 width
 win
-window
 wins
 wire:id
 wire:key

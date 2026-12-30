@@ -59,9 +59,13 @@ final class PageShellsLoadWireKitCheck extends VerifyCheck
 
         // With compact classes on, the kit's short classes sit in `@layer utilities` beside the
         // application's own utilities, and within one layer the later stylesheet wins a tie: a
-        // head that loads the application's stylesheet first hands those ties to the kit.
+        // head that loads the application's stylesheet first hands those ties to the kit. Every
+        // view with a head of its own is read, beside the shells the layouts render: a page with
+        // a build of its own links the compact sheet through @wirekitCompactStyles.
         $compact = CompactClasses::enabled();
-        $late = [];
+        $late = $compact
+            ? array_map(static fn (string $file): string => str_replace(base_path().DIRECTORY_SEPARATOR, '', $file), $shells->headsLoadingApplicationStylesheetFirst())
+            : [];
 
         // Both directives write the glyphs, so a page with the two carries the id of every glyph
         // twice. The icons of navigation rows are written once, by whichever of them comes first.
@@ -105,13 +109,16 @@ final class PageShellsLoadWireKitCheck extends VerifyCheck
             }
         }
 
-        // No layout it could follow: nothing to report either way, and a PASS would claim a
-        // result for a check that never ran.
+        // The order is read over every head the views write, so a late one is said even where no
+        // layout could be followed.
+        $this->reportStylesheetOrder($compact, array_values(array_unique($late)), $inspected > 0);
+
+        // No layout it could follow: nothing more to report, and a PASS would claim a result for
+        // a check that never ran.
         if ($inspected === 0) {
             return;
         }
 
-        $this->reportStylesheetOrder($compact, array_values(array_unique($late)));
         $this->reportSpriteWrittenTwice(array_values(array_unique($twice)));
 
         if ($missing === []) {
@@ -155,26 +162,30 @@ final class PageShellsLoadWireKitCheck extends VerifyCheck
      * The order of the two stylesheets, said only while compact classes are on: with them off,
      * nothing of the kit's shares a layer with the application's utilities.
      *
-     * @param  list<string>  $late  the page shells whose head loads the application's stylesheet first
+     * @param  list<string>  $late  the views whose own head loads the application's stylesheet first
+     * @param  bool  $shellsRead  whether a page shell of the layouts was read; without one a PASS
+     *                            would claim a result for a check that never ran
      */
-    private function reportStylesheetOrder(bool $compact, array $late): void
+    private function reportStylesheetOrder(bool $compact, array $late, bool $shellsRead): void
     {
         if (! $compact) {
             return;
         }
 
         if ($late === []) {
-            $this->reportPass('Compact classes are on, and every page shell loads @wirekitStyles before your stylesheet');
+            if ($shellsRead) {
+                $this->reportPass('Compact classes are on, and every page loads the kit\'s stylesheet before yours');
+            }
 
             return;
         }
 
-        $this->reportWarn('Compact classes are on, and a page shell loads your stylesheet before @wirekitStyles: a class of the kit\'s wins a tie with a utility of yours');
+        $this->reportWarn('Compact classes are on, and a page loads your stylesheet before the kit\'s: a class of the kit\'s wins a tie with a utility of yours');
 
         foreach ($late as $file) {
             $this->line('  '.$file);
         }
 
-        $this->line('  Fix: move @wirekitStyles above @vite(...) in the <head>');
+        $this->line('  Fix: move @wirekitStyles above @vite(...) in the <head>, or @wirekitCompactStyles where a page links that one');
     }
 }

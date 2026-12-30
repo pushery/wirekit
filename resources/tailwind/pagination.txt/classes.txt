@@ -80,6 +80,8 @@
 @include
 @php
 @props
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
@@ -135,14 +137,13 @@ announcement
 announcing
 anonymous
 another
-answer
 answered
 answering
 answers
 anticipate
+any
 anyone
 apart
-appear
 appearance
 appearance-none
 appearing
@@ -210,7 +211,6 @@ because
 become
 becomes
 becoming
-been
 before
 behavior
 behind
@@ -269,6 +269,7 @@ button
 button-row
 buttons
 by
+bytes
 cache
 call
 caller
@@ -308,8 +309,6 @@ class
 classes
 classic
 clear
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -319,6 +318,7 @@ clone
 close
 closes
 closing
+coarse
 code
 collapsed
 collapses
@@ -366,7 +366,6 @@ costs
 could
 count
 counted
-counterpart
 country
 counts
 covers
@@ -385,12 +384,14 @@ custom-property
 customer
 cut
 cuts
+cutting
 d
 danger-text
 dark
 data
 data-wk-combobox-empty
 data-wk-field
+data-wk-field-error
 data-wk-field-label
 data-wk-field-part
 data-wk-fill
@@ -409,12 +410,14 @@ data-wk-prose-skip
 data-wk-ref-scope
 data-wk-select-empty
 data-wk-select-options
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -422,6 +425,7 @@ data-wk-tooltip-panel-class
 data-wk-tooltip-surface
 data-wk-tooltip-trigger
 data-wk-tooltip-words
+data-wk-touch
 de
 dead
 debug
@@ -455,6 +459,7 @@ detection
 developer
 dialog
 did
+differ
 difference
 different
 differs
@@ -463,15 +468,15 @@ dimmed
 dimming
 direction
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
 disagreeing
 discarded
-dismiss
-dismissible
 dispatches
+display
 distance
 div
 do
@@ -485,7 +490,6 @@ double
 downgrade
 download
 drag-select
-drawer
 drawing
 drawn
 draws
@@ -515,6 +519,7 @@ elevated
 elided
 ellipsis
 else
+elsewhere
 email
 emits
 emitted
@@ -537,7 +542,6 @@ ending
 endonym
 ends
 ensures
-enter
 entry
 enum
 error
@@ -547,8 +551,8 @@ escaped
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 everything
@@ -580,6 +584,7 @@ feed
 fell
 fetch
 fetched
+few
 field
 field-help
 fields
@@ -690,14 +695,9 @@ grid
 group
 grouped
 grows
-guard
-guarded
 guess
 h-3.5
 h-4
-h-[var(--size-wk-lg)]
-h-[var(--size-wk-md)]
-h-[var(--size-wk-md-compact)]
 h-[var(--size-wk-sm)]
 had
 half
@@ -705,7 +705,6 @@ halves
 handed
 handler
 handlers
-handles
 hands
 hangs
 happens
@@ -758,6 +757,7 @@ how
 however
 href
 hreflang
+hundred
 iOS-zoom
 icon
 icon-only
@@ -848,6 +848,7 @@ land
 lands
 lang
 language
+larger
 largest
 last
 lastPage
@@ -872,6 +873,7 @@ lets
 level
 lg
 library
+lie
 lifts
 light
 lighter
@@ -886,6 +888,7 @@ list
 list-none
 list-style
 listener
+listeners
 listens
 lists
 literal
@@ -937,7 +940,6 @@ md
 md-compact
 mean
 meant
-mechanism
 medium
 meet
 meets
@@ -950,6 +952,10 @@ middle
 migration
 min-content
 min-h-[24px]
+min-h-[var(--size-wk-lg)]
+min-h-[var(--size-wk-md)]
+min-h-[var(--size-wk-md-compact)]
+min-h-[var(--size-wk-sm)]
 min-w-0
 min-w-5
 min-w-6
@@ -957,6 +963,7 @@ min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-sm)]
 mini
+minimum
 mints
 misleading
 mismatch
@@ -974,7 +981,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -1013,7 +1019,6 @@ nextLabel
 nextPageUrl
 no
 no-break
-no-op
 no-underline
 nobody
 node
@@ -1054,7 +1059,6 @@ opacity
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -1248,7 +1252,6 @@ refused
 refuses
 region
 registers
-regularly
 reject
 rel
 relative
@@ -1372,6 +1375,7 @@ sharper
 short
 shortcut
 shortcuts
+shorter
 should
 show
 showed
@@ -1481,7 +1485,6 @@ switch
 switched
 syntax
 tab
-tabbed
 tabindex
 table
 tag
@@ -1490,6 +1493,7 @@ take
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -1561,6 +1565,7 @@ tooltips
 top
 top-left
 total
+touch
 towards
 track
 tracking-[var(--font-wk-letter-spacing)]
@@ -1616,6 +1621,7 @@ until
 untranslatable
 unvalidated
 up
+update
 uppercased
 url
 urls
@@ -1655,6 +1661,7 @@ w-3.5
 w-4
 w-full
 w-max
+waiting
 waits
 walk
 wants
@@ -1680,10 +1687,11 @@ who
 whole
 whose
 why
+wide
 widening
 wider
 width
-window
+will
 wins
 wire:change
 wire:click
@@ -1701,6 +1709,7 @@ withholds
 without
 wk-field
 wk-field-set
+wk-link-target
 wk-pagination-current
 wk-tooltip-panel
 wkField

@@ -64,11 +64,13 @@
     Default icon: a circular-arrow glyph (16×16). Developers can override
     by passing slot content.
 --}}
-{{-- The kit's focus ring, which follows the ring tokens; the browser's follows none. --}}
+{{-- The kit's focus ring, which follows the ring tokens; the browser's follows none. The classes
+     are merged here rather than handed to `->class()`, so they go through CompactClasses themselves
+     and come out under their short names while compact classes are on. --}}
 <button
     {{ $attributes->merge([
         'type' => 'button',
-        'class' => 'wk-replay-button focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] '.\Pushery\WireKit\WireKit::resolveClasses('replay-button', 'base', ''),
+        'class' => \Pushery\WireKit\Support\CompactClasses::list('wk-replay-button focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] '.\Pushery\WireKit\WireKit::resolveClasses('replay-button', 'base', '')),
         'aria-label' => $ariaLabel,
     ]) }}
     @if($target)

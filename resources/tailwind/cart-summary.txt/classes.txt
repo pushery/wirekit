@@ -87,6 +87,7 @@ arrangement
 arrowing
 article
 as
+asks
 assistive
 at
 attribute
@@ -176,6 +177,7 @@ cell
 center
 centered
 change
+changes
 channels
 cheapest
 checkout
@@ -272,6 +274,7 @@ does
 double
 down
 draw
+drawn
 draws
 drop
 drops
@@ -282,6 +285,7 @@ element
 elements
 else
 elseif
+em
 emits
 emitted
 emphasis
@@ -318,7 +322,9 @@ feature
 few
 fewer
 field
+fifteen
 figure
+figures
 file
 finite
 first
@@ -343,6 +349,7 @@ folded
 follow
 following
 follows
+font
 font-[family-name:var(--font-wk-sans)]
 font-[number:var(--font-wk-body-weight)]
 font-[number:var(--font-wk-heading-weight)]
@@ -378,6 +385,7 @@ grid-column
 grid-template-columns
 group
 grow
+grows
 guarantee
 guarantees
 guessed
@@ -439,6 +447,7 @@ keep
 keeps
 key
 key-value
+kit
 knows
 label
 label/value
@@ -447,6 +456,7 @@ lacks
 lands
 lang
 language
+larger
 last
 later
 layout
@@ -652,6 +662,7 @@ recommended
 reduction
 reference
 refused
+rem
 remove
 render
 rendered
@@ -687,6 +698,7 @@ s
 same
 say
 says
+scale
 scan
 scanning
 scope
@@ -838,6 +850,7 @@ three
 through
 tiered
 tighten
+times
 to
 token
 too
@@ -851,8 +864,10 @@ trimmed
 true
 trusted
 truthy
+twelve
 twice
 two
+type
 typed
 unbound
 under
@@ -894,6 +909,7 @@ what
 whatever
 when
 where
+wherever
 which
 while
 white-space
@@ -927,3 +943,4 @@ yet
 you
 zero
 zeros
+zoom

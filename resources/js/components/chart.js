@@ -100,7 +100,9 @@ function sweepStaleCharts() {
  *
  * Initializes a Chart.js instance with automatic WireKit theming via CSS
  * variables. A MutationObserver on <html> watches for .dark class toggles
- * and re-applies theme colors (grid, ticks, legend, datasets) instantly.
+ * and re-applies theme colors (grid, ticks, legend, datasets) instantly. The
+ * print events and the print media type re-apply them at once, so the chart goes
+ * onto paper in the colors the page prints in.
  *
  * @param {Object} config - Chart.js configuration object (type, data, options).
  *   Passed from the Blade component via Alpine x-data. Alpine hands a factory its
@@ -111,7 +113,7 @@ function sweepStaleCharts() {
  * Lifecycle:
  * - init(): Queues the chart's build, which runs in a task of its own once the start is done
  *   (utils/chart-build-queue.js)
- * - destroy(): Cleans up chart, observer, and Livewire event listener
+ * - destroy(): Cleans up chart, observer, the print listeners, and Livewire event listener
  *
  * Cleanup is automatic on Livewire SPA navigation (livewire:navigating)
  * and Alpine component teardown (destroy() lifecycle hook).
@@ -131,6 +133,9 @@ export default function wirekitChartJs(config) {
         _navCleanup: null,
         _darkModeObserver: null,
         _darkModeDebounce: null,
+        // The print events and the print media type, heard to draw the chart for paper.
+        _onPrintTurn: null,
+        _printMedia: null,
 
         // The palette the chart is currently painted with. See the dark-mode observer:
         // it fires on class mutations that have nothing to do with the theme, and this
@@ -793,74 +798,7 @@ Chart.register(...registerables);</pre>
 
                 // Debounce: coalesce rapid toggles into one update
                 clearTimeout(this._darkModeDebounce);
-                this._darkModeDebounce = setTimeout(() => {
-                    if (!this.chart || !this.$refs.canvas) return;
-
-                    // The chart itself, not Alpine's reactive Proxy of it: see `_rawChart()`.
-                    const chart = this._rawChart();
-
-                    // Read from canvas element — resolves correctly regardless
-                    // of whether .dark is on <html>, <body>, or a wrapper.
-                    const style = getComputedStyle(this.$refs.canvas);
-                    const colors = this._resolveThemeColors(style);
-                    const fontFamily = style.getPropertyValue('--font-wk-sans').trim()
-                        || 'ui-sans-serif, system-ui, sans-serif';
-
-                    /*
-                     * Nothing below runs unless the theme actually changed.
-                     *
-                     * The observer's only gate is "was the mutated attribute `class`",
-                     * and html/body carry a great many classes that have nothing to do
-                     * with the theme — a scroll lock, an open navigation, a Livewire
-                     * state flag, the application's own. Without this gate every one of
-                     * them would re-resolve the palette, re-apply it to every dataset
-                     * and run a full Chart.js style pass with an animated redraw, on
-                     * every chart on the page. On a dashboard that is the most
-                     * expensive thing a class toggle can cost.
-                     *
-                     * Compared on the resolved values rather than on the presence of a
-                     * `.dark` class: a theme preset can change the palette without
-                     * touching that class, and a dark-flag test would call it unchanged
-                     * and leave the chart on the old colors. This costs one string
-                     * comparison and misses no change a class-based test would see.
-                     */
-                    // The tokens the configuration names count as well: one outside the palette
-                    // may change with the mode while every palette color stays.
-                    const signature = fontFamily + '|' + JSON.stringify(colors)
-                        + '|' + tokenColorsSignature(this._tokenColors, style);
-                    if (signature === this._themeSignature) {
-                        return;
-                    }
-                    this._themeSignature = signature;
-
-                    // Re-apply global defaults with new dark/light colors.
-                    // Note: Chart.js v4 caches resolved options per chart
-                    // instance at construction time, so changing Chart.defaults
-                    // alone does not propagate to existing charts. This call
-                    // is still useful for any *new* charts created afterwards.
-                    this._applyGlobalDefaults(colors, fontFamily);
-
-                    // Mutate this chart instance's options directly so the
-                    // new colors actually show up on the next update(). Without
-                    // this, grid / tick / legend / tooltip colors stay frozen
-                    // on whatever was resolved at `new Chart(...)` time — the
-                    // exact "requires page refresh to see new colors" bug.
-                    this._applyThemeToChartOptions(chart, colors, fontFamily);
-
-                    // Re-apply dataset colors (skip manually colored datasets)
-                    this._reapplyThemeToDatasets(chart.config, colors);
-
-                    // A color named by a token follows the mode: resolved again where it stands,
-                    // after the theme above, so a token on a scale or a legend is the one drawn.
-                    applyTokenColors(chart.config, this._tokenColors, style, this.$el);
-
-                    // Redraw with new colors. Using update() (not "none") forces
-                    // Chart.js v4 to run the full style-resolver pass, which picks
-                    // up mutated dataset colors. "none" skips that pass when only
-                    // style properties changed (no data/layout change), leaving old
-                    // colors on the canvas. The animation transition is a UX win.
-                    chart.update();
-                }, 50);
+                this._darkModeDebounce = setTimeout(() => this._retheme(false), 50);
             });
 
             // Observe both <html> and <body> — different apps place .dark
@@ -872,6 +810,107 @@ Chart.register(...registerables);</pre>
             if (document.body) {
                 this._darkModeObserver.observe(document.body, observerOpts);
             }
+
+            // Before the page prints, `print-in-light` takes `.dark` off, and the browser lays the
+            // page out for paper once the handlers of the print events and the microtasks they
+            // queued have run, before any timer. So the chart takes the colors of the page in that
+            // turn, without its animation, and its own again after printing. `print-in-light`
+            // starts with the bundle, before any chart, so its listeners have run by then.
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                this._onPrintTurn = () => this._retheme(true);
+                window.addEventListener('beforeprint', this._onPrintTurn);
+                window.addEventListener('afterprint', this._onPrintTurn);
+                this._printMedia = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null;
+                this._printMedia?.addEventListener?.('change', this._onPrintTurn);
+            }
+        },
+
+        /**
+         * Draw the chart in the colors its place on the page resolves to now, when they differ from
+         * the ones it drew last: after a change of the mode or of the preset, and in the turn the
+         * page goes onto paper and comes back. `instant` draws without the animation, since paper
+         * takes the canvas as it stands at that moment.
+         *
+         * @param {boolean} instant - draw at once, without the animation
+         */
+        _retheme(instant) {
+            if (!this.chart || !this.$refs.canvas) return;
+
+            // The chart itself, not Alpine's reactive Proxy of it: see `_rawChart()`.
+            const chart = this._rawChart();
+
+            // Read from canvas element — resolves correctly regardless
+            // of whether .dark is on <html>, <body>, or a wrapper.
+            const style = getComputedStyle(this.$refs.canvas);
+            const colors = this._resolveThemeColors(style);
+            const fontFamily = style.getPropertyValue('--font-wk-sans').trim()
+                || 'ui-sans-serif, system-ui, sans-serif';
+
+            /*
+             * Nothing below runs unless the theme actually changed.
+             *
+             * The observer's only gate is "was the mutated attribute `class`",
+             * and html/body carry a great many classes that have nothing to do
+             * with the theme — a scroll lock, an open navigation, a Livewire
+             * state flag, the application's own. Without this gate every one of
+             * them would re-resolve the palette, re-apply it to every dataset
+             * and run a full Chart.js style pass with an animated redraw, on
+             * every chart on the page. On a dashboard that is the most
+             * expensive thing a class toggle can cost.
+             *
+             * Compared on the resolved values rather than on the presence of a
+             * `.dark` class: a theme preset can change the palette without
+             * touching that class, and a dark-flag test would call it unchanged
+             * and leave the chart on the old colors. This costs one string
+             * comparison and misses no change a class-based test would see.
+             */
+            // The tokens the configuration names count as well: one outside the palette
+            // may change with the mode while every palette color stays.
+            const signature = fontFamily + '|' + JSON.stringify(colors)
+                + '|' + tokenColorsSignature(this._tokenColors, style);
+            if (signature === this._themeSignature) {
+                return;
+            }
+            this._themeSignature = signature;
+
+            // Re-apply global defaults with new dark/light colors.
+            // Note: Chart.js v4 caches resolved options per chart
+            // instance at construction time, so changing Chart.defaults
+            // alone does not propagate to existing charts. This call
+            // is still useful for any *new* charts created afterwards.
+            this._applyGlobalDefaults(colors, fontFamily);
+
+            // Mutate this chart instance's options directly so the
+            // new colors actually show up on the next update(). Without
+            // this, grid / tick / legend / tooltip colors stay frozen
+            // on whatever was resolved at `new Chart(...)` time, until
+            // the page loads again.
+            this._applyThemeToChartOptions(chart, colors, fontFamily);
+
+            // Re-apply dataset colors (skip manually colored datasets)
+            this._reapplyThemeToDatasets(chart.config, colors);
+
+            // A color named by a token follows the mode: resolved again where it stands,
+            // after the theme above, so a token on a scale or a legend is the one drawn.
+            applyTokenColors(chart.config, this._tokenColors, style, this.$el);
+
+            // Redraw with new colors. Using update() (not "none") forces
+            // Chart.js v4 to run the full style-resolver pass, which picks
+            // up mutated dataset colors. "none" skips that pass when only
+            // style properties changed (no data/layout change), leaving old
+            // colors on the canvas. The update animates to the new colors.
+            if (! instant) {
+                chart.update();
+
+                return;
+            }
+
+            // Paper takes the canvas as it stands once this turn ends, so it is drawn now: without
+            // its animation for this one update, which leaves the chart's own setting as it was.
+            const animation = chart.options.animation;
+            chart.options.animation = false;
+            chart.update();
+            chart.options.animation = animation;
         },
 
         /**
@@ -895,6 +934,13 @@ Chart.register(...registerables);</pre>
             if (this._darkModeObserver) {
                 this._darkModeObserver.disconnect();
                 this._darkModeObserver = null;
+            }
+            if (this._onPrintTurn) {
+                window.removeEventListener('beforeprint', this._onPrintTurn);
+                window.removeEventListener('afterprint', this._onPrintTurn);
+                this._printMedia?.removeEventListener?.('change', this._onPrintTurn);
+                this._onPrintTurn = null;
+                this._printMedia = null;
             }
             if (this._navCleanup) {
                 document.removeEventListener('livewire:navigating', this._navCleanup);

@@ -11,6 +11,11 @@
     // max="none" to preserve the pre-2.3.0 unbounded behavior.
     // Reads from config to allow per-app overrides.
     'max' => null,
+    // Lays the content out as a column: the region becomes a flex column, and so does the
+    // wrapper that holds capped content, which then fills the height of the region. A child
+    // with `grow` takes the height the others leave free, which keeps a footer at the bottom
+    // of a short page. Like a stack, the column stretches its children to its width.
+    'column' => false,
     'scope' => null,
     // First-class id prop — pairs with the wirekit::skip-link helper.
     // When set, the main element also becomes programmatically focusable
@@ -27,6 +32,7 @@
     // `prop="false"` would otherwise mean the opposite of what the call site reads as, silently.
     // Normalized against each prop's own default so a cast never flips a feature that was on.
     $container = BooleanProp::from($container, false, 'main', 'container');
+    $column = BooleanProp::from($column, false, 'main', 'column');
 
     // warn on unknown prop keys in dev.
     WireKit::warnUnknownProps('main', $attributes->getAttributes());
@@ -73,16 +79,27 @@
         '2xl' => 'max-w-[var(--size-wk-container-2xl,96rem)]',
         'full' => 'max-w-full',
     };
+
+    // With `column`, the region and the wrapper that holds capped content are flex columns.
+    // The region's classes stand outside the personalized list, as the focus ring does, so a
+    // block that replaces the base classes keeps them, and a caller's own display or direction
+    // class replaces the matching one. The wrapper's `grow` fills the region's height, so a
+    // child of the wrapper has free height to take.
+    $wrapperClasses = implode(' ', array_filter([
+        $maxClass ?? 'max-w-[var(--size-wk-container-2xl,96rem)]',
+        'mx-auto w-full',
+        $column ? 'flex flex-col grow' : null,
+    ]));
 @endphp
 
 {{-- `data-wk-print-expand`: paper does not scroll, so on paper this box grows to all it holds. --}}
 <main
     data-wk-print-expand
     @if($id !== null) id="{{ $id }}" tabindex="-1" @endif
-    {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, $paddingClasses])) }}
+    {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes, $paddingClasses, 'flex flex-col' => $column])) }}
 >
     @wirekitLast($container || $maxClass !== null)
-        <div class="{{ $maxClass ?? 'max-w-[var(--size-wk-container-2xl,96rem)]' }} mx-auto w-full">
+        <div class="{{ $wrapperClasses }}">
             {{ $slot }}
         </div>
     @else

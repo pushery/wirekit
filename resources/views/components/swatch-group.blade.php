@@ -53,8 +53,14 @@
     // spellings on a tag, so both are dropped here.
     $attributes = $attributes->except(['announceErrors', 'announce-errors', 'wkField', 'wk-field', 'wkFieldSet', 'wk-field-set']);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'swatch-group', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
     // auto-derived from this component's @props. Fully qualified: this view's
@@ -99,13 +105,19 @@
     $name = (string) \Pushery\WireKit\Support\AttributeText::get($attributes, 'name', ! $multiple || filled($attributes->get('id')) ? $id : '');
     $inputName = $multiple && $name !== '' ? \Illuminate\Support\Str::finish($name, '[]') : $name;
     // Without a `name`, the bag files this field's error under the property its `wire:model`
-    // binds (FieldError::nameOf).
-    $errorName = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes) ?? $name;
+    // binds (FieldError::nameOf). Without either, no validation files a message under a key of the
+    // caller's, and the error paragraph waits for none: the id the radios share is the component's.
+    $errorKey = \Pushery\WireKit\Support\FieldError::nameOf(\Pushery\WireKit\Support\AttributeText::get($attributes, 'name'), $attributes);
+    $errorName = $errorKey ?? $name;
     $errorName = $multiple ? \Illuminate\Support\Str::finish($errorName, '[]') : $errorName;
 
     // A field around this control with its error off turns it off here too (Support\FieldControl::errorOf()).
     $error = \Pushery\WireKit\Support\FieldControl::errorOf($wkField instanceof \Pushery\WireKit\Support\FieldControl ? $wkField : null, $error);
 
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorKey, $error, $announceErrorAsked);
     // The message a failed validation left in the shared bag, as every field reads it: a list of
     // checkboxes fails as its name or one of its values (Support\FieldError).
     $error = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
@@ -232,7 +244,11 @@
     ]);
 
     $nameClasses = WireKit::resolveClasses('swatch-group', 'name', implode(' ', [
-        'max-w-[8rem] text-center [overflow-wrap:anywhere]',
+        // 8rem at the type the kit ships. Where the type is drawn larger and a rem stays, sixteen
+        // advances of the digit zero in the name's own type: the advance the font stylesheet
+        // declares, and `ch`, which follows a text zoom as well. A line of the name holds about as
+        // many characters at any type, and a word breaks inside only where it is longer than that.
+        'max-w-[max(8rem,calc(16*var(--ch-wk-sans,1ch)),16ch)] text-center [overflow-wrap:anywhere]',
         'text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]',
         'peer-checked:text-[color:var(--color-wk-text)]',
     ]), $scope);
@@ -242,6 +258,12 @@
     $fieldLabelId = ! $label && ! $callerNamesGroup && $wkField instanceof \Pushery\WireKit\Support\FieldControl
         ? $wkField->takeLabel(null)
         : null;
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if (! $multiple && $error) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} class="relative space-y-1.5 min-w-0" data-wk-swatch-group>
@@ -252,6 +274,7 @@
     {{-- The group is named by the label above. Radios in it are one choice through their shared
          name, and the browser moves that choice with the arrow keys; checkboxes are each their own. --}}
     <div
+        @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
         {{ $attributes->except(['aria-describedby', 'name'])->whereDoesntStartWith(['wire:model', 'x-model'])->merge(['role' => $multiple ? 'group' : 'radiogroup'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$groupClasses])) }}
         {{-- `focus` and `blur` fire here as the reader enters and leaves the control as a whole, so a
              listener written on the tag hears one field (utils/focus-unit.js). --}}
@@ -300,9 +323,14 @@
 
     {{-- Same shape as `input`: one region, error winning over hint, announced politely so
          it does not interrupt what the reader is doing. --}}
-    @wirekitLast($error)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error }}</p>
-    @elseif($hint)
+    @if($errorAwaited || $error)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $error ?: '' }}</p>
+    @endif
+    @wirekitLast(! $error && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endwirekitLast
 </div>

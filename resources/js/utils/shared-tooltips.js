@@ -4,8 +4,8 @@
  * A tooltip of words alone that draws into the page's shared panel, around a slot that holds no
  * control, is one element: `data-wk-tip` names the element its words stand in, the trigger is its
  * own tab stop and carries its description, and the panel is the page's. A table can hold a hundred
- * of them in one block, and with a component each, every one wrote an Alpine root with eight
- * listeners, its panel's class list and a trigger span inside it.
+ * of them in one block, and with a component each, every one would write an Alpine root, its
+ * panel's class list and a trigger span inside it.
  *
  * One listener per event on the document drives them all. The first event on a trigger makes its
  * tooltip from the same factory every tooltip runs, held in a WeakMap, so showing, hiding, the
@@ -15,10 +15,12 @@
  *
  * `mouseenter` and `mouseleave` do not bubble, so the host reads `mouseover` and `mouseout` and
  * compares `relatedTarget`, for every trigger from the target up: a trigger inside another one
- * hears its own enter and leave, as a wrapper with listeners of its own does. Escape is heard once,
- * on the window in the capture phase, and reaches every tooltip this host made, as the listener
- * each tooltip with a component adds there.
+ * hears its own enter and leave, as a wrapper with listeners of its own does. Escape is heard once
+ * for the whole page, on the window in the capture phase, by the listener that reaches the
+ * tooltips with a component of their own as well (utils/tooltip-escape.js).
  */
+
+import { hearEscapeFor } from './tooltip-escape.js';
 
 const TIP = '[data-wk-tip]';
 const INSTALLED = Symbol.for('wirekit.sharedTooltips');
@@ -78,8 +80,10 @@ export function installSharedTooltips(win, factory) {
 
     const doc = win.document;
     const tooltips = new WeakMap();
-    // Every tooltip this host made that has not left the page, for Escape and a page change.
+    // Every tooltip this host made that has not left the page, for Escape and a page change. The
+    // page's one Escape listener reaches them, and drops one whose trigger has left the page.
     const made = new Set();
+    hearEscapeFor(win, made);
     let resolved = null;
 
     const factoryNow = () => {
@@ -173,6 +177,16 @@ export function installSharedTooltips(win, factory) {
     };
 
     doc.addEventListener('mouseover', (event) => {
+        // A trigger that left the page under the pointer, a row a render removed, hears no
+        // `mouseout`. The next move of the pointer closes the tooltip that holds the shared panel
+        // for it, before a trigger the pointer reaches now takes the panel.
+        const panel = typeof doc.getElementById === 'function' ? doc.getElementById('wk-tooltip-shared') : null;
+        const owner = panel?._wkOwner ?? null;
+
+        if (owner && owner.isOpen && owner.$el?.isConnected === false) {
+            owner._forceClose();
+        }
+
         for (const trigger of triggersAround(event.target)) {
             if (crosses(trigger, event.relatedTarget)) {
                 handle(trigger, (tooltip) => tooltip.mouseenter());
@@ -237,24 +251,15 @@ export function installSharedTooltips(win, factory) {
         handle(trigger, (tooltip) => tooltip.activate(event));
     });
 
-    // Escape, once for every tooltip this host made: heard on the window in the capture phase, so
-    // a modal or a drawer around the reader reads a press a tooltip on screen marked as handled.
-    win.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' && event.key !== 'Esc') {
-            return;
+    // A click on a trigger that is a button shows the tooltip at once, as Enter and Space do, and a
+    // tap is a click as well. The trigger holds no control, so the click is the trigger's own.
+    doc.addEventListener('click', (event) => {
+        const trigger = typeof event.target?.closest === 'function' ? event.target.closest(`${TIP}[role="button"]`) : null;
+
+        if (trigger) {
+            handle(trigger, (tooltip) => tooltip.click(event));
         }
-
-        for (const tooltip of made) {
-            if (tooltip.$root?.isConnected === false) {
-                tooltip._forceClose();
-                made.delete(tooltip);
-
-                continue;
-            }
-
-            tooltip.keydownEscape(event);
-        }
-    }, true);
+    });
 
     // A page change closes every one of them, as it closes a tooltip with a component.
     doc.addEventListener('livewire:navigating', () => {

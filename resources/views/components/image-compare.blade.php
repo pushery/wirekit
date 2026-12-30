@@ -6,6 +6,10 @@
     'after',
     'beforeAlt' => '',
     'afterAlt' => '',
+    // The language of each text where it differs from the page's, written on that text's own
+    // element: `lang` on the tag lands on the <figure> and would reach the slider's name as well.
+    'beforeAltLang' => null,
+    'afterAltLang' => null,
     'orientation' => 'horizontal',
     // Optional intrinsic aspect-ratio (e.g. "16/9", "4/3", "1/1"). The component
     // has absolutely-positioned images, so it needs a sized box. Set `ratio` and
@@ -25,10 +29,15 @@
     'disabled' => false,
     'beforeLabel' => __('wirekit::Before'),
     'afterLabel' => __('wirekit::After'),
+    'beforeLabelLang' => null,
+    'afterLabelLang' => null,
     'labels' => true,
     'decorative' => false,
     'ariaLabel' => __('wirekit::Image comparison slider'),
     'loading' => 'lazy',
+    // `high` for a comparison at the top of the page: both images show at the start, each over
+    // its part of the box, and the browser then fetches both first. Written on both images.
+    'fetchpriority' => null,
     'scope' => null,
 ])
 
@@ -62,6 +71,20 @@
     $decorative = BooleanProp::from($decorative, false, 'image-compare', 'decorative');
     $disabled = BooleanProp::from($disabled, false, 'image-compare', 'disabled');
 
+    // Unset is the browser's own choice; an unknown value is reported and renders `auto`, which is that choice.
+    $fetchpriority = match (true) {
+        $fetchpriority === null || $fetchpriority === '' => null,
+        in_array($fetchpriority, ['auto', 'high', 'low'], true) => $fetchpriority,
+        default => WireKit::validateProp('image-compare', 'fetchpriority', \Pushery\WireKit\Support\NumericProp::text($fetchpriority), ['auto', 'high', 'low']),
+    };
+
+    // A browser loads an image at once for a `loading` it does not know, empty included. No
+    // value or an empty one is `lazy` without a word, and any other value outside the two is
+    // reported and renders `lazy` on both images.
+    $loading = $loading === null || $loading === ''
+        ? 'lazy'
+        : WireKit::validateProp('image-compare', 'loading', \Pushery\WireKit\Support\NumericProp::text($loading), ['lazy', 'eager']);
+
     $isVertical = $orientation === 'vertical';
     $clampedValue = max(0, min(100, \Pushery\WireKit\Support\NumericProp::int($value, 0)));
 
@@ -84,6 +107,14 @@
     // The labels over the images show on the page and keep their markup.
     $effectiveBeforeAlt = $decorative ? '' : \Pushery\WireKit\Support\SlotContent::textOf($beforeAlt);
     $effectiveAfterAlt = $decorative ? '' : \Pushery\WireKit\Support\SlotContent::textOf($afterAlt);
+
+    // Each language as HTML reads it: `pt_BR`, the form a locale of the application takes, is the
+    // tag `pt-BR`, and a blank one is none. An image without an alternative text has no text whose
+    // language there is to name.
+    $beforeAltLang = $effectiveBeforeAlt === '' ? null : \Pushery\WireKit\Support\LanguageTag::of($beforeAltLang);
+    $afterAltLang = $effectiveAfterAlt === '' ? null : \Pushery\WireKit\Support\LanguageTag::of($afterAltLang);
+    $beforeLabelLang = \Pushery\WireKit\Support\LanguageTag::of($beforeLabelLang);
+    $afterLabelLang = \Pushery\WireKit\Support\LanguageTag::of($afterLabelLang);
     $ariaLabel = \Pushery\WireKit\Support\SlotContent::textOf($ariaLabel);
 
     // The two images are the component, so an address that is empty, `false` or white space is
@@ -153,6 +184,7 @@
     $handleClasses = WireKit::resolveClasses('image-compare', 'handle', implode(' ', [
         'absolute z-30',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'shadow-[var(--shadow-wk-md)]',
         'rounded-full',
         'w-[var(--wk-image-compare-handle-size,2.5rem)] h-[var(--wk-image-compare-handle-size,2.5rem)]',
@@ -249,7 +281,9 @@
     <img data-wk-prose-skip
         @if($before !== null) src="{{ $before }}" @endif
         alt="{{ $effectiveBeforeAlt }}"
+        @if($beforeAltLang !== null) lang="{{ $beforeAltLang }}" @endif
         loading="{{ $loading }}"
+        @if($fetchpriority !== null) fetchpriority="{{ $fetchpriority }}" @endif
         class="{{ $imgClasses }}"
         draggable="false"
     />
@@ -274,7 +308,9 @@
     <img data-wk-prose-skip
         @if($after !== null) src="{{ $after }}" @endif
         alt="{{ $effectiveAfterAlt }}"
+        @if($afterAltLang !== null) lang="{{ $afterAltLang }}" @endif
         loading="{{ $loading }}"
+        @if($fetchpriority !== null) fetchpriority="{{ $fetchpriority }}" @endif
         class="{{ $imgClasses }}"
         draggable="false"
         style="{{ $startClip }}"
@@ -286,12 +322,14 @@
         @if($beforeLabel !== null)
             <span
                 class="{{ $labelClasses }}"
+                @if($beforeLabelLang !== null) lang="{{ $beforeLabelLang }}" @endif
                 :class="orientation === 'vertical' ? 'top-2 left-2' : 'bottom-2 left-2'"
             >{{ $beforeLabel }}</span>
         @endif
         @if($afterLabel !== null)
             <span
                 class="{{ $labelClasses }}"
+                @if($afterLabelLang !== null) lang="{{ $afterLabelLang }}" @endif
                 :class="orientation === 'vertical' ? 'bottom-2 right-2' : 'top-2 right-2'"
             >{{ $afterLabel }}</span>
         @endif

@@ -59,6 +59,7 @@ aria-controls
 aria-expanded
 aria-hidden
 aria-labelledby
+around
 arrow
 arrows
 as
@@ -350,6 +351,7 @@ padding
 page
 paint
 paints
+pair
 pairings
 pairs
 panel
@@ -359,6 +361,7 @@ parent
 part
 pass
 passed
+passes
 paths
 php
 pins

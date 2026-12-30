@@ -2,6 +2,7 @@
 --color-wk-bg-muted
 --color-wk-bg-subtle
 --color-wk-border
+--color-wk-text
 --padding-wk-x-lg
 --padding-wk-x-md
 --padding-wk-x-sm
@@ -172,6 +173,7 @@ straight
 subtle
 surface
 tag
+text-[color:var(--color-wk-text)]
 than
 that
 the

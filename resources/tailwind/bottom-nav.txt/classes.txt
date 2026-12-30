@@ -5,6 +5,7 @@
 --color-wk-danger
 --color-wk-danger-fg
 --color-wk-danger-text
+--color-wk-info-text
 --color-wk-ring
 --color-wk-success-text
 --color-wk-text
@@ -82,6 +83,7 @@ alias
 align
 all
 allowed
+alone
 already
 also
 always
@@ -188,6 +190,7 @@ caught
 cell
 center
 change
+changed
 characters
 check
 checks
@@ -253,6 +256,7 @@ data-wk-icon-missing
 data-wk-lazy-panel-host
 data-wk-prose-skip
 data-wk-scroll-inset
+data-wk-tooltip-panel-class
 date
 dates
 debug
@@ -424,6 +428,7 @@ hidden
 hide
 hint
 historical
+hold
 holds
 home
 hook
@@ -445,6 +450,7 @@ inbox
 including
 indent
 indented
+info
 informative
 inherit
 initial
@@ -642,6 +648,7 @@ passthrough
 past
 path
 pattern
+per
 per-set
 perfectly
 person
@@ -766,6 +773,7 @@ severity
 shadow-[var(--shadow-wk-md)]
 shape
 share
+shared
 short
 should
 show
@@ -855,6 +863,7 @@ test
 text
 text-[color:var(--color-wk-danger-fg)]
 text-[color:var(--color-wk-danger-text)]
+text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-text)]
 text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-tooltip-text)]

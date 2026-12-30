@@ -96,6 +96,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'password-input', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -183,6 +186,10 @@
 
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // Base input classes — same as standard input
     $inputClasses = WireKit::resolveClasses('password-input', 'base', implode(' ', [
@@ -201,6 +208,12 @@
         'focus-visible:ring-[length:var(--ring-wk-width)]',
         'focus-visible:ring-offset-[length:var(--ring-wk-offset)]',
         'focus-visible:ring-offset-[var(--color-wk-ring-offset)]',
+        // A field marked `aria-invalid="true"` from outside, by a page that writes one message for
+        // this field and its confirmation, draws the colors of `error` without a message of its
+        // own. These come after the pointer's color in the stylesheet, so they hold under the
+        // pointer too.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         $toggle ? 'pe-[var(--size-wk-md)]' : '',
@@ -305,6 +318,12 @@
         ],
         'errorRegion' => \Pushery\WireKit\Support\CssIdentifier::idSelector($id.'-error'),
     ]);
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 {{-- The toggle and the meter live in resources/js/components/password-input.js.
@@ -312,16 +331,18 @@
      method is not an expression Alpine's CSP parser accepts, and under a strict
      policy the element would get an empty scope, leaving the show/hide button and
      the whole meter dead with no error to say why. --}}
-<div {{ $outerAttributes }} @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0" @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($rootModel->getAttributes() !== []) x-modelable="password" {{ $rootModel }} @endif x-data="wirekitPasswordInput({ strengthMeter: {{ $strengthMeter ? 'true' : 'false' }}@if($strengthLabels !== null), strengthLabels: {{ $strengthLabels }}@endif })">
+<div {{ $outerAttributes }} @if($inAlignedRow) data-wk-field @endif @class(['relative min-w-0', 'space-y-1.5' => $optimisticConfig === null || $inAlignedRow, 'flex flex-col gap-1.5' => $optimisticConfig !== null && ! $inAlignedRow]) @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($rootModel->getAttributes() !== []) x-modelable="password" {{ $rootModel }} @endif x-data="wirekitPasswordInput({ strengthMeter: {{ $strengthMeter ? 'true' : 'false' }}@if($strengthLabels !== null), strengthLabels: {{ $strengthLabels }}@endif })">
 @if($optimisticConfig)
     {{-- The layer nests inside the component that owns the value, because a
          nested Alpine component reads and writes its parent's properties
          through `this` and never the reverse — so `bind: 'password'` only
          resolves in this direction.
 
-         `display: contents` because the wrapper above is a `space-y-1.5` stack:
-         a real box here would make its children one flow item and collapse the
-         spacing between label, field and meter. --}}
+         `display: contents` keeps label, field and meter parts of the field's own
+         layout, where a real box would make them one. A `space-y` stack reaches only the
+         children of the element it is on, here this wrapper alone, which has no box to
+         take a margin, so with the layer the field spaces its parts with a flex gap. In a
+         row that lines its fields up the row's tracks space them, as without the layer. --}}
     <div x-data="wirekitOptimistic({{ $optimisticConfig }})" style="display: contents">
 @endif
     @if($label)
@@ -463,9 +484,17 @@
         <span id="{{ $id }}-strength" class="sr-only" role="status" aria-live="polite" x-text="strengthLabel"></span>
     @endif
 
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hint)
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. It comes first among the messages, and empty it takes
+             no room (see input). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
     @if($inAlignedRow)

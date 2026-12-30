@@ -240,6 +240,7 @@ return [
     'quick-replies' => ['category' => 'Display', 'description' => 'Suggested replies under a message — a named group of chips that dispatch the answer the reader picked'],
     'reaction' => ['category' => 'Display', 'description' => 'Emoji reaction pill with count and toggle state'],
     'reveal' => ['category' => 'Display', 'description' => 'Animation wrapper — viewport / click / manual triggers, 11 in/out presets'],
+    'time-window' => ['category' => 'Display', 'description' => 'A window of time, from and until on two lines, each moment a time element that says whether it has passed'],
     'toolbar' => ['category' => 'Navigation', 'description' => 'Horizontal bar with search, filters, and action buttons'],
     'usage-meter' => ['category' => 'Display', 'description' => 'Usage-vs-limit meter with threshold intent, panel grid, and plan-paywall gate'],
 

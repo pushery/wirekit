@@ -195,6 +195,20 @@ export default function wirekitStatusMatrix(config = {}) {
         key(rowKey, colKey) {
             return `${rowKey}:${colKey}`;
         },
+        // The keys of a cell: a row key and a column key as they come, or an element inside a cell,
+        // which the template passes as `$el`. A cell writes its keys once, as `data-rk` and `data-ck`
+        // on its button, and every binding of the cell reads them there, so a matrix of many cells
+        // carries each key once per cell rather than in every binding. Null for an element outside
+        // every cell, which then reads as an empty cell and changes nothing.
+        _cellKeys(rowKey, colKey) {
+            if (rowKey === null || typeof rowKey !== 'object') {
+                return [rowKey, colKey];
+            }
+
+            const cell = typeof rowKey.closest === 'function' ? rowKey.closest('[data-rk]') : null;
+
+            return cell ? [cell.getAttribute('data-rk'), cell.getAttribute('data-ck')] : [null, null];
+        },
         cellValue(rowKey, colKey) {
             const k = this.key(rowKey, colKey);
             return Object.prototype.hasOwnProperty.call(this.cells, k) ? this.cells[k] : null;
@@ -205,7 +219,9 @@ export default function wirekitStatusMatrix(config = {}) {
         // with spaces around it; any other value names no state and reads as 'inherit', as the
         // server reads it after reporting it.
         tristateValue(rowKey, colKey) {
-            return tristateWord(this.cellValue(rowKey, colKey));
+            const [row, col] = this._cellKeys(rowKey, colKey);
+
+            return tristateWord(this.cellValue(row, col));
         },
         tristateLabel(rowKey, colKey) {
             return this._stateLabels[this.tristateValue(rowKey, colKey)];
@@ -213,7 +229,9 @@ export default function wirekitStatusMatrix(config = {}) {
         // A cell is on for every value a switch reads as on, as the server writes its
         // `aria-checked`: `1` from a column without a cast as well as `true`.
         toggleOn(rowKey, colKey) {
-            return switchWord(this.cellValue(rowKey, colKey)) === true;
+            const [row, col] = this._cellKeys(rowKey, colKey);
+
+            return switchWord(this.cellValue(row, col)) === true;
         },
 
         setCell(rowKey, colKey, value) {
@@ -229,18 +247,22 @@ export default function wirekitStatusMatrix(config = {}) {
         },
         toggleCell(rowKey, colKey) {
             if (!this.editable) return;
-            this.setCell(rowKey, colKey, !this.toggleOn(rowKey, colKey));
+            const [row, col] = this._cellKeys(rowKey, colKey);
+            if (row === null) return;
+            this.setCell(row, col, !this.toggleOn(row, col));
         },
 
         // Activate the right mutation for the cell type (Enter / Space / click).
         activate(rowKey, colKey) {
-            if (this.cellType === 'tristate') this.cycleTristate(rowKey, colKey);
-            else if (this.cellType === 'toggle') this.toggleCell(rowKey, colKey);
+            const [row, col] = this._cellKeys(rowKey, colKey);
+            if (row === null) return;
+            if (this.cellType === 'tristate') this.cycleTristate(row, col);
+            else if (this.cellType === 'toggle') this.toggleCell(row, col);
         },
 
         // Diff vs the seeded baseline — drives the "changed since save" ring.
         isChanged(rowKey, colKey) {
-            const k = this.key(rowKey, colKey);
+            const k = this.key(...this._cellKeys(rowKey, colKey));
             return (this._baseline[k] ?? null) !== (this.cells[k] ?? null);
         },
         get changedCount() {
@@ -290,7 +312,7 @@ export default function wirekitStatusMatrix(config = {}) {
 
             // Declared without a seed: every branch below either assigns both or
             // returns, so a seed would be a value no statement can read — and one
-            // that quietly suggests "unchanged" is a reachable outcome here.
+            // that suggests "unchanged" is a reachable outcome here.
             let nr;
             let nc;
 

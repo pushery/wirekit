@@ -891,9 +891,9 @@ export default function wirekitMultiSelect(config = {}) {
          * new last one takes focus; an empty set leaves only the filter input,
          * which is where `toggle()` and `onBackspace()` both end up anyway.
          *
-         * The filter input takes it quietly (`_focusFieldQuietly()`): its own
-         * focus handler opens the dropdown, and that would pop the option list
-         * open on a gesture that was about taking a value away. For the same
+         * The filter input takes it without running its own focus handler
+         * (`_focusFieldQuietly()`): that handler opens the dropdown, and would pop the
+         * option list open on a gesture that was about taking a value away. For the same
          * reason it is not the target while a pill is left.
          *
          * After a tick, because the pills are re-rendered from the array — a

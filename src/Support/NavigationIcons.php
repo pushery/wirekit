@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Pushery\WireKit\Support;
 
+use BladeUI\Icons\Exceptions\SvgNotFound;
 use Illuminate\Support\HtmlString;
+use InvalidArgumentException;
+use Pushery\WireKit\Icons\IconResolver;
 
 /**
  * The named icons of navigation rows, drawn once per page.
@@ -25,6 +28,10 @@ use Illuminate\Support\HtmlString;
  * A row is drawn whole where no symbol follows it: in a Livewire update, which renders a component
  * without the page around it and leaves the page's symbols as they are, and after the symbols have
  * been written. A symbol's id comes from the icon's name, so an icon keeps its id in every render.
+ *
+ * Rows a page writes from HTML it rendered in an earlier request, such as a section it keeps in a
+ * cache, point at symbols and name none in this render. name() names their icons by alias, and the
+ * sheet writes those symbols as it writes the ones of rows drawn here.
  */
 final class NavigationIcons
 {
@@ -63,11 +70,44 @@ final class NavigationIcons
         }
 
         [$tag, $viewBox, $body] = $parts;
-        $id = 'wk-icon-'.substr(md5($name), 0, 8);
 
-        self::$symbols[$id] ??= '<symbol id="'.$id.'"'.($viewBox === null ? '' : ' viewBox="'.e($viewBox).'"').'>'.trim($body).'</symbol>';
+        return new HtmlString($tag.'<use href="#'.self::keep($name, $viewBox, $body).'"/></svg>');
+    }
 
-        return new HtmlString($tag.'<use href="#'.$id.'"/></svg>');
+    /**
+     * Names icons by the alias a row gives them, for rows this render does not draw.
+     *
+     * A row written from HTML of an earlier request points at its symbol and names nothing, so the
+     * sheet would leave the symbol out and the row would show no icon. Named here, the icon gets
+     * the symbol a row drawn in this render gives it. A name counts where a row's would: while the
+     * switch is on, before the sheet and outside a Livewire update. An alias no icon can be drawn
+     * for names nothing and throws nothing, since the row that carries it drew no icon either.
+     */
+    public static function name(string ...$aliases): void
+    {
+        if (! self::sprite() || self::$written || request()->hasHeader('X-Livewire') || ! function_exists('svg')) {
+            return;
+        }
+
+        foreach ($aliases as $alias) {
+            try {
+                $name = app(IconResolver::class)->resolve($alias);
+
+                if ($name === '') {
+                    continue;
+                }
+
+                $svg = svg($name);
+                $parts = self::split($svg->toHtml(), $svg->contents());
+            } catch (InvalidArgumentException|SvgNotFound) {
+                continue;
+            }
+
+            // A drawing the rows draw whole has no symbol to name.
+            if ($parts !== null) {
+                self::keep($name, $parts[1], $parts[2]);
+            }
+        }
     }
 
     /**
@@ -88,7 +128,17 @@ final class NavigationIcons
             return new HtmlString('');
         }
 
-        return new HtmlString('<svg aria-hidden="true" focusable="false" width="0" height="0" class="absolute overflow-hidden" data-wk-icons>'.implode('', $symbols).'</svg>');
+        return new HtmlString('<svg aria-hidden="true" focusable="false" width="0" height="0" class="'.e(CompactClasses::map('absolute overflow-hidden')).'" data-wk-icons>'.implode('', $symbols).'</svg>');
+    }
+
+    /** Keeps the symbol of an icon for the next sheet, once, and gives its id. */
+    private static function keep(string $name, ?string $viewBox, string $body): string
+    {
+        $id = 'wk-icon-'.substr(md5($name), 0, 8);
+
+        self::$symbols[$id] ??= '<symbol id="'.$id.'"'.($viewBox === null ? '' : ' viewBox="'.e($viewBox).'"').'>'.trim($body).'</symbol>';
+
+        return $id;
     }
 
     /** Forget the symbols of one render, and that its sheet was written. */

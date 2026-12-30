@@ -96,8 +96,14 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'textarea', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
+    // A bottom margin the caller's classes set on the control stays beside the empty error
+    // paragraph below it (`data-wk-field-own-margin`, dist/wirekit.css).
+    $callerMarginBelow = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'margin', ['b', 'be']);
 
     use Pushery\WireKit\WireKit;
 
@@ -144,6 +150,10 @@
     // Error detection: explicit prop or Laravel validation bag
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // Success / valid state — only when there is no error (error wins).
     // Tri-state (null | true | string message): `!== false` alone let the unbound
@@ -213,6 +223,9 @@
         'focus-visible:ring-offset-[var(--color-wk-ring-offset)]',
         '[&:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]',
         '[&:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]',
+        // `aria-invalid="true"` from outside draws the colors of `error`, as on the input.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
     ]), $scope);
@@ -308,6 +321,12 @@
     // layer's element, which marks the boundary (CallerModel::onField()).
     $modelScope = $optimisticConfig && \Pushery\WireKit\Support\CallerModel::binds($attributes);
     $attributes = $modelScope ? \Pushery\WireKit\Support\CallerModel::onField($attributes) : $attributes;
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 <div {{ $outerAttributes }} @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0" @if($optimisticConfig) x-data="wirekitOptimistic({{ $optimisticConfig }})" @endif>
@@ -342,6 +361,7 @@
                  event that ends the input, never a timer. --}}
             x-on:change="commitFromControl()"
         @endif
+        @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
         {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
         {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $textareaClasses, $stateClasses, $sizeClasses, $resize ? 'resize-y' : 'resize-none', 'wk-autosize' => $autosize])) }}
     >{{ $fieldContent }}</textarea>
@@ -357,19 +377,27 @@
         <div class="flex items-start gap-[var(--gap-wk-sm)]">
             <div class="min-w-0 flex-1">
     @endif
-    @if($inAlignedRow && ! $counter && ! ($reserveMessage || ($hasError && $errorMessage) || ($hasSuccess && $successMessage) || $hint))
+    @php
+        $errorShown = $hasError && $errorMessage;
+    @endphp
+    @if($errorAwaited || $errorShown)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. It comes first among the messages, and empty it takes
+             no room and no track (see input). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+    @endif
+    @if($inAlignedRow && ! $counter && ! ($reserveMessage || $errorShown || ($hasSuccess && $successMessage) || $hint))
         {{-- Nothing below the control, and the track still ends here, or the row's next field
              would be pulled up into it. --}}
         <span data-wk-field-part="message" aria-hidden="true"></span>
     @endif
-    @if($reserveMessage && ! (($hasError && $errorMessage) || ($hasSuccess && $successMessage) || $hint))
+    @if($reserveMessage && ! ($errorShown || ($hasSuccess && $successMessage) || $hint))
         <p data-wk-prose-skip aria-hidden="true" class="select-none text-[length:var(--text-wk-sm)]">&nbsp;</p>
     @endif
-    @if($hasError && $errorMessage)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($hasSuccess && $successMessage)
+    @if(! $errorShown && $hasSuccess && $successMessage)
         <p data-wk-prose-skip id="{{ $id }}-success" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-success-text)]">{{ $successMessage }}</p>
-    @elseif($hint)
+    @elseif(! $errorShown && $hint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
     @if($counter)

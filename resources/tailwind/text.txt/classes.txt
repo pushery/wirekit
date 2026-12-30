@@ -1,5 +1,6 @@
 --color-wk-accent-text
 --color-wk-danger-text
+--color-wk-info-text
 --color-wk-ring
 --color-wk-success-text
 --color-wk-text
@@ -52,6 +53,7 @@ against
 alias
 align
 all
+alone
 already
 also
 an
@@ -110,6 +112,7 @@ cast
 cell
 center
 change
+changed
 characters
 choose
 clamp
@@ -142,6 +145,7 @@ danger
 data-wk-cut-tip
 data-wk-lazy-panel-host
 data-wk-prose-skip
+data-wk-tooltip-panel-class
 date
 dates
 debug
@@ -159,6 +163,7 @@ direction
 does
 double
 down
+draws
 drop
 drops
 duration-100
@@ -233,6 +238,7 @@ here
 hero
 hidden
 hide
+hold
 hook
 host
 if
@@ -240,6 +246,7 @@ imports
 in
 indent
 indented
+info
 inherit
 inside
 instead
@@ -295,6 +302,7 @@ lists
 literal
 live
 long
+look
 lose
 loud
 marker
@@ -352,6 +360,8 @@ panel
 paragraph
 part
 past
+per
+personalization
 phone
 physical
 placement
@@ -420,6 +430,7 @@ set
 sets
 severity
 shadow-[var(--shadow-wk-md)]
+shared
 short
 show
 shown
@@ -478,6 +489,7 @@ td
 template
 text
 text-[color:var(--color-wk-danger-text)]
+text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-text)]
 text-[color:var(--color-wk-tooltip-text)]
 text-[color:var(--color-wk-warning-text)]

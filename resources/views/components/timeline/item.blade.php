@@ -48,6 +48,13 @@
     // back-compat alias. When both are given the canonical one decides.
     $effectiveIntent = $intent ?? $variant;
 
+    // An empty value is `default` without a word. Any other value outside the four is reported
+    // under the name the caller wrote and renders `default`, an entry with no outcome.
+    $intentPropName = $intent !== null ? 'intent' : 'variant';
+    $effectiveIntent = $effectiveIntent === null || $effectiveIntent === ''
+        ? 'default'
+        : WireKit::validateProp('timeline.item', $intentPropName, \Pushery\WireKit\Support\NumericProp::text($effectiveIntent), ['default', 'success', 'warning', 'danger']);
+
     // Dot color per intent — matches component color tokens
     $dotColor = match ($effectiveIntent) {
         'success' => 'var(--color-wk-success-text)',

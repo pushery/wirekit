@@ -72,6 +72,9 @@ export default function wirekitTableSearch(config = {}) {
     // With `server`: the application filters, and the Livewire hook hears its answer.
     const server = config.server === true;
     let unhook = null;
+    // With `server`: how many queries the reader typed. A commit answers the queries typed before
+    // it went out, so the answer to an earlier query never ends the wait for a later one.
+    let asked = 0;
 
     /** The text a row is found by. */
     function textOf(row) {
@@ -166,6 +169,7 @@ export default function wirekitTableSearch(config = {}) {
         search() {
             // The application filters the rows; its answer brings the counts to announce.
             if (server) {
+                asked++;
                 this.waiting = true;
 
                 return;
@@ -281,16 +285,30 @@ export default function wirekitTableSearch(config = {}) {
                     return;
                 }
 
-                succeed(() => afterRenderFrame(() => this._answered()));
+                // The queries this commit carries. The reader can type again before its answer
+                // is read, a frame after the render: that query waits for a later commit.
+                const answers = asked;
+
+                succeed(() => afterRenderFrame(() => this._answered(answers)));
                 // A refused request brings no counts: the field stops waiting and says the last.
                 fail?.(() => {
-                    this.waiting = false;
+                    if (answers === asked) {
+                        this.waiting = false;
+                    }
                 });
             });
         },
 
-        /** Say what the answer counts, as a search in the browser says it after a pause. */
-        _answered() {
+        /**
+         * Say what the answer counts, as a search in the browser says it after a pause. The
+         * answer to an earlier query says nothing: the field waits on for the answer to the query
+         * it shows, and reads its counts from that one.
+         */
+        _answered(answers = asked) {
+            if (answers !== asked) {
+                return;
+            }
+
             this.waiting = false;
             this._readCounts();
             this.announcement = this._sentence();

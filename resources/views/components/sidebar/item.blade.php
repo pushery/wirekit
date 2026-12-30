@@ -287,6 +287,23 @@
         ? ['wk-sidebar-item-button', 'cursor-pointer', 'bg-transparent' => ! $active, '[font-weight:inherit]' => ! $active]
         : [];
 
+    // Under compact classes the classes every entry carries go under one short name, a bundle the
+    // compact sheet declares with exactly their rules (Support\CompactBundles), so a navigation of a
+    // thousand entries writes a few classes on each instead of one for each utility. Only `$classes`
+    // goes into it: the classes of the current page stand beside it, since `track-current` moves
+    // them by name. A class of the caller's keeps its name, and a utility of the bundle that has to
+    // keep its name beside one of them keeps the list as it is (CompactClasses::bundled()). Without
+    // compact classes the list comes back as it is.
+    $linkClasses = [
+        'wk-sidebar-item',
+        'wk-touch-row',
+        \Pushery\WireKit\Support\CompactClasses::bundled(
+            \Illuminate\Support\Arr::toCssClasses(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, $classes)),
+            preg_split('/\s+/', trim(\Illuminate\Support\Arr::toCssClasses($attributes->get('class', ''))), -1, PREG_SPLIT_NO_EMPTY) ?: [],
+        ),
+        ...\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$activeClasses => $active, ...$buttonClasses]),
+    ];
+
     $targetAttr = $itemTag === 'a' ? $attributes->get('target', '') : '';
     $opensNewTab = str_contains($targetAttr, '_blank');
     $relAttr = $attributes->get('rel', '');

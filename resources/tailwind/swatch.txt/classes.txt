@@ -20,6 +20,9 @@
 @endphp
 @endwirekitLast
 @php
+[--wk-swatch-size:max(var(--size-wk-md),2lh)]
+[--wk-swatch-size:max(var(--size-wk-sm),2lh)]
+[--wk-swatch-size:max(var(--size-wk-xs),2lh)]
 [--wk-swatch-size:var(--size-wk-md)]
 [--wk-swatch-size:var(--size-wk-sm)]
 [--wk-swatch-size:var(--size-wk-xs)]
@@ -58,6 +61,7 @@ block
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-border-strong)]
 broken
+browser
 call
 caller
 can
@@ -101,6 +105,7 @@ fills
 finds
 flags
 flips
+font
 for
 forced-color-adjust-none
 forced-colors
@@ -113,9 +118,10 @@ gap-[var(--gap-wk-sm)]
 gap-[var(--gap-wk-xs)]
 given
 goes
-h-[var(--size-wk-md)]
-h-[var(--size-wk-sm)]
-h-[var(--size-wk-xs)]
+grows
+h-[max(var(--size-wk-md),2lh)]
+h-[max(var(--size-wk-sm),2lh)]
+h-[max(var(--size-wk-xs),2lh)]
 has
 height
 here
@@ -144,6 +150,7 @@ justify-center
 keep
 keeps
 label
+larger
 last
 later
 leading-none
@@ -154,6 +161,7 @@ lies
 light
 line
 line-through
+lines
 list
 live
 load
@@ -166,9 +174,9 @@ match
 may
 md
 mean
-min-w-[var(--size-wk-md)]
-min-w-[var(--size-wk-sm)]
-min-w-[var(--size-wk-xs)]
+min-w-[max(var(--size-wk-md),2lh)]
+min-w-[max(var(--size-wk-sm),2lh)]
+min-w-[max(var(--size-wk-xs),2lh)]
 morph
 name
 names
@@ -201,6 +209,7 @@ pill
 presentational
 preserveAspectRatio
 prop
+property
 props
 px-[var(--padding-wk-x-md)]
 px-[var(--padding-wk-x-sm)]
@@ -225,9 +234,11 @@ rounded-[var(--radius-wk-sm)]
 rounded-full
 s
 says
+scale
 scheme
 scope
 second
+set
 sets
 shape
 showLabel

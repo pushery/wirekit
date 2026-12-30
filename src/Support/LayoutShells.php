@@ -190,6 +190,40 @@ final class LayoutShells
     }
 
     /**
+     * Every view whose own head loads the application's stylesheet before WireKit's, read as
+     * loadsApplicationStylesheetFirst() reads one. The page shells the layouts render are among
+     * them, and so is a page that writes a head of its own beside them: a public page with a build
+     * of its own, which links the compact sheet through `@wirekitCompactStyles`.
+     *
+     * @return list<string> the files, sorted
+     */
+    public function headsLoadingApplicationStylesheetFirst(): array
+    {
+        if (! is_dir($this->viewsPath)) {
+            return [];
+        }
+
+        $late = [];
+
+        try {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->viewsPath, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file instanceof \SplFileInfo
+                    && str_ends_with($file->getFilename(), '.blade.php')
+                    && $this->loadsApplicationStylesheetFirst($file->getPathname())) {
+                    $late[] = $file->getPathname();
+                }
+            }
+        } catch (\UnexpectedValueException) {
+            // A directory that turned unreadable during the walk: what was read so far still
+            // answers, as the walk of a layout answers with what it could follow.
+        }
+
+        sort($late);
+
+        return $late;
+    }
+
+    /**
      * The part of the view in `$file` before its `</head>`, where the stylesheets are linked, or
      * null for a view without one. The tag is read in any case and with space before its `>`.
      */

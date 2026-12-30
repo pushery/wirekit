@@ -70,7 +70,16 @@ final class BaseLocaleJsonLoader implements Loader
      * part of the key, so it must appear in the shipped JSON exactly as it
      * appears at the call site.
      */
-    public const NAMESPACE = 'wirekit::';
+    public const KEY_PREFIX = 'wirekit::';
+
+    /**
+     * The key prefix under the name it carried before KEY_PREFIX. PHP 8.6 deprecates a
+     * class constant called `namespace` in any letter case, so this declaration reports a
+     * deprecation there. Code that reads it keeps working.
+     *
+     * @deprecated Read KEY_PREFIX.
+     */
+    public const NAMESPACE = self::KEY_PREFIX;
 
     /**
      * Keys this package has renamed, old spelling to current.
@@ -209,7 +218,7 @@ final class BaseLocaleJsonLoader implements Loader
         $plain = [];
 
         foreach ($ours as $key => $value) {
-            $plain[substr($key, strlen(self::NAMESPACE))] = $value;
+            $plain[substr($key, strlen(self::KEY_PREFIX))] = $value;
         }
 
         $merged = array_merge($plain, $ours, $lines);
@@ -256,7 +265,7 @@ final class BaseLocaleJsonLoader implements Loader
             $candidates = [$was];
 
             if ($this->legacyKeyBridge) {
-                $candidates[] = substr($was, strlen(self::NAMESPACE));
+                $candidates[] = substr($was, strlen(self::KEY_PREFIX));
             }
 
             foreach ($candidates as $candidate) {
@@ -297,7 +306,7 @@ final class BaseLocaleJsonLoader implements Loader
         }
 
         foreach ($ours as $key => $ourValue) {
-            $plain = substr($key, strlen(self::NAMESPACE));
+            $plain = substr($key, strlen(self::KEY_PREFIX));
 
             // Nothing to bridge: the application never translated this string.
             if (! array_key_exists($plain, $lines)) {

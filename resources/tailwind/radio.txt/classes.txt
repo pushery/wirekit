@@ -57,6 +57,7 @@
 @endwirekitLast
 @php
 @props
+[.peer:checked~*_&]:block
 [overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
@@ -74,6 +75,7 @@ acts
 actually
 added
 address
+adds
 after
 afterwards
 again
@@ -100,11 +102,10 @@ announceErrors
 announce_error
 announced
 announcing
-answer
+another
 answers
 anticipate
 any
-appear
 appears
 appended
 application
@@ -130,6 +131,7 @@ arrives
 arriving
 arrow
 as
+asked
 assertion
 assistive
 association
@@ -155,7 +157,6 @@ because
 become
 becomes
 becoming
-been
 before
 begin
 behind
@@ -201,6 +202,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -239,8 +241,6 @@ class
 classes
 classic
 classified
-clearTimeout
-clears
 click
 clickable
 client-only
@@ -278,10 +278,8 @@ controls
 copies
 copy
 corner
-costs
 could
 count
-counterpart
 crossed
 cursor-help
 cursor-pointer
@@ -292,6 +290,7 @@ data-wk-arrow-ring
 data-wk-choice
 data-wk-choice-description
 data-wk-choice-trailing
+data-wk-field-error
 data-wk-fill
 data-wk-kbd-guess
 data-wk-kbd-platform
@@ -302,12 +301,14 @@ data-wk-label-beside
 data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -344,16 +345,16 @@ desk
 detection
 developer
 did
+differ
 different
 differs
 direction
 directives
+directly
 disable-on-loading
 disableOnLoading
 disabled
 disables
-dismiss
-dismissible
 dispatches
 display
 div
@@ -363,11 +364,11 @@ documented
 does
 dot
 down
-drawer
 drawing
 drawn
 draws
 drives
+drop
 dropped
 duration-100
 duration-75
@@ -387,7 +388,6 @@ enabled
 end
 ends
 ensures
-enter
 entry
 enum
 error
@@ -395,8 +395,8 @@ escape
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 exactly
@@ -410,6 +410,7 @@ fade
 fallback
 false
 feature
+few
 field
 field-help
 fields
@@ -457,7 +458,6 @@ for
 forced-colors
 forces
 form
-four
 fourteen
 fragment
 frame
@@ -474,6 +474,7 @@ gap-[var(--gap-wk-xs)]
 gap-x-[var(--gap-wk-sm)]
 gap-y-[var(--gap-wk-xs)]
 gated
+gave
 get
 gets
 given
@@ -486,12 +487,8 @@ grammar
 greater
 grid
 group
-group-has-[:checked]
-group-has-[:checked]:block
 group-level
 groupError
-guard
-guarded
 guess
 h-1.5
 h-2
@@ -499,13 +496,11 @@ h-2.5
 h-4
 h-5
 h-6
-had
 half
 halfway
 halves
 handler
 handlers
-handles
 hands
 hangs
 has
@@ -545,6 +540,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 hung
 icon
 icon-only
@@ -580,7 +576,6 @@ inverted
 invocation
 is
 isOpen
-isn
 isolate
 isolation
 it
@@ -623,9 +618,9 @@ left
 left/top
 legend
 legitimately
-let
 lets
 lg
+lie
 light
 like
 line
@@ -634,6 +629,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -669,7 +665,6 @@ may
 md
 mean
 meant
-mechanism
 meet
 meets
 menus
@@ -697,7 +692,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 ms-auto
@@ -726,7 +720,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -737,6 +730,7 @@ nothing
 nudges
 null
 number
+object
 of
 off
 offset
@@ -761,6 +755,7 @@ opt
 optimistic
 optimistic-ui
 option
+options
 or
 order
 original
@@ -807,7 +802,7 @@ peer-focus-visible:ring-[var(--color-wk-ring)]
 peer-focus-visible:ring-offset-[length:var(--ring-wk-offset)]
 peer-focus-visible:ring-offset-[var(--color-wk-ring-offset)]
 peer-hover:border-[var(--color-wk-border-strong-hover)]
-pending
+peer:checked
 per
 per-element
 per-instance
@@ -828,7 +823,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -901,7 +895,6 @@ region
 register
 registers
 registry
-regularly
 rejection
 relative
 remove
@@ -931,6 +924,7 @@ ring
 rings
 role
 roll
+room
 root
 rounded
 rounded-[var(--radius-wk-lg)]
@@ -950,6 +944,7 @@ say
 says
 scale
 scope
+score
 screen
 script
 scripts
@@ -1021,6 +1016,7 @@ span
 spans
 spellings
 spread
+spreads
 sr-only
 stack
 stacked
@@ -1062,9 +1058,7 @@ swatch
 sweep
 switch
 switched
-t
 tab
-tabbed
 tabindex
 table
 tag
@@ -1102,6 +1096,7 @@ therefore
 these
 they
 this
+those
 through
 tick
 time
@@ -1134,6 +1129,7 @@ travel
 trigger
 true
 truncate
+truthiness
 truthy
 turned
 turns
@@ -1154,6 +1150,7 @@ unrelated
 unsteady
 until
 up
+update
 upper
 usable
 use
@@ -1178,6 +1175,7 @@ w-5
 w-6
 w-full
 w-max
+waiting
 waits
 walk
 warning
@@ -1201,7 +1199,6 @@ widening
 wider
 width
 will
-window
 wins
 wire:id
 wire:key

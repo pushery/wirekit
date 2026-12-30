@@ -86,7 +86,7 @@
         },
         {
             "title": "Captions under the icons",
-            "code": "{{-- In your application the rail goes into the `rail` slot of an app shell, which puts it\n     behind the menu button on a phone, as the preview shows. --}}\n<x-wirekit::app-rail labels=\"below\" style=\"height: 16rem;\">\n    <x-wirekit::app-rail.item href=\"#\" icon=\"chart-bar\" label=\"Insights\" :active=\"true\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"database\" label=\"Schema\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"shield\" label=\"Security\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"settings\" label=\"Config\" />\n</x-wirekit::app-rail>"
+            "code": "{{-- In your application the rail goes into the `rail` slot of an app shell, which puts it\n     behind the menu button on a phone, as the preview shows. --}}\n<x-wirekit::app-rail labels=\"below\" style=\"height: 16rem;\">\n    <x-wirekit::app-rail.item href=\"#\" icon=\"chart-bar\" label=\"Insights\" :active=\"true\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"database\" label=\"Schema\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"shield\" label=\"Security\" />\n    <x-wirekit::app-rail.item href=\"#\" icon=\"bell\" label=\"Push Notifications\" />\n</x-wirekit::app-rail>"
         },
         {
             "title": "Long names and a counter under the icons",
@@ -152,7 +152,7 @@
     "avatar": [
         {
             "title": "With image",
-            "code": "<x-wirekit::avatar src=\"/placeholder/80x80?bg=b45309&fg=ffffff&label=JS&gradient=none\" alt=\"Jane Smith\" />"
+            "code": "<x-wirekit::avatar src=\"/placeholder/80x80?bg=b45309&fg=ffffff&label=JS&gradient=none\" alt=\"Jane Smith\" loading=\"eager\" />"
         },
         {
             "title": "With initials",
@@ -531,8 +531,8 @@
             "code": "<x-wirekit::collapsible style=\"width: 100%\" trigger=\"What is your refund policy?\">\n    <x-wirekit::text>We offer a 30-day money-back guarantee on all plans, no questions asked.</x-wirekit::text>\n</x-wirekit::collapsible>"
         },
         {
-            "title": "Initially open",
-            "code": "<x-wirekit::collapsible style=\"width: 100%\" trigger=\"Shipping details\" :open=\"true\">\n    <x-wirekit::text>Orders ship within 2 business days. Tracking is emailed once your parcel leaves the warehouse.</x-wirekit::text>\n</x-wirekit::collapsible>"
+            "title": "Starting closed",
+            "code": "<x-wirekit::collapsible style=\"width: 100%\" trigger=\"Advanced options\" :open=\"false\">\n    <x-wirekit::text>Round every price to whole cents, and leave the tax out of the exported totals.</x-wirekit::text>\n</x-wirekit::collapsible>"
         },
         {
             "title": "Trigger with an icon",
@@ -1147,8 +1147,8 @@
             "code": "<x-wirekit::image-hotspots\n    src=\"/placeholder/1600x1000?bg=e2e8f0&fg=334155&label=Living+room&gradient=none\"\n    alt=\"A living room with a sofa, a floor lamp and a rug\"\n    width=\"1600\"\n    height=\"1000\"\n    :phone-crop=\"['x' => 30, 'y' => 0, 'w' => 40, 'h' => 100]\"\n    :markers=\"[\n        ['x' => 24, 'y' => 58, 'label' => 'Sofa Bergen', 'target' => 'sofa-bergen', 'href' => '#sofa-bergen'],\n        ['x' => 62, 'y' => 34, 'label' => 'Floor lamp Arc', 'target' => 'lamp-arc', 'href' => '#lamp-arc'],\n        ['x' => 48, 'y' => 86, 'label' => 'Rug Dune', 'target' => 'rug-dune', 'href' => '#rug-dune'],\n    ]\"\n/>"
         },
         {
-            "title": "Markers Without a Strip",
-            "code": "<x-wirekit::image-hotspots\n    src=\"/placeholder/1200x800?bg=fde68a&fg=78350f&label=Workshop&gradient=none\"\n    alt=\"A workbench with a drill, a vice and a lamp\"\n    width=\"1200\"\n    height=\"800\"\n    :strip=\"false\"\n    :markers=\"[\n        ['x' => 30, 'y' => 45, 'label' => 'Cordless drill'],\n        ['x' => 66, 'y' => 62, 'label' => 'Bench vice'],\n    ]\"\n/>"
+            "title": "A crop without the image's size",
+            "code": "<x-wirekit::image-hotspots\n    src=\"/placeholder/1600x1000?bg=e2e8f0&fg=334155&label=Living+room&gradient=none\"\n    alt=\"A living room with a sofa, a floor lamp and a rug\"\n    :phone-crop=\"['x' => 30, 'y' => 0, 'w' => 40, 'h' => 100]\"\n    :markers=\"[\n        ['x' => 24, 'y' => 58, 'label' => 'Sofa Bergen', 'target' => 'sofa-bergen', 'href' => '#sofa-bergen'],\n        ['x' => 62, 'y' => 34, 'label' => 'Floor lamp Arc', 'target' => 'lamp-arc', 'href' => '#lamp-arc'],\n        ['x' => 48, 'y' => 86, 'label' => 'Rug Dune', 'target' => 'rug-dune', 'href' => '#rug-dune'],\n    ]\"\n/>"
         }
     ],
     "image": [
@@ -1796,7 +1796,7 @@
     "reading": [
         {
             "title": "reading-shell with defaults",
-            "code": "{{-- The CSS variable on the shell wrapper cascades to the inner spine so\n     it renders narrow enough to fit alongside the article in this iframe;\n     the article below reserves matching padding-right. --}}\n<x-wirekit::reading-shell :previewMode=\"true\" bookmarkKey=\"reading-quick-start-demo\" style=\"--reading-spine-width-expanded: 10rem;\">\n    <x-wirekit::prose>\n        <article class=\"wk-reading-content\" style=\"padding: 1rem; --reading-content-spine-gutter: 11rem;\">\n            <h2 id=\"r-quickstart-intro\">Introduction</h2>\n            <p>The shell renders a progress bar, a sidebar TOC, and a bookmark prompt with sensible defaults — drop your article body inside, pass a bookmark key, and the rest is opinionated defaults. The progress bar pins to the very top of this iframe; the spine sits at the right edge; the bookmark arms itself once you've dwelled long enough.</p>\n            <p>Scroll this preview to see all three primitives respond. The bar fills, the spine highlights the active heading, and after 30 seconds of dwell, the bookmark prompt appears bottom-right (only on a return visit — first visit shows nothing).</p>\n            <p>The shell wrapper is the 80% case: pass a bookmark key, accept the comfortable density default. For finer control, decompose into primitives and mount each one directly.</p>\n            <h2 id=\"r-quickstart-body\">Body</h2>\n            <p>Each primitive in the family carries its own Alpine state; nothing communicates between them. That makes the composition robust to changes in any one of them — opt out per-toggle (<code>:spine=\"false\"</code>) or pick a density preset (<code>density=\"compact\"</code>) without breaking the others.</p>\n            <p>The four primitives the shell composes by default: reading-progress (the bar), reading-spine (the sidebar TOC), reading-bookmark (the dwell-triggered prompt), reading-meta (time-to-read estimate, off by default). The minimap and TOC primitives are toggleable but disabled in the comfortable density preset — opt in via <code>:minimap=\"true\"</code> / <code>:toc=\"true\"</code>.</p>\n            <p>The density preset (<code>comfortable</code>, <code>compact</code>, <code>minimal</code>) flips per-primitive defaults. <code>compact</code> uses a thinner progress bar and forces the spine to always-md expanded. <code>minimal</code> shows only the progress bar.</p>\n            <h2 id=\"r-quickstart-end\">Conclusion</h2>\n            <p>For per-primitive customization beyond what toggles + density cover, compose primitives directly. The shell covers the common case; dropping to primitives covers the rest, with no \"shell-with-overrides\" half-step in between.</p>\n            <p>The shell's div wrapper is the only structural element it adds. If your layout needs the article body to live inside a flex/grid container or a Livewire boundary, the shell's wrapper might interfere — that's the canonical signal to drop the shell and mount primitives directly.</p>\n            <p>Click any spine link to smooth-scroll to that heading. Click anywhere else to return reading. The bookmark saves your offset every second; on a real return visit (after 30s+ dwell time), it'll prompt you to resume.</p>\n        </article>\n    </x-wirekit::prose>\n</x-wirekit::reading-shell>"
+            "code": "{{-- The CSS variable on the shell wrapper cascades to the inner spine so\n     it renders narrow enough to fit alongside the article in this iframe;\n     the article below reserves matching padding-right. --}}\n<x-wirekit::reading-shell :previewMode=\"true\" bookmarkKey=\"reading-quick-start-demo\" style=\"--reading-spine-width-expanded: 10rem;\">\n    <x-wirekit::prose>\n        <article class=\"wk-reading-content\" style=\"padding: 1rem; --reading-content-spine-gutter: 11rem;\">\n            <h2 id=\"r-quickstart-intro\">Introduction</h2>\n            <p>The shell renders a progress bar, a sidebar TOC, and a bookmark prompt with sensible defaults — drop your article body inside, pass a bookmark key, and the rest is opinionated defaults. The progress bar pins to the very top of this iframe; the spine sits at the right edge; the bookmark arms itself once you've dwelled long enough.</p>\n            <p>Scroll this preview to see all three primitives respond. The bar fills, the spine highlights the active heading, and after 30 seconds of dwell, the bookmark prompt appears bottom-right (only on a return visit — first visit shows nothing).</p>\n            <p>The shell wrapper is the 80% case: pass a bookmark key, accept the comfortable density default. For finer control, decompose into primitives and mount each one directly.</p>\n            <h2 id=\"r-quickstart-body\">Body</h2>\n            <p>Each primitive in the family carries its own Alpine state; nothing communicates between them. That makes the composition robust to changes in any one of them — opt out per-toggle (<code>:spine=\"false\"</code>) or pick a density preset (<code>density=\"compact\"</code>) without breaking the others.</p>\n            <p>By default the shell composes reading-progress (the bar), reading-spine (the sidebar TOC) and, with a bookmark key, reading-bookmark (the dwell-triggered prompt). reading-meta (time-to-read estimate), the minimap and the TOC are off in every density preset. Opt in via <code>:meta=\"true\"</code> / <code>:minimap=\"true\"</code> / <code>:toc=\"true\"</code>.</p>\n            <p>The density preset (<code>comfortable</code>, <code>compact</code>, <code>minimal</code>) flips per-primitive defaults. <code>compact</code> uses a thinner progress bar and sets the spine to <code>always-md</code>, expanded from <code>md</code> on wherever it fits beside the text. <code>minimal</code> shows only the progress bar and, with a bookmark key, the bookmark prompt.</p>\n            <h2 id=\"r-quickstart-end\">Conclusion</h2>\n            <p>For per-primitive customization beyond what toggles + density cover, compose primitives directly. The shell covers the common case; dropping to primitives covers the rest, with no \"shell-with-overrides\" half-step in between.</p>\n            <p>The shell's div wrapper is the only structural element it adds. If your layout needs the article body to live inside a flex/grid container or a Livewire boundary, the shell's wrapper might interfere — that's the canonical signal to drop the shell and mount primitives directly.</p>\n            <p>Click any spine link to smooth-scroll to that heading. Click anywhere else to return reading. The bookmark saves your offset every second; on a real return visit (after 30s+ dwell time), it'll prompt you to resume.</p>\n        </article>\n    </x-wirekit::prose>\n</x-wirekit::reading-shell>"
         },
         {
             "title": "Bar (default)",
@@ -2396,7 +2396,7 @@
         },
         {
             "title": "Text variants",
-            "code": "<x-wirekit::stack gap=\"xs\">\n    <x-wirekit::text intent=\"default\">Default text</x-wirekit::text>\n    <x-wirekit::text intent=\"muted\">Muted text</x-wirekit::text>\n    <x-wirekit::text intent=\"subtle\">Subtle text</x-wirekit::text>\n    <x-wirekit::text intent=\"accent\">Accent text</x-wirekit::text>\n    <x-wirekit::text intent=\"success\">Success text</x-wirekit::text>\n    <x-wirekit::text intent=\"warning\">Warning text</x-wirekit::text>\n    <x-wirekit::text intent=\"danger\">Danger text</x-wirekit::text>\n</x-wirekit::stack>"
+            "code": "<x-wirekit::stack gap=\"xs\">\n    <x-wirekit::text intent=\"default\">Default text</x-wirekit::text>\n    <x-wirekit::text intent=\"muted\">Muted text</x-wirekit::text>\n    <x-wirekit::text intent=\"subtle\">Subtle text</x-wirekit::text>\n    <x-wirekit::text intent=\"accent\">Accent text</x-wirekit::text>\n    <x-wirekit::text intent=\"info\">Info text</x-wirekit::text>\n    <x-wirekit::text intent=\"success\">Success text</x-wirekit::text>\n    <x-wirekit::text intent=\"warning\">Warning text</x-wirekit::text>\n    <x-wirekit::text intent=\"danger\">Danger text</x-wirekit::text>\n</x-wirekit::stack>"
         }
     ],
     "textarea": [
@@ -2453,6 +2453,20 @@
         {
             "title": "15-Minute Intervals",
             "code": "<x-wirekit::time-picker label=\"Slot\" name=\"slot\" :step=\"900\" hint=\"Available in 15-minute intervals\" />"
+        }
+    ],
+    "time-window": [
+        {
+            "title": "A window with a beginning and an end",
+            "code": "<x-wirekit::time-window :from=\"now()->subDays(3)->setTime(9, 0)\" :until=\"now()->addDays(11)->setTime(18, 0)\" />"
+        },
+        {
+            "title": "A window open at one end",
+            "code": "<x-wirekit::stack gap=\"sm\">\n    <x-wirekit::time-window :from=\"now()->addDays(2)->setTime(8, 0)\" />\n    <x-wirekit::time-window :until=\"now()->addDays(30)->setTime(23, 59)\" />\n</x-wirekit::stack>"
+        },
+        {
+            "title": "A date format and a time zone",
+            "code": "<x-wirekit::time-window :from=\"now()->subDay()\" :until=\"now()->addWeek()\" format=\"D j M Y, H:i\" timezone=\"Europe/Berlin\" />"
         }
     ],
     "timeline": [

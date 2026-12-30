@@ -17,7 +17,7 @@
 
     {{-- The compact density tightens the margins around the headings for a marketing page. --}}
     <x-wirekit::prose density="compact">
-        <article>
+        <article style="padding: var(--space-wk-sm) var(--padding-wk-x-sm) 0;">
             <section id="features">
                 <h2>Features</h2>
                 <p>Lead with what the product does for the reader. Selecting "Features" in the strip jumps here, and the link stays marked while this section is in view.</p>

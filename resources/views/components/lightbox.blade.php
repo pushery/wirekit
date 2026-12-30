@@ -80,7 +80,7 @@
      *
      * Allowed: http, https, protocol-relative, and anything without a scheme (a path the
      * application resolves itself). Everything else is dropped to an empty src, which
-     * renders an empty frame — visibly wrong, rather than quietly dangerous. The scheme is
+     * renders an empty frame — visibly wrong, rather than dangerous while it looks fine. The scheme is
      * read the way the browser reads it, by the same rule every data-driven link uses.
      */
     $safeEmbedSrc = static fn (string $src): string => \Pushery\WireKit\Support\SafeUrl::href($src, \Pushery\WireKit\Support\SafeUrl::LOAD_SCHEMES);

@@ -9,6 +9,7 @@ import { followPointLink, pointLink, takePointLinks } from '../utils/chart-point
 import { takeTooltipExtras, tooltipExtraRows } from '../utils/chart-tooltip-extras.js';
 import { drawnText, watchLabelTips } from '../utils/chart-label-tips.js';
 import { streamTrimCount } from '../utils/stream-trim.js';
+import { graphemesOf } from '../utils/graphemes.js';
 
 /**
  * The y-axis label formatters the kit sets itself, on an axis that has none of its own. They are the
@@ -182,8 +183,9 @@ export function treemapValueLabel(tooltip, oneLine = false, series = null) {
  * visual styling.
  *
  * The PHP adapter ships a `WIREKIT_DEFAULT_TOOLTIP` sentinel under
- * `tooltip.custom`; the Alpine factory swaps it for this function
- * before passing the config to ApexCharts.
+ * `tooltip.custom`; the Alpine factory swaps it for this function each
+ * time it themes the options for ApexCharts, when the chart is created and
+ * on every theme change.
  *
  * `extras` are the further values the chart names for each point without a series of their own,
  * written on the server (utils/chart-tooltip-extras.js); each with a value at the point adds a row
@@ -604,6 +606,33 @@ function escapeHtml(value) {
 }
 
 /**
+ * A legend name as the markup the legend entry is written with.
+ *
+ * A name that markup shows as it is, with no `<` and no `&` in front of a letter, a digit or `#`, is
+ * returned as it is: written with `innerHTML` it shows unchanged, and written as text as well. Any
+ * other name is escaped. From 8.10.1 on, ApexCharts takes every occurrence of the name out of a
+ * formatter's result and writes the result as text when no `<` and no `&` is left, so the escaped
+ * form must not hold the name itself: escaped as `&amp;`, the name `Q&a` would sit inside `Q&amp;a`
+ * and be shown as `Q&amp;a`. A name with an `&` in front of an `a` has its ampersands written as
+ * `&#38;` instead, which no such name sits inside.
+ *
+ * A label of several lines is a list, and each line is written the same way.
+ *
+ * @param {*} name - A series name or a label, or the lines of a label of several lines.
+ * @returns {string|string[]}
+ */
+export function legendNameAsHtml(name) {
+    const lines = (Array.isArray(name) ? name : [name]).map((line) => String(line ?? ''));
+    let written = lines;
+    if (lines.some((line) => /<|&[#a-zA-Z0-9]/.test(line))) {
+        const ampersand = lines.some((line) => line.includes('&a')) ? '&#38;' : '&amp;';
+        written = lines.map((line) => line.replace(/[&<>"']/g, (c) => (c === '&' ? ampersand : escapeHtml(c))));
+    }
+
+    return Array.isArray(name) ? written : written[0];
+}
+
+/**
  * A data point whose goals carry their name, value and color as text, and any other point as it is.
  *
  * ApexCharts writes the goals of a bar into its tooltip as markup, the color inside a `style`
@@ -708,9 +737,11 @@ function defaultApexTitle(value, opts) {
  * entry as markup, so with the name escaped for that markup the entry would be named `R&amp;D` where
  * it shows `R&D`. The chart component hides its mount from assistive technology, but the factory can be
  * mounted without that, and then the legend is what a screen reader reads. Once an entry is toggled,
- * ApexCharts builds the name from the text the entry shows; this does the same after every draw. An
- * accessible name that does not begin with the escaped text came from a formatter of the developer and
- * is left as it is.
+ * ApexCharts builds the name from the text the entry shows; this does the same after every draw. Every
+ * template ApexCharts has for the name begins with the name, followed by a comma in most languages and
+ * by the comma of its script in Arabic, Persian, Chinese and Japanese, so the escaped text is looked
+ * for at the start. An accessible name that does not begin with it came from a formatter of the
+ * developer, or from a template that puts the name elsewhere, and is left as it is.
  *
  * @param {Element} [root] - The element the chart was drawn into.
  */
@@ -727,9 +758,9 @@ export function legendNamesAsText(root) {
         }
 
         const name = text.textContent;
-        const escaped = escapeHtml(name);
-        if (escaped !== name && label.startsWith(`${escaped}, `)) {
-            entry.setAttribute('aria-label', name + label.slice(escaped.length));
+        const written = legendNameAsHtml(name);
+        if (written !== name && label.startsWith(written)) {
+            entry.setAttribute('aria-label', name + label.slice(written.length));
         }
     }
 }
@@ -772,9 +803,10 @@ export function withoutHiddenKeyboardNavigation(config, hidden) {
  * still loads. Unescaped, a label from the application's data — a product a user named
  * `<img src=x onerror=…>` — would run in the page when the chart is drawn or hovered.
  *
- * A formatter on each of the three places returns the text escaped, and otherwise the text ApexCharts'
- * own default gives: a label of several lines stays a list of lines, and the title of a horizontal bar
- * goes through the value axis as ApexCharts' own title does. On a date axis the title is left to
+ * A formatter on each of the three places returns the text escaped, the legend's only where markup
+ * would change it (`legendNameAsHtml()`), and otherwise the text ApexCharts' own default gives: a label
+ * of several lines stays a list of lines, and the title of a horizontal bar goes through the value
+ * axis as ApexCharts' own title does. On a date axis the title is left to
  * ApexCharts, which writes a date formatted with `tooltip.x.format` there rather than the label itself;
  * a formatter of ours would replace that date with the raw value. A timeline, a horizontal chart on a
  * date axis, titles its tooltip with the category instead and so keeps the formatter. A formatter
@@ -796,7 +828,7 @@ export function textOnlyInApexMarkup(config) {
     config.legend = Object.assign({}, config.legend);
     if (typeof config.legend.formatter !== 'function' && !pageWideApexOption(['legend', 'formatter'])) {
         // ApexCharts joins the lines of a list with a space, in the entry and in its name.
-        config.legend.formatter = (name) => (Array.isArray(name) ? name.map(escapeHtml) : escapeHtml(name));
+        config.legend.formatter = (name) => legendNameAsHtml(name);
     }
 
     config.tooltip = Object.assign({}, config.tooltip);
@@ -1149,56 +1181,101 @@ const NAME_LINE = 1.2;
  * two such names would read alike, each shows the part where it parts from the other instead,
  * after as much of its start as still fits and an ellipsis.
  *
+ * A name is cut and compared in graphemes, what a reader sees as one character, so a cut never
+ * parts an emoji, a flag or a letter from its accent.
+ *
+ * The names are measured together. Each call of `measure` asks for at most one text per name, and
+ * the search for every name advances in the same rounds, so a drawing that measures each text where
+ * it stands writes all the texts of a round before it reads a width, and lays the page out once a
+ * round rather than once a text. A name whose room has no limit is not measured.
+ *
  * @param {string[]} names - the full names, in the order of the axis
- * @param {(text: string) => number} measure - the width a text takes on the axis
+ * @param {(texts: Array<string|null>) => Array<number|null>} measure - the width each text takes in
+ *     the place of the name at its index, where a null asks for no width
  * @param {number[]} rooms - the width each name has, in the same order
  * @returns {string[]}
  */
 export function namesInTheirRoom(names, measure, rooms) {
-    const fits = (text, room) => measure(text) <= room;
-    // The longest start of `text` that fits with the ellipsis and `after` behind it. A longer
-    // start is never narrower, so halving finds it.
-    const start = (text, room, after = '') => {
-        let fit = 0;
-        let over = text.length + 1;
-        while (over - fit > 1) {
-            const middle = Math.floor((fit + over) / 2);
-            if (fits(text.slice(0, middle).trimEnd() + NAME_CUT + after, room)) {
-                fit = middle;
-            } else {
-                over = middle;
+    // Whether each text fits the room of its name. A null is not measured and does not fit.
+    const fit = (texts) => {
+        const widths = texts.some((text) => text !== null) ? measure(texts) : [];
+
+        return texts.map((text, i) => text !== null && widths[i] <= rooms[i]);
+    };
+    // The longest start of each search's `text` that fits with the ellipsis and its `after` behind
+    // it, or null where nothing is searched. A longer start is never narrower, so halving finds it,
+    // and every search halves in the same rounds.
+    const starts = (searches) => {
+        const pieces = searches.map((search) => (search === null ? null : graphemesOf(search.text)));
+        const cut = (i, length) => pieces[i].slice(0, length).join('').trimEnd() + NAME_CUT + searches[i].after;
+        const bounds = pieces.map((piece) => (piece === null ? null : { fit: 0, over: piece.length + 1 }));
+        for (;;) {
+            const middles = bounds.map((bound) => (bound !== null && bound.over - bound.fit > 1
+                ? Math.floor((bound.fit + bound.over) / 2)
+                : null));
+            if (middles.every((middle) => middle === null)) {
+                break;
             }
+            const fits = fit(middles.map((middle, i) => (middle === null ? null : cut(i, middle))));
+            middles.forEach((middle, i) => {
+                if (middle === null) {
+                    return;
+                }
+                if (fits[i]) {
+                    bounds[i].fit = middle;
+                } else {
+                    bounds[i].over = middle;
+                }
+            });
         }
 
-        return text.slice(0, fit).trimEnd() + NAME_CUT + after;
+        return searches.map((search, i) => (search === null ? null : cut(i, bounds[i].fit)));
     };
 
-    const shown = names.map((name, i) => (fits(name, rooms[i]) ? name : start(name, rooms[i])));
+    const whole = fit(names.map((name, i) => (rooms[i] === Infinity ? null : name)))
+        .map((fits, i) => fits || rooms[i] === Infinity);
+    const cuts = starts(names.map((name, i) => (whole[i] ? null : { text: name, after: '' })));
+    const shown = names.map((name, i) => (whole[i] ? name : cuts[i]));
     const alike = new Map();
     shown.forEach((text, i) => alike.set(text, (alike.get(text) || []).concat(i)));
+    // For each name that would read alike with another: its start up to where it parts from the
+    // last of the others, and the rest from there.
+    const kept = names.map(() => null);
+    const rests = names.map(() => null);
     for (const group of alike.values()) {
         if (new Set(group.map((i) => names[i])).size < 2) {
             continue;
         }
         for (const i of group) {
-            const name = names[i];
-            // Where this name parts from the last of the others it would read alike with.
+            const name = graphemesOf(names[i]);
             let parts = 0;
             for (const j of group) {
-                if (names[j] !== name) {
+                if (names[j] !== names[i]) {
+                    const other = graphemesOf(names[j]);
                     let same = 0;
-                    while (same < name.length && name[same] === names[j][same]) {
+                    while (same < name.length && name[same] === other[same]) {
                         same += 1;
                     }
                     parts = Math.max(parts, same);
                 }
             }
-            const rest = name.slice(parts);
-            shown[i] = fits(NAME_CUT + rest, rooms[i])
-                ? start(name.slice(0, parts), rooms[i], rest)
-                : start(NAME_CUT + rest, rooms[i]);
+            kept[i] = name.slice(0, parts).join('');
+            rests[i] = name.slice(parts).join('');
         }
     }
+    const restFits = fit(rests.map((rest) => (rest === null ? null : NAME_CUT + rest)));
+    const parted = starts(rests.map((rest, i) => {
+        if (rest === null) {
+            return null;
+        }
+
+        return restFits[i] ? { text: kept[i], after: rest } : { text: NAME_CUT + rest, after: '' };
+    }));
+    parted.forEach((text, i) => {
+        if (text !== null) {
+            shown[i] = text;
+        }
+    });
 
     return shown;
 }
@@ -1238,18 +1315,23 @@ export function drawingAtRest(svg) {
  * saw. Here an upright name of a trimmed axis gets the width of its column, a turned name the
  * length that stays above the bottom of its area, and a name with no room for all of it keeps its
  * start and ends in "…", through `namesInTheirRoom()`. The label keeps its full name for the tips
- * of `chart-label-tips.js`. An upright axis without `trim` thins its names itself and is left as
- * it is, and so are a name of more than one line, a date or number axis, the names of a chart
- * that lies, which stand on the y-axis, and an axis whose `trim` the options or the page's
- * global options set.
+ * of `chart-label-tips.js`. An upright name of an axis without `trim` keeps the length ApexCharts
+ * drew, and so do a name of more than one line, a date or number axis, the names of a chart that
+ * lies, which stand on the y-axis, and an axis whose `trim` the options or the page's global
+ * options set.
  *
  * Turned names stand apart across their direction by the distance of their ticks times the slope,
  * and each is a line of text thick. ApexCharts thins turned names by the width of a name along the
  * axis, which lets short ones through: on a phone 24 hours of two digits stood 8.4px apart across a
  * text of 12px, one on another. So before the names get their room, a turned name closer to the
  * last one kept than a line of its text is hidden, as ApexCharts hides one, which thins the axis to
- * every second or third name from the first. A `tickAmount` or a `hideOverlappingLabels` the
- * options or the page's global options set leaves the names as ApexCharts thins them.
+ * every second or third name from the first. An upright name of an axis without `trim` is hidden
+ * the same way where its drawn box reaches into the last one kept, unless `rotate: 0` keeps
+ * ApexCharts' own pass: ApexCharts decides by its measure of the text, which a font that arrives
+ * later makes too short, so a chart drawn while the page's fonts load is drawn once more when they
+ * are in. A `tickAmount` or a
+ * `hideOverlappingLabels` the options or the page's global options set leaves the names as
+ * ApexCharts thins them.
  *
  * @param {Object} config - The ApexCharts options, completed in place.
  * @param {boolean} [ownTrim] - whether the developer's options set `xaxis.labels.trim`
@@ -1272,7 +1354,8 @@ export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = 
     // irregular places where each cut name has room. With `rotate: 0` the names stand upright
     // however long they are, and that pass is what keeps them apart.
     const rotate = axis.labels && axis.labels.rotate !== undefined ? axis.labels.rotate : pageLabels.rotate;
-    if (thinning && Number(rotate === undefined ? -45 : rotate) !== 0) {
+    const passOff = thinning && Number(rotate === undefined ? -45 : rotate) !== 0;
+    if (passOff) {
         config.xaxis = Object.assign({}, axis, { labels: Object.assign({}, axis.labels, { hideOverlappingLabels: false }) });
     }
     const named = (node, name) => String((node && node.nodeName) || '').toLowerCase() === name;
@@ -1336,6 +1419,31 @@ export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = 
                     }
                 }
             }
+
+            // ApexCharts leaves names upright where its measure of the widest one fits each
+            // column, and with its own pass off nothing keeps them apart by what is drawn: a font
+            // that arrives after the measure draws the names wider than it, and they would run into
+            // each other. An upright name whose box reaches into the last one kept, less the gap,
+            // is hidden, from the first, as a turned one is. The names of a trimmed axis get their
+            // column as their room below and stay, and `rotate: 0` keeps ApexCharts' pass.
+            if (passOff && !trimmed) {
+                const upright = labels
+                    .filter((label) => slopeOf(label) <= 0.1 && lineOf(label) && String(lineOf(label).textContent || '').trim() !== '')
+                    .sort((a, b) => Number(a.getAttribute('x')) - Number(b.getAttribute('x')));
+                // Every box is read before any name is emptied, so the page is laid out once.
+                const boxes = upright.map((label) => label.getBoundingClientRect());
+                let edge = upright.length > 0 ? boxes[0].right : 0;
+                upright.forEach((label, i) => {
+                    if (i === 0) {
+                        return;
+                    }
+                    if (boxes[i].left < edge + NAME_GAP) {
+                        lineOf(label).textContent = '';
+                    } else {
+                        edge = boxes[i].right;
+                    }
+                });
+            }
         }
 
         const items = [];
@@ -1352,29 +1460,41 @@ export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = 
             if (drawn === '' || full === '') {
                 continue;
             }
-            const slope = slopeOf(label);
-            let room = Infinity;
-            if (slope > 0.1) {
-                // Each pixel the name is shorter lifts its start by the slope, as its end stays at
-                // the tick.
-                line.textContent = full;
-                const over = label.getBoundingClientRect().bottom - floor;
-                if (over > 0) {
-                    room = line.getComputedTextLength() - over / slope;
-                }
-            } else if (trimmed) {
-                room = column - NAME_GAP;
-            }
-            items.push({ label, line, title, drawn, full, room });
+            items.push({ label, line, title, drawn, full, slope: slopeOf(label), room: Infinity });
         }
         if (items.length === 0) {
             return;
         }
-        const probe = items[0].line;
-        const shown = namesInTheirRoom(items.map((item) => item.full), (text) => {
-            probe.textContent = text;
+        // Every text is written before any box or width is read, here and in each round of
+        // namesInTheirRoom(): a read after a write lays the page out again, and a read after a read
+        // does not, so the page is laid out once for all the names rather than once a name.
+        for (const item of items) {
+            if (item.slope > 0.1) {
+                item.line.textContent = item.full;
+            }
+        }
+        for (const item of items) {
+            if (item.slope > 0.1) {
+                // Each pixel the name is shorter lifts its start by the slope, as its end stays at
+                // the tick.
+                const over = item.label.getBoundingClientRect().bottom - floor;
+                if (over > 0) {
+                    item.room = item.line.getComputedTextLength() - over / item.slope;
+                }
+            } else if (trimmed) {
+                item.room = column - NAME_GAP;
+            }
+        }
+        // Each text is measured in the line of its own name, which has the font of every name on
+        // the axis.
+        const shown = namesInTheirRoom(items.map((item) => item.full), (texts) => {
+            texts.forEach((text, i) => {
+                if (text !== null) {
+                    items[i].line.textContent = text;
+                }
+            });
 
-            return probe.getComputedTextLength();
+            return texts.map((text, i) => (text === null ? null : items[i].line.getComputedTextLength()));
         }, items.map((item) => item.room));
         items.forEach((item, i) => {
             item.line.textContent = shown[i];
@@ -1389,6 +1509,27 @@ export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = 
         });
     };
 
+    // ApexCharts measures the names in the font there is when it draws, and decides by that measure
+    // whether to turn them. A font that arrives later draws them wider than that measure, so a chart
+    // first drawn while the page's fonts load is drawn once more when they are in, where the measure
+    // holds. A chart that is destroyed, has left the page or has lost its drawing by then is not
+    // drawn.
+    const drawnAgainOnceTheFontsAreIn = (chart) => {
+        const fonts = typeof document !== 'undefined' ? document.fonts : null;
+        if (!fonts || fonts.status === 'loaded' || !fonts.ready || typeof chart.updateOptions !== 'function') {
+            return;
+        }
+        fonts.ready.then(() => {
+            const destroyed = Boolean(chart.w && chart.w.globals && chart.w.globals.isDestroyed);
+            if (!destroyed && chart.el && chart.el.isConnected && chart.el.querySelector('svg.apexcharts-svg')) {
+                // Without an animation, this chart alone (each chart of a synchronized group draws
+                // itself again), and with the configuration it restores on a reset left as it is,
+                // since the empty options change nothing in it.
+                chart.updateOptions({}, false, false, false, false);
+            }
+        });
+    };
+
     config.chart = Object.assign({}, config.chart);
     config.chart.events = Object.assign({}, config.chart.events);
     for (const name of ['mounted', 'updated']) {
@@ -1398,6 +1539,9 @@ export function categoryNamesInTheirRoom(config, ownTrim = false, ownThinning = 
                 given(chart, options);
             }
             fit(chart);
+            if (name === 'mounted') {
+                drawnAgainOnceTheFontsAreIn(chart);
+            }
         };
     }
 }
@@ -1545,9 +1689,18 @@ const APEX_STEPPED_VALUE_TYPES = ['line', 'area', 'bar', 'scatter'];
  * logarithmic scale, and no `min` or `max` other than a whole number, in the options or for every
  * chart in `window.Apex`.
  *
+ * A stacked chart of whole numbers also takes the top of its value axis from its data, where the
+ * developer set no `max` (`stackedWholeNumberTop()`): ApexCharts 8 lifts every positive stacked
+ * total by a millionth before it scales the axis, so the span is no whole number and the steps of
+ * one unit no longer hold. A chart that streams its points keeps ApexCharts' top, which a new point
+ * may pass.
+ *
  * @param {Object} config - The ApexCharts options, completed in place.
+ * @param {{ stackedTop?: boolean }} [options] - `stackedTop: false` leaves the top to ApexCharts.
+ * @returns {number|null|undefined} For a stacked chart whose top it may set, the top it set, or null
+ *   where ApexCharts keeps its own; undefined for any other chart.
  */
-export function wholeNumberSteps(config) {
+export function wholeNumberSteps(config, options = {}) {
     const type = config.chart && config.chart.type;
     if (!APEX_STEPPED_VALUE_TYPES.includes(type)) {
         return;
@@ -1574,7 +1727,70 @@ export function wholeNumberSteps(config) {
     }
 
     const stepped = Object.assign({}, axis, { forceNiceScale: true });
+    const stacked = Boolean(config.chart && config.chart.stacked === true);
+    const top = !stacked || options.stackedTop === false || named('max') ? undefined : stackedWholeNumberTop(config);
+    if (typeof top === 'number') {
+        stepped.max = top;
+    }
     config[key] = Array.isArray(given) ? [stepped] : stepped;
+
+    return top;
+}
+
+/**
+ * The top of the value axis of a stacked chart whose values are all whole numbers, where the
+ * largest stacked total is a whole number from 1 to 10, or null.
+ *
+ * ApexCharts 8 adds a millionth to every positive stacked total before it scales the value axis, so
+ * a total of 1 reaches the scale as 1.000001: the axis then ends at 1.2 in steps of 0.2, since the
+ * rule that keeps whole numbers to one step per unit asks for a span of whole units. With the total
+ * as the axis' own top the span is whole again. Above ten the steps ApexCharts chooses are whole
+ * units already, so the axis keeps its top. The totals are summed per category, or per x on an axis
+ * of numbers, within each `group` of series. A value that is not a whole number, a series of its
+ * own type beside others and an unstacked chart leave the axis to ApexCharts.
+ *
+ * @param {Object} config - The ApexCharts options.
+ * @returns {number|null}
+ */
+export function stackedWholeNumberTop(config) {
+    if (!config || !config.chart || config.chart.stacked !== true || !Array.isArray(config.series)) {
+        return null;
+    }
+
+    const totals = new Map();
+    for (const series of config.series) {
+        if (!series || typeof series !== 'object' || !Array.isArray(series.data) || series.type !== undefined) {
+            return null;
+        }
+
+        const group = series.group === undefined || series.group === null ? '' : String(series.group);
+        for (let j = 0; j < series.data.length; j += 1) {
+            const point = series.data[j];
+            let x = j;
+            let y = point;
+            if (Array.isArray(point)) {
+                [x, y] = point;
+            } else if (point !== null && typeof point === 'object') {
+                x = point.x;
+                y = point.y;
+            }
+            if (y === null || y === undefined) {
+                continue;
+            }
+            if (typeof y !== 'number' || !Number.isInteger(y)) {
+                return null;
+            }
+            const key = `${group}|${typeof x === 'number' ? `n${x}` : `j${j}`}`;
+            totals.set(key, (totals.get(key) || 0) + Math.max(0, y));
+        }
+    }
+
+    let top = 0;
+    for (const total of totals.values()) {
+        top = Math.max(top, total);
+    }
+
+    return top >= 1 && top <= 10 ? top : null;
 }
 
 /**
@@ -1761,7 +1977,9 @@ export function themeSwapAnimations(own, reduced) {
  *
  * Initializes an ApexCharts instance with automatic WireKit theming via CSS
  * variables. A MutationObserver on <html> + <body> watches for .dark class
- * toggles and re-applies theme colors via chart.updateOptions().
+ * toggles and re-applies theme colors via chart.updateOptions(). The print events
+ * and the print media type re-apply them at once, so the chart goes onto paper in
+ * the colors the page prints in.
  *
  * License notice — ApexCharts is non-MIT. Developers below the $2M USD
  * annual-revenue threshold use the Community License (free); developers
@@ -1779,7 +1997,7 @@ export function themeSwapAnimations(own, reduced) {
  * Lifecycle:
  * - init(): queues the chart's build, which runs in a task of its own once the start is done
  *   (utils/chart-build-queue.js)
- * - destroy(): cleans up chart, observer, and Livewire event listener
+ * - destroy(): cleans up chart, observer, the print listeners, and Livewire event listener
  *
  * Cleanup is automatic on Livewire SPA navigation (livewire:navigating)
  * and Alpine component teardown (destroy() lifecycle hook).
@@ -1824,6 +2042,9 @@ export default function wirekitApexChart(config) {
         _scheme: paletteSchemeOf(config),
         _darkModeObserver: null,
         _darkModeDebounce: null,
+        // The print events and the print media type, heard to draw the chart for paper.
+        _onPrintTurn: null,
+        _printMedia: null,
 
         // The palette the chart is currently painted with. See the dark-mode observer:
         // it fires on class mutations that have nothing to do with the theme, and this
@@ -1832,6 +2053,9 @@ export default function wirekitApexChart(config) {
         // The config a theme swap re-themes from, holding the data the chart shows now: a
         // Livewire update and a streamed point write theirs into it (see init()).
         _rawConfig: null,
+        // The top of the value axis a stacked chart of whole numbers takes from its data, null where
+        // ApexCharts keeps its own, and undefined for any other chart (`wholeNumberSteps()`).
+        _stackedTop: undefined,
         // The bounded retry for the first render, and the standing watch that
         // keeps the tab stops stripped through every later rebuild. Declared
         // here with the other handles so destroy() has a complete list to work
@@ -2072,14 +2296,6 @@ window.ApexCharts = ApexCharts;</pre>
 
                 const themed = this._themeApexConfig(rawConfig, colors, fontFamily);
 
-                // Swap the PHP sentinel for the unified tooltip renderer.
-                // Developer-supplied `tooltip.custom` (a function) wins.
-                if (themed.tooltip && themed.tooltip.custom === 'WIREKIT_DEFAULT_TOOLTIP') {
-                    // With the chart's further values, read when the tooltip draws, so a Livewire
-                    // update that brings new ones reaches the next tooltip.
-                    themed.tooltip.custom = (args) => renderUnifiedTooltip({ ...args, extras: this._tooltipExtras });
-                }
-
                 textOnlyInApexMarkup(themed);
                 radarLabelsInside(themed);
                 pointsWithoutALineShown(themed);
@@ -2087,7 +2303,8 @@ window.ApexCharts = ApexCharts;</pre>
                 categoryNamesInTheirRoom(themed, ownAxisTrim(rawConfig), ownAxisThinning(rawConfig));
                 xaxisLabelsInside(themed);
                 valueAxisLabelsApart(themed);
-                wholeNumberSteps(themed);
+                // A chart that streams its points keeps ApexCharts' top, which a new point may pass.
+                this._stackedTop = wholeNumberSteps(themed, { stackedTop: !this.$el?.dataset?.wireStreamEvent });
                 wholeNumberXSteps(themed, mount.getBoundingClientRect().width);
                 withoutHiddenKeyboardNavigation(themed, mount.closest('[aria-hidden="true"]') !== null);
                 this._linkApexPoints(themed, mount);
@@ -2302,13 +2519,43 @@ window.ApexCharts = ApexCharts;</pre>
                             return;
                         }
                         this._tooltipAnchorRaf = null;
-                        setupNativeAnchor(baseEl, tooltipEl);
+                        setupNativeAnchor(baseEl);
                     };
 
-                    const setupNativeAnchor = (baseEl, tooltipEl) => {
+                    const setupNativeAnchor = (baseEl) => {
+                        const pointerSelector = pointerSelectorByType[apexType];
                         let pointerTarget = null;
+                        let lastPointer = null;
                         let pinLoopActive = false;
                         let pinRaf = 0;
+
+                        // ApexCharts draws the chart again on a theme change,
+                        // on new data and once the page's fonts are in. Each
+                        // drawing empties the host and puts a new tooltip and
+                        // new cells into it. The host stays, and with it the
+                        // listeners below, so the tooltip is looked up in the
+                        // host on every frame, never kept from a drawing.
+                        const tooltipOf = () => cellChart?.w?.globals?.dom?.elTooltip
+                            || baseEl.querySelector('.apexcharts-tooltip');
+
+                        // A tooltip that is open while the chart draws again
+                        // is opened again by ApexCharts at the pointer, with
+                        // no event the listeners below would see. The cell
+                        // recorded before that drawing has left the page by
+                        // then, and the cell the new drawing put under the
+                        // pointer takes its place.
+                        const cellUnderThePointer = () => {
+                            if (!lastPointer || !pointerSelector || typeof document.elementsFromPoint !== 'function') {
+                                return null;
+                            }
+                            for (const element of document.elementsFromPoint(lastPointer.x, lastPointer.y)) {
+                                const cell = element.closest?.(pointerSelector);
+                                if (cell && baseEl.contains(cell)) {
+                                    return cell;
+                                }
+                            }
+                            return null;
+                        };
 
                         // Per-type "which data element is hovered?" resolver.
                         //
@@ -2322,7 +2569,7 @@ window.ApexCharts = ApexCharts;</pre>
                         // ApexCharts hides a radar tooltip, so a kept
                         // marker is never paired with another vertex's
                         // tooltip.
-                        const resolveRadarMarkerByTitle = () => {
+                        const resolveRadarMarkerByTitle = (tooltipEl) => {
                             const title = tooltipEl.querySelector('.apexcharts-tooltip-title')?.textContent?.trim();
                             if (!title) return null;
                             const labels = baseEl.querySelectorAll('.apexcharts-xaxis-label');
@@ -2333,7 +2580,7 @@ window.ApexCharts = ApexCharts;</pre>
                             if (idx < 0) return null;
                             return baseEl.querySelector(`.apexcharts-marker[j="${idx}"]`);
                         };
-                        const resolveActiveElement = () => {
+                        const resolveActiveElement = (tooltipEl) => {
                             if (apexType === 'radar') {
                                 // 1) Pointer target if it's a marker and still
                                 //    in the DOM.
@@ -2342,11 +2589,16 @@ window.ApexCharts = ApexCharts;</pre>
                                     return pointerTarget;
                                 }
                                 // 2) Title-based lookup fallback.
-                                return resolveRadarMarkerByTitle();
+                                return resolveRadarMarkerByTitle(tooltipEl);
                             }
                             // Cell-shape types — last cell the cursor passed
                             // over. `intersect: true` means the tooltip can
                             // only be active while the cursor is over a cell.
+                            // A cell a new drawing replaced is looked up again
+                            // under the pointer.
+                            if (pointerTarget && !pointerTarget.isConnected) {
+                                pointerTarget = cellUnderThePointer();
+                            }
                             return pointerTarget;
                         };
 
@@ -2360,21 +2612,25 @@ window.ApexCharts = ApexCharts;</pre>
                             pinRaf = 0;
                             if (!pinLoopActive) return;
                             // Defensive: if the chart has been destroyed
-                            // (livewire navigate, replay re-mount), the
-                            // tooltip / base elements may already be
-                            // detached from the document. Reading classList
-                            // / getBoundingClientRect on a detached element
-                            // is safe but pointless — bail without queuing
-                            // another frame so the loop terminates cleanly.
-                            if (!tooltipEl || !tooltipEl.isConnected || !baseEl || !baseEl.isConnected) {
+                            // (livewire navigate, replay re-mount), the host
+                            // may already be detached from the document.
+                            // Reading classList / getBoundingClientRect on a
+                            // detached element is safe but pointless — bail
+                            // without queuing another frame so the loop
+                            // terminates cleanly.
+                            if (!baseEl || !baseEl.isConnected) {
                                 stopPin();
                                 return;
                             }
+                            // The tooltip of the drawing on screen. A drawing
+                            // in progress has none for a moment, and that
+                            // frame writes nothing.
+                            const tooltipEl = tooltipOf();
                             // No-op when the tooltip is hidden — ApexCharts
                             // controls show/hide via the
                             // `apexcharts-active` class.
-                            if (tooltipEl.classList.contains('apexcharts-active')) {
-                                const target = resolveActiveElement();
+                            if (tooltipEl && tooltipEl.classList.contains('apexcharts-active')) {
+                                const target = resolveActiveElement(tooltipEl);
                                 if (target && typeof target.getBoundingClientRect === 'function') {
                                     const cellRect = target.getBoundingClientRect();
                                     const baseRect = baseEl.getBoundingClientRect();
@@ -2459,20 +2715,22 @@ window.ApexCharts = ApexCharts;</pre>
                                 pinRaf = 0;
                             }
                             pointerTarget = null;
+                            lastPointer = null;
                         };
 
                         // Activity handlers — any pointer/mouse motion
                         // inside the chart kicks the pin loop on
-                        // (idempotent) and refreshes pointerTarget.
-                        // pointerleave kills it. Multiple event kinds
-                        // because synthetic test events sometimes only
-                        // dispatch one variant and we want to be robust
-                        // both in tests and in real browsers.
-                        const pointerSelector = pointerSelectorByType[apexType];
+                        // (idempotent) and refreshes pointerTarget and the
+                        // point the pointer stands on. pointerleave kills it.
+                        // Pointer and mouse events alike, since an event may
+                        // come as only one of the two.
                         const onActivity = (evt) => {
                             if (pointerSelector) {
                                 const el = evt.target?.closest?.(pointerSelector);
                                 if (el) pointerTarget = el;
+                            }
+                            if (Number.isFinite(evt.clientX) && Number.isFinite(evt.clientY)) {
+                                lastPointer = { x: evt.clientX, y: evt.clientY };
                             }
                             startPin();
                         };
@@ -2652,6 +2910,17 @@ window.ApexCharts = ApexCharts;</pre>
                 if (this._rawConfig) {
                     this._rawConfig.xaxis = Object.assign({}, this._rawConfig.xaxis, { categories: payload.xaxis.categories });
                 }
+            }
+
+            // A stacked chart of whole numbers takes the top of its value axis from its data
+            // (`stackedWholeNumberTop()`). Where new data move that top, the chart takes all its
+            // options again, as a theme swap hands them over: an axis handed to ApexCharts in part
+            // would lose the kit's own settings of it.
+            if (this._stackedTop !== undefined && this._rawConfig && stackedWholeNumberTop(this._rawConfig) !== this._stackedTop) {
+                this._themeSignature = null;
+                this._retheme(this._rawConfig, this._reducedMotion());
+
+                return;
             }
 
             try {
@@ -2839,62 +3108,7 @@ window.ApexCharts = ApexCharts;</pre>
                 if (!hasClassChange || !this.chart) return;
 
                 clearTimeout(this._darkModeDebounce);
-                this._darkModeDebounce = setTimeout(() => {
-                    if (!this.chart || !this.$refs.mount) return;
-
-                    const style = getComputedStyle(this.$refs.mount);
-                    const colors = this._resolveThemeColors(style);
-                    const fontFamily = style.getPropertyValue('--font-wk-sans').trim()
-                        || 'ui-sans-serif, system-ui, sans-serif';
-
-                    /*
-                     * Same gate as chart.js, for the same reason: the observer only asks
-                     * whether the mutated attribute was `class`, and html/body carry many
-                     * classes that say nothing about the theme. Without the gate every one
-                     * of them would re-theme the config, re-resolve every var() reference
-                     * in it and update the chart.
-                     *
-                     * Compared on the resolved palette rather than on a `.dark` class,
-                     * so a preset switch that changes colors without touching that class
-                     * still goes through.
-                     */
-                    const signature = fontFamily + '|' + JSON.stringify(colors);
-                    if (signature === this._themeSignature) {
-                        return;
-                    }
-                    this._themeSignature = signature;
-
-                    const themed = this._themeApexConfig(rawConfig, colors, fontFamily);
-
-                    // The theme swap hands ApexCharts the options again; the labels stay text,
-                    // and the keyboard navigation stays off where the chart is hidden.
-                    textOnlyInApexMarkup(themed);
-                    radarLabelsInside(themed);
-                    pointsWithoutALineShown(themed);
-                    categoryNamesInTheirRoom(themed, ownAxisTrim(rawConfig), ownAxisThinning(rawConfig));
-                    xaxisLabelsInside(themed);
-                    valueAxisLabelsApart(themed);
-                    wholeNumberSteps(themed);
-                    wholeNumberXSteps(themed, (this.$refs.mount || this.$el).getBoundingClientRect().width);
-                    withoutHiddenKeyboardNavigation(themed, (this.$refs.mount || this.$el).closest('[aria-hidden="true"]') !== null);
-
-                    // Smooth transition, collapsed to instant under prefers-reduced-motion and
-                    // never turned on where the chart's own options turned it off.
-                    const animations = themeSwapAnimations(rawConfig?.chart?.animations, this._reducedMotion());
-                    if (!themed.chart) themed.chart = {};
-                    themed.chart.animations = animations;
-
-                    // Re-resolve var() references on the dark-mode swap so
-                    // per-dataset / colorScale / annotation colors pick up
-                    // the new .dark cascade values. Same reasoning as the
-                    // initial-mount resolveCssVarsDeep() above.
-                    const resolvedThemed = resolveCssVarsDeep(themed, style, new Map(), { host: this.$refs?.mount?.parentElement ?? null });
-                    this.chart.updateOptions(resolvedThemed, false, animations.dynamicAnimation.enabled);
-
-                    // A theme swap can rebuild the SVG root, which arrives
-                    // carrying ApexCharts' tabindex again. Re-apply.
-                    this._removeHiddenTabStop(this.$refs.mount || this.$el);
-                }, 50);
+                this._darkModeDebounce = setTimeout(() => this._retheme(rawConfig, false), 50);
             });
 
             const observerOpts = { attributes: true, attributeFilter: ['class'] };
@@ -2904,6 +3118,90 @@ window.ApexCharts = ApexCharts;</pre>
             if (document.body) {
                 this._darkModeObserver.observe(document.body, observerOpts);
             }
+
+            // Before the page prints, `print-in-light` takes `.dark` off, and the browser lays the
+            // page out for paper once the handlers of the print events and the microtasks they
+            // queued have run, before any timer. So the chart takes the colors of the page in that
+            // turn, without a transition, and its own again after printing. `print-in-light`
+            // starts with the bundle, before any chart, so its listeners have run by then.
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                this._onPrintTurn = () => this._retheme(rawConfig, true);
+                window.addEventListener('beforeprint', this._onPrintTurn);
+                window.addEventListener('afterprint', this._onPrintTurn);
+                this._printMedia = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null;
+                this._printMedia?.addEventListener?.('change', this._onPrintTurn);
+            }
+        },
+
+        /**
+         * Draw the chart in the colors its place on the page resolves to now, when they differ from
+         * the ones it drew last: after a change of the mode or of the preset, and in the turn the
+         * page goes onto paper and comes back. `instant` leaves the transition out of this update,
+         * since paper takes the chart as it stands at that moment, and leaves the animations of
+         * the chart's later updates as its options set them.
+         *
+         * @param {Object} rawConfig - the configuration the chart was built from
+         * @param {boolean} instant - draw without the transition between the two palettes
+         */
+        _retheme(rawConfig, instant) {
+            if (!this.chart || !this.$refs.mount) return;
+
+            const style = getComputedStyle(this.$refs.mount);
+            const colors = this._resolveThemeColors(style);
+            const fontFamily = style.getPropertyValue('--font-wk-sans').trim()
+                || 'ui-sans-serif, system-ui, sans-serif';
+
+            /*
+             * Same gate as chart.js, for the same reason: the observer only asks
+             * whether the mutated attribute was `class`, and html/body carry many
+             * classes that say nothing about the theme. Without the gate every one
+             * of them would re-theme the config, re-resolve every var() reference
+             * in it and update the chart.
+             *
+             * Compared on the resolved palette rather than on a `.dark` class,
+             * so a preset switch that changes colors without touching that class
+             * still goes through.
+             */
+            const signature = fontFamily + '|' + JSON.stringify(colors);
+            if (signature === this._themeSignature) {
+                return;
+            }
+            this._themeSignature = signature;
+
+            const themed = this._themeApexConfig(rawConfig, colors, fontFamily);
+
+            // The theme swap hands ApexCharts the options again; the labels stay text,
+            // and the keyboard navigation stays off where the chart is hidden.
+            textOnlyInApexMarkup(themed);
+            radarLabelsInside(themed);
+            pointsWithoutALineShown(themed);
+            categoryNamesInTheirRoom(themed, ownAxisTrim(rawConfig), ownAxisThinning(rawConfig));
+            xaxisLabelsInside(themed);
+            valueAxisLabelsApart(themed);
+            this._stackedTop = wholeNumberSteps(themed, { stackedTop: !this.$el?.dataset?.wireStreamEvent });
+            wholeNumberXSteps(themed, (this.$refs.mount || this.$el).getBoundingClientRect().width);
+            withoutHiddenKeyboardNavigation(themed, (this.$refs.mount || this.$el).closest('[aria-hidden="true"]') !== null);
+
+            // Smooth transition, collapsed to instant under prefers-reduced-motion and
+            // never turned on where the chart's own options turned it off. These are the
+            // animations the chart keeps for its later updates as well, so a print does not
+            // decide them.
+            const animations = themeSwapAnimations(rawConfig?.chart?.animations, this._reducedMotion());
+            if (!themed.chart) themed.chart = {};
+            themed.chart.animations = animations;
+
+            // Re-resolve var() references on the dark-mode swap so
+            // per-dataset / colorScale / annotation colors pick up
+            // the new .dark cascade values. Same reasoning as the
+            // initial-mount resolveCssVarsDeep() above.
+            const resolvedThemed = resolveCssVarsDeep(themed, style, new Map(), { host: this.$refs?.mount?.parentElement ?? null });
+            // `instant` draws this one update without the transition, which ApexCharts leaves out
+            // for an update it is told not to animate, whatever the animations the chart keeps.
+            this.chart.updateOptions(resolvedThemed, false, !instant && animations.dynamicAnimation.enabled);
+
+            // A theme swap can rebuild the SVG root, which arrives
+            // carrying ApexCharts' tabindex again. Re-apply.
+            this._removeHiddenTabStop(this.$refs.mount || this.$el);
         },
 
         /**
@@ -3068,6 +3366,13 @@ window.ApexCharts = ApexCharts;</pre>
             if (this._darkModeObserver) {
                 this._darkModeObserver.disconnect();
                 this._darkModeObserver = null;
+            }
+            if (this._onPrintTurn) {
+                window.removeEventListener('beforeprint', this._onPrintTurn);
+                window.removeEventListener('afterprint', this._onPrintTurn);
+                this._printMedia?.removeEventListener?.('change', this._onPrintTurn);
+                this._onPrintTurn = null;
+                this._printMedia = null;
             }
             if (this._navCleanup) {
                 document.removeEventListener('livewire:navigating', this._navCleanup);
@@ -3450,6 +3755,15 @@ window.ApexCharts = ApexCharts;</pre>
                         { fontFamily },
                         (rawConfig.tooltip && rawConfig.tooltip.style) || {},
                     ),
+                    // The server writes a sentinel where the kit's tooltip goes. Swapped here, every
+                    // themed configuration carries the renderer, the first one and each one a theme
+                    // change hands ApexCharts again, so the tooltip after a change is the one before
+                    // it. A function the developer set under `tooltip.custom` stays as it is. The
+                    // chart's further values are read when the tooltip draws, so a Livewire update
+                    // that brings new ones reaches the next tooltip.
+                    ...(rawConfig.tooltip && rawConfig.tooltip.custom === 'WIREKIT_DEFAULT_TOOLTIP'
+                        ? { custom: (args) => renderUnifiedTooltip({ ...args, extras: this._tooltipExtras }) }
+                        : {}),
                 }),
                 legend: Object.assign({}, rawConfig.legend, {
                     labels: { colors: colors.textPrimary },

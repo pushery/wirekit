@@ -106,6 +106,7 @@
                                 @if($timeInputDisabled) disabled @endif
                                 @if($timeInputReadonly) readonly @endif
                                 @if($timeInputServerError) aria-invalid="true" @else :aria-invalid="timeInputError !== '' ? 'true' : null" @endif
+                                @if(($timeInputErrorMessage ?? null) !== null) aria-errormessage="{{ $timeInputErrorMessage }}" @endif
                                 @if($timeInputFirstId !== null) :id="part.first ? {{ \Pushery\WireKit\Support\AlpinePayload::string($timeInputFirstId) }} : null" @endif
                                 :inputmode="part.inputmode"
                                 :data-wk-time-segment="part.type"
@@ -155,7 +156,7 @@
     <div
         x-ref="timeInputList"
         x-show="timeInputListOpen"
-        class="fixed z-[var(--z-wk-dropdown,50)] flex h-[calc(var(--size-wk-sm)*6)] w-[var(--size-wk-time-list)] flex-col rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-elevated)] p-[var(--padding-wk-x-xs)] shadow-[var(--shadow-wk-lg)]"
+        class="fixed z-[var(--z-wk-dropdown,50)] flex h-[calc(var(--size-wk-sm)*6)] w-[var(--size-wk-time-list)] flex-col rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-elevated)] text-[color:var(--color-wk-text)] p-[var(--padding-wk-x-xs)] shadow-[var(--shadow-wk-lg)]"
     >
         @include('wirekit::components.partials.time-list', ['timeListId' => $timeInputListId, 'timeListHeading' => false, 'timeListLabelledBy' => $timeInputToggleId])
     </div>

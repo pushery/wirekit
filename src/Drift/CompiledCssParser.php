@@ -180,9 +180,23 @@ final class CompiledCssParser
     {
         return preg_replace_callback(
             '/\\\\([0-9a-fA-F]{1,6})[ \t\n]?/',
-            fn (array $m) => mb_chr((int) hexdec($m[1]), 'UTF-8') ?: '',
+            static fn (array $m): string => self::escapedCharacter(intval($m[1], 16)),
             $input,
         ) ?? $input;
+    }
+
+    /**
+     * The character a hex escape names. Zero, a surrogate and a number past the last code point
+     * name none and read as U+FFFD, as CSS Syntax Level 3 consumes an escaped code point. Every
+     * other number is a character of its own, the digit zero included: `\30 ` is `0`.
+     */
+    private static function escapedCharacter(int $codePoint): string
+    {
+        if ($codePoint === 0 || ($codePoint >= 0xD800 && $codePoint <= 0xDFFF) || $codePoint > 0x10FFFF) {
+            return "\u{FFFD}";
+        }
+
+        return (string) mb_chr($codePoint, 'UTF-8');
     }
 
     /**

@@ -100,7 +100,7 @@
         </x-slot:leading>
         @if($shortcutText !== '')
             <x-slot:trailing>
-                <x-wirekit::kbd aria-hidden="true" x-show="shortcutShown">{{ $shortcutText }}</x-wirekit::kbd>
+                <x-wirekit::kbd aria-hidden="true" x-show="shortcutShown" data-wk-shortcut-hint>{{ $shortcutText }}</x-wirekit::kbd>
             </x-slot:trailing>
         @endif
     </x-wirekit::input>

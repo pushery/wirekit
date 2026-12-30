@@ -5,9 +5,10 @@
     // Trigger label (string). For rich trigger content, pass a named "trigger" slot
     // instead — both surface as the $trigger variable, so the template renders either.
     'trigger' => null,
-    // Whether the region starts expanded. The default comes from the configuration, so an
-    // application whose boxes start open sets it once rather than at every call.
-    'open' => config('wirekit.components.collapsible.open', false),
+    // Whether the region starts expanded. Open unless the call or the configuration
+    // (`components.collapsible.open`) says otherwise, so an application that wants its boxes
+    // closed says so once rather than at every call.
+    'open' => config('wirekit.components.collapsible.open', true),
     // Closed content stays findable by the browser's find in page, which opens the disclosure a
     // match lands in. Only where the engine supports it; switch it off for a spoiler.
     'findable' => config('wirekit.components.collapsible.findable', true),
@@ -26,7 +27,7 @@
     // Blade compiles an unbound attribute to a string, and 'false' is truthy — so
     // `prop="false"` would otherwise mean the opposite of what the call site reads as, silently.
     // Normalized against each prop's own default so a cast never flips a feature that was on.
-    $open = BooleanProp::from($open, BooleanProp::from(config('wirekit.components.collapsible.open', false)), 'collapsible', 'open');
+    $open = BooleanProp::from($open, BooleanProp::from(config('wirekit.components.collapsible.open', true)), 'collapsible', 'open');
     $findable = BooleanProp::from($findable, true, 'collapsible', 'findable');
 
     // A standalone single disclosure: one trigger + one collapsible region. Unlike

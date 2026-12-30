@@ -97,6 +97,8 @@
 @php
 @props
 [&>:has(+[data-wk-format-hint]:empty)]:[margin-block-end:0]
+[&[aria-invalid=true]:focus]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 a
 abbr
@@ -154,12 +156,12 @@ announcing
 anonymous
 another
 answer
+answers
 anticipate
 any
 anything
 apart
 apostrophe
-appear
 appearance-none
 appears
 appended
@@ -179,6 +181,7 @@ aria-disabled:cursor-default
 aria-disabled:cursor-not-allowed
 aria-disabled:hover:bg-transparent
 aria-disabled:opacity-[var(--opacity-wk-disabled)]
+aria-errormessage
 aria-expanded
 aria-haspopup
 aria-hidden
@@ -225,6 +228,7 @@ autofocus
 avaScript
 avoid
 axe-core
+b
 back
 backdrop
 background
@@ -239,7 +243,6 @@ because
 become
 becomes
 becoming
-been
 before
 behaves
 behind
@@ -274,6 +277,7 @@ border-[var(--color-wk-border-strong)]
 border-b-2
 border-collapse
 both
+bottom
 bottom-[var(--padding-wk-y-xs)]
 bound
 boundary
@@ -294,6 +298,7 @@ but
 button
 buttons
 by
+bytes
 cache
 calendar
 calendar-presets
@@ -336,7 +341,6 @@ class
 classes
 classic
 clear
-clearTimeout
 clearable
 clears
 click
@@ -399,7 +403,6 @@ costs
 could
 count
 counted
-counterpart
 counts
 cover
 covered
@@ -426,8 +429,10 @@ data-wk-calendar-start
 data-wk-fallback-clear
 data-wk-fallback-name
 data-wk-field
+data-wk-field-error
 data-wk-field-label
 data-wk-field-messages
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-format-hint
@@ -452,6 +457,7 @@ data-wk-ref-scope
 data-wk-required-check
 data-wk-required-message
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -460,6 +466,7 @@ data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
 data-wk-today
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -513,11 +520,13 @@ dialog
 dialogModal
 dialogOpenings
 dies
+differ
 different
 differs
 direction
 directive
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:hover:bg-transparent
@@ -527,8 +536,6 @@ disagree
 disagreement
 disclosure
 discrete
-dismiss
-dismissible
 dispatched
 dispatches
 display
@@ -547,7 +554,6 @@ doing
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -584,7 +590,6 @@ end-[calc(var(--padding-wk-x-md)+--spacing(4)+var(--gap-wk-xs))]
 end-[var(--padding-wk-x-md)]
 ends
 ensures
-enter
 entered
 entering
 enters
@@ -599,6 +604,7 @@ escapes
 escaping
 evaluated
 evaluator
+even
 evenodd
 event
 event-calendar
@@ -629,12 +635,14 @@ far-right
 fast
 feature
 feeds
+few
 fewest
 field
 field-help
 fields
 fieldset
 file
+files
 fill
 fill-rule
 filled
@@ -738,7 +746,6 @@ grids
 group
 grow
 grows
-guard
 guarded
 guess
 h-0
@@ -756,7 +763,6 @@ halves
 handled
 handler
 handlers
-handles
 hands
 hangs
 happens
@@ -806,6 +812,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 hyphens
 iOS-zoom
 icon
@@ -918,10 +925,10 @@ left
 legend
 legitimately
 less
-let
 lets
 level
 lg
+lie
 lies
 light
 like
@@ -935,6 +942,7 @@ list-none
 list-style
 listbox
 listener
+listeners
 listens
 lists
 literal
@@ -986,8 +994,6 @@ mb-[var(--padding-wk-y-sm)]
 md
 mean
 means
-meant
-mechanism
 medium
 meets
 menus
@@ -1035,7 +1041,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 ms-auto
@@ -1068,7 +1073,6 @@ newline
 next
 nextDisabled
 no
-no-op
 nobody
 node
 non-ASCII
@@ -1105,7 +1109,6 @@ opacity-[var(--opacity-wk-disabled)]
 open
 open-to
 openTo
-opened
 opening
 opens
 operation
@@ -1306,7 +1309,6 @@ refuses
 region
 regional
 registers
-regularly
 reject
 relative
 remove
@@ -1355,6 +1357,7 @@ roll
 rollback
 rolling
 rolls
+room
 root
 roots
 roughly
@@ -1553,7 +1556,6 @@ system
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 tables
@@ -1733,6 +1735,7 @@ w-[var(--size-wk-target-min)]
 w-full
 w-max
 wait
+waiting
 waits
 walk
 want
@@ -1776,6 +1779,7 @@ widening
 wider
 widget
 width
+will
 window
 wins
 wire:id

@@ -26,6 +26,13 @@
     // disabled, a typed time's segments are read-only, and no button clears the value. The hidden
     // field still submits, as a read-only field does.
     $popoverReadonly = $attributes->has('readonly') && ! $popoverDisabled;
+    // `aria-invalid="true"` from the page marks the picker as its own error does, without a
+    // message: the trigger or the segments carry it, with an `aria-errormessage` of the page, and
+    // the trigger draws the border of the error. On the root they would mark nothing.
+    $popoverPageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $popoverPageMarked = ! $hasError && ($popoverPageInvalid === true || (is_string($popoverPageInvalid) && strtolower(trim($popoverPageInvalid)) === 'true'));
+    $popoverErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $popoverErrorMessage = is_string($popoverErrorMessage) && trim($popoverErrorMessage) !== '' ? $popoverErrorMessage : null;
 
     // What the trigger shows before the script starts, in the application's language.
     $popoverClock = ['12-hour' => ['hmm', 'g:i A'], '24-hour' => ['Hmm', 'H:i']][$popoverTimeFormat] ?? ['jmm', 'g:i A'];
@@ -80,7 +87,7 @@
         'bg-[var(--color-wk-bg-input)]',
         'text-start text-[color:var(--color-wk-text)] tabular-nums',
         'border-[length:var(--border-wk-width)]',
-        $hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
+        $hasError || $popoverPageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]',
         'shadow-[var(--shadow-wk-sm)]',
         'rounded-[var(--radius-wk-md)]',
         'cursor-pointer',
@@ -134,7 +141,7 @@
     @if(\Pushery\WireKit\Support\CallerModel::binds($attributes)) data-wk-ref-scope @endif
     data-wk-server-value="{{ $value ?? '' }}"
     x-bind:data-open="isOpen ? '' : null"
-    {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'form', 'disabled', 'required', 'placeholder', 'readonly'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative space-y-1.5 min-w-0'])) }}
+    {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'form', 'disabled', 'required', 'placeholder', 'readonly'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative space-y-1.5 min-w-0'])) }}
     data-wk-sr-host
 >
     @if($label && $popoverTyped)
@@ -158,7 +165,7 @@
             'timeInputLabelledBy' => $popoverNameIds.($popoverRequiredWord ? ' '.$id.'-required-word' : ''),
             'timeInputDescribedBy' => $describedBy,
             'timeInputSize' => $size,
-            'timeInputServerError' => $hasError,
+            'timeInputServerError' => $hasError || $popoverPageMarked, 'timeInputErrorMessage' => $popoverErrorMessage,
             'timeInputDisabled' => $popoverDisabled,
             'timeInputFirstId' => $id,
             'timeInputReadonly' => $popoverReadonly,
@@ -177,7 +184,7 @@
                 @if($lazy) :aria-controls="_panelBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($popoverPanelId) }} : null" @else aria-controls="{{ $popoverPanelId }}" @endif
                 aria-labelledby="{{ $popoverTriggerNameIds }}"
                 @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-                @if($hasError) aria-invalid="true" @endif
+                @if($hasError || $popoverPageMarked) aria-invalid="true" @endif @if($popoverErrorMessage !== null) aria-errormessage="{{ $popoverErrorMessage }}" @endif
                 @if($popoverDisabled) disabled @endif
                 @if($popoverReadonly) aria-disabled="true" @endif
                 class="wk-field wk-touch-row {{ $popoverTriggerClasses }}"
@@ -282,9 +289,14 @@
         // The message stands last, after the field and every part with a state of its own, so it
         // is an echo rather than a block and Livewire writes no morph markers around it. It is
         // built right before the echo, so it runs on the path and in the scope the echo does.
-        $messagePart = $hasError && $errorMessage
-            ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.e($errorMessage).'</p>')
-            : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : '');
+        $errorShown = $hasError && $errorMessage;
+        // With `announce-error` the error paragraph stands from the first render, empty while there is
+        // no error, so a message a Livewire update brings changes a live region the page already has
+        // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+        $messagePart = new \Illuminate\Support\HtmlString(
+            ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($id).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+            .($errorShown ? '' : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($id).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ''))
+        );
     @endphp
     {{ $messagePart }}
 </div>

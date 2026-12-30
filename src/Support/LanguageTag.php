@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pushery\WireKit\Support;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Stringable;
 
 /**
@@ -20,11 +21,16 @@ final class LanguageTag
     /**
      * The tag, or null where the value names no language: null, a blank text, or no text at all.
      *
+     * A value given as markup is read as its text, as every text prop is (SlotContent::textOf()), so
+     * an attribute never holds markup.
+     *
      * `mixed`, because a prop is whatever the tag or the data carried.
      */
     public static function of(mixed $value): ?string
     {
-        if ($value instanceof Stringable) {
+        if ($value instanceof Htmlable) {
+            $value = SlotContent::textOf($value);
+        } elseif ($value instanceof Stringable) {
             $value = $value->__toString();
         }
 

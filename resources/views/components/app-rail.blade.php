@@ -94,6 +94,8 @@
     // `expandable="false"` would otherwise turn the toggle on. Normalize against each
     // prop's own default so a cast never engages a mode that was meant off.
     $expandable = BooleanProp::from($expandable, false, 'app-rail', 'expandable');
+    // An expandable rail's foot holds rows of its own beside the toggle where a footer is given.
+    $footHoldsRows = $expandable && \Pushery\WireKit\Support\SlotContent::given($footer ?? null);
     $trackCurrent = BooleanProp::from($trackCurrent, false, 'app-rail', 'trackCurrent');
     $persistDriver = WireKit::validateProp('app-rail', 'persistDriver', $persistDriver, ['local', 'cookie']);
 
@@ -326,8 +328,9 @@
 >
     @if(\Pushery\WireKit\Support\SlotContent::given($brand ?? null))
         {{-- The rail's segment of the shell's top rule. `shrink-0` so a long module
-             list can never steal height from it. --}}
-        <div class="shrink-0">
+             list can never steal height from it. `data-wk-rail-brand` lets a shell's drawer
+             stand it beside its close button rather than below it. --}}
+        <div class="shrink-0" data-wk-rail-brand {{ \Pushery\WireKit\Support\ZoneBand::attributes($brand ?? null) }}>
             {{ $brand }}
         </div>
     @endif
@@ -363,7 +366,9 @@
              keeps one separator line at the bottom instead of two. The block is emitted when
              either exists, so an expandable rail with no footer still has somewhere to put
              it, and a rail with neither has no empty band. --}}
-        <div class="wk-shell-foot shrink-0 relative border-t-[length:var(--border-wk-width)] border-[var(--color-wk-rail-border)] py-[var(--padding-wk-y-sm)] ps-[var(--wk-rail-inset-start,var(--padding-wk-y-sm))] pe-[var(--wk-rail-inset-end,var(--padding-wk-y-sm))] flex flex-col gap-[var(--space-wk-nav-gap)]">
+        {{-- The foot says on itself that it holds the toggle and rows of its own, so the stylesheet
+             reads the foot rather than looking inside it. --}}
+        <div class="wk-shell-foot shrink-0 relative border-t-[length:var(--border-wk-width)] border-[var(--color-wk-rail-border)] py-[var(--padding-wk-y-sm)] ps-[var(--wk-rail-inset-start,var(--padding-wk-y-sm))] pe-[var(--wk-rail-inset-end,var(--padding-wk-y-sm))] flex flex-col gap-[var(--space-wk-nav-gap)]" @if($expandable) data-wk-shell-foot-collapse @endif @if($footHoldsRows) data-wk-shell-foot-with-rows @endif>
             @if(\Pushery\WireKit\Support\SlotContent::given($footer ?? null))
                 {{-- The room for the toggle only exists while the rail is wide and the toggle
                      has moved onto this row, so the two belong to the same condition.
@@ -413,7 +418,7 @@
                          by assistive technology. Bound rather than passed, because it
                          changes with the state; the binding resolves against the rail's own
                          Alpine scope, which this markup already reads for `:aria-expanded`. --}}
-                    <x-wirekit::tooltip placement="end" :focusable-trigger="false">
+                    <x-wirekit::tooltip placement="end" :focusable-trigger="false" data-wk-sidebar-collapse-host>
                         <x-slot:content>
                             <span x-text="expanded
                                 ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Collapse rail')) }}

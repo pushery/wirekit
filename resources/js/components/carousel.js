@@ -33,6 +33,8 @@ export default function wirekitCarousel(config = {}) {
         vertical: config.vertical || false,
         _timer: null,
         _hoverPaused: false,
+        // What holds the rotation still, by reason: see `pauseOnHover()`.
+        _holds: {},
         _observer: null,
         _slides: [],
         _unwatchMotion: null,
@@ -280,6 +282,7 @@ export default function wirekitCarousel(config = {}) {
             // carousel: its own focus, or the pointer resting on it, holds the hover pause, which
             // would keep the slides still under a button that now reads "Pause carousel". The
             // next pointer or focus that enters pauses again.
+            this._holds = {};
             this._hoverPaused = false;
             this.play();
         },
@@ -289,13 +292,33 @@ export default function wirekitCarousel(config = {}) {
          * reader is looking at a slide, not asking the carousel to stop forever.
          * Conflating the two is why these controls usually lie — the button reads
          * "paused" because a mouse passed over it.
+         *
+         * The pointer and the focus hold the rotation each under its own reason, and they come
+         * and go on their own: a pointer crosses a carousel a keyboard reader is in, and a reader
+         * tabs through a carousel the pointer rests on. The rotation goes on only once neither
+         * holds it, so the slide under the focus does not turn away. A call without a reason
+         * holds and releases one shared reason.
+         *
+         * @param {string} [reason]
          */
-        pauseOnHover() {
+        pauseOnHover(reason = 'call') {
+            this._holds[reason] = true;
             this._hoverPaused = true;
             this._stopTimer();
         },
 
-        resumeFromHover() {
+        /**
+         * Release one reason, and go on rotating once none holds the carousel.
+         *
+         * @param {string} [reason]
+         */
+        resumeFromHover(reason = 'call') {
+            delete this._holds[reason];
+
+            if (Object.keys(this._holds).length > 0) {
+                return;
+            }
+
             this._hoverPaused = false;
             if (this.playing) this._startTimer();
         },

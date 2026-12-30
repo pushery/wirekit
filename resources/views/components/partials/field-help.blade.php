@@ -15,8 +15,10 @@
 
      A click on the button, which Enter and Space make as well, dispatches `wirekit:field-help`
      from the button, bubbling, with the field's name and label: a page that explains a field at
-     greater length, in a modal of its own, listens for it. Without a listener nothing happens,
-     and the tooltip shows on hover and focus either way.
+     greater length, in a modal of its own, listens for it. The tooltip shows on hover and focus
+     either way, and on a click or a tap: `data-wk-toggletip` marks the button as the one that
+     shows it, so a touch screen reaches the help with a tap, and a press on the button leaves it
+     open where a press on another control in a tooltip closes it.
      The button is a `span` with the role, not a `<button>`: a `<fieldset disabled>` disables every
      form control inside it, and a reader who may only look at a form still needs the explanation
      of its fields. The keyboard model a `<button>` brings is written out below for that reason.
@@ -39,6 +41,7 @@
         <span
             role="button"
             tabindex="0"
+            data-wk-toggletip
             aria-label="{{ filled($helpName ?? null) ? __('wirekit::Help for :label', ['label' => $helpName]) : __('wirekit::Help') }}"
             @if($helpStopsClick ?? false)
                 x-on:click.stop="$dispatch('wirekit:field-help', { name: {{ \Pushery\WireKit\Support\AlpinePayload::string($helpField ?? '') }}, label: {{ \Pushery\WireKit\Support\AlpinePayload::string($helpName ?? '') }} })"

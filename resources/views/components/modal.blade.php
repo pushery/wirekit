@@ -313,6 +313,6 @@
 
     {{-- The dialog the question about discarded changes is asked in, when the modal asks one. --}}
     @wirekitLast($discardQuestionText !== null)
-        @include('wirekit::components.partials.discard-question', ['question' => $discardQuestionText, 'lockScroll' => $lockScroll, 'scope' => $scope, 'lazy' => $lazy])
+        @include('wirekit::components.partials.discard-question', ['question' => $discardQuestionText, 'lockScroll' => $lockScroll, 'scope' => $scope])
     @endwirekitLast
 </div>

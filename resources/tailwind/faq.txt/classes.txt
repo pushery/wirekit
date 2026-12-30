@@ -99,6 +99,7 @@ asks
 assistive
 at
 attribute
+attributes
 audit
 author
 authoring
@@ -552,6 +553,7 @@ padding
 page
 paint
 paints
+pair
 pairings
 pairs
 panel
@@ -561,6 +563,7 @@ parent
 part
 pass
 passed
+passes
 past
 paths
 payload

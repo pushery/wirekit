@@ -10,7 +10,7 @@ namespace Pushery\WireKit\Support;
  *
  * One read for every component that offers the driver (`sidebar`, `app-rail` and
  * `sidebar.collapse-toggle`). They must agree about a stored value, and each carrying its own copy
- * of this order is how one of them would quietly stop agreeing.
+ * of this order is how one of them would stop agreeing unnoticed.
  *
  * The request is asked first and the superglobal only as a fallback, and that order is the point
  * rather than a detail. PHP fills `$_COOKIE` when it starts a script. Under `fpm-fcgi` it starts

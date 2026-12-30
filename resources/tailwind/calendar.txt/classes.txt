@@ -105,7 +105,9 @@ aria-disabled
 aria-disabled:cursor-not-allowed
 aria-disabled:hover:bg-transparent
 aria-disabled:opacity-[var(--opacity-wk-disabled)]
+aria-errormessage
 aria-hidden
+aria-invalid
 aria-label
 aria-labelledby
 aria-live

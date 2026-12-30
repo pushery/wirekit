@@ -83,7 +83,7 @@ final class IconSprite
         // attribute is not a `style` attribute, so a CSP without inline styles leaves it alone.
         $sprite = $symbols === []
             ? ''
-            : '<svg aria-hidden="true" focusable="false" width="0" height="0" class="absolute overflow-hidden">'.implode('', $symbols).'</svg>';
+            : '<svg aria-hidden="true" focusable="false" width="0" height="0" class="'.e(CompactClasses::map('absolute overflow-hidden')).'">'.implode('', $symbols).'</svg>';
 
         return [$options, new HtmlString($sprite)];
     }

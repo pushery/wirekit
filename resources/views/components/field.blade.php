@@ -53,6 +53,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'field', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -106,6 +109,27 @@
     // the hint, and markup of the caller's own references the offered id by hand.
     $helpId = filled($help) ? ($fieldControl !== null ? $fieldControl->helpParagraphId() : ($targetId ? "{$targetId}-help" : null)) : null;
     $errorId = $targetId ? "{$targetId}-error" : null;
+    // A WireKit control in the slot writes its error paragraph under the same id, and with
+    // `announce-error` it does so from the first render on, empty while there is no error. A message
+    // of the field's own, one the slot does not show, then moves to `{target}-field-error`, as the
+    // field's hint moves beside a hint of the control's, so no id is written twice.
+    if ($errorId !== null && preg_match('/\sid="'.preg_quote(e($errorId), '/').'"/', (string) $slot) === 1) {
+        $errorId = "{$targetId}-field-error";
+    }
+    // With `announce-error` the field's error paragraph stands from the first render, empty while
+    // there is no error, so a message a Livewire update brings changes a live region the page
+    // already has and is announced. A WireKit control in the slot keeps such a paragraph of its own,
+    // which speaks for the message, so the field adds none beside it, and a field that can show no
+    // message, with neither a name nor an error or with its error off, keeps none waiting. A field
+    // whose own `announce-error` the caller wrote keeps one waiting in any case but an error that is
+    // off: a message of its own will come, beside a WireKit control too. Empty, the paragraph takes
+    // no room (`data-wk-field-error`, dist/wirekit.css); when the last element of the slot sets a
+    // bottom margin with its own classes, the paragraph says so, and that margin stays.
+    $errorShown = $hasError && $errorMessage;
+    $errorRegion = $announceError
+        && ! \Pushery\WireKit\Support\FieldError::isOff($error)
+        && ($announceErrorAsked || ((filled($name) || filled($error)) && ! str_contains((string) $slot, 'data-wk-field-error')));
+    $errorAfterOwnMargin = $errorRegion && \Pushery\WireKit\Support\SlotContent::lastElementSets($slot, 'margin', ['b', 'be']);
 
     // Wrapper spacing — vertical stacks (space-y); horizontal lets the inner flex row drive layout.
     // In both, a typed token with no break point in a label, a hint or an error, an email address
@@ -131,9 +155,10 @@
             @endif
             <div class="flex-1 min-w-0 space-y-1.5">
                 {{ $slot }}
-                @if($hasError && $errorMessage)
-                    <p data-wk-prose-skip @if($errorId) id="{{ $errorId }}" @endif @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-                @elseif($showsHint)
+                @if($errorRegion || $errorShown)
+                    <p data-wk-prose-skip @if($errorAfterOwnMargin) data-wk-field-error="after-own-margin" @else data-wk-field-error @endif @if($errorId) id="{{ $errorId }}" @endif @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+                @endif
+                @if(! $errorShown && $showsHint)
                     <p data-wk-prose-skip @if($hintId) id="{{ $hintId }}" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
                 @endif
                 @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($after ?? null))
@@ -170,11 +195,10 @@
             <span data-wk-field-part="message" aria-hidden="true"></span>
         @endif
 
-        @if($hasError && $errorMessage)
-            <p data-wk-prose-skip @if($errorId) id="{{ $errorId }}" @endif @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">
-                {{ $errorMessage }}
-            </p>
-        @elseif($showsHint)
+        @if($errorRegion || $errorShown)
+            <p data-wk-prose-skip @if($errorAfterOwnMargin) data-wk-field-error="after-own-margin" @else data-wk-field-error @endif @if($errorId) id="{{ $errorId }}" @endif @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorShown ? $errorMessage : '' }}</p>
+        @endif
+        @if(! $errorShown && $showsHint)
             <p data-wk-prose-skip @if($hintId) id="{{ $hintId }}" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">
                 {{ $hint }}
             </p>

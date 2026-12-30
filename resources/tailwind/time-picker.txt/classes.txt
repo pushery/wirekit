@@ -88,6 +88,8 @@
 @include
 @php
 @props
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 a
 able
@@ -131,11 +133,10 @@ announced
 announcement
 announcing
 another
-answer
+answers
 anticipate
 any
 apart
-appear
 appears
 appended
 application
@@ -150,6 +151,7 @@ aria-controls
 aria-describedby
 aria-disabled
 aria-disabled:cursor-default
+aria-errormessage
 aria-expanded
 aria-haspopup
 aria-hidden
@@ -181,6 +183,7 @@ auto
 auto-derived
 auto-invokes
 autocomplete
+b
 backdrop
 background
 badge
@@ -193,7 +196,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -223,6 +225,7 @@ border-[var(--color-wk-border-strong)]
 border-b-2
 border-b-[length:var(--border-wk-width)]
 both
+bottom
 bound
 boundary
 box
@@ -239,6 +242,7 @@ but
 button
 buttons
 by
+bytes
 cache
 calendar
 call
@@ -275,7 +279,6 @@ class
 classes
 classic
 clear
-clearTimeout
 clearable
 clears
 click
@@ -315,11 +318,9 @@ controls
 copies
 copy
 corner
-costs
 could
 count
 counted
-counterpart
 counts
 crossed
 currentColor
@@ -334,7 +335,9 @@ dark
 data-wk-fallback-clear
 data-wk-fallback-name
 data-wk-field
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-kbd-guess
@@ -350,6 +353,7 @@ data-wk-prose-skip
 data-wk-ref-scope
 data-wk-required-check
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-time-segments
 data-wk-tip
@@ -358,6 +362,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -394,16 +399,16 @@ design
 developer
 dialog
 dialogModal
+differ
 different
 differs
 direction
 directives
+directly
 disabled
 disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
-dismiss
-dismissible
 dispatches
 display
 div
@@ -413,7 +418,6 @@ document
 documented
 does
 dot
-drawer
 drawing
 drawn
 draws
@@ -444,7 +448,6 @@ end-[calc(var(--padding-wk-x-md)+--spacing(4)+var(--gap-wk-xs))]
 end-[var(--padding-wk-x-md)]
 ends
 ensures
-enter
 enum
 error
 errorRegion
@@ -453,6 +456,7 @@ escaped
 escapes
 escaping
 evaluated
+even
 evenodd
 event
 events
@@ -468,6 +472,7 @@ factory
 fade
 false
 feature
+few
 field
 field-help
 fields
@@ -525,7 +530,6 @@ forced-colors
 forces
 form
 format
-four
 fragment
 frame
 fresh
@@ -556,8 +560,6 @@ grammar
 greater
 grid
 group
-guard
-guarded
 guess
 h-4
 h-[calc(var(--size-wk-sm)*6)]
@@ -566,13 +568,11 @@ h-[var(--size-wk-lg)]
 h-[var(--size-wk-md)]
 h-[var(--size-wk-sm)]
 h-[var(--size-wk-target-min)]
-had
 half
 halves
 handled
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -612,6 +612,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 iOS
 iOS-zoom
 icon
@@ -698,9 +699,9 @@ leaving
 left
 legend
 legitimately
-let
 lets
 lg
+lie
 lifts
 light
 like
@@ -714,6 +715,7 @@ list-none
 list-style
 listbox
 listener
+listeners
 listens
 lists
 literals
@@ -749,7 +751,6 @@ may
 md
 mean
 meant
-mechanism
 medium
 meet
 meets
@@ -786,7 +787,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -808,7 +808,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -835,7 +834,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operating
@@ -846,6 +844,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 original
@@ -911,7 +910,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -973,7 +971,6 @@ reference
 refuses
 region
 registers
-regularly
 reject
 relative
 remove
@@ -1008,6 +1005,7 @@ right
 ring
 role
 roll
+room
 root
 round
 rounded
@@ -1157,7 +1155,6 @@ switched
 system
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular-nums
@@ -1205,6 +1202,7 @@ therefore
 these
 they
 this
+those
 three
 through
 tick
@@ -1221,6 +1219,7 @@ timeInput
 timeInputDescribedBy
 timeInputDisabled
 timeInputError
+timeInputErrorMessage
 timeInputField
 timeInputFirstId
 timeInputId
@@ -1323,6 +1322,7 @@ w-[var(--size-wk-target-min)]
 w-[var(--size-wk-time-list)]
 w-full
 w-max
+waiting
 waits
 walk
 warning
@@ -1349,7 +1349,7 @@ widening
 wider
 widest
 width
-window
+will
 wins
 wire:id
 wire:key

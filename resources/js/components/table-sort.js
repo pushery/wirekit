@@ -40,9 +40,16 @@ export default function wirekitTableSort(config = {}) {
         _locale: config.locale || 'en',
 
         /**
-         * The group and decimal separators this locale writes numbers with, worked out once
-         * from a sample rather than hardcoded. `Intl.NumberFormat` is the only thing that
-         * knows that German groups with `.` and French with a narrow no-break space.
+         * How this locale writes a number, worked out once from samples rather than
+         * hardcoded: its group and decimal separators, the sizes of its groups, and its
+         * digits. `Intl.NumberFormat` is the only thing that knows that German groups with
+         * `.`, French with a narrow no-break space, Indian English in twos after the first
+         * three, and Persian in digits of its own.
+         *
+         * `primary` is the size of the last group of an integer and `secondary` the size of
+         * the groups before it: three and three in most locales, three and two in `en-IN`.
+         * `digits` maps each digit of the locale's own script to its ASCII digit, and is
+         * empty where the locale writes ASCII digits.
          */
         get _separators() {
             if (this.__separators) {
@@ -51,11 +58,38 @@ export default function wirekitTableSort(config = {}) {
 
             let group = '';
             let decimal = '';
+            let primary = 3;
+            let secondary = 3;
+            const digits = {};
 
             try {
-                for (const part of new Intl.NumberFormat(this._locale).formatToParts(12345.6)) {
+                const integers = [];
+
+                for (const part of new Intl.NumberFormat(this._locale).formatToParts(123456789.5)) {
                     if (part.type === 'group') group = part.value;
                     if (part.type === 'decimal') decimal = part.value;
+                    if (part.type === 'integer') integers.push([...part.value].length);
+                }
+
+                if (integers.length > 1) {
+                    primary = integers[integers.length - 1];
+                    secondary = integers[integers.length - 2];
+                }
+
+                // The ten digits from nine down to zero, so the place of each says its value.
+                // A mark of direction is no digit, and a sample that is not ten digits maps
+                // nothing.
+                const written = [...new Intl.NumberFormat(this._locale, { useGrouping: false }).format(9876543210)]
+                    .filter((character) => !/[\u200e\u200f\u061c]/.test(character));
+
+                if (written.length === 10) {
+                    written.forEach((character, place) => {
+                        const ascii = String(9 - place);
+
+                        if (character !== ascii) {
+                            digits[character] = ascii;
+                        }
+                    });
                 }
             } catch {
                 // An unknown locale tag throws. Empty separators disable the locale path
@@ -63,9 +97,28 @@ export default function wirekitTableSort(config = {}) {
                 // sorting by something invented here.
             }
 
-            this.__separators = { group, decimal };
+            this.__separators = { group, decimal, primary, secondary, digits };
 
             return this.__separators;
+        },
+
+        /**
+         * `raw` in ASCII digits: the locale's own digits as ASCII ones, the minus sign U+2212
+         * as `-`, and without the marks of direction (LRM, RLM, ALM) a locale writes before a
+         * sign. Swedish writes `−12,5`, Hebrew `-12.5` after a left-to-right mark, and Persian
+         * both the mark and the minus sign before digits of its own.
+         *
+         * @param {string} raw
+         */
+        _inAsciiDigits(raw) {
+            const { digits } = this._separators;
+            const text = raw.replace(/[\u200e\u200f\u061c]/g, '').replace(/\u2212/g, '-');
+
+            if (Object.keys(digits).length === 0) {
+                return text;
+            }
+
+            return [...text].map((character) => digits[character] ?? character).join('');
         },
 
         /**
@@ -106,18 +159,27 @@ export default function wirekitTableSort(config = {}) {
          * have written it.
          *
          * Deliberately strict, so it claims only what the locale's own formatting produces:
-         * canonical groups of exactly three digits after a first group that does not start
+         * canonical groups of the locale's sizes after a first group that does not start
          * with a zero, or digits on both sides of the locale's decimal separator. "1.5" and
          * "0.125" on a German page are neither, so the machine spelling reads them as one and
          * a half and as an eighth. An ISO date such as `2025-01-15` is neither number, and the
          * text comparison sorts it chronologically.
+         *
+         * The digits are read in the locale's script, and a sign with the minus sign U+2212
+         * or a mark of direction before it (`_inAsciiDigits()`). A whole number written with
+         * the locale's own digits or with U+2212 is the locale's as well, since the machine
+         * spelling has neither.
+         * Where the locale groups in twos after the first three, as `en-IN` does, groups of
+         * three throughout are read too: `number_format()` writes them, and a comma is never
+         * the decimal separator there.
          */
         _localeNumber(raw) {
-            const { group, decimal } = this._separators;
+            const { group, decimal, primary, secondary } = this._separators;
             if (!group || !decimal || group === decimal) {
                 return NaN;
             }
 
+            const text = this._inAsciiDigits(raw);
             const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
             // French groups with a narrow NO-BREAK space (U+202F), not the space on a
@@ -129,16 +191,21 @@ export default function wirekitTableSort(config = {}) {
             const isSpace = /^[\s\u00a0\u202f]$/.test(group);
             const g = isSpace ? '[\\s\\u00a0\\u202f]' : esc(group);
             const d = esc(decimal);
-            const grouped = new RegExp(`^[+-]?[1-9]\\d{0,2}(?:${g}\\d{3})+(?:${d}\\d+)?$`);
+            // A first group of one digit up to a whole group, the groups before the last one,
+            // and the last one: the locale's sizes, or groups of `primary` throughout.
+            const groups = (size) => `[1-9]\\d{0,${size - 1}}(?:${g}\\d{${size}})*`;
+            const lead = secondary === primary ? groups(primary) : `(?:${groups(secondary)}|${groups(primary)})`;
+            const grouped = new RegExp(`^[+-]?${lead}${g}\\d{${primary}}(?:${d}\\d+)?$`);
             const plainDecimal = new RegExp(`^[+-]?\\d+${d}\\d+$`);
+            const wholeInTheLocale = text !== raw && /^[+-]?\d+$/.test(text);
 
-            if (!grouped.test(raw) && !plainDecimal.test(raw)) {
+            if (!grouped.test(text) && !plainDecimal.test(text) && !wholeInTheLocale) {
                 return NaN;
             }
 
             const stripped = isSpace
-                ? raw.replace(/[\s\u00a0\u202f]/g, '')
-                : raw.split(group).join('');
+                ? text.replace(/[\s\u00a0\u202f]/g, '')
+                : text.split(group).join('');
 
             return Number(stripped.replace(decimal, '.'));
         },

@@ -19,6 +19,12 @@
     // compiled construct lands in the middle of this array. The failure reads "Undefined
     // variable $component" and points at the render rather than at the sentence.)
     'schema' => true,
+    // Keeps the current page's step to one line and cuts a long label with an ellipsis: `true`,
+    // `false`, or `tooltip`, which cuts it the same way and shows the whole label in a tooltip
+    // while it is cut, as on the text component. For a page whose heading repeats its title right
+    // below the trail. The label stays whole in the markup, so a screen reader reads all of it,
+    // and the other steps are links and stay whole.
+    'truncateCurrent' => config('wirekit.components.breadcrumb.truncate-current', false),
     'scope' => null,
 ])
 
@@ -47,6 +53,14 @@
     // auto-derived from this component's @props. Fully qualified: this view's
     // imports may live in a later @php block, which does not reach this one.
     \Pushery\WireKit\WireKit::warnUnknownProps('breadcrumb', $attributes->getAttributes());
+
+    // `true`, `false` or `tooltip`, read as the text component reads its `truncate`. Another word is
+    // reported and cuts as `true` does; a word such as `yes` or `0` reads as the switch it names.
+    // `tooltip` is kept before the cast, which would turn it into a plain cut.
+    if (is_string($truncateCurrent) && trim($truncateCurrent) !== '' && BooleanProp::orNull($truncateCurrent) === null) {
+        $truncateCurrent = WireKit::validateProp('breadcrumb', 'truncateCurrent', $truncateCurrent, ['true', 'false', 'tooltip']);
+    }
+    $truncateCurrent = $truncateCurrent === 'tooltip' ? 'tooltip' : BooleanProp::from($truncateCurrent, false, 'breadcrumb', 'truncateCurrent');
 
     // Wrapper: nav landmark with "Breadcrumb" label so screen readers announce
     // the region as a breadcrumb trail (not just a generic nav).
@@ -94,6 +108,21 @@
 
     // Current page: rendered as <span> with aria-current, slightly emphasized.
     $currentClasses = WireKit::resolveClasses('breadcrumb', 'current', 'text-[color:var(--color-wk-text)] font-[number:var(--font-wk-body-weight)]', $scope);
+
+    // `truncateCurrent`: every box around the label may narrow below the label's width, so the
+    // label can be cut. A wrapping row first places the current step at its full width, so a
+    // label that does not fit after the trail starts a line of its own and is cut at that line's
+    // end. The nav narrows in a flex or grid parent, the list inside the nav, the step on its
+    // line, and the element around an icon and the label inside the step. Outside the class
+    // blocks, so a personalization of `current` or `list` keeps the cut working.
+    //
+    // The step carries `data-wk-breadcrumb-cut` and the list `data-wk-breadcrumb-cut-trail`. In a
+    // shell bar, which is one line high, the stylesheet cuts the page on the trail's line instead
+    // of giving it a line of its own.
+    // The space inside a step, between its separator and its page and between an icon and the
+    // label: one value for every step, a cut one included.
+    $stepGap = 'gap-[var(--padding-wk-x-xs)]';
+    $cutWrap = 'inline-flex items-center min-w-0 '.$stepGap;
 
     // A step with no page of its own — a navigation group between the home page and this one.
     // It reads as plain text like the current page, but it is not the current page: borrowing
@@ -146,9 +175,9 @@
     };
 @endphp
 
-<nav @if($hasItems || \Pushery\WireKit\Support\SlotContent::given($actions ?? null)) @unless(\Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'aria-label') || \Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'aria-labelledby')) aria-label="{{ __('wirekit::Breadcrumb') }}" @endunless @else @unless(\Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'hidden')) hidden @endunless aria-hidden="true" @endif {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$navClasses])) }}>
+<nav @if($hasItems || \Pushery\WireKit\Support\SlotContent::given($actions ?? null)) @unless(\Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'aria-label') || \Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'aria-labelledby')) aria-label="{{ __('wirekit::Breadcrumb') }}" @endunless @else @unless(\Pushery\WireKit\Support\CallerAttribute::writes($attributes, 'hidden')) hidden @endunless aria-hidden="true" @endif {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, $truncateCurrent !== false ? [$navClasses, 'min-w-0'] : [$navClasses])) }}>
     @if($hasItems)
-    <ol data-wk-prose-skip role="list" class="{{ $listClasses }}" style="list-style: none; margin: 0; padding: 0;">
+    <ol data-wk-prose-skip @if($truncateCurrent !== false) data-wk-breadcrumb-cut-trail @endif role="list" class="{{ $listClasses }}{{ $truncateCurrent !== false ? ' min-w-0' : '' }}" style="list-style: none; margin: 0; padding: 0;">
         @foreach($items as $i => $item)
             @php
                 // Normalize item: accept ['label' => .., 'href' => .., 'icon' => ..] or just a string label.
@@ -165,11 +194,19 @@
                 // aria-hidden. When present, the crumb element becomes an
                 // inline-flex row so the glyph + label align.
                 $icon = is_array($item) ? ($item['icon'] ?? null) : null;
-                $iconWrap = $icon ? 'inline-flex items-center gap-[var(--padding-wk-x-xs)]' : '';
+                $iconWrap = $icon ? 'inline-flex items-center '.$stepGap : '';
                 $isLast = $i === array_key_last($items);
             @endphp
-            <li data-wk-prose-skip class="flex items-center gap-[var(--padding-wk-x-xs)]">
-                @if($isLast)
+            <li data-wk-prose-skip @if($isLast && $truncateCurrent !== false) data-wk-breadcrumb-cut @endif class="flex items-center {{ $stepGap }}{{ $isLast && $truncateCurrent !== false ? ' min-w-0' : '' }}">
+                @if($isLast && $truncateCurrent !== false)
+                    {{-- The current page, cut at the end of its line. The label is cut by the text
+                         component, as a badge's is, which with `tooltip` also shows it whole in a
+                         tooltip while it is cut and gives it a tab stop for that. --}}
+                    <span class="{{ $currentClasses }} {{ $cutWrap }}" aria-current="page">
+                        @if($icon)<x-wirekit::icon :name="$icon" size="sm" aria-hidden="true" />@endif
+                        <x-wirekit::text as="span" :truncate="$truncateCurrent" intent="inherit" size="inherit" weight="inherit" family="inherit" leading="inherit" class="min-w-0">{{ $label }}</x-wirekit::text>
+                    </span>
+                @elseif($isLast)
                     {{-- Current page: no link, aria-current tells AT "this is where you are" --}}
                     <span class="{{ $currentClasses }} {{ $iconWrap }}" aria-current="page">
                         @if($icon)<x-wirekit::icon :name="$icon" size="sm" aria-hidden="true" />@endif

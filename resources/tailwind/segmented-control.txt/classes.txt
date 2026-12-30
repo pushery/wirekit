@@ -118,7 +118,6 @@ anticipate
 any
 apostrophe
 app
-appear
 appears
 appended
 applies
@@ -162,6 +161,7 @@ auto-invokes
 autofocus
 axe-core
 axes
+b
 back
 background
 badge
@@ -175,7 +175,6 @@ because
 become
 becomes
 becoming
-been
 before
 behavior
 behind
@@ -200,6 +199,7 @@ border-[length:var(--border-wk-width)]
 border-[var(--color-wk-border)]
 border-b-2
 both
+bottom
 bound
 box
 boxes
@@ -220,6 +220,7 @@ button
 buttons
 by
 byte-identical
+bytes
 cache
 call
 caller
@@ -253,8 +254,6 @@ clamp
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -294,11 +293,9 @@ controls
 copies
 copy
 corner
-costs
 could
 count
 counted
-counterpart
 crossed
 cursor-help
 cursor-pointer
@@ -309,7 +306,9 @@ danger-text
 dark
 data-table
 data-wk-field
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-kbd-guess
@@ -322,12 +321,14 @@ data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -360,18 +361,18 @@ design
 destroys
 developer
 did
+differ
 different
 differs
 dims
 direction
 directives
+directly
 disabled
 disables
 disagrees
 disappears
 discover
-dismiss
-dismissible
 dispatches
 display
 div
@@ -381,7 +382,6 @@ documented
 does
 dot
 double-announce
-drawer
 drawing
 drawn
 draws
@@ -409,7 +409,6 @@ endHint
 endSentinel
 ends
 ensures
-enter
 enters
 enum
 equal
@@ -424,7 +423,6 @@ evaluated
 evaluator
 even
 event
-events
 ever
 every
 everything
@@ -444,6 +442,7 @@ few
 field
 field-help
 fields
+files
 fill
 filled
 fills
@@ -488,7 +487,6 @@ forced-colors
 forces
 foreach
 form
-four
 fragment
 frame
 frames
@@ -518,8 +516,6 @@ grammar
 greater
 grid
 group
-guard
-guarded
 guess
 guidance
 h-4
@@ -529,7 +525,6 @@ halves
 hand-quoted
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -552,7 +547,6 @@ hidden
 hidden-input
 hiddenInput
 hide
-hides
 high
 highlighted
 hint
@@ -569,6 +563,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 icon
 icon-only
 id
@@ -652,6 +647,7 @@ let
 lets
 level
 lg
+lie
 light
 like
 line
@@ -661,6 +657,7 @@ linked
 list
 listed
 listener
+listeners
 listens
 lists
 literals
@@ -698,9 +695,7 @@ may
 md
 mean
 means
-meant
 measure
-mechanism
 medium
 meets
 menus
@@ -731,7 +726,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -764,7 +758,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -793,7 +786,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operable
@@ -867,7 +859,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 policy
 polite
@@ -940,7 +931,6 @@ reference
 refuses
 region
 registers
-regularly
 reject
 relative
 remove
@@ -975,6 +965,7 @@ ride
 role
 roll
 rollback
+room
 root
 round
 rounded
@@ -1137,7 +1128,6 @@ switched
 synced
 syncs
 tab
-tabbed
 tabbing
 tabindex
 table
@@ -1149,6 +1139,7 @@ taken
 takes
 tall
 taller
+tap
 target
 teleport
 teleported
@@ -1183,6 +1174,7 @@ these
 they
 thing
 this
+those
 though
 three
 through
@@ -1205,6 +1197,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 toward
 towards
 track

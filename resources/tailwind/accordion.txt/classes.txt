@@ -72,6 +72,7 @@ aria-hidden
 aria-label
 aria-labelledby
 arm
+around
 array
 arrow
 arrows
@@ -82,6 +83,7 @@ asks
 assistive
 at
 attribute
+attributes
 audit
 author
 authoring
@@ -446,6 +448,7 @@ padding
 page
 paint
 paints
+pair
 pairings
 pairs
 panel
@@ -454,6 +457,7 @@ paper
 parent
 part
 pass
+passes
 paths
 payload
 pins

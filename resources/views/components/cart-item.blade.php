@@ -76,13 +76,13 @@
     // price-marking law wants it; `unitMeasure` is the reference, "kg" or "1 pair".
     'unitPrice' => null,
     'unitMeasure' => null,
-    // `compact` sets the line in two rows for a narrow column, a till's for one: the name on one
-    // line beside the line total, and under them the variant and the unit price on the left, the
-    // quantity and the line's actions on the right. `default` is the row a shop's cart shows.
+    // `compact` sets the line in two rows for a narrow column, a till's for one: the name beside
+    // the line total, and under them the variant and the unit price on the left, the quantity and
+    // the line's actions on the right. `default` is the row a shop's cart shows.
     'layout' => 'default',
-    // Whether `compact` cuts the name and the line under it to one line each, with the rest in a
-    // tooltip. `false` lets both wrap: an overview the reader confirms an order on states the
-    // name and the variant in full. The `default` layout wraps either way.
+    // Whether `compact` cuts the name after its second line and the line under it after its first,
+    // with the rest in a tooltip. `false` lets both wrap: an overview the reader confirms an order
+    // on states the name and the variant in full. The `default` layout wraps either way.
     'truncate' => config('wirekit.components.cart-item.truncate', true),
     // `buttons` shows − and + with the quantity between them, and each press dispatches an event
     // for the application to act on: `wirekit:cart-decrement` or `wirekit:cart-increment`, with
@@ -174,6 +174,9 @@
     // automatic placeholder, as on `product-card`: a line that has no picture and no slot has no
     // column.
     $hasMedia = \Pushery\WireKit\Support\SlotContent::given($media ?? null);
+    // The line says on itself whether it carries actions of its own and a picture, so the list's
+    // columns read the line's own attributes rather than looking inside it.
+    $hasActions = \Pushery\WireKit\Support\SlotContent::given($actions ?? null);
     // An empty image address, or one of white space, is no image, so the line has no empty frame
     // where a thumbnail would stand (Support\UrlProp::source()).
     $image = \Pushery\WireKit\Support\UrlProp::source($image);
@@ -222,6 +225,18 @@
     // that leaves at zero keeps to `removesAtZero`, whose last press is a decrement.
     $removesAtMin = $removeAtMin && $builtInRemove;
     $decrementRemovesAtMin = $removesAtMin && $stepperValue === 'buttons' && $atMin && ! $removesAtZero;
+
+    // While − is the removal, the remove control beside it would offer the same removal a second
+    // time, so the controls hold it back (`data-wk-cart-item-remove-held`), and it turns invisible
+    // in its place. − is the removal at the smallest quantity (`removeAtMin`) and on the last press
+    // of a line that leaves at zero (`removesAtZero`). That last press asks nothing: it dispatches
+    // the decrement the application answers by taking the line out. The press stepper's quantity
+    // is the server's, so the state is drawn; the number field's − turns into the removal in the
+    // browser, and tells the controls each time it does.
+    $removeFollowsTheField = $removesAtMin && $stepperValue === 'field';
+    $removeHeld = $decrementRemovesAtMin
+        || ($decrementRemoves && $builtInRemove)
+        || ($removeFollowsTheField && $atMin);
 
     $decrementName = $decrementRemoves || $decrementRemovesAtMin
         ? $removeName
@@ -279,7 +294,7 @@
         // way to `shrink-0`, so the column that matters is the one that disappears. Below the
         // threshold the cluster takes a row of its own instead.
         //
-        // The name, the variant and the unit price stand as one block in the middle of the line,
+        // The name, the variant and the unit price form one block in the middle of the line,
         // as the stepper and the total beside them do, and the line sets its own line height:
         // inherited from a page set for paragraphs, the three stood a paragraph's lines apart.
         'flex flex-wrap items-center gap-[var(--gap-wk-md)]',
@@ -333,6 +348,8 @@
 <li data-wk-prose-skip
     data-wk-cart-item
     data-wk-cart-item-layout="compact"
+    @if($hasMedia || $image) data-wk-cart-item-with-media @endif
+    @if($hasActions) data-wk-cart-item-with-actions @endif
     id="{{ $rowId }}"
     {{ $rowAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$compactClasses])) }}
 >
@@ -406,8 +423,8 @@
                  them, so the quantity, and in the other layout the total, keep one column. The
                  remove control stands between them and the quantity, beside the − rather than at
                  the end of the line, where it would draw the eye before the quantity does. --}}
-            <div data-wk-cart-item-controls class="ms-auto flex shrink-0 items-center gap-[var(--gap-wk-xs)]">
-                @if(\Pushery\WireKit\Support\SlotContent::given($actions ?? null))
+            <div data-wk-cart-item-controls @if($removeHeld) data-wk-cart-item-remove-held @endif @if($removeFollowsTheField) x-data x-on:wirekit:number-input-min-acts="$el.toggleAttribute('data-wk-cart-item-remove-held', $event.detail.acts)" @endif class="ms-auto flex shrink-0 items-center gap-[var(--gap-wk-xs)]">
+                @if($hasActions)
                     <div data-wk-cart-item-actions class="flex shrink-0 items-center gap-[var(--gap-wk-xs)]">{{ $actions }}</div>
                 @endif
 
@@ -427,6 +444,8 @@
 @else
 <li data-wk-prose-skip
     data-wk-cart-item
+    @if($hasMedia || $image) data-wk-cart-item-with-media @endif
+    @if($hasActions) data-wk-cart-item-with-actions @endif
     id="{{ $rowId }}"
     {{ $rowAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
@@ -493,10 +512,10 @@
          has none to distribute, so the line total would paint past the right edge.
          Below that width it takes a row of its own; above it there is room, nothing wraps,
          and a wrap only happens where the content already did not fit. --}}
-    <div data-wk-cart-item-controls class="flex shrink-0 flex-wrap items-center gap-[var(--gap-wk-md)] @max-lg/wk-cart-list:w-full @max-lg/wk-cart-list:justify-between">
+    <div data-wk-cart-item-controls @if($removeHeld) data-wk-cart-item-remove-held @endif @if($removeFollowsTheField) x-data x-on:wirekit:number-input-min-acts="$el.toggleAttribute('data-wk-cart-item-remove-held', $event.detail.acts)" @endif class="flex shrink-0 flex-wrap items-center gap-[var(--gap-wk-md)] @max-lg/wk-cart-list:w-full @max-lg/wk-cart-list:justify-between">
         {{-- A line's own actions first, then the remove control, both left of the quantity, as
              in the compact layout above. --}}
-        @if(\Pushery\WireKit\Support\SlotContent::given($actions ?? null))
+        @if($hasActions)
             <div data-wk-cart-item-actions class="flex shrink-0 items-center gap-[var(--gap-wk-xs)]">{{ $actions }}</div>
         @endif
 

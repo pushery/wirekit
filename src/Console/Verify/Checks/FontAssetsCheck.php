@@ -7,6 +7,7 @@ namespace Pushery\WireKit\Console\Verify\Checks;
 use Pushery\WireKit\Console\Verify\VerifyCheck;
 use Pushery\WireKit\Fonts\FontCss;
 use Pushery\WireKit\Fonts\FontRegistry;
+use Pushery\WireKit\Support\AssetTags;
 use Pushery\WireKit\Support\DirectoryHash;
 
 /**
@@ -56,6 +57,13 @@ final class FontAssetsCheck extends VerifyCheck
 
         if (! $hasCustomFont) {
             return; // Using system fonts — no font assets needed
+        }
+
+        // `<x-wirekit::fonts>` names the package route for every family then, published or not.
+        if (AssetTags::routeOnly()) {
+            $this->reportPass('The configured fonts come through the package route (wirekit.assets.route_only), so public/vendor/wirekit/fonts/ needs no copy');
+
+            return;
         }
 
         $fontDir = public_path('vendor/wirekit/fonts');

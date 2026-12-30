@@ -165,10 +165,13 @@
     // link's color is the accent fill's own. `--wk-fill-ink` is what they read first, and `currentColor`
     // gives them the foreground of the nearest element that sets one. `--wk-fill-surface` takes the
     // page's muted background off the code in a prose, which would carry the fill's foreground onto
-    // a light patch. A button or a badge reads neither and keeps the colors of its own surface, and
-    // a card takes both back for what it holds.
+    // a light patch. A badge reads neither and keeps the colors of its own surface. A filled
+    // primary or info button would be filled with this bar's color, or one too close to it, so the
+    // bar names its foreground in `--wk-fill-control` and its own color in `--wk-fill-control-ink`,
+    // and the button turns around on it, its fill in the one and its label in the other (see
+    // VariantResolver::filled()). A card takes all of them back for what it holds.
     $intentClasses = match (true) {
-        $hueMode && $surfaceValue === 'solid' => 'bg-[oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))] text-[color:var(--color-wk-banner-hue-fg)] [--color-wk-ring:var(--color-wk-banner-hue-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
+        $hueMode && $surfaceValue === 'solid' => 'bg-[oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))] text-[color:var(--color-wk-banner-hue-fg)] [--color-wk-ring:var(--color-wk-banner-hue-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-banner-hue-fg)] [--wk-fill-control-ink:oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))]',
         $hueMode => 'bg-[color-mix(in_srgb,oklch(var(--wk-banner-hue-l)_var(--wk-banner-hue-c)_var(--wk-banner-hue,var(--theme-hue,264)))_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
         // `neutral` has no color of its own to tint with or to fill with, so both surfaces paint the
         // raised surface and the text of the element the bar stands in.
@@ -177,18 +180,18 @@
         // its own contrast-paired foreground. `promo` was always a solid accent fill, so both
         // surfaces render it the same way and nothing about an existing promo bar changes.
         $surfaceValue === 'solid' => match ($intentValue) {
-            'info' => 'bg-[var(--color-wk-info-tone)] text-[color:var(--color-wk-info-fg)] [--color-wk-ring:var(--color-wk-info-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
-            'success' => 'bg-[var(--color-wk-success)] text-[color:var(--color-wk-success-fg)] [--color-wk-ring:var(--color-wk-success-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
-            'warning' => 'bg-[var(--color-wk-warning)] text-[color:var(--color-wk-warning-fg)] [--color-wk-ring:var(--color-wk-warning-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
-            'danger' => 'bg-[var(--color-wk-danger)] text-[color:var(--color-wk-danger-fg)] [--color-wk-ring:var(--color-wk-danger-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
-            default => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
+            'info' => 'bg-[var(--color-wk-info-tone)] text-[color:var(--color-wk-info-fg)] [--color-wk-ring:var(--color-wk-info-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-info-fg)] [--wk-fill-control-ink:var(--color-wk-info-tone)]',
+            'success' => 'bg-[var(--color-wk-success)] text-[color:var(--color-wk-success-fg)] [--color-wk-ring:var(--color-wk-success-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-success-fg)] [--wk-fill-control-ink:var(--color-wk-success)]',
+            'warning' => 'bg-[var(--color-wk-warning)] text-[color:var(--color-wk-warning-fg)] [--color-wk-ring:var(--color-wk-warning-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-warning-fg)] [--wk-fill-control-ink:var(--color-wk-warning)]',
+            'danger' => 'bg-[var(--color-wk-danger)] text-[color:var(--color-wk-danger-fg)] [--color-wk-ring:var(--color-wk-danger-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-danger-fg)] [--wk-fill-control-ink:var(--color-wk-danger)]',
+            default => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-accent-fg)] [--wk-fill-control-ink:var(--color-wk-accent)]',
         },
         default => match ($intentValue) {
             'info' => 'bg-[color-mix(in_srgb,var(--color-wk-info-tone)_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
             'success' => 'bg-[color-mix(in_srgb,var(--color-wk-success)_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
             'warning' => 'bg-[color-mix(in_srgb,var(--color-wk-warning)_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
             'danger' => 'bg-[color-mix(in_srgb,var(--color-wk-danger)_12%,var(--color-wk-bg-elevated))] text-[color:var(--color-wk-text)]',
-            default => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
+            default => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-accent-fg)] [--wk-fill-control-ink:var(--color-wk-accent)]',
         },
     };
 
@@ -232,14 +235,15 @@
      screen-reader user mid-sentence. A labeled region lets them find it when
      they want it and ignore it when they do not.
 
-     x-cloak keeps a previously-dismissed bar from flashing on every page load
-     before Alpine reads localStorage. --}}
+     No x-cloak: it would hide the bar from every reader until Alpine starts, and the page
+     would move by the bar's height when it did. The bar stands from the first paint, and
+     the seed inside a bar with `dismiss-key` hides it before then where the reader closed
+     it (`partials.banner-dismissal-seed`). --}}
 <div
     @if($isSticky && ! $strip) data-wk-scroll-inset="{{ $positionValue }}" @endif
     @if($isDismissible)
         x-data="wirekitDismissible({@if($persistsDismissal) persistKey: {{ \Pushery\WireKit\Support\AlpinePayload::string('wk-banner:'.$dismissKey) }} @endif })"
         x-show="shown"
-        x-cloak
         {{-- Opts the dismissed-then-empty preview into the docs preview frame's
              replay/reset affordance (same contract as alert / badge). Without it
              a dismissible demo stays gone with no way to bring it back. --}}
@@ -254,6 +258,9 @@
     data-intent="{{ $intentValue }}"
     {{ $hueValue !== null ? $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes]))->merge(['style' => '--wk-banner-hue: '.$hueValue.';']) : $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
+    @if($persistsDismissal)
+        @include('wirekit::components.partials.banner-dismissal-seed', ['seedKey' => 'wk-banner:'.$dismissKey])
+    @endif
     {{-- In a strip the line is fixed, so text that does not fit is cut on screen — and only
          there: the characters stay in the DOM, so the accessible name is the whole sentence. --}}
     <span data-wk-announcement-content class="min-w-0 {{ $strip ? 'truncate' : '' }}">{{ $slot }}</span>

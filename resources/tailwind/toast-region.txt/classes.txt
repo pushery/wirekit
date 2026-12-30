@@ -58,6 +58,7 @@ accessible
 action
 active
 add
+adds
 after
 against
 alert
@@ -94,6 +95,7 @@ assistive
 at
 attribute
 auto-derived
+automatic
 automatically
 avoid
 away
@@ -112,6 +114,7 @@ behind
 being
 belongs
 below
+between
 bg
 bg-[color-mix(in_srgb,var(--color-wk-danger)_10%,var(--color-wk-bg-elevated))]
 bg-[color-mix(in_srgb,var(--color-wk-info-tone)_10%,var(--color-wk-bg-elevated))]
@@ -121,6 +124,7 @@ bg-[var(--color-wk-danger)]
 bg-[var(--color-wk-info-tone)]
 bg-[var(--color-wk-success)]
 bg-[var(--color-wk-warning)]
+bind
 binding
 blank
 border
@@ -144,6 +148,7 @@ bottom-start
 bound
 box
 break
+breaking
 breaks
 brings
 built-in
@@ -156,6 +161,7 @@ caller
 came
 can
 cannot
+caps
 card
 carries
 carry
@@ -174,6 +180,7 @@ clip-rule
 cloneNode
 close
 color
+column
 comes
 comment
 comments
@@ -187,6 +194,7 @@ content
 controls
 corner
 could
+countdown
 covers
 created
 currentColor
@@ -208,6 +216,7 @@ different
 direction
 directional
 disappear
+dismisses
 dismissing
 dispatched
 dispatching
@@ -257,12 +266,14 @@ fill-rule
 filled
 filtering
 first
+fit
 fixed
 flag
 flags
 flex
 flex-1
 flex-col
+flex-wrap
 flips
 flush
 focus
@@ -357,6 +368,7 @@ listens
 literal
 live
 lock
+longest
 look
 lost
 magnitude
@@ -368,11 +380,12 @@ match
 matching
 max
 max-w-[calc(100vw-2rem)]
+max-w-full
 may
 mean
 meant
 message
-min-w-0
+minimum
 modal
 mounted
 mouseenter/mouseleave
@@ -393,6 +406,7 @@ never
 new
 no
 none
+nor
 not
 notch
 nothing
@@ -446,7 +460,6 @@ per-toast
 pinned
 place
 plus
-point
 pointer
 pointer-events-auto
 pointer-events-none
@@ -482,6 +495,7 @@ replaces
 reported
 reports
 rest
+restart
 right
 right-0
 ring
@@ -492,6 +506,7 @@ rotor
 round
 rounded-[var(--radius-wk-md)]
 rounded-[var(--radius-wk-sm)]
+row
 run
 s
 safe-area
@@ -586,6 +601,7 @@ there
 they
 things
 this
+those
 three
 through
 times
@@ -668,6 +684,7 @@ word
 worst
 would
 wrapper
+wraps
 writes
 writing
 written

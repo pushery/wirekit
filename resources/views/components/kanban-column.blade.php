@@ -100,12 +100,17 @@
 
     $baseClasses = WireKit::resolveClasses('kanban-column', 'base', implode(' ', [
         'flex flex-col',
-        // At least 280px, or the board's width where that is less: a column in a vertical board
+        // At least 17.5rem, or the board's width where that is less: a column in a vertical board
         // on a phone fills the board instead of standing out past it, and a horizontal board
-        // narrower than one column shows one column at a time.
-        'min-w-[min(280px,100%)] max-w-[320px]',
+        // narrower than one column shows one column at a time. Both limits grow with the type the
+        // cards are written in: with the root through rem, with the column's own type through the
+        // advance of the digit zero, the one the font stylesheet declares and `ch` beside it, which
+        // follows a text zoom as well, and with the kit's font scale through --text-wk-md, the size
+        // of a card's text. At the type the kit ships, the column is 17.5rem to 20rem wide.
+        'min-w-[min(max(17.5rem,calc(24*var(--ch-wk-sans,1ch)),24ch,calc(var(--text-wk-md)*19)),100%)] max-w-[max(20rem,calc(28*var(--ch-wk-sans,1ch)),28ch,calc(var(--text-wk-md)*22))]',
         'rounded-[var(--radius-wk-lg)]',
         'bg-[var(--color-wk-bg-muted)]',
+        'text-[color:var(--color-wk-text)]',
         'border-[length:var(--border-wk-width)]',
         'border-[var(--color-wk-border-subtle)]',
         'border-t-2',

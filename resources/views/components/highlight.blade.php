@@ -86,7 +86,7 @@
             foreach ($parts as $index => $part) {
                 // With one capturing group, every odd part is a match.
                 $highlighted .= $index % 2 === 1
-                    ? '<mark class="'.e($markClasses).'">'.e($part).'</mark>'
+                    ? '<mark class="'.e(\Pushery\WireKit\Support\CompactClasses::map($markClasses)).'">'.e($part).'</mark>'
                     : e($part);
             }
         }

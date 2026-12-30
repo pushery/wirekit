@@ -325,7 +325,9 @@ return [
         // Display components
         'badge' => ['intent' => 'neutral', 'size' => 'md', 'surface' => 'soft'],
         'step-marker' => ['intent' => 'neutral', 'size' => 'md'],
-        'card' => ['variant' => 'outlined'],
+        // `open`: whether a collapsible card starts open where the call does not say. Open unless set to
+        // false here; a fold the reader made on an earlier visit, kept with `persist`, wins over it.
+        'card' => ['variant' => 'outlined', 'open' => true],
         'card.header' => [],
         'card.body' => [],
         'card.footer' => [],
@@ -473,6 +475,7 @@ return [
         // `shared`: a tooltip of words alone draws into one panel the page's tooltips share rather
         // than carrying a panel of its own in its markup, which a form with help on every label
         // repeats for every field. Its words stand once, in the element its trigger is described by.
+        // A `text` with `truncate="tooltip"` shows its whole text in that panel as well.
         // `lazy`: a tooltip with a panel of its own keeps the panel out of the page until it first
         // shows, and its trigger is described from the start by its words, hidden beside it. Off by
         // default.
@@ -488,21 +491,24 @@ return [
 
         // Navigation components
         'tabs' => ['variant' => 'underline', 'findable' => false],
-        'breadcrumb' => ['separator' => 'chevron'],
+        // `truncate-current`: the current page's step keeps to one line and a long title is cut with
+        // an ellipsis, `true`, `false` or `tooltip`, for an application whose pages repeat their
+        // title in a heading below the trail. Off by default.
+        'breadcrumb' => ['separator' => 'chevron', 'truncate-current' => false],
         'link' => ['variant' => 'default', 'underline' => 'always'],
         // `item.open`, `collapsible.open` and `sidebar.collapsible.open`: whether a box starts open where the
-        // call does not say. An accordion takes it in `multiple` mode only, since in `single` mode one
-        // panel is open at a time and a default cannot say which.
-        'accordion' => ['mode' => 'single', 'variant' => 'bordered', 'size' => 'md', 'findable' => true, 'animate' => true, 'item' => ['open' => false]],
+        // call does not say. Open unless set to false here. An accordion takes it in `multiple` mode only,
+        // since in `single` mode one panel is open at a time and a default cannot say which.
+        'accordion' => ['mode' => 'single', 'variant' => 'bordered', 'size' => 'md', 'findable' => true, 'animate' => true, 'item' => ['open' => true]],
         'accordion.item' => [],
-        'collapsible' => ['findable' => true, 'open' => false],
+        'collapsible' => ['findable' => true, 'open' => true],
         // `item.shared-tooltip`: whether the tooltip a row of a sidebar that can collapse wears draws
         // into the panel the page's tooltips share, without changing any other tooltip. null follows
         // `tooltip.shared`. A row's tooltip is its name alone, so a row always shares when asked.
         // `collapsible.lazy` and `group.lazy`: whether a section or a folding group the server draws
         // closed builds its entries in the browser the first time they are needed, instead of with
         // the page.
-        'sidebar' => ['collapsible' => ['open' => false, 'lazy' => false], 'group' => ['lazy' => false], 'item' => ['shared-tooltip' => null]],
+        'sidebar' => ['collapsible' => ['open' => true, 'lazy' => false], 'group' => ['lazy' => false], 'item' => ['shared-tooltip' => null]],
         'sidebar.group' => [],
         'sidebar.item' => [],
         'stepper' => ['orientation' => 'horizontal'],
@@ -553,6 +559,12 @@ return [
         'data-list' => ['layout' => 'horizontal'],
         // `outline` or `ghost`, for an item that stands alone and for an `item.group`.
         'item' => ['surface' => 'outline'],
+        // `auto` takes a family's published stylesheet where it exists and the package route otherwise;
+        // `package` always takes the route, which answers a font with `Access-Control-Allow-Origin`. A
+        // host that renders content into a document with an opaque origin, a frame with `sandbox` and
+        // no `allow-same-origin`, sets `package` for that request, and every `<x-wirekit::fonts>` in
+        // the content follows.
+        'fonts' => ['source' => 'auto'],
         'segmented-control' => ['size' => 'md'],
         // `lazy`: the panel waits out of the page until the pointer or the focus reaches the
         // trigger, or the popover opens. Off by default.
@@ -575,7 +587,7 @@ return [
         // the page is about. `client_filter_max` is a warning threshold, not a limit: the
         // filter is client-side, so past a few hundred rows the whole list is being shipped
         // to filter a handful of them, and the component says so in debug rather than
-        // quietly getting slower.
+        // getting slower without a word.
         'scope-switcher' => [
             'placement' => 'bottom-start',
             'offset' => 8,
@@ -909,10 +921,13 @@ return [
     |          Includes Floating UI + focus-trap, bundled.
     |          Current sizes: docs.wirekit.app/dependencies.
     |
-    | 'core' — The chart and image-compare Alpine components, the scopes of a
-    |          toggle-button that flips itself, of the native-color readout
-    |          beside a color field and of the date-range fields of a date
-    |          picker, plus the one directive the zero-JS form primitives need.
+    | 'core' — The chart and image-compare Alpine components, the chart-rows
+    |          scope that writes the rows of a long chart table, the
+    |          sticky-panel-shadows scope that shows a shadow at each edge a
+    |          wide one continues past, the scopes of a toggle-button that
+    |          flips itself, of the native-color readout beside a color field
+    |          and of the date-range fields of a date picker, plus the
+    |          directives the zero-JS form and disclosure primitives need.
     |          For projects that only use the form components, charts and the
     |          before/after slider. It installs the overlay root but registers no
     |          overlay component: `x-teleport` throws when its target is missing
@@ -1015,10 +1030,24 @@ return [
     | realistic case. Both a string and a list are accepted. Anything that starts
     | a session brings the cookie back with it.
     |
+    | `route_only` serves every file of the kit through these routes, also where
+    | a copy is published to public/vendor/wirekit/. The web server answers a
+    | published copy itself, so while a release rolls out over several servers,
+    | one of the older release hands its own file to a page that names the new
+    | one. The route keeps a file for a year only at the version its URL names.
+    | With this on, wirekit:verify asks for no published copy, and its --fix
+    | publishes none.
+    |
+    | The Liquid Glass extension stays a published copy: its own command,
+    | wirekit:glass install, publishes it, the copy may carry your edits, and
+    | the web server answers it from public/vendor/wirekit/glass/. That command
+    | stays in the deploy.
+    |
     */
 
     'assets' => [
         'middleware' => [],
+        'route_only' => EnvValue::get('WIREKIT_ASSETS_ROUTE_ONLY', false),
     ],
 
     /*
@@ -1041,7 +1070,7 @@ return [
     | wins over the kit's where both set the same property, as long as
     | @wirekitStyles stands before your application's stylesheet, where
     | wirekit:install puts it: both sheets write their utilities into the same
-    | layer, so the later one wins. wirekit:doctor names a page shell that
+    | layer, so the later one wins. wirekit:doctor names every page that
     | loads them the other way round.
     |
     | The setting is read once per request and per queued job, so a middleware
@@ -1081,16 +1110,15 @@ return [
     | Translations
     |--------------------------------------------------------------------------
     |
-    | WireKit ships its own strings under the `wirekit::` key prefix, so an
-    | application translating a common English word for its own purposes can no
-    | longer change what a WireKit component says. "Map" as a verb in your app
-    | and "Map" as a noun in a component are two strings now, not one.
+    | WireKit ships its own strings under the `wirekit::` key prefix, so "Map"
+    | as a verb in your app and "Map" as a noun in a component are two strings.
     |
     | `legacy_key_bridge` keeps a translation you wrote before that prefix
     | existed working. If your catalog has `"Close"` and nothing says
     | `"wirekit::Close"`, your wording still applies. Turn it off to get the
     | package's own wording everywhere and opt into the namespaced keys at your
-    | own pace.
+    | own pace: a common English word your application translates for its own
+    | purposes then no longer changes what a WireKit component says.
     |
     */
 

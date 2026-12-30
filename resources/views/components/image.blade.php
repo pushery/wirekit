@@ -54,7 +54,9 @@
     'sources' => [],
     // The element the image roots in. A `figure` by default. `span` where the image stands in
     // text-level content, such as inside a button, which takes no figure; the root then renders
-    // as a block, and a caption as a plain line under the image.
+    // as a block, and a caption as a plain line under the image. `img` renders the image with no
+    // root: the call's classes and attributes land on the <img>, so classes of its own size it,
+    // and a caption, which has nothing to stand in, is left out.
     'as' => 'figure',
     'scope' => null,
 ])
@@ -78,15 +80,25 @@
     $as = WireKit::tagName('image', (string) $as);
     // A figcaption belongs to a figure alone; under another root the caption is a line of its own.
     $captionTag = $as === 'figure' ? 'figcaption' : 'span';
+    // `img`: the image is the root, and the call's classes and attributes are its own.
+    $bare = strtolower($as) === 'img';
     // Echoed into the tag or bound, the URL is written escaped once, and an empty one or one of
     // white space is no address (Support\UrlProp::source()).
     $src = \Pushery\WireKit\Support\UrlProp::source($src);
 
     // A content image with no name is the failure this component cannot see for itself, so
     // it says so where a developer will read it. Debug only, and a log line rather than an
-    // exception: nine of this repo's own twenty-two call sites omit `alt` on decorative
-    // images, and throwing would make the correct decorative case unusable to make the
-    // incorrect one visible.
+    // exception: a decorative image leaves `alt` out on purpose, and throwing would make that
+    // correct case unusable to make the incorrect one visible.
+    // A caption needs a root to stand in, and an image without one leaves it out. Said where a
+    // developer reads it rather than dropped without a word, since the caption is visible content.
+    if ($bare && filled($caption) && config('app.debug')) {
+        \Illuminate\Support\Facades\Log::warning(
+            'WireKit [image]: `as="img"` renders the image without a root, so `caption` is not shown. '
+            .'Use as="figure" or as="span" for an image with a caption.'
+        );
+    }
+
     if ($src !== null && $alt === null && config('app.debug')) {
         \Illuminate\Support\Facades\Log::warning(
             'WireKit [image]: no `alt` given, so the image renders as decorative (alt=""). '
@@ -111,6 +123,13 @@
         in_array($fetchpriority, ['auto', 'high', 'low'], true) => $fetchpriority,
         default => WireKit::validateProp('image', 'fetchpriority', (string) $fetchpriority, ['auto', 'high', 'low']),
     };
+
+    // A browser loads an image at once for a `loading` it does not know, empty included. No
+    // value or an empty one is `lazy` without a word, and any other value outside the two is
+    // reported and renders `lazy`, as the image of an avatar or of image hotspots does.
+    $loading = $loading === null || $loading === ''
+        ? 'lazy'
+        : WireKit::validateProp('image', 'loading', \Pushery\WireKit\Support\NumericProp::text($loading), ['lazy', 'eager']);
     $roundedClass = $rounded ? 'rounded-[var(--radius-wk-md)]' : '';
 
     // The sources that name a file. One without `srcset` would select nothing, so it is left out,
@@ -153,10 +172,19 @@
     // rather than written as text, which PHP 8.5 warns about for NAN.
     $width = is_float($width) && ! is_finite($width) ? null : $width;
     $height = is_float($height) && ! is_finite($height) ? null : $height;
+
+    // The style and the classes of the <img>, in one bag, the ratio closed with a semicolon so that
+    // a caller's style follows as a declaration of its own. Without a root the call's attributes
+    // are the image's own; under a root the image carries only the ratio and its classes.
+    $imgAttributes = $bare
+        ? $attributes->merge($ratio ? ['style' => 'aspect-ratio: '.$ratio.';'] : [])->class(\Pushery\WireKit\Support\CompactClasses::list(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$imgClasses])))
+        : new \Illuminate\View\ComponentAttributeBag(array_filter(['style' => $ratio ? 'aspect-ratio: '.$ratio.';' : null, 'class' => \Pushery\WireKit\Support\CompactClasses::list($imgClasses)], static fn ($value): bool => $value !== null));
 @endphp
 
 @if($hasAddress)
+@unless($bare)
 <{{ $as }} data-wk-prose-skip {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$figureClasses])) }}>
+@endunless
 @if($pictureSources !== [])
     <picture class="contents">
 @foreach($pictureSources as $source)
@@ -174,12 +202,12 @@
         @if(filled($width)) width="{{ $width }}" @endif
         @if(filled($height)) height="{{ $height }}" @endif
         @if($fetchpriorityValue !== null) fetchpriority="{{ $fetchpriorityValue }}" @endif
-        @if($ratio) style="aspect-ratio: {{ $ratio }}" @endif
-        class="{{ $imgClasses }}"
+        {{ $imgAttributes }}
     />
 @if($pictureSources !== [])
     </picture>
 @endif
+@unless($bare)
 
     @wirekitLast($caption)
         <{{ $captionTag }} data-wk-prose-skip @if(filled($captionLang)) lang="{{ $captionLang }}" @endif @class(['block' => $captionTag === 'span', 'mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'])>
@@ -187,4 +215,5 @@
         </{{ $captionTag }}>
     @endwirekitLast
 </{{ $as }}>
+@endunless
 @endif

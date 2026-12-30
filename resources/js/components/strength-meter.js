@@ -112,7 +112,8 @@ export default function wirekitStrengthMeter(config = {}) {
 
         /** What the status region says: the meter's name with the step, never the step alone. */
         get announcement() {
-            return this.level === '' ? '' : this._template.replace(':value', this.level);
+            // A function, so a `$&` or `$$` in the level's name stays text.
+            return this.level === '' ? '' : this._template.replace(':value', () => this.level);
         },
 
         barColor(index) {

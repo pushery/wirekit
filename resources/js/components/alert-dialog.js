@@ -113,7 +113,7 @@ export default function wirekitAlertDialog(config = {}) {
          * The comparison trims the ends and is otherwise exact. Trimming is the one
          * concession, and it is there because a trailing space arrives from a
          * copy-paste rather than from a decision; case-folding or collapsing inner
-         * whitespace would quietly widen what counts as "typed it", which is the
+         * whitespace would widen what counts as "typed it", which is the
          * opposite of what a brake is for.
          */
         get confirmAllowed() {

@@ -250,8 +250,17 @@ export default function wirekitNotificationCenter(config = {}) {
 
             // Demos / inline embeds can start open — anchor the teleported panel
             // once it's in the DOM. A lazy center that starts open builds its panel here.
+            // The bell's position is recorded beside the anchoring, as toggle() records it:
+            // without it the first resize or scroll anywhere counts as one that moved the bell
+            // and closes the panel. It waits for the tick because the bell's ref registers after
+            // init() has run.
             if (this.isOpen) this.preparePanel();
-            if (this.isOpen) this.$nextTick(() => this._anchor());
+            if (this.isOpen) {
+                this.$nextTick(() => {
+                    this._anchorAt = anchorSnapshot(this.$refs.bell);
+                    this._anchor();
+                });
+            }
 
             this._modelEvents = watchModelEvents(this.$root, () => this.$refs?.model);
         },

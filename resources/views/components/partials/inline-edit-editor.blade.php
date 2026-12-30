@@ -4,7 +4,7 @@
      developer-supplied control in the `editor` slot.
 
      One partial rather than two branches, because the failure mode otherwise is
-     silent and one-directional: the slot path quietly loses a wiring detail the
+     silent and one-directional: the slot path loses a wiring detail the
      enum path sets — an aria-describedby, an aria-busy — and nothing renders
      differently enough for anyone to notice. A guard compares the two paths'
      emitted ARIA, and it renders the slot fixture to do it, so it cannot end up
@@ -14,7 +14,8 @@
      @param string       $control
      @param string       $size
      @param string|null  $describedBy
-     @param bool         $hasError
+     @param bool         $hasError   whether the field is marked invalid: by an error of the edit's
+                                     own, or by the page's `aria-invalid="true"` on the edit
      @param bool         $required   forwarded to the composed primitive, which owns the
                                      native attribute and the label asterisk
      @param bool         $actions
@@ -128,6 +129,7 @@
         :aria-labelledby="$ariaLabelledby ?? null"
         :aria-describedby="$describedBy"
         :aria-invalid="$hasError ? 'true' : null"
+        :aria-errormessage="($fieldAttributes ?? null)?->get('aria-errormessage')"
         class="w-full"
     >
         @foreach($options as $optionValue => $optionLabel)

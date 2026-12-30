@@ -107,11 +107,11 @@ announces
 announcing
 another
 answer
+answers
 anticipate
 any
 anything
 app
-appear
 appears
 appended
 applies
@@ -126,6 +126,7 @@ aria-atomic
 aria-checked
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-hidden
 aria-invalid
 aria-label
@@ -215,6 +216,7 @@ button
 buttons
 by
 byte-identical
+bytes
 cache
 call
 caller
@@ -250,9 +252,7 @@ classes
 classic
 clean
 clear
-clearTimeout
 clearable
-clears
 click
 clickable
 client-only
@@ -292,11 +292,9 @@ copies
 copy
 corner
 correct
-costs
 could
 count
 counted
-counterpart
 counts
 crossed
 current
@@ -311,6 +309,7 @@ cuts
 d
 danger-text
 dark
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-kbd-guess
@@ -327,6 +326,7 @@ data-wk-ref-scope
 data-wk-required-check
 data-wk-required-message
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -334,6 +334,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -371,6 +372,7 @@ designed
 develop
 developer
 diamond
+differ
 different
 differs
 direction
@@ -380,8 +382,6 @@ disabled
 disables
 disagree
 disappears
-dismiss
-dismissible
 dispatches
 display
 displaying
@@ -395,7 +395,6 @@ dot
 double-announce
 down
 draw
-drawer
 drawing
 drawn
 draws
@@ -426,7 +425,6 @@ empty
 end
 ends
 ensures
-enter
 enters
 entry
 enum
@@ -440,7 +438,6 @@ evaluated
 evaluates
 even
 event
-events
 ever
 every
 everybody
@@ -464,6 +461,7 @@ fail
 failed
 false
 feature
+few
 field
 field-help
 fields
@@ -545,19 +543,15 @@ grammar
 greater
 grid
 group
-guard
-guarded
 guess
 h-4
 h-6
 h-8
-had
 half
 halves
 handled
 handler
 handlers
-handles
 hands
 hangs
 hardcoded
@@ -596,6 +590,7 @@ hoverable
 hovered
 how
 however
+hundred
 hydration
 icon
 icon-only
@@ -687,9 +682,9 @@ leaving
 left
 legend
 legitimately
-let
 lets
 lg
+lie
 light
 like
 line
@@ -698,6 +693,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 lit
@@ -739,7 +735,6 @@ mean
 means
 meant
 measure
-mechanism
 medium
 meets
 menus
@@ -771,7 +766,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
@@ -800,7 +794,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-optimistic
@@ -813,6 +806,7 @@ nteractive
 null
 number
 numeric
+object
 observeServerValue
 observed
 of
@@ -830,7 +824,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operation
@@ -843,6 +836,7 @@ optimistic-ui
 optimisticArgs
 option
 optional
+options
 or
 order
 original
@@ -908,7 +902,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 policy
 polite
@@ -990,7 +983,6 @@ refuses
 regenerated
 region
 registers
-regularly
 reject
 relative
 remove
@@ -1032,6 +1024,7 @@ right
 role
 roll
 rollback
+room
 root
 rounded
 rounded-[var(--radius-wk-sm)]
@@ -1179,7 +1172,6 @@ switch
 switched
 synced
 tab
-tabbed
 tabbing
 tabindex
 table
@@ -1190,6 +1182,7 @@ taken
 takes
 tall
 taller
+tap
 target
 tech
 teleport
@@ -1224,6 +1217,7 @@ they
 thing
 things
 this
+those
 three
 threshold
 through
@@ -1246,6 +1240,7 @@ tooltip-words
 tooltips
 top
 top-left
+touch
 toward
 towards
 tracking-[var(--font-wk-letter-spacing)]
@@ -1306,6 +1301,7 @@ w-4
 w-6
 w-8
 w-max
+waiting
 waits
 walk
 warning
@@ -1332,6 +1328,7 @@ why
 widening
 wider
 width
+will
 window
 winning
 wins

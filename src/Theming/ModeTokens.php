@@ -91,9 +91,20 @@ final class ModeTokens
             // without that exclusion a `.dark` inside a declaration (`:where(.dark, .dark *)`)
             // runs across the gap to the next rule and captures a block it does not belong to.
             $pattern = '/(?<![\w-])(?::where\(\s*)?'.$escaped.'(?:\s*\))?(?:\s*,[^{};]*)?\s*\{([^}]*)\}/u';
-            preg_match_all($pattern, $source, $matches);
+            preg_match_all($pattern, $source, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             $tokens = [];
-            foreach ($matches[1] ?? [] as $body) {
+            foreach ($matches as $match) {
+                // The selector list of the matched rule, up to the name, decides whether the block
+                // belongs to the mode at all. `:not(.light, .dark)` styles everything but the two
+                // modes, so its declarations are no dark table.
+                $before = substr($source, 0, $match[0][1]);
+                $ruleStart = max((int) strrpos($before, '{'), (int) strrpos($before, '}'), (int) strrpos($before, ';'));
+
+                if (self::insideAGroupThatSelectsSomethingElse(substr($before, $ruleStart))) {
+                    continue;
+                }
+
+                $body = $match[1][0];
                 // Capture every custom property (not just --color-wk-*) so that
                 // a hue-driven token like `oklch(L C var(--theme-hue))` can have
                 // its `--theme-hue` reference substituted before parsing.
@@ -127,6 +138,46 @@ final class ModeTokens
         );
 
         return ['light' => $light, 'dark' => $dark];
+    }
+
+    /**
+     * Whether selector text, read from the start of its rule, ends inside a functional
+     * pseudo-class that selects something other than its argument.
+     *
+     * `:where()` and `:is()` match what their argument matches, so a block under
+     * `:where(:root, .dark)` belongs to both modes. `:not()` matches everything else, and `:has()`
+     * or `:nth-child(… of …)` the element around or beside it, so a mode named inside one of them
+     * is not the element the block styles. An escaped parenthesis is part of a class name, as in
+     * `.bg-\[var\(--color-wk-bg\)\]`, and opens no group.
+     */
+    private static function insideAGroupThatSelectsSomethingElse(string $selectorText): bool
+    {
+        $groups = [];
+        $length = strlen($selectorText);
+
+        for ($i = 0; $i < $length; $i++) {
+            $character = $selectorText[$i];
+
+            if ($character === '\\') {
+                $i++;
+
+                continue;
+            }
+
+            if ($character === '(') {
+                $groups[] = preg_match('/:([\w-]+)$/', substr($selectorText, 0, $i), $name) === 1 ? strtolower($name[1]) : '';
+            } elseif ($character === ')') {
+                array_pop($groups);
+            }
+        }
+
+        foreach ($groups as $group) {
+            if ($group !== 'where' && $group !== 'is') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

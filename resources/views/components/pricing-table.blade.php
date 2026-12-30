@@ -133,8 +133,8 @@
      into slot content that was already rendered in the caller's scope. --}}
 {{-- `wire:model` is taken off the <ul> and put on the hidden input below. A
      directive on the list would bind the wrong element — a <ul> has no value —
-     and Livewire would quietly observe nothing. This is the same passthrough
-     nine other components already do; see segmented-control. --}}
+     and Livewire would observe nothing, with no error to say so. Other components with a hidden input
+     do the same; see segmented-control. --}}
 <div
         {{-- The observed value is not interpolated into the seed, and that is
              deliberate: a Livewire morph rewrites `x-data`, Alpine re-initializes
@@ -164,7 +164,7 @@
     <div
         role="group"
         aria-label="{{ $intervalLabel }}"
-        class="mb-[var(--space-wk-md)] inline-flex items-center gap-[var(--space-wk-xs)] rounded-[var(--radius-wk-full)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-subtle)] p-[var(--space-wk-xs)]"
+        class="mb-[var(--space-wk-md)] inline-flex items-center gap-[var(--space-wk-xs)] rounded-[var(--radius-wk-full)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] bg-[var(--color-wk-bg-subtle)] text-[color:var(--color-wk-text)] p-[var(--space-wk-xs)]"
     >
         @foreach($intervalMap as $intervalKey => $intervalLabelText)
             {{-- `wk-state-button` is the marker the stylesheet's forced-colors rule frames the

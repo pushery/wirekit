@@ -26,6 +26,7 @@
         'flex items-center gap-[var(--gap-wk-xs)]',
         'font-[family-name:var(--font-wk-sans)]',
         'bg-[var(--color-wk-bg-elevated)]',
+        'text-[color:var(--color-wk-text)]',
         'border-[length:var(--border-wk-width)]',
         'border-[var(--color-wk-border)]',
         'rounded-[var(--radius-wk-md)]',

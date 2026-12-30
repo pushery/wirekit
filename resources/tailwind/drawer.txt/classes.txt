@@ -101,7 +101,11 @@
 --transition-wk-duration
 --transition-wk-easing
 --wk-button-square
+--wk-fill-control
+--wk-fill-control-ink
+--wk-fill-control-ring
 --wk-fill-ink
+--wk-tint
 --wk-touch-min
 --z-wk-drawer
 --z-wk-modal
@@ -111,6 +115,7 @@
 -format-hint
 -help
 -hint
+-ink
 -mb-[length:var(--border-wk-width)]
 -me-[length:var(--border-wk-width)]
 -me-[var(--padding-wk-x-sm)]
@@ -145,6 +150,8 @@
 @wirekitLast
 [&:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]
 [&:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]
+[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 [&[readonly]]:bg-[var(--color-wk-bg-muted)]
 [--color-wk-ring:var(--color-wk-accent-fg)]
 [--wk-touch-min:0px]
@@ -334,6 +341,7 @@ away
 axe
 axe-core
 axis
+b
 back
 back-compat
 backdrop
@@ -351,7 +359,6 @@ because
 become
 becomes
 becoming
-been
 before
 before:-translate-x-1/2
 before:-translate-y-1/2
@@ -376,8 +383,8 @@ bg-[color-mix(in_srgb,var(--color-wk-accent)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-danger)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-info-tone)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-success)_12%,var(--color-wk-bg))]
-bg-[color-mix(in_srgb,var(--color-wk-text)_10%,var(--color-wk-surface))]
 bg-[color-mix(in_srgb,var(--color-wk-warning)_12%,var(--color-wk-bg))]
+bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_10%,var(--color-wk-surface))]
 bg-[var(--color-wk-accent)]
 bg-[var(--color-wk-bg)]
 bg-[var(--color-wk-bg-elevated)]
@@ -386,11 +393,12 @@ bg-[var(--color-wk-bg-muted)]
 bg-[var(--color-wk-bg-soft)]
 bg-[var(--color-wk-border-strong)]
 bg-[var(--color-wk-danger)]
-bg-[var(--color-wk-info-tone)]
 bg-[var(--color-wk-overlay)]
 bg-[var(--color-wk-success)]
 bg-[var(--color-wk-tooltip-bg)]
 bg-[var(--color-wk-warning)]
+bg-[var(--wk-fill-control,var(--color-wk-accent))]
+bg-[var(--wk-fill-control,var(--color-wk-info-tone))]
 bg-muted
 bg-subtle
 bg-transparent
@@ -455,6 +463,7 @@ breakpoint
 breakpoints
 breaks
 brief
+brighter
 brings
 brought
 browser
@@ -521,6 +530,7 @@ channel
 character
 character-counter
 characters
+chars
 check
 checkbox
 checked
@@ -545,7 +555,6 @@ classes
 classic
 clear
 clearLabel
-clearTimeout
 clearable
 clearable/copyable
 clears
@@ -563,6 +572,7 @@ clipped
 clipping
 clips
 clone
+clones
 close
 close-X
 close-button
@@ -609,7 +619,6 @@ conditional
 config
 config/wirekit.php
 configuration
-configured
 confirm
 confirm-discard
 confirm-shortcut
@@ -680,6 +689,7 @@ customer
 customize
 cut
 cuts
+cutting
 d
 danger
 danger-fg
@@ -715,7 +725,9 @@ data-wk-drawer-body
 data-wk-drawer-panel
 data-wk-drawer-title
 data-wk-field
+data-wk-field-error
 data-wk-field-label
+data-wk-field-own-margin
 data-wk-field-part
 data-wk-fill
 data-wk-format-hint
@@ -737,6 +749,7 @@ data-wk-optimistic-announcer
 data-wk-own-for
 data-wk-prose-skip
 data-wk-ref-scope
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -746,6 +759,7 @@ data-wk-tip-placement
 data-wk-tip-words
 data-wk-title-id
 data-wk-toggle-state
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -753,6 +767,7 @@ data-wk-tooltip-panel-class
 data-wk-tooltip-surface
 data-wk-tooltip-trigger
 data-wk-tooltip-words
+data-wk-touch
 date
 date-and-time
 date-picker
@@ -830,6 +845,7 @@ differ
 difference
 different
 differs
+digit
 digits
 dim
 direct
@@ -860,6 +876,7 @@ dismissed
 dismissible
 dispatch
 dispatches
+display
 dist/wirekit.css
 dist/wirekit.css.
 distance
@@ -879,6 +896,7 @@ doubled
 down
 download
 drag-select
+draw
 drawer
 drawer-over-modal
 drawer/close.blade.php.
@@ -922,7 +940,9 @@ element
 elements
 elevated
 eligible
+ellipsis
 else
+elsewhere
 em
 email
 emit
@@ -960,10 +980,10 @@ evaluated
 even
 evenodd
 event
-events
 ever
 every
 everything
+everywhere
 exact
 exactly
 exceeds
@@ -1130,7 +1150,6 @@ gap-x-[var(--gap-wk-md)]
 gap-x-[var(--gap-wk-sm)]
 gap-y-[var(--gap-wk-md)]
 gap-y-[var(--gap-wk-xs)]
-gaps
 gate
 gated
 gates
@@ -1163,6 +1182,7 @@ group
 groupDigits
 groupError
 groups
+grow
 grown
 grows
 growth
@@ -1177,6 +1197,12 @@ h-5
 h-6
 h-[calc(var(--size-wk-lg)*1.1)]
 h-[calc(var(--size-wk-sm)*0.875)]
+h-[max(calc(var(--size-wk-lg)*1.1),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(calc(var(--size-wk-sm)*0.875),calc(1lh+2*var(--padding-wk-y-xs)))]
+h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-md-compact),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))]
 h-[var(--size-wk-drawer-lg)]
 h-[var(--size-wk-drawer-md)]
 h-[var(--size-wk-drawer-sm)]
@@ -1214,6 +1240,8 @@ has-[:focus-visible]:ring-offset-[length:var(--ring-wk-offset)]
 has-[:focus-visible]:ring-offset-[var(--color-wk-ring-offset)]
 has-[:user-invalid:not([data-wk-cleared]):focus-visible]:ring-[var(--color-wk-danger-text)]
 has-[:user-invalid:not([data-wk-cleared])]:border-[var(--color-wk-border-error)]
+has-[[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]
+has-[[aria-invalid=true]]:border-[var(--color-wk-border-error)]
 has-[input[readonly]]:bg-[var(--color-wk-bg-muted)]
 hasValue
 hatch
@@ -1263,21 +1291,23 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-accent)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-danger)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-info-tone)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-success)_18%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_16%,var(--color-wk-surface))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,transparent)]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
-hover:bg-[var(--color-wk-accent-hover)]
+hover:bg-[color-mix(in_srgb,var(--wk-fill-ink,var(--wk-tint,var(--color-wk-text)))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_16%,var(--color-wk-surface))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg-soft))]
 hover:bg-[var(--color-wk-bg-active)]
 hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
-hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
+hover:bg-[var(--wk-fill-control,var(--color-wk-accent-hover))]
+hover:bg-[var(--wk-fill-control,var(--color-wk-info-hover))]
 hover:border-[var(--color-wk-border-strong-hover)]
 hover:decoration-current
 hover:opacity-[var(--opacity-wk-hover)]
+hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]
 hover:text-[color:var(--color-wk-danger-text)]
 hover:text-[color:var(--color-wk-text)]
 hover:text-[color:var(--color-wk-text-muted)]
@@ -1291,6 +1321,7 @@ href
 hreflang
 hue
 humanized
+hundred
 hyphenated
 iOS
 iOS-zoom
@@ -1308,6 +1339,7 @@ identical
 identity
 if
 ignore
+ignored
 ignores
 implicit
 implies
@@ -1367,7 +1399,6 @@ intercepts
 interpolated
 into
 introduced
-introduces
 invalid
 inverted
 invisible
@@ -1384,6 +1415,7 @@ isolate
 isolation
 it
 item
+items
 items-center
 items-end
 items-start
@@ -1456,11 +1488,13 @@ legitimately
 let
 lets
 letter
+letting
 level
 levels
 lg
 lg:flex-wrap
 library
+lie
 lift
 lifts
 light
@@ -1477,6 +1511,7 @@ linked
 links
 list
 listener
+listeners
 listens
 lists
 literal
@@ -1535,6 +1570,7 @@ masked
 match
 matches
 matching
+matrix
 max
 max-2xl:[--wk-touch-min:0px]
 max-2xl:sr-only
@@ -1557,6 +1593,7 @@ max-w
 max-w-[calc(100dvw-var(--size-wk-drawer-inset))]
 max-w-[var(--size-wk-modal-sm)]
 max-w-[var(--size-wk-tooltip-max)]
+max-w-fit
 max-w-full
 max-xl:[--wk-touch-min:0px]
 max-xl:sr-only
@@ -1615,10 +1652,10 @@ mints
 minus
 mirrors
 mismatch
-missing
 missing-accessible-name
 mistake
 mixed
+mixes
 mobile
 modal
 modal/close.blade.php
@@ -1640,7 +1677,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 ms-auto
@@ -1687,7 +1723,6 @@ next
 no
 no-JS
 no-break
-no-op
 no-ops
 no-underline
 nob
@@ -1711,6 +1746,7 @@ nowhere
 null
 number
 numbers
+numeric
 object
 objection
 obvious
@@ -1741,7 +1777,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operating
@@ -1756,6 +1791,7 @@ optimistic-announcer
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 ordering
@@ -1828,6 +1864,7 @@ pass
 passed
 passes
 passthrough
+password
 past
 paste
 patch
@@ -1844,6 +1881,7 @@ peer-checked:bg-[var(--color-wk-border-strong)]
 peer-checked:bg-[var(--color-wk-danger)]
 peer-checked:bg-[var(--color-wk-success)]
 peer-checked:border-[var(--color-wk-accent-text)]
+peer-checked:border-[var(--color-wk-border-error)]
 peer-checked:border-[var(--color-wk-danger-text)]
 peer-checked:border-[var(--color-wk-success-text)]
 peer-checked:border-[var(--color-wk-text-muted)]
@@ -1974,7 +2012,6 @@ question
 queue
 queueing
 quiet
-quietly
 race
 races
 racing
@@ -2032,9 +2069,7 @@ regardless
 region
 registered
 registers
-regression
 regular
-regularly
 reject
 rejected
 rejection
@@ -2178,6 +2213,8 @@ selected
 selector
 selectors
 self
+self-start
+self-stretch
 semantics
 semi-transparent
 send
@@ -2215,6 +2252,7 @@ ships
 short
 shortcut
 shortcuts
+shorter
 should
 show
 showing
@@ -2274,6 +2312,7 @@ source
 source-detection
 space
 space-y-1.5
+spacer
 spacing
 span
 spans
@@ -2333,6 +2372,7 @@ stops
 straight
 strategy
 stray
+stretch
 stretches
 strict
 stricter
@@ -2382,14 +2422,12 @@ switch
 switched
 switches
 switching
-symptom
 sync
 syncConfirmControlState
 synchronous
 system
 t
 tab
-tabbed
 tabindex
 table
 tables
@@ -2404,12 +2442,14 @@ taken
 takes
 tall
 taller
+tallest
 tap
 target
 targets
 teaches
 tears
 technology
+tel
 teleport
 teleported
 tell
@@ -2423,7 +2463,6 @@ text-[color:var(--color-wk-accent-content)]
 text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-danger-fg)]
 text-[color:var(--color-wk-danger-text)]
-text-[color:var(--color-wk-info-fg)]
 text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-fg)]
 text-[color:var(--color-wk-success-text)]
@@ -2433,7 +2472,11 @@ text-[color:var(--color-wk-text-subtle)]
 text-[color:var(--color-wk-tooltip-text)]
 text-[color:var(--color-wk-warning-fg)]
 text-[color:var(--color-wk-warning-text)]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-accent-fg))]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-info-fg))]
+text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]
 text-[color:var(--wk-fill-ink,var(--color-wk-accent-text))]
+text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]
 text-[color:var(--wk-fill-ink,var(--color-wk-text))]
 text-[color:var(--wk-fill-ink,var(--color-wk-text-muted))]
 text-[color:var(--wk-fill-ink,var(--color-wk-text-subtle))]
@@ -2550,12 +2593,14 @@ true
 truncate
 trusts
 truth
+truthiness
 truthy
 turn
 turned
 turning
 turns
 twelve
+twenty
 twice
 twin
 two
@@ -2592,9 +2637,10 @@ untargeted
 until
 unvalidated
 up
+update
 upright
-upstream
 urgency
+url
 usable
 use
 useful
@@ -2652,10 +2698,12 @@ w-[var(--size-wk-lg)]
 w-[var(--size-wk-md)]
 w-[var(--size-wk-md-compact)]
 w-[var(--size-wk-sm)]
+w-auto
 w-fit
 w-full
 w-max
 wait
+waiting
 waits
 walk
 want
@@ -2757,6 +2805,7 @@ wk-field
 wk-field-affordance
 wk-field-frame
 wk-field-set
+wk-link-target
 wk-overlay-fixed
 wk-overlay-layer-drawer
 wk-overlay-layer-modal

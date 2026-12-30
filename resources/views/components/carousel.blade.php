@@ -108,13 +108,22 @@
     $prevPath = $isVertical ? 'm4.5 15.75 7.5-7.5 7.5 7.5' : 'M15.75 19.5 8.25 12l7.5-7.5';
     $nextPath = $isVertical ? 'm19.5 8.25-7.5 7.5-7.5-7.5' : 'm8.25 4.5 7.5 7.5-7.5 7.5';
 
-    // items-center so the dots and the play/pause button (last child, bigger than a
-    // dot) share one baseline — they are one control cluster. Horizontal: a centered
-    // row below the slide stage, so the dots sit under the slides instead of
-    // overlapping them. Vertical: the column at the end of the line, absolutely placed.
+    // items-center so the dots and the play/pause button (last child) share one
+    // baseline — they are one control cluster. Horizontal: a centered row below the
+    // slide stage, so the dots sit under the slides instead of overlapping them.
+    // Vertical: the column at the end of the line, absolutely placed.
+    //
+    // The dots stand in a row of their own without a gap: each is a 24px button, so
+    // their centers are 24px apart. The gap after that row is the small one, because
+    // each button already reaches 8px past the dot it draws.
+    //
+    // The horizontal row holds the height of one button before the script draws the
+    // dots: they come from a template, so until then the row is empty, and the content
+    // below the carousel would move down by a button's height when the script starts.
     $indicatorClasses = $isVertical
-        ? 'absolute end-[var(--padding-wk-x-sm)] top-1/2 -translate-y-1/2 flex flex-col items-center gap-[var(--gap-wk-lg)]'
-        : 'mt-[var(--padding-wk-y-sm)] flex items-center justify-center gap-[var(--gap-wk-lg)]';
+        ? 'absolute end-[var(--padding-wk-x-sm)] top-1/2 -translate-y-1/2 flex flex-col items-center gap-[var(--gap-wk-sm)]'
+        : 'mt-[var(--padding-wk-y-sm)] flex min-h-[var(--size-wk-target-min)] items-center justify-center gap-[var(--gap-wk-sm)]';
+    $dotRowClasses = $isVertical ? 'flex flex-col' : 'flex';
 
     // The live-region sentence, resolved here for the same reason the play/pause label
     // below is: a literal inside the Alpine factory would be untranslatable and invisible
@@ -145,10 +154,10 @@
         vertical: {{ $isVertical ? 'true' : 'false' }},
         announcement: {{ \Pushery\WireKit\Support\AlpinePayload::from($announcementTemplate) }}
     })"
-    x-on:mouseenter="pauseOnHover()"
-    x-on:mouseleave="resumeFromHover()"
-    x-on:focusin="pauseOnHover()"
-    x-on:focusout="resumeFromHover()"
+    x-on:mouseenter="pauseOnHover('pointer')"
+    x-on:mouseleave="resumeFromHover('pointer')"
+    x-on:focusin="pauseOnHover('focus')"
+    x-on:focusout="resumeFromHover('focus')"
     {{-- role="region" is APG's own shape for a carousel (a named <section>), and
          it makes the carousel a landmark a screen-reader user can jump to; a plain
          group would take that landmark away. The label is configurable, so two
@@ -228,34 +237,46 @@
     {{-- Slide picker + play/pause, one control cluster. Not a tablist: the dots
          scroll the track, they do not select a panel — and with perView > 1 there
          is no single selected panel to point at. aria-current says which slide
-         leads the view. --}}
-    <div class="{{ $indicatorClasses }}" role="group" aria-label="{{ __('wirekit::Choose slide') }}">
-        <template x-for="(_, i) in total" :key="i">
-            <button
-                type="button"
-                x-on:click="goTo(i, $el)"
-                :aria-current="current === i ? 'true' : 'false'"
-                :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Go to slide :number')) }}.replace(':number', i + 1)"
-                data-wk-carousel-dot
-                {{-- Spacing, not an expander. A 44px `wk-touch-target` ::before would be
-                     worse than the problem: at a 14px pitch the expanders overlap, so a
-                     tap in the middle of one dot lands on its neighbor.
-                     WCAG 2.5.8's own spacing exception is the exit here — `gap-4` puts the
-                     centers 24px apart, which is exactly the distance at which the
-                     standard's circles stop intersecting, and an 8px dot is then compliant
-                     without being any bigger.
-                     `wk-carousel-dot` is the marker the stylesheet's forced-colors rule selects:
-                     that mode takes the current dot's fill away, so there it gets a fill of its own.
-                     A dot that is not current is a ring in the strong border color: it is a
-                     control, and its ring is what reaches 3:1 against the page, where a fill in
-                     the decorative border color stood at 1.29:1. The current dot is filled, so
-                     the two differ in shape and not only in color, which a colored accent next
-                     to that ring would not carry on its own. The width has a floor because a
-                     theme may set the border width to 0px, and the ring would vanish. --}}
-                class="wk-carousel-dot w-2 h-2 cursor-pointer rounded-full border-[length:max(1px,var(--border-wk-width))] transition-colors duration-[var(--transition-wk-duration)] focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]"
-                :class="current === i ? 'bg-[var(--color-wk-accent-text)] border-[var(--color-wk-accent-text)]' : 'bg-transparent border-[var(--color-wk-border-strong)]'"
-            ></button>
-        </template>
+         leads the view.
+         `data-wk-carousel-indicators` is what the stylesheet hides when the carousel has
+         fewer than two slides of its own: one dot picks nothing, and the play/pause button
+         has nothing to rotate. --}}
+    <div class="{{ $indicatorClasses }}" role="group" aria-label="{{ __('wirekit::Choose slide') }}" data-wk-carousel-indicators>
+        <div class="{{ $dotRowClasses }}">
+            <template x-for="(_, i) in total" :key="i">
+                <button
+                    type="button"
+                    x-on:click="goTo(i, $el)"
+                    :aria-current="current === i ? 'true' : 'false'"
+                    :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Go to slide :number')) }}.replace(':number', i + 1)"
+                    data-wk-carousel-dot
+                    {{-- A 24px target that draws an 8px dot. WCAG 2.5.8 accepts a smaller target
+                         only with a 24px circle around it that meets no other target, and the
+                         slides are the developer's: a slide that is a link from edge to edge ends
+                         where this row begins, within 12px of an 8px dot's center. At 24px the
+                         button meets the criterion on its own, whatever the slides hold, and in
+                         the vertical column, which stands over them, as well.
+                         Not a 44px `wk-touch-target`: at a 24px pitch the expanders would overlap,
+                         so a tap in the middle of one dot would land on its neighbor.
+                         The focus ring goes around the whole target. --}}
+                    class="wk-carousel-dot flex items-center justify-center w-[var(--size-wk-target-min)] h-[var(--size-wk-target-min)] cursor-pointer rounded-full focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]"
+                >
+                    {{-- `wk-carousel-dot-mark` is the marker the stylesheet's forced-colors rule
+                         selects: that mode takes the current dot's fill away, so there it gets a
+                         fill of its own. A dot that is not current is a ring in the strong border
+                         color: it is a control, and its ring is what reaches 3:1 against the page,
+                         where a fill in the decorative border color reaches 1.29:1. The current
+                         dot is filled, so the two differ in shape and not only in color, which a
+                         colored accent next to that ring would not carry on its own. The width has
+                         a floor because a theme may set the border width to 0px, and the ring
+                         would vanish. --}}
+                    <span
+                        class="wk-carousel-dot-mark w-2 h-2 rounded-full border-[length:max(1px,var(--border-wk-width))] transition-colors duration-[var(--transition-wk-duration)]"
+                        :class="current === i ? 'bg-[var(--color-wk-accent-text)] border-[var(--color-wk-accent-text)]' : 'bg-transparent border-[var(--color-wk-border-strong)]'"
+                    ></span>
+                </button>
+            </template>
+        </div>
 
         @wirekitLast($autoplay)
             {{-- WCAG 2.2.2: anything that moves on its own for more than five seconds
@@ -265,9 +286,14 @@
                  (last child of the picker) rather than floating in a corner — one
                  coherent control cluster.
 
-                 aria-pressed reflects `playing`, which hover deliberately does not
-                 touch: a mouse passing over the carousel must not make the button
-                 claim the reader paused it. --}}
+                 Its name follows `playing`, which hover deliberately does not touch:
+                 a mouse passing over the carousel must not make the button claim the
+                 reader paused it.
+
+                 It is drawn at 24px, the floor of WCAG 2.5.8, for the reason the dots
+                 are: `wk-touch-target` widens it only under a coarse pointer, and in the
+                 vertical column it stands over the slides, where a link beneath leaves
+                 no room around a smaller button. --}}
             <button
                 type="button"
                 x-on:click="toggle($el)"
@@ -295,7 +321,7 @@
                 {{-- Resolved server-side: a literal here would be untranslatable and invisible to every __() extractor. --}}
                 :aria-label="playing ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Pause carousel')) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Play carousel')) }}"
                 data-wk-carousel-playpause
-                class="wk-touch-target ms-[var(--space-wk-xs)] flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-[var(--color-wk-bg-elevated)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] text-[color:var(--color-wk-text)] hover:bg-[var(--color-wk-bg-hover)] focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]"
+                class="wk-touch-target ms-[var(--space-wk-xs)] flex h-[var(--size-wk-target-min)] w-[var(--size-wk-target-min)] cursor-pointer items-center justify-center rounded-full bg-[var(--color-wk-bg-elevated)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] text-[color:var(--color-wk-text)] hover:bg-[var(--color-wk-bg-hover)] focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]"
             >
                 <svg x-show="playing" class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 5h4v14H6zM14 5h4v14h-4z" />

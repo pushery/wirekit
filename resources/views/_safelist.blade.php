@@ -37,12 +37,6 @@
     classes can be deleted; orphaned classes only waste a few bytes in the
     compiled CSS until the developer rebuilds.
 
-    Upstream axe-core regression coverage on `bg-[var(--color-wk-danger)]`
-    buttons surfaces gaps: if a future VariantResolver change introduces a
-    class that's missing from this safelist, the upstream contrast check
-    fails with the `foreground color: #0a0a0a` symptom and blocks the
-    regression from shipping.
-
     ────────────────────────────────────────────────────────────────────────
     filled() — six intents
     ────────────────────────────────────────────────────────────────────────
@@ -51,19 +45,22 @@
     so there is no second color to keep in step on hover and no second shape
     to meet the fill along the rounded corner. See filled() for the why.
 
-    primary:
-      bg-[var(--color-wk-accent)]
-      text-[color:var(--color-wk-accent-fg)]
+    primary: on a filled surface the fill, the label and the hover ring come from the
+    surface (--wk-fill-control, -ink and -ring), and the accent trio everywhere else.
+      bg-[var(--wk-fill-control,var(--color-wk-accent))]
+      text-[color:var(--wk-fill-control-ink,var(--color-wk-accent-fg))]
       border-transparent
-      hover:bg-[var(--color-wk-accent-hover)]
+      hover:bg-[var(--wk-fill-control,var(--color-wk-accent-hover))]
       shadow-[var(--shadow-wk-sm)]
+      hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]
 
     neutral: the text color mixed into the surface the button stands on, like the
-    fill of soft() at a larger share, so it stands apart from every surface.
-      bg-[color-mix(in_srgb,var(--color-wk-text)_10%,var(--color-wk-surface))]
+    fill of soft() at a larger share, so it stands apart from every surface. A part
+    with colors of its own mixes in --wk-tint instead, away from its text.
+      bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_10%,var(--color-wk-surface))]
       text-[color:var(--color-wk-text)]
       border-transparent
-      hover:bg-[color-mix(in_srgb,var(--color-wk-text)_16%,var(--color-wk-surface))]
+      hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_16%,var(--color-wk-surface))]
       shadow-[var(--shadow-wk-sm)]
 
     success:
@@ -88,12 +85,14 @@
       shadow-[var(--shadow-wk-sm)]
 
     info: its own chain, --color-wk-info-tone, -fg and -hover, which alias the
-    accent trio until an application gives info a hue of its own.
-      bg-[var(--color-wk-info-tone)]
-      text-[color:var(--color-wk-info-fg)]
+    accent trio until an application gives info a hue of its own, and on a filled
+    surface the surface's colors, as primary.
+      bg-[var(--wk-fill-control,var(--color-wk-info-tone))]
+      text-[color:var(--wk-fill-control-ink,var(--color-wk-info-fg))]
       border-transparent
-      hover:bg-[var(--color-wk-info-hover)]
+      hover:bg-[var(--wk-fill-control,var(--color-wk-info-hover))]
       shadow-[var(--shadow-wk-sm)]
+      hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]
 
     ────────────────────────────────────────────────────────────────────────
     outline() — six intents
@@ -101,7 +100,7 @@
 
     Shared:
       bg-[var(--color-wk-bg)]
-      hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
+      hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg))]
       shadow-[var(--shadow-wk-sm)]
 
     Per-intent text + border combinations:
@@ -124,7 +123,7 @@
 
     Soft uses color-mix(in srgb, var(--color-wk-X) 12%, var(--color-wk-bg))
     rather than per-intent *-bg tokens — those tokens do not exist (only
-    --color-wk-warning-bg exists, reserved for callout/alert).
+    --color-wk-warning-bg exists, the fill of mark and highlight).
 
     Shared:
       border-transparent
@@ -145,13 +144,13 @@
       hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
       hover:bg-[color-mix(in_srgb,var(--color-wk-danger)_18%,var(--color-wk-bg))]
 
-    Neutral has no tint token, and it is deliberately not the filled() pairing of
-    muted → subtle: in light mode that hover gets slightly brighter, at the
-    threshold of perception and pointing the way a reader parses as fading out.
-    Mixing toward the text color is right in both modes by construction. Its fill is
+    Neutral has no tint token and mixes toward the text color, as filled() does at a
+    larger share. That is right in both modes by construction, where a step from
+    muted to subtle gets slightly brighter in light mode, at the threshold of
+    perception and pointing the way a reader parses as fading out. Its fill is
     --color-wk-bg-soft, the text color mixed into the surface the button stands on, so it
     stands apart from bg, bg-subtle and bg-muted alike.
-      hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
+      hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg-soft))]
 
     (text color classes shared with outline() above)
 
@@ -161,17 +160,23 @@
 
       bg-transparent
       border-transparent
-      hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,transparent)]
+      hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,transparent)]
       shadow-[var(--shadow-wk-none)]
 
-    (text color classes shared with outline() above)
+    (the success, warning and danger text classes shared with outline() above)
+
+    primary, neutral and info read the foreground of a filled surface first:
+      text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]
+      text-[color:var(--wk-fill-ink,var(--color-wk-text))]
+      text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]
+      hover:bg-[color-mix(in_srgb,var(--wk-fill-ink,var(--wk-tint,var(--color-wk-text)))_6%,transparent)]
 
     ────────────────────────────────────────────────────────────────────────
     link() — accent, info and danger
     ────────────────────────────────────────────────────────────────────────
 
-      text-[color:var(--color-wk-accent-content)]
-      text-[color:var(--color-wk-info-text)]
+      text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]
+      text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]
       text-[color:var(--color-wk-danger-text)]
       border-transparent
       underline-offset-4
@@ -197,7 +202,7 @@
     All of what TablistStyles can emit is listed, not only these six. The other
     classes are generated today because some other view happens to
     use `flex` or `gap-1` as well — a coincidence, not a guarantee, and one that
-    a future view deletion would quietly end.
+    a future view deletion would end with no build failing.
 
     -mb-[length:var(--border-wk-width)]
     -me-[length:var(--border-wk-width)]

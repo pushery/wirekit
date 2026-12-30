@@ -96,6 +96,25 @@ function engineFor(name) {
 
     return (name === 'maplibre' ? window.maplibregl : window.L) || null;
 }
+
+/**
+ * A zoom level as a number, or `fallback` where none is given. Zero is a level, the whole world in
+ * one tile, so it is read as one rather than taken for a missing value.
+ *
+ * @param {unknown} value
+ * @param {number} fallback
+ * @returns {number}
+ */
+function zoomOf(value, fallback) {
+    if (value === null || value === undefined || value === '') {
+        return fallback;
+    }
+
+    const level = Number(value);
+
+    return Number.isFinite(level) ? level : fallback;
+}
+
 export default function wirekitMap(config = {}) {
     return {
         // Handles set while the component runs, declared so that they are its own: Alpine stores a
@@ -118,7 +137,7 @@ export default function wirekitMap(config = {}) {
         },
 
         center: Array.isArray(config.center) ? config.center : [0, 0],
-        zoom: Number(config.zoom) || 2,
+        zoom: zoomOf(config.zoom, 2),
         markers: Array.isArray(config.markers) ? config.markers.map((m) => ({ ...m })) : [],
         provider: config.provider || 'maplibre',
         // 'respect' (default) | 'ignore' — whether prefers-reduced-data withholds tiles.
@@ -719,7 +738,7 @@ export default function wirekitMap(config = {}) {
             }
 
             this.center = Array.isArray(view.center) ? view.center : [0, 0];
-            this.zoom = Number(view.zoom) || 2;
+            this.zoom = zoomOf(view.zoom, 2);
 
             if (move) {
                 this._moveTo();

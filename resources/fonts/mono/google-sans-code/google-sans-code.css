@@ -179,7 +179,35 @@
  */
 @font-face {
     font-family: 'Google Sans Code Fallback';
+    font-weight: 400;
     src: local('Courier New'), local('Courier'), local('Liberation Mono');
+    size-adjust: 99.98%;
+    ascent-override: 96.62%;
+    descent-override: 28.6%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Google Sans Code ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Courier New Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Google Sans Code Fallback';
+    font-weight: 500;
+    src: local('Courier New'), local('Courier'), local('Liberation Mono');
+    size-adjust: 99.98%;
+    ascent-override: 96.62%;
+    descent-override: 28.6%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Google Sans Code Fallback';
+    font-weight: 700;
+    src: local('Courier New Bold'), local('CourierNewPS-BoldMT'), local('Courier Bold'), local('Courier-Bold'), local('Liberation Mono Bold'), local('LiberationMono-Bold');
     size-adjust: 99.98%;
     ascent-override: 96.62%;
     descent-override: 28.6%;

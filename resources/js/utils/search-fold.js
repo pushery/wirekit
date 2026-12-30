@@ -1,3 +1,5 @@
+import { asciiOfTypedText } from './typed-digits.js';
+
 /**
  * The scripts in which a combining mark makes another letter rather than an accent: a vowel sign in
  * Devanagari or Thai, the voicing mark on a Japanese kana. Kept in step with the server's fold in
@@ -17,11 +19,15 @@ const MARKS_MAKE_LETTERS = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gu
  * A mark stays where it makes another letter: カ and ガ, कमल and कोमल are different words, and a
  * search for one must not find the other.
  *
+ * A digit of any script folds to its ASCII digit and a full-width form to its ASCII character
+ * first (utils/typed-digits.js), so a query typed on a Persian keyboard or by an input method in
+ * full width finds the same rows as one typed in ASCII.
+ *
  * @param {unknown} value
  * @returns {string}
  */
 export function foldForSearch(value) {
-    return String(value ?? '')
+    return asciiOfTypedText(value)
         .normalize('NFD')
         .replace(/(\P{M})(\p{M}+)/gu, (sequence, base) => (MARKS_MAKE_LETTERS.test(base) ? sequence : base))
         .toLowerCase();

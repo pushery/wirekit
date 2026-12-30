@@ -29,8 +29,8 @@
     'stickyHeaderMax' => config('wirekit.components.table.sticky-header-max', '24rem'),
     'stickyColumn' => false, // freeze the first column while the rest scroll horizontally
     'stickyColumnBelow' => null, // sm | md | lg | xl | 2xl — freeze it only below that breakpoint
-    // sm | md | lg | xl | 2xl — below that breakpoint every body row stands as a card and every
-    // cell as a line that names its column, so a wide table does not scroll sideways on a phone.
+    // sm | md | lg | xl | 2xl — below that breakpoint every body row becomes a card and every
+    // cell a line that names its column, so a wide table does not scroll sideways on a phone.
     'stackBelow' => null,
     // sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl — the same, below a width of the table rather than of
     // the window, on the container scale of a column's `hideBelowContainer`: beside a sidebar or in

@@ -18,8 +18,9 @@
     // document with an opaque origin, such as a frame with `sandbox` and no
     // `allow-same-origin` or its `srcdoc`: a browser fetches a font of `@font-face` in CORS
     // mode, and the route answers a font with `Access-Control-Allow-Origin`, where the
-    // published copy carries what the web server sends.
-    'source' => 'auto',
+    // published copy carries what the web server sends. The default comes from
+    // `wirekit.components.fonts.source`, so a host can switch a call it does not write.
+    'source' => config('wirekit.components.fonts.source', 'auto'),
 ])
 
 @php
@@ -31,8 +32,10 @@
     $wkNonce = $nonce ?? \Pushery\WireKit\WireKit::cspNonce();
 
     // `package` links the route for every family. A value it does not take is reported where the
-    // developer is and reads as `auto` in production.
-    $wkFromPackage = \Pushery\WireKit\Support\StrictnessGate::enforce('fonts', 'source', (string) $source, ['auto', 'package'], 'auto') === 'package';
+    // developer is and reads as `auto` in production. An application that serves every file of
+    // the kit through the route (`wirekit.assets.route_only`) takes it for its fonts as well.
+    $wkFromPackage = \Pushery\WireKit\Support\StrictnessGate::enforce('fonts', 'source', (string) $source, ['auto', 'package'], 'auto') === 'package'
+        || \Pushery\WireKit\Support\AssetTags::routeOnly();
 
     use Pushery\WireKit\Fonts\FontCss;
     use Pushery\WireKit\Fonts\FontPreset;

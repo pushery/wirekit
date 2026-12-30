@@ -12,6 +12,7 @@ use IntlDatePatternGenerator;
 use Pushery\WireKit\Support\IcuLocale;
 use Pushery\WireKit\Support\LocalizedNumber;
 use Pushery\WireKit\Support\SafeUrl;
+use Pushery\WireKit\Support\SameOrigin;
 use Stringable;
 use Throwable;
 
@@ -308,25 +309,6 @@ final class ChartPointLinks
             return false;
         }
 
-        $parts = parse_url($url);
-
-        if ($parts === false) {
-            return false;
-        }
-
-        // A path, a query or a fragment of this page: the browser resolves it against this site.
-        if (! isset($parts['scheme']) && ! isset($parts['host'])) {
-            return true;
-        }
-
-        if (! app()->bound('request')) {
-            return false;
-        }
-
-        $request = request();
-        $scheme = strtolower($parts['scheme'] ?? $request->getScheme());
-        $origin = $scheme.'://'.strtolower($parts['host'] ?? '').(isset($parts['port']) ? ':'.$parts['port'] : '');
-
-        return in_array($scheme, ['http', 'https'], true) && $origin === strtolower($request->getSchemeAndHttpHost());
+        return SameOrigin::holds($url);
     }
 }

@@ -222,7 +222,13 @@ export function placementMiddleware({
 }
 
 /**
- * Run `place` again one frame after the window is resized, until the returned teardown is called.
+ * Run `place` again one frame after the window or its visual viewport is resized, until the
+ * returned teardown is called.
+ *
+ * The cap is measured against the visual viewport, whose height floating-ui reads as the
+ * viewport's, and the visual viewport changes size without the window: a pinch zoom, the
+ * on-screen keyboard of a phone. So both are followed, as floating-ui's own `autoUpdate` follows
+ * both, and a resize of each in the same frame places the panel once.
  *
  * The frame is the one `position()` defers autoUpdate's recompute to, and the teardown cancels it,
  * so a panel closed between the resize and the frame is not placed after it is gone.
@@ -248,10 +254,16 @@ function followWindowSize(place) {
         });
     };
 
-    window.addEventListener('resize', onResize, { passive: true });
+    const targets = [window, window.visualViewport].filter((target) => target && typeof target.addEventListener === 'function');
+
+    for (const target of targets) {
+        target.addEventListener('resize', onResize, { passive: true });
+    }
 
     return () => {
-        window.removeEventListener('resize', onResize);
+        for (const target of targets) {
+            target.removeEventListener('resize', onResize);
+        }
 
         if (queued) {
             cancelAnimationFrame(queued);
@@ -346,6 +358,11 @@ function followWindowSize(place) {
  *   come back placed but in the default colors. The emptiness test still ends it: a write from the
  *   callback re-enters the observer like any other, and every pass ends in a `run()` that writes
  *   `top`.
+ * @param {(() => void)|null} options.onReferenceGone - Called once with `autoReposition` when the
+ *   reference has left the page by the time a reposition comes, a row a render removed for one.
+ *   An element off the page has no box: its rectangle is 0x0 at the origin, and the panel would
+ *   be moved to the corner of the window. So the following stops instead, the panel stays where
+ *   it stood, and the caller, which owns the panel, closes it.
  * @returns {Promise<{x: number, y: number, placement: string, stop?: () => void}>}
  */
 export async function position(reference, floating, {
@@ -359,6 +376,7 @@ export async function position(reference, floating, {
     minReferenceWidth = false,
     autoReposition = false,
     repairErasure = false,
+    onReferenceGone = null,
 } = {}) {
     // A side of the line is resolved here, once, so every overlay that places through this takes it.
     placement = physicalPlacement(placement, reference);
@@ -440,9 +458,9 @@ export async function position(reference, floating, {
         // not follow its reference keeps that cap when the window changes size: grown, it stays
         // short and scrolls inside itself with room to spare; shrunk, it runs past the new edge,
         // where neither a scroll of the page nor the focus brings its end back (WCAG 1.4.10). So
-        // a capped panel is placed again when the window is resized, through the same `run()`,
-        // for as long as its caller holds the teardown. Only a caller that gets one back gets the
-        // listener, so nothing outlives a panel nobody can close.
+        // a capped panel is placed again when the window or its visual viewport is resized, through
+        // the same `run()`, for as long as its caller holds the teardown. Only a caller that gets
+        // one back gets the listeners, so nothing outlives a panel nobody can close.
         const stopFollowingTheWindow = fitViewport ? followWindowSize(run) : null;
 
         return {
@@ -481,6 +499,19 @@ export async function position(reference, floating, {
 
         queued = requestAnimationFrame(() => {
             queued = 0;
+
+            // A reference off the page reads as a box of 0x0 at the origin. A virtual reference
+            // has no `isConnected`, and is always placed.
+            if (reference && reference.isConnected === false) {
+                stop();
+
+                if (typeof onReferenceGone === 'function') {
+                    onReferenceGone();
+                }
+
+                return;
+            }
+
             run();
         });
     });

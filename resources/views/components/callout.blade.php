@@ -73,7 +73,10 @@
         // out of the box. Inherited by everything inside; `break-word` leaves every min-content width
         // alone, so a table or a flex row in the content keeps the layout it had.
         '[overflow-wrap:break-word]',
-        'relative flex items-start gap-[var(--gap-wk-md)]',
+        // The row wraps: where the message's longest word does not fit beside the icon, as when the
+        // type grows and the callout's width does not, the message takes a line of its own under
+        // the icon rather than breaking the word.
+        'relative flex flex-wrap items-start gap-[var(--gap-wk-md)]',
         'px-[var(--padding-wk-x-md)]',
         'py-[var(--padding-wk-x-md)]',
         'rounded-[var(--radius-wk-md)]',
@@ -175,8 +178,11 @@
         </div>
     @endif
 
-    {{-- Body: title (named slot) + message (default slot) + actions (named slot) --}}
-    <div class="flex-1 min-w-0">
+    {{-- Body: title (named slot) + message (default slot) + actions (named slot). `max-w-full` keeps
+         the column's automatic minimum width, which is its longest word, and caps it at the row: a
+         word that does not fit beside the icon takes the column under it, and a token wider than the
+         whole callout still breaks inside the column rather than pushing it past the callout. --}}
+    <div class="flex-1 max-w-full">
         {{-- A slot is asked for its actual content, because the markers Livewire writes
              around an `@if` inside it are not a heading; a prop is a string. --}}
         @if($title instanceof \Illuminate\View\ComponentSlot ? $title->hasActualContent() : filled($title))

@@ -115,17 +115,14 @@
     /*
      * The row, and `flex-wrap` is the whole layout decision.
      *
-     * The actions sit beside the title while there is room and drop under it when there is
-     * not — reported as the third of three hand-built shapes, where a screen put its
-     * "New role" button in its own `row justify="between"` and every other screen did
-     * something else.
+     * The actions sit beside the title while there is room and drop under it when there is not.
      *
      * `basis-[16rem]` on the title column is what makes the break happen at a width worth
      * breaking at: without a basis a flex item's `auto` basis is its content, so a short
      * title keeps a long action row beside it until the row runs off the edge, and a long
      * title wraps to three lines rather than letting the buttons drop. With it, the column
      * asks for 16rem, and anything narrower than that plus the actions puts them on their
-     * own line.
+     * own line. A title word wider than that room asks for its own width: see the column below.
      */
     $classes = WireKit::resolveClasses('page-header', 'base', implode(' ', array_filter([
         // A typed token with no break point, an email address or a URL, breaks rather than running
@@ -166,6 +163,7 @@
         '-mx-[var(--wk-page-header-bleed,0px)] px-[var(--wk-page-header-bleed,0px)]',
         'z-[var(--z-wk-sticky)]',
         'bg-[var(--color-wk-bg)]',
+        'text-[color:var(--color-wk-text)]',
         'py-[var(--wk-page-header-rest-gap,var(--padding-wk-y-md))]',
         'border-b-[length:max(1px,var(--border-wk-width))] border-b-transparent',
         'data-[wk-stuck]:border-b-[var(--color-wk-border)]',
@@ -198,8 +196,11 @@
     $actionsBesideTitle = \Pushery\WireKit\Support\SlotContent::given($actions ?? null) && ! $hasDescription;
 
     $columnClasses = WireKit::resolveClasses('page-header', 'column', implode(' ', array_filter([
-        // `min-w-0` is not decoration: a flex child defaults to `min-width: auto`, so a long
-        // unbroken word would push the column past the row instead of wrapping inside it.
+        // `max-w-full` keeps the column's automatic minimum width, which is its longest word, and
+        // caps it at the row: a flex item's minimum from its content is clamped by its maximum
+        // width. A title word that does not fit beside the actions moves them under the title
+        // rather than breaking inside, and a token wider than the whole header still breaks
+        // inside the column rather than pushing it past the row.
         //
         // `grow`, not the `flex` shorthand: `flex-1` sets `flex-basis: 0%`, and beside a
         // `basis-[16rem]` longhand both are single-class selectors, so which one applies would
@@ -209,7 +210,7 @@
         // Beside the actions frame, which grows too, the column grows 999 times faster: it keeps
         // all but a hair of the free space, and the frame stays as wide as its buttons until it
         // wraps to a line of its own.
-        $actionsBesideTitle ? 'min-w-0 grow-[999] basis-[16rem]' : 'min-w-0 grow basis-[16rem]',
+        $actionsBesideTitle ? 'max-w-full grow-[999] basis-[16rem]' : 'max-w-full grow basis-[16rem]',
         $stackClass,
     ])), $scope);
 

@@ -288,11 +288,14 @@ final class SandboxSchemaRegistry
             // `inherit` on an axis writes no class for it: the text takes that axis from the control
             // it sits in.
             'size' => ['type' => 'string', 'default' => 'base', 'allowed_values' => ['xs', 'sm', 'base', 'lg', 'xl', 'inherit']],
-            'variant' => ['type' => 'string', 'default' => 'default', 'allowed_values' => ['default', 'muted', 'subtle', 'accent', 'success', 'warning', 'danger', 'inherit']],
+            'variant' => ['type' => 'string', 'default' => 'default', 'allowed_values' => ['default', 'muted', 'subtle', 'accent', 'info', 'success', 'warning', 'danger', 'inherit']],
             'weight' => ['type' => 'string', 'default' => 'normal', 'allowed_values' => ['normal', 'medium', 'semibold', 'bold', 'inherit']],
-            // No default for the three the component leaves unset unless asked, so an unset value keeps that.
+            // No default for the three the component leaves unset unless asked (`align`, `lineClamp`,
+            // `break`), so an unset value keeps that.
             'align' => ['type' => 'string', 'allowed_values' => ['start', 'center', 'end', 'left', 'right']],
-            'truncate' => ['type' => 'bool', 'default' => false],
+            // A word rather than a switch: `tooltip` cuts the line as `true` does and shows the whole
+            // text in a tooltip while it is cut. No default, so an unset value keeps the line whole.
+            'truncate' => ['type' => 'string', 'allowed_values' => ['true', 'false', 'tooltip']],
             'lineClamp' => ['type' => 'int', 'allowed_values' => [1, 2, 3, 4, 5, 6]],
             'break' => ['type' => 'string', 'allowed_values' => ['normal', 'anywhere', 'all', 'address']],
             // No default: an unset leading keeps the theme's own line height.

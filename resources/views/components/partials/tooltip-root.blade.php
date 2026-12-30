@@ -3,44 +3,32 @@
      trigger, and its panel or, drawing into the page's shared panel, its words. The tooltip renders
      it unless its trigger is one element the page's host drives. Included with the tooltip's
      variables, its offset and delays read once there as numbers. --}}
-{{-- Tooltip wrapper — handles hover, focus, touch, and keyboard events --}}
+@php
+    // The options that differ from the factory's defaults, the only ones written, in one line: a
+    // page can hold a few hundred tooltips, and every option in the markup is bytes in each of them.
+    // An object always, `{}` with none, which the factory reads as its defaults.
+    $tipOptions = (object) array_filter([
+        'placement' => $placement !== 'top' ? (string) $placement : null,
+        'offset' => $tipOffset !== 6 ? $tipOffset : null,
+        'delayShow' => $tipDelayShow !== 300 ? $tipDelayShow : null,
+        'delayHide' => $tipDelayHide !== 100 ? $tipDelayHide : null,
+        'shared' => $sharedPanel ? true : null,
+        'textFrom' => $sharedPanel ? (string) $describedById : null,
+    ], static fn (string|int|bool|null $value): bool => $value !== null);
+@endphp
+{{-- Tooltip wrapper. Its component hears hover, focus and touch on it, Enter and Space on a
+     trigger that is a button, and Escape through the page's one listener on the window; it adds
+     those listeners itself (`_listen()` in resources/js/components/tooltip.js), so none of them is
+     written here. --}}
 <{{ $as }} data-wk-prose-skip
     @if($disabled) data-wk-tooltip-disabled="true" @endif
     @if($surface === 'elevated') data-wk-tooltip-surface="elevated" @endif
-    @if($sharedPanel) data-wk-tooltip-panel-class="{{ \Pushery\WireKit\Support\CompactClasses::map('wk-tooltip-panel '.$tooltipClasses) }}" @endif
+    {{-- The page's shared panel draws the default look without a class list, so the list is written
+         only where it differs, as on a trigger the page's host drives. --}}
+    @if($sharedPanel && $tooltipClasses !== $defaultPanelClasses) data-wk-tooltip-panel-class="{{ \Pushery\WireKit\Support\CompactClasses::map('wk-tooltip-panel '.$tooltipClasses) }}" @endif
     @if($tipWordsAttribute !== null) data-wk-tip-words="{{ $tipWordsAttribute }}" @endif
     @if($lazyPanel) data-wk-lazy-panel-host @endif
-    x-data="wirekitTooltip({
-        placement: {{ \Pushery\WireKit\Support\AlpinePayload::string($placement) }},
-        offset: {{ (int) $tipOffset }},
-        delayShow: {{ (int) $tipDelayShow }},
-        delayHide: {{ (int) $tipDelayHide }}@if($sharedPanel),
-        shared: true,
-        textFrom: {{ \Pushery\WireKit\Support\AlpinePayload::string($describedById) }}@endif
-    })"
-    x-on:mouseenter="mouseenter()"
-    x-on:mouseleave="mouseleave()"
-    x-on:focusin="focusin($event)"
-    x-on:focusout="focusout()"
-    x-on:pointerdown="pointerdown($event)"
-    x-on:pointerup="pointerup($event)"
-    x-on:pointerleave="pointerleave($event)"
-    {{-- Escape listens on the window, and it has to.
-         A tooltip is opened by pointing at its trigger, and a pointer moves no focus —
-         so a handler bound here would only fire once something inside had been tabbed
-         to, the one case that needs it least. WCAG 1.4.13 requires
-         content shown on hover or focus to be dismissible without moving the pointer or
-         the focus, and Escape is the mechanism it names.
-         In the capture phase, because a modal or a drawer around the reader reads the
-         key on the document and on the window too, and a tooltip on screen marks the
-         press it hides on: the overlay leaves a marked press alone.
-         Deliberately not guarded on `open`, unlike the hover card's counterpart: a
-         tooltip opens on a `delayShow` timer, so the key regularly arrives while the
-         panel is still pending, and a guard on `open` would let it appear a moment
-         after the Escape that was meant to answer it. `keydownEscape()` clears the
-         pending show as well as the open panel, and on a tooltip with nothing to
-         dismiss it costs four no-op `clearTimeout` calls. --}}
-    x-on:keydown.escape.window.capture="keydownEscape($event)"
+    x-data="wirekitTooltip({{ \Pushery\WireKit\Support\AlpinePayload::from($tipOptions) }})"
     {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative inline-block'])) }}
 >
     {{-- Trigger element — linked to tooltip via aria-describedby. `data-wk-tooltip-trigger` is what
@@ -56,11 +44,11 @@
          reader actually arrives, and leaves it here when there is none so the wrapper case
          is unchanged. Done in JS rather than in Blade because the trigger is the CALLER's
          markup — this template never sees the element it needs to annotate. --}}
-    {{-- A trigger the tooltip makes a button of looks like one under the pointer: it takes the
+    {{-- Around words, the button the tooltip makes looks like one under the pointer: it takes the
          hover fill of the kit's quiet buttons, a little wider than its words, which keep their
-         place. A control of the caller's in the slot keeps its own, and a disabled one the
-         tooltip explains takes no fill around it. --}}
-    <{{ $as }} data-wk-prose-skip data-wk-tooltip-trigger x-ref="trigger" @if($triggerDescribes) data-wk-tooltip-describedby="{{ $describedById }}" aria-describedby="{{ $describedById }}" @endif @if($focusableTrigger) tabindex="0" @if($triggerIsButton) role="button" @if($triggerExplainsDisabled) aria-disabled="true" @endif {{ $triggerName }} x-on:keydown.enter="activate($event)" x-on:keydown.space="activate($event)" @endif @class(['rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]', 'px-[var(--padding-wk-x-xs)] -mx-[var(--padding-wk-x-xs)] hover:bg-[var(--color-wk-bg-hover)]' => $triggerIsButton && ! $triggerExplainsDisabled]) @endif>
+         place (`$triggerFill`). A glyph alone takes none, a control of the caller's in the slot
+         keeps its own, and a disabled one the tooltip explains takes no fill around it. --}}
+    <{{ $as }} data-wk-prose-skip data-wk-tooltip-trigger x-ref="trigger" @if($triggerDescribes) data-wk-tooltip-describedby="{{ $describedById }}" aria-describedby="{{ $describedById }}" @endif @if($focusableTrigger) tabindex="0" @if($triggerIsButton) role="button" @if($triggerExplainsDisabled) aria-disabled="true" @endif {{ $triggerName }} @endif @class(['rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]', 'px-[var(--padding-wk-x-xs)] -mx-[var(--padding-wk-x-xs)] hover:bg-[var(--color-wk-bg-hover)]' => $triggerFill]) @endif>
         {{ $slot }}
     </{{ $as }}>
 

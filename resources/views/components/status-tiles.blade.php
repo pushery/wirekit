@@ -85,12 +85,13 @@
 
     // A distinct icon shape per intent — the shape (not the color) is what survives a
     // monochrome (color-stripped) render, so a colorblind reader still tells the states apart.
+    $intentIconClasses = e(\Pushery\WireKit\Support\CompactClasses::map('h-4 w-4'));
     $intentIcon = fn (string $intent): string => match ($intent) {
-        'success' => '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.7a1 1 0 00-1.4-1.4L9 10.2 7.7 8.9a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg>',
-        'warning' => '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 2.9c.7-1.2 2.4-1.2 3 0l6 10.4c.7 1.1-.2 2.6-1.5 2.6H4c-1.3 0-2.2-1.5-1.5-2.6L8.5 2.9zM10 6a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
-        'danger' => '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.7 7.3a1 1 0 00-1.4 1.4L8.6 10l-1.3 1.3a1 1 0 101.4 1.4L10 11.4l1.3 1.3a1 1 0 001.4-1.4L11.4 10l1.3-1.3a1 1 0 10-1.4-1.4L10 8.6 8.7 7.3z" clip-rule="evenodd"/></svg>',
-        'info' => '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9 8a1 1 0 012 0v5a1 1 0 01-2 0V8zm1-4a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>',
-        default => '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>',
+        'success' => '<svg aria-hidden="true" class="'.$intentIconClasses.'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.7a1 1 0 00-1.4-1.4L9 10.2 7.7 8.9a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg>',
+        'warning' => '<svg aria-hidden="true" class="'.$intentIconClasses.'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 2.9c.7-1.2 2.4-1.2 3 0l6 10.4c.7 1.1-.2 2.6-1.5 2.6H4c-1.3 0-2.2-1.5-1.5-2.6L8.5 2.9zM10 6a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
+        'danger' => '<svg aria-hidden="true" class="'.$intentIconClasses.'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.7 7.3a1 1 0 00-1.4 1.4L8.6 10l-1.3 1.3a1 1 0 101.4 1.4L10 11.4l1.3 1.3a1 1 0 001.4-1.4L11.4 10l1.3-1.3a1 1 0 10-1.4-1.4L10 8.6 8.7 7.3z" clip-rule="evenodd"/></svg>',
+        'info' => '<svg aria-hidden="true" class="'.$intentIconClasses.'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9 8a1 1 0 012 0v5a1 1 0 01-2 0V8zm1-4a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>',
+        default => '<svg aria-hidden="true" class="'.$intentIconClasses.'" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>',
     };
 
     // The spoken status word (screen readers + legend). Translatable.
@@ -118,7 +119,7 @@
     // h-full so the tile fills the listitem wrapper the grid stretches (the wrapper, not
     // the tile, is the grid item: role="listitem" sits on the wrapper so the <a> keeps
     // its native link role).
-    $tileBase = 'block h-full rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)]';
+    $tileBase = 'block h-full rounded-[var(--radius-wk-md)] border-[length:var(--border-wk-width)] px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-xs)] text-[color:var(--color-wk-text)]';
     $tileInner = 'flex h-full flex-col justify-center gap-[var(--gap-wk-xs)]';
     $tileLink = ' transition-shadow hover:shadow-[var(--shadow-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]';
 

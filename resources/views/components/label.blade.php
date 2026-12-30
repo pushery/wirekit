@@ -61,7 +61,7 @@
     // the field turns required or optional, the morph adds or drops a last child and moves no
     // other.
     $requiredAsterisk = $required && $showsRequiredMark
-        ? new \Illuminate\Support\HtmlString('<span class="text-[color:var(--color-wk-danger-text)] ms-0.5" aria-hidden="true">*</span>')
+        ? new \Illuminate\Support\HtmlString('<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[color:var(--color-wk-danger-text)] ms-0.5')).'" aria-hidden="true">*</span>')
         : '';
 @endphp
 

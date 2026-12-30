@@ -72,11 +72,17 @@
 --transition-wk-duration
 --transition-wk-easing
 --wk-button-square
+--wk-fill-control
+--wk-fill-control-ink
+--wk-fill-control-ring
+--wk-fill-ink
+--wk-tint
 --wk-touch-min
 --z-wk-dropdown
 --z-wk-tooltip
 -current-label
 -fg
+-ink
 -listbox
 -mb-[length:var(--border-wk-width)]
 -mb-px
@@ -255,8 +261,8 @@ bg-[color-mix(in_srgb,var(--color-wk-accent)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-danger)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-info-tone)_12%,var(--color-wk-bg))]
 bg-[color-mix(in_srgb,var(--color-wk-success)_12%,var(--color-wk-bg))]
-bg-[color-mix(in_srgb,var(--color-wk-text)_10%,var(--color-wk-surface))]
 bg-[color-mix(in_srgb,var(--color-wk-warning)_12%,var(--color-wk-bg))]
+bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_10%,var(--color-wk-surface))]
 bg-[var(--color-wk-accent)]
 bg-[var(--color-wk-bg)]
 bg-[var(--color-wk-bg-elevated)]
@@ -264,12 +270,13 @@ bg-[var(--color-wk-bg-muted)]
 bg-[var(--color-wk-bg-soft)]
 bg-[var(--color-wk-danger)]
 bg-[var(--color-wk-danger-text)]
-bg-[var(--color-wk-info-tone)]
 bg-[var(--color-wk-success)]
 bg-[var(--color-wk-success-text)]
 bg-[var(--color-wk-text-muted)]
 bg-[var(--color-wk-warning)]
 bg-[var(--color-wk-warning-text)]
+bg-[var(--wk-fill-control,var(--color-wk-accent))]
+bg-[var(--wk-fill-control,var(--color-wk-info-tone))]
 bg-muted
 bg-subtle
 bg-transparent
@@ -323,6 +330,7 @@ breaking
 breakpoint
 breakpoints
 breaks
+brighter
 brings
 broken
 browser
@@ -414,6 +422,7 @@ colors
 column
 combinations
 combobox
+come
 comes
 comment
 comments
@@ -459,7 +468,6 @@ corner
 costs
 could
 count
-coverage
 covered
 covers
 create
@@ -602,6 +610,7 @@ event
 ever
 every
 everything
+everywhere
 exact
 exactly
 exhausting
@@ -707,7 +716,6 @@ gap-1
 gap-2
 gap-[var(--gap-wk-sm)]
 gap-x-[var(--gap-wk-sm)]
-gaps
 gate
 generate
 generated
@@ -742,6 +750,12 @@ h-6
 h-8
 h-[calc(var(--size-wk-lg)*1.1)]
 h-[calc(var(--size-wk-sm)*0.875)]
+h-[max(calc(var(--size-wk-lg)*1.1),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(calc(var(--size-wk-sm)*0.875),calc(1lh+2*var(--padding-wk-y-xs)))]
+h-[max(var(--size-wk-lg),calc(1lh+2*var(--padding-wk-y-md)))]
+h-[max(var(--size-wk-md),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-md-compact),calc(1lh+2*var(--padding-wk-y-sm)))]
+h-[max(var(--size-wk-sm),calc(1lh+2*var(--padding-wk-y-xs)))]
 h-[var(--size-wk-lg)]
 h-[var(--size-wk-md)]
 h-[var(--size-wk-md-compact)]
@@ -799,17 +813,19 @@ hover:bg-[color-mix(in_srgb,var(--color-wk-accent)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-danger)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-info-tone)_18%,var(--color-wk-bg))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-success)_18%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_16%,var(--color-wk-surface))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,transparent)]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg))]
-hover:bg-[color-mix(in_srgb,var(--color-wk-text)_6%,var(--color-wk-bg-soft))]
 hover:bg-[color-mix(in_srgb,var(--color-wk-warning)_18%,var(--color-wk-bg))]
-hover:bg-[var(--color-wk-accent-hover)]
+hover:bg-[color-mix(in_srgb,var(--wk-fill-ink,var(--wk-tint,var(--color-wk-text)))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_16%,var(--color-wk-surface))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,transparent)]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg))]
+hover:bg-[color-mix(in_srgb,var(--wk-tint,var(--color-wk-text))_6%,var(--color-wk-bg-soft))]
 hover:bg-[var(--color-wk-bg-hover)]
 hover:bg-[var(--color-wk-danger-hover)]
-hover:bg-[var(--color-wk-info-hover)]
 hover:bg-[var(--color-wk-success-hover)]
 hover:bg-[var(--color-wk-warning-hover)]
+hover:bg-[var(--wk-fill-control,var(--color-wk-accent-hover))]
+hover:bg-[var(--wk-fill-control,var(--color-wk-info-hover))]
+hover:shadow-[var(--wk-fill-control-ring,var(--shadow-wk-sm))]
 hover:text-[color:var(--color-wk-text)]
 hover:underline
 hovered
@@ -873,7 +889,6 @@ interpolated
 intersecting
 into
 introduced
-introduces
 invisible
 is
 isOpen
@@ -927,6 +942,7 @@ left
 let
 lets
 letter
+letting
 lg
 lg:flex-wrap
 lift
@@ -981,6 +997,7 @@ map
 maps
 margin
 margins
+mark
 marker
 markers
 marks
@@ -1049,6 +1066,7 @@ missing
 missing-accessible-name
 mistake
 mixed
+mixes
 modal
 mode
 modes
@@ -1182,7 +1200,6 @@ pagination
 painted
 paints
 pair
-pairing
 pairs
 panel
 panels
@@ -1288,7 +1305,6 @@ py-[var(--padding-wk-y-xs)]
 qualified
 query
 question
-quietly
 radius
 raises
 range
@@ -1323,7 +1339,6 @@ regenerates
 region
 registered
 registry
-regression
 rel
 relative
 release
@@ -1345,7 +1360,6 @@ require
 required
 requires
 reserve
-reserved
 reset
 resizes
 resolved
@@ -1550,6 +1564,7 @@ stop
 stops
 straight
 stretched
+stretches
 stricter
 strictly
 strictness
@@ -1573,7 +1588,6 @@ swap
 swaps
 switched
 switches
-symptom
 t
 tab
 tabindex
@@ -1603,7 +1617,6 @@ text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-accent-text)]
 text-[color:var(--color-wk-danger-fg)]
 text-[color:var(--color-wk-danger-text)]
-text-[color:var(--color-wk-info-fg)]
 text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-success-fg)]
 text-[color:var(--color-wk-success-text)]
@@ -1611,6 +1624,11 @@ text-[color:var(--color-wk-text)]
 text-[color:var(--color-wk-text-muted)]
 text-[color:var(--color-wk-warning-fg)]
 text-[color:var(--color-wk-warning-text)]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-accent-fg))]
+text-[color:var(--wk-fill-control-ink,var(--color-wk-info-fg))]
+text-[color:var(--wk-fill-ink,var(--color-wk-accent-content))]
+text-[color:var(--wk-fill-ink,var(--color-wk-info-text))]
+text-[color:var(--wk-fill-ink,var(--color-wk-text))]
 text-[length:var(--text-wk-lg)]
 text-[length:var(--text-wk-md)]
 text-[length:var(--text-wk-sm)]
@@ -1714,7 +1732,6 @@ unvalidated
 up
 update
 upright
-upstream
 url
 use
 useful

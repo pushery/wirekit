@@ -116,6 +116,9 @@
     $openOnValueClick = BooleanProp::from($openOnValueClick, true, 'inline-edit', 'openOnValueClick');
     $exclusive = BooleanProp::from($exclusive, true, 'inline-edit', 'exclusive');
     $actions = BooleanProp::from($actions, true, 'inline-edit', 'actions');
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'inline-edit', 'announceError');
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
     $loading = BooleanProp::from($loading, false, 'inline-edit', 'loading');
     $disabled = BooleanProp::from($disabled, false, 'inline-edit', 'disabled');
@@ -137,6 +140,16 @@
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `aria-invalid="true"` from the page marks the editor's field as an error of the edit's own
+    // does, without a message: the field is what a screen reader reaches, and on the wrapper the
+    // attribute marks nothing.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageMarked = ! $hasError && ($pageInvalid === true || (is_string($pageInvalid) && strtolower(trim($pageInvalid)) === 'true'));
+    $attributes = $attributes->except('aria-invalid');
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The paragraph and the idref pointing at it move together. `$hasError` can
     // be true with nothing to say (`error=""` plus a bag hit), and a described-by
@@ -164,7 +177,7 @@
     // `placeholder` shows nowhere (Support\FieldAttributes); `min`, `max` and `step` bound and step
     // the number control. A control in the `editor` slot takes them from its own tag, and a select
     // takes none of them.
-    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, [...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD, 'maxlength', 'autocomplete', 'placeholder', 'list', 'min', 'max', 'step']);
+    [$fieldAttributes, $attributes] = \Pushery\WireKit\Support\FieldAttributes::split($attributes, [...\Pushery\WireKit\Support\FieldAttributes::KEYBOARD, 'maxlength', 'autocomplete', 'placeholder', 'list', 'min', 'max', 'step', 'aria-errormessage']);
     // `autofocus` goes to the edit button, the element the keyboard reaches while the value is shown.
     $fieldAutofocus = \Pushery\WireKit\Support\FieldAttributes::autofocus($attributes);
     $attributes = $attributes->except('autofocus');
@@ -528,7 +541,7 @@
          it, the slot is its own path. --}}
     <div x-show="editing" x-cloak class="flex {{ ($control === 'textarea' || \Pushery\WireKit\Support\SlotContent::given($editor ?? null)) ? 'items-start' : 'items-center' }} gap-[var(--gap-wk-sm)] {{ $width === 'full' ? 'w-full' : '' }}">
         {{-- One partial for the built-in types and the developer's own control.
-             Two branches here would let the slot path quietly lose a wiring
+             Two branches here would let the slot path lose a wiring
              detail the enum path sets, and nothing would look different enough
              to notice.
 
@@ -545,7 +558,7 @@
             :control="$control"
             :size="$size"
             :described-by="$describedBy"
-            :has-error="$hasError"
+            :has-error="$hasError || $pageMarked"
             :actions="$actions"
             :options="$options"
             :action-classes="$actionClasses"
@@ -560,8 +573,12 @@
         <p data-wk-prose-skip id="{{ $hintId }}" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endif
 
-    @if($showsError)
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
+    @if($errorAwaited || $showsError)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). The field names it in its description only while it holds a message. --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $showsError ? $errorMessage : '' }}</p>
     @endif
 
     {{-- The save outcome is announced, never inferred from a round trip ending.

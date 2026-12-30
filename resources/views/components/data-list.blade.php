@@ -67,7 +67,19 @@
         // only as wide as its own content, in a popover or a box of `width: fit-content`: there
         // the 40% is taken of a width the list itself set, and a limit at a share alone would
         // break a short value that fits.
-        'summary' => 'display: grid; grid-template-columns: 1fr fit-content(max(40%, 10rem)); '
+        //
+        // The floor grows with the list's type: 10em, ten times its font size, wins where the type
+        // grows and a rem does not, through the kit's font scale or a larger size on the list, so an
+        // amount that keeps its line at the type the page was made for keeps it at twice that type.
+        // At the type the kit ships, the list's font is no larger than a rem, and the floor stays
+        // 10rem.
+        //
+        // A text zoom grows the type another way: it draws the glyphs larger and leaves em and rem as
+        // the page asks for them. 15ch, fifteen times the width of the font's zero, is taken from the
+        // glyphs and grows with them, so it holds an amount of about twelve figures there. A zero is
+        // about half an em wide, so wherever em grows with the type, 15ch stays below 10em and
+        // changes nothing.
+        'summary' => 'display: grid; grid-template-columns: 1fr fit-content(max(40%, 10rem, 10em, 15ch)); '
             .'gap: var(--gap-wk-xs, 0.25rem) var(--gap-wk-md, 0.75rem); align-items: baseline;',
         // `detail` is `summary` with the columns swapped, and it is the commoner of the two:
         // "Customer: …", "Payment method: …" — the label is as wide as its own text and the
@@ -82,8 +94,10 @@
         // The label's track takes the limit of the value's track in `summary`, for the same
         // reason: without it, a label with no space in it, a file name, would make the track wider
         // than a phone and leave the value a few pixels, broken letter by letter. A label within
-        // the limit is as wide as its text; a longer one breaks inside its track.
-        'detail' => 'display: grid; grid-template-columns: fit-content(max(40%, 10rem)) 1fr; '
+        // the limit is as wide as its text; a longer one breaks inside its track. Its floor grows
+        // with the list's type as well, so a label word that fits at one type fits at twice it, under
+        // a text zoom too.
+        'detail' => 'display: grid; grid-template-columns: fit-content(max(40%, 10rem, 10em, 15ch)) 1fr; '
             .'gap: var(--gap-wk-xs, 0.25rem) var(--gap-wk-md, 0.75rem); align-items: baseline;',
         // `inline` is the compact form for a few entries in a narrow place, a table cell under an
         // article's name: one line per entry, "Label: value", with no padding and no rules. The

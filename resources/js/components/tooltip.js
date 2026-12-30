@@ -1,7 +1,9 @@
 /**
  * WireKit Tooltip Alpine Component.
  *
- * Supports hover (desktop), focus (keyboard), and long-press (touch).
+ * Supports hover (desktop), focus (keyboard), and long-press (touch). A trigger that is a button
+ * of its own or a cut text in no control, or holds a help button, also shows it on a click or a
+ * tap; a press on any other control in the trigger closes it.
  * Positioning via Floating UI with auto flip/shift.
  */
 import { placementReference, position } from '../utils/floating.js';
@@ -12,6 +14,7 @@ import { measureEach, measureOnceStarted, measureOnceTheFontsAreIn } from '../ut
 import { withOpenAlias } from '../utils/open-alias.js';
 import { singleKeysHidden, watchSingleKeysHidden } from '../utils/single-keys-hidden.js';
 import { timerDelay } from '../utils/timer-delay.js';
+import { componentTooltipsOnEscape } from '../utils/tooltip-escape.js';
 
 import { watchCurrent } from '../utils/watch-current.js';
 // What a reader can tab to.
@@ -47,6 +50,27 @@ const CUT_LEAD_PLACE = '[data-wk-tooltip-cut-words]';
 
 // The trigger of a tooltip, the element around what the caller put in its slot.
 const TRIGGER = '[data-wk-tooltip-trigger]';
+
+// A control in the trigger that is there to show the tooltip, a help button beside a label: a click
+// or a tap on it shows the tooltip, and a press on it leaves the tooltip open. See click().
+const TOGGLETIP = '[data-wk-toggletip]';
+
+/*
+ * How long after a touch on the trigger a `mouseenter` or a `mouseleave` is still the echo of that
+ * touch.
+ *
+ * A browser follows a tap with mouse events of its own, for pages that listen to nothing else, and
+ * a browser that first waits to see whether a second tap follows sends them later than the lift of
+ * the finger. Some engines also send a `pointerenter` of the type `mouse` among them, so the type
+ * of the last pointer cannot tell the echo from a hover; the time since the touch can. The echo can
+ * also end with the hover taken off the trigger again a few milliseconds after the click, and that
+ * `mouseleave` would close a tooltip the tap has just shown. On a device with a touch screen and a
+ * mouse, a hover or a leave within that second after a touch does nothing, and the next one does.
+ */
+const TOUCH_ECHO_MS = 1000;
+
+/** The time a touch is measured in, with the clock the page has. */
+const now = () => (typeof globalThis.performance?.now === 'function' ? globalThis.performance.now() : Date.now());
 
 /** A text's words as they read on the line: the spaces and line breaks of the markup collapsed. */
 const wordsOf = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -140,6 +164,13 @@ function sharedPanel() {
  * @param {string} [config.textFrom] - The id of the element whose words the shared panel shows
  */
 export default function wirekitTooltip(config = {}) {
+    // What `_listen()` added: each listener as its target, type and handler, the group of the
+    // page's one Escape listener this tooltip joined, and the tooltip as it joined. Held here,
+    // outside the data Alpine makes reactive: a set reached through that data takes in the raw
+    // object instead of the component, and an Escape would then close the tooltip without the
+    // page seeing it. destroy() hands back the tooltip it holds here, whatever `this` it runs with.
+    const listening = { listeners: [], escapeGroup: null, tooltip: null };
+
     return withOpenAlias({
         isOpen: false,
         // `||` is correct here — placement is a string enum and '' is not a valid
@@ -156,6 +187,18 @@ export default function wirekitTooltip(config = {}) {
         _hideTimer: null,
         _longPressTimer: null,
         _autoDismissTimer: null,
+
+        // When a finger last touched the trigger or left it, null before the first touch. The mouse
+        // events a browser sends after a tap come within TOUCH_ECHO_MS of it. See mouseenter().
+        _touchedAt: null,
+
+        // A press on the control in the trigger closed the tooltip, and the pointer has not left the
+        // trigger since. A hover shows it again only once the pointer comes back. See pointerdown().
+        _heldClosed: false,
+
+        // A visible keyboard focus on the trigger showed the open tooltip or joined it. The pointer
+        // leaving does not close it then. See mouseleave().
+        _heldByFocus: false,
 
         // The positioner's teardown handle, held only while the tooltip is open. It ends both
         // observers of one showing, the attribute-filtered MutationObserver and the scroll and
@@ -213,6 +256,7 @@ export default function wirekitTooltip(config = {}) {
         _controlWords: null,
 
         init() {
+            this._listen();
             this._moveDescriptionToTheFocusableTrigger();
             this._keepTheDescriptionAcrossUpdates();
             // The panel comes with the template that teleports it, which Alpine sets up after this
@@ -240,6 +284,80 @@ export default function wirekitTooltip(config = {}) {
             // Not `once`: a component inside `@persist` is carried to the next page without a new
             // `init()`, and still has to close on every page change after the first.
             document.addEventListener('livewire:navigating', this._navCleanup);
+        },
+
+        /**
+         * The tooltip's own listeners, added here rather than written in its markup. A page can
+         * hold a few hundred tooltips, a form with a question mark beside every field, and each
+         * listener written in the markup is bytes in every one of them.
+         *
+         * Hover, focus and touch are heard on the root, where the trigger and, for a text that
+         * serves as its own trigger, the text are. A click is heard on the trigger, in the capture
+         * phase: a help button in it may keep its click from the elements around it, a table head
+         * that sorts. Enter and Space are heard on the trigger and act while the tooltip has made
+         * it a button of its own.
+         * Escape is heard once for the whole page, on the window in the capture phase
+         * (utils/tooltip-escape.js), and reaches this tooltip until destroy().
+         */
+        _listen() {
+            const root = this.$root ?? this.$el;
+
+            if (typeof root?.addEventListener !== 'function') {
+                return;
+            }
+
+            // No handler of these events can hold up a scroll, so none of them needs `passive`. Each
+            // listener goes into the list kept here, and destroy() removes every one of them.
+            const onMouseenter = () => this.mouseenter();
+            const onMouseleave = () => this.mouseleave();
+            const onFocusin = (event) => this.focusin(event);
+            const onFocusout = () => this.focusout();
+            const onPointerdown = (event) => this.pointerdown(event);
+            const onPointerup = (event) => this.pointerup(event);
+            const onPointerleave = (event) => this.pointerleave(event);
+
+            root.addEventListener('mouseenter', onMouseenter);
+            root.addEventListener('mouseleave', onMouseleave);
+            root.addEventListener('focusin', onFocusin);
+            root.addEventListener('focusout', onFocusout);
+            root.addEventListener('pointerdown', onPointerdown);
+            root.addEventListener('pointerup', onPointerup);
+            root.addEventListener('pointerleave', onPointerleave);
+            listening.listeners.push(
+                [root, 'mouseenter', onMouseenter],
+                [root, 'mouseleave', onMouseleave],
+                [root, 'focusin', onFocusin],
+                [root, 'focusout', onFocusout],
+                [root, 'pointerdown', onPointerdown],
+                [root, 'pointerup', onPointerup],
+                [root, 'pointerleave', onPointerleave],
+            );
+
+            const trigger = this.$refs?.trigger;
+
+            if (typeof trigger?.addEventListener === 'function') {
+                const onClick = (event) => this.click(event);
+
+                trigger.addEventListener('click', onClick, true);
+                listening.listeners.push([trigger, 'click', onClick, true]);
+
+                // Whether the trigger is a button of the tooltip's own is read when the key comes:
+                // an update can turn the words of the slot into a control and back, and the role
+                // comes and goes with the markup. A key pressed in a control inside the trigger is
+                // that control's, and keeps its default.
+                const onKeydown = (event) => {
+                    if (event.target === trigger && trigger.getAttribute?.('role') === 'button' && (event.key === 'Enter' || event.key === ' ')) {
+                        this.activate(event);
+                    }
+                };
+
+                trigger.addEventListener('keydown', onKeydown);
+                listening.listeners.push([trigger, 'keydown', onKeydown]);
+            }
+
+            listening.tooltip = this;
+            listening.escapeGroup = componentTooltipsOnEscape(typeof window === 'undefined' ? null : window);
+            listening.escapeGroup?.add(this);
         },
 
         /**
@@ -577,7 +695,9 @@ export default function wirekitTooltip(config = {}) {
          * the spaces and line breaks of the markup collapse as they do on the line.
          */
         _writeTheCutText() {
-            const panel = this.$refs?.tooltip;
+            // A shared tooltip writes into the page's panel only while it is the one showing it.
+            const shared = this._shared ? sharedPanel() : null;
+            const panel = this._shared ? (shared?._wkOwner === this ? shared : null) : this.$refs?.tooltip;
             if (!panel) {
                 return;
             }
@@ -666,13 +786,31 @@ export default function wirekitTooltip(config = {}) {
             if (this._navCleanup) {
                 document.removeEventListener('livewire:navigating', this._navCleanup);
             }
+
+            for (const [target, type, handler, capture = false] of listening.listeners) {
+                target.removeEventListener(type, handler, capture);
+            }
+            listening.listeners = [];
+            listening.escapeGroup?.delete(listening.tooltip);
+            listening.escapeGroup = null;
+            listening.tooltip = null;
+
             this._forceClose();
         },
 
         /**
          * Desktop mouse hover — show with delay.
+         *
+         * Not for the mouse events a browser sends after a tap, which are no hover: on a touch
+         * screen the tooltip shows on a long press (pointerdown()), and on a tap where the trigger
+         * is a button of its own or a cut text in no control, or holds a help button (click()). Not
+         * while a press on the control in the trigger holds it closed either (pointerdown()).
          */
         mouseenter() {
+            if (this._touchedAt !== null && now() - this._touchedAt < TOUCH_ECHO_MS) {
+                return;
+            }
+
             clearTimeout(this._hideTimer);
 
             // Guarded on `open`, because this handler is bound to the panel as well as
@@ -681,7 +819,7 @@ export default function wirekitTooltip(config = {}) {
             // cancel the pending hide (the line above) and nothing else; arming a
             // second show timer there would only fire into a `show()` that returns at
             // its first line. Same shape as the hover card, for the same reason.
-            if (! this.isOpen) {
+            if (! this.isOpen && ! this._heldClosed) {
                 this._showTimer = setTimeout(() => this.show(), timerDelay(this._delayShow));
             }
         },
@@ -694,10 +832,49 @@ export default function wirekitTooltip(config = {}) {
          * and the panel's own `mouseenter` clears it on the way in. Setting
          * `delay-hide="0"` therefore switches the hoverable behavior off — the panel
          * closes before the pointer can reach it.
+         *
+         * Leaving also ends the hold a press on the control put on the tooltip (pointerdown()),
+         * so the next hover shows it again.
+         *
+         * Not for the mouse events a browser sends after a tap either (TOUCH_ECHO_MS): the hover
+         * can leave the trigger again a few milliseconds after the click of a tap, and the tooltip
+         * that tap showed (click()) stays open.
          */
         mouseleave() {
+            if (this._touchedAt !== null && now() - this._touchedAt < TOUCH_ECHO_MS) {
+                return;
+            }
+
             clearTimeout(this._showTimer);
-            this._hideTimer = setTimeout(() => this.close(), timerDelay(this._delayHide));
+            this._heldClosed = false;
+            this._hideTimer = setTimeout(() => {
+                // Not while the keyboard focus that showed the tooltip is still on the trigger. The
+                // pointer leaving says nothing about the keyboard, and a tip shown on focus stays
+                // until the focus leaves (WCAG 1.4.13). A tooltip a hover showed closes, even with
+                // a focus in the trigger, such as a field a press put the caret in.
+                if (this._heldByFocus && this._triggerHoldsVisibleFocus()) {
+                    return;
+                }
+
+                this.close();
+            }, timerDelay(this._delayHide));
+        },
+
+        /**
+         * Whether the focus is on the trigger, or in it, and visible.
+         *
+         * Read when the hide timer fires, because the focus can move during the delay. Guarded,
+         * because a unit harness does not have to provide `document`.
+         */
+        _triggerHoldsVisibleFocus() {
+            const trigger = this.$refs?.trigger;
+            const active = typeof document !== 'undefined' ? document.activeElement : null;
+
+            if (! trigger || ! active || typeof trigger.contains !== 'function' || ! trigger.contains(active)) {
+                return false;
+            }
+
+            return this._focusIsVisible(active);
         },
 
         /**
@@ -713,7 +890,15 @@ export default function wirekitTooltip(config = {}) {
                 return;
             }
 
+            // A press on a control in the trigger holds the tooltip closed until the pointer has
+            // left the trigger (pointerdown()). A text field the press focused takes a visible
+            // focus all the same, since it takes keys, and would show the tooltip again at once.
+            if (this._heldClosed) {
+                return;
+            }
+
             clearTimeout(this._hideTimer);
+            this._heldByFocus = true;
             this.show();
         },
 
@@ -744,6 +929,54 @@ export default function wirekitTooltip(config = {}) {
         },
 
         /**
+         * A click shows the tooltip at once where it lands on a trigger this component made a
+         * button of its own, as Enter and Space do (activate()), on a cut text that stands in no
+         * control, or on a control in the trigger that is there to show it, a help button marked
+         * `data-wk-toggletip`. A tap is a click as well, so on a touch screen a tap shows such a
+         * tooltip besides the long press, and it closes as a hover's does (focusout(), and
+         * mouseleave() once the echo of the tap is over). A click on any other control in the
+         * trigger shows nothing. The default is
+         * left alone: the click may belong to an element around the trigger.
+         *
+         * @param {MouseEvent} [event]
+         */
+        click(event) {
+            if (! this._clickShows(event)) {
+                return;
+            }
+
+            clearTimeout(this._showTimer);
+            clearTimeout(this._hideTimer);
+            this.show();
+        },
+
+        /**
+         * Whether a click lands on a trigger that is a button of its own, on a cut text that
+         * stands in no control, or on a help button in the trigger. A cut text in a link or a
+         * button leaves the click to that control, and a text that fits shows nothing either way
+         * (show()).
+         *
+         * @param {MouseEvent} [event]
+         * @returns {boolean}
+         */
+        _clickShows(event) {
+            const trigger = this.$refs?.trigger;
+            const target = event?.target;
+
+            if (! trigger || ! target || ! trigger.contains?.(target)) {
+                return false;
+            }
+
+            if (trigger.getAttribute?.('role') === 'button' || (this._whenTruncated && this._standsAlone)) {
+                return true;
+            }
+
+            const toggletip = target.closest?.(TOGGLETIP);
+
+            return Boolean(toggletip && trigger.contains(toggletip));
+        },
+
+        /**
          * Keyboard blur — hide immediately.
          */
         focusout() {
@@ -758,21 +991,58 @@ export default function wirekitTooltip(config = {}) {
         },
 
         /**
-         * Touch long-press start — begin 500ms timer.
-         * Only triggers on touch devices (pointerType === 'touch').
+         * A touch starts the long press, which shows the tooltip after 500ms.
+         *
+         * A press of a mouse or a pen on the control in the trigger, a button, a link or a field
+         * of the caller's, closes the tooltip at once, and it stays closed until the pointer has
+         * left the trigger (mouseleave()). The panel stands beside the control, and what the press
+         * changes is often what the panel covers, an amount a stepper just raised. A trigger the
+         * tooltip made a button of its own holds no control, and a press on it, or on a help button
+         * in the trigger, is the way to the tooltip rather than away from it (click()).
          */
         pointerdown(e) {
-            if (e.pointerType !== 'touch') return;
-            this._longPressTimer = setTimeout(() => {
-                this.show();
-            }, 500);
+            if (e?.pointerType === 'touch') {
+                this._touchedAt = now();
+                this._longPressTimer = setTimeout(() => {
+                    this.show();
+                }, 500);
+
+                return;
+            }
+
+            if (this._pressesAControl(e)) {
+                this._heldClosed = true;
+                this.close();
+            }
+        },
+
+        /**
+         * Whether a press lands on a control in the trigger, other than a help button, rather than
+         * on the trigger itself.
+         *
+         * @param {PointerEvent} [event]
+         * @returns {boolean}
+         */
+        _pressesAControl(event) {
+            const trigger = this.$refs?.trigger;
+            const control = event?.target?.closest?.(FOCUSABLE);
+
+            if (! trigger || ! control || control === trigger || ! trigger.contains?.(control)) {
+                return false;
+            }
+
+            return ! control.matches?.(TOGGLETIP);
         },
 
         /**
          * Touch long-press end — clear timer, auto-dismiss after 1.5s.
+         *
+         * The lift of the finger is what the mouse events after a tap follow, so the time of the
+         * touch is taken again here (mouseenter()).
          */
         pointerup(e) {
-            if (e.pointerType !== 'touch') return;
+            if (e?.pointerType !== 'touch') return;
+            this._touchedAt = now();
             clearTimeout(this._longPressTimer);
 
             if (this.isOpen) {
@@ -792,7 +1062,8 @@ export default function wirekitTooltip(config = {}) {
         /**
          * Escape anywhere: hide the tooltip and clear every pending timer.
          *
-         * Heard on the window, not on the component, because a tooltip is normally
+         * Called by the page's one Escape listener (utils/tooltip-escape.js), which every tooltip
+         * joins in `_listen()`. Heard on the window, not on the component, because a tooltip is normally
          * opened by a pointer and a pointer moves no focus: a key bound inside the
          * component never saw the keystroke that was meant for it. WCAG 1.4.13 names
          * Escape as the way hover-shown content is dismissed without moving the
@@ -954,6 +1225,10 @@ export default function wirekitTooltip(config = {}) {
                     // so a scroll while this is open would otherwise leave it where the trigger
                     // was. The same `stop()` ends both observers.
                     autoReposition: true,
+                    // A trigger that leaves the page while this shows closes it. One with a
+                    // component of its own is closed by its cleanup as well; a trigger of a shared
+                    // tooltip that is one element has no component, and nothing else hears it go.
+                    onReferenceGone: () => this._forceClose(),
                     // Without this a `placement="right"` tooltip runs off the
                     // right edge of a phone and stays there. Floating UI's
                     // default shift only moves along the placement's main axis,
@@ -1027,15 +1302,27 @@ export default function wirekitTooltip(config = {}) {
             }
 
             panel.removeAttribute('style');
+            panel.removeAttribute('lang');
             panel.textContent = this._sharedWords();
+
+            // A cut text names its language on the panel, which stands outside it.
+            if (this._whenTruncated) {
+                this._writeTheCutText();
+            }
         },
 
         /**
-         * The words the shared panel shows: those of the element the trigger names; where it names
-         * none, those the tooltip carries on its root, as one that describes nothing does; or else
-         * the trigger's own name, as a status dot's label is both its name and its tip.
+         * The words the shared panel shows: a cut text's own; those of the element the trigger
+         * names; where it names none, those the tooltip carries on its root, as one that describes
+         * nothing does; or else the trigger's own name, as a status dot's label is both its name and
+         * its tip.
          */
         _sharedWords() {
+            // A cut text repeats itself, or the words of the cut texts of its control.
+            if (this._whenTruncated) {
+                return this._controlWords ?? wordsOf(this.$root);
+            }
+
             if (this._textFrom) {
                 return wordsOf(document.getElementById(this._textFrom));
             }
@@ -1082,15 +1369,14 @@ export default function wirekitTooltip(config = {}) {
          *
          * Teleporting the panel to `<body>` — which it needs, so a masking or clipping
          * ancestor cannot cut it off — ends that descent. The panel keeps rendering, with the
-         * theme defaults, and every per-tooltip override silently stops working. The whole
-         * "Styling Variants" section of the documentation was showing six identical tooltips.
+         * theme defaults, and every per-tooltip override silently stops working.
          *
          * So the values are copied explicitly. Read from the wrapper with `getComputedStyle`,
          * which resolves whatever actually applies there — an inline style, a class, a scoped
          * theme — rather than reading the inline attribute and missing the other two routes.
          *
          * Copied on every show rather than once at init: a developer may change the variable
-         * at runtime, and a value captured at mount would then be quietly stale.
+         * at runtime, and a value captured at mount would keep the old one.
          */
         _inheritThemeVars(tooltip) {
             const source = getComputedStyle(this.$el);
@@ -1109,6 +1395,7 @@ export default function wirekitTooltip(config = {}) {
          */
         close() {
             this.isOpen = false;
+            this._heldByFocus = false;
             this._stopRepair?.();
             this._stopRepair = null;
             this._clearAllTimers();
@@ -1130,6 +1417,7 @@ export default function wirekitTooltip(config = {}) {
          */
         _forceClose() {
             this.isOpen = false;
+            this._heldByFocus = false;
             this._stopRepair?.();
             this._stopRepair = null;
             this._clearAllTimers();

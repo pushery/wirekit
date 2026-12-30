@@ -23,6 +23,7 @@
 @endphp
 @endwirekitLast
 @php
+[overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
 about
@@ -45,7 +46,9 @@ announceNewTab
 announcement
 another
 answers
+any
 anyone
+anywhere
 are
 area
 areful
@@ -101,6 +104,7 @@ call
 caller
 can
 cannot
+card
 cast
 centered
 changes
@@ -108,6 +112,7 @@ class
 click
 close
 closing
+coarse
 code
 color
 colors
@@ -134,6 +139,7 @@ data-wk-energy-label
 data-wk-energy-step
 data-wk-prose-skip
 data-wk-sr-host
+data-wk-touch
 database
 debug
 decoration-[color:var(--color-wk-border)]
@@ -146,6 +152,7 @@ dir
 direction
 directives
 disagreeing
+display
 docs
 document
 does
@@ -233,6 +240,7 @@ happens
 hardcoded
 has
 have
+height
 here
 hero
 hint
@@ -245,6 +253,8 @@ how
 href
 hreflang
 hyphen
+hyphenate
+hyphens-auto
 icon
 if
 image
@@ -273,6 +283,7 @@ label
 labeling
 labels
 ladders
+languages
 large
 later
 layout
@@ -280,6 +291,7 @@ least
 leaves
 left
 let
+lets
 lg
 lighter
 line
@@ -295,7 +307,9 @@ looks
 lose
 loss
 lowering
+lowers
 ltr
+make
 many
 map
 marker
@@ -304,6 +318,7 @@ match
 may
 md
 mean
+middle
 min-content
 mirrors
 modes
@@ -317,6 +332,8 @@ named
 names
 naming
 narrowed
+narrower
+narrows
 navigation
 neither
 never
@@ -355,8 +372,10 @@ order
 otherwise
 our
 out
+outside
 overrides
 own
+padding
 page
 paints
 passed
@@ -413,6 +432,7 @@ result
 right
 ring
 role
+room
 round
 rounded-[var(--radius-wk-sm)]
 row
@@ -436,6 +456,7 @@ set
 sets
 seven
 seven-class
+several
 shape
 sheet
 shop
@@ -479,11 +500,13 @@ such
 suits
 supplier
 surface
+syllable
 tab
 table
 tag
 take
 takes
+tall
 target
 tells
 text
@@ -557,6 +580,8 @@ white
 whitespace
 who
 whose
+wide
+widest
 width
 wins
 wire:click
@@ -570,7 +595,9 @@ wk-energy-image
 wk-energy-letter
 wk-energy-range
 wk-energy-tip
+wk-link-target
 wk-touch-target
+word
 words
 worst
 would

@@ -199,6 +199,9 @@
          controller moves them inside when the outboard side has no room, which is every
          minimap pinned against the viewport edge. --}}
     x-bind:data-anchors="anchorsInboard ? 'inboard' : 'outboard'"
+    {{-- Inside, where the page's text leaves the labels no room beside the minimap: they then show
+         while the pointer is over the minimap or an anchor has the focus. --}}
+    x-bind:data-anchors-tucked="anchorsTucked ? 'true' : 'false'"
     {{-- Catch mousemove on the wrapper rather than on each <li> stripe.
          The viewport-overlay rectangle (z-index: 1) sits on top of the
          stripes, so a listener on <li> never fires while the cursor is

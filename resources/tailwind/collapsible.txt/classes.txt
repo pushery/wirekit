@@ -86,10 +86,10 @@ coarse
 collapse
 collapsible
 collapsing
-comes
 compact
 compiles
 component
+configuration
 content
 controls
 coordination
@@ -297,6 +297,7 @@ row
 rules
 s
 same
+says
 scope
 scoped
 seam
@@ -306,7 +307,6 @@ seeded
 seeds
 server
 server-rendered
-sets
 share
 sheet
 short
@@ -323,7 +323,6 @@ stable
 stack
 standalone
 stands
-start
 starts
 state
 stay
@@ -376,6 +375,7 @@ unbound
 under
 unique
 unknown
+unless
 until
 until-found
 use
@@ -387,6 +387,7 @@ viewBox
 visual
 w-4
 w-full
+wants
 was
 way
 we
@@ -396,7 +397,6 @@ where
 which
 whichever
 while
-whose
 wire:model
 with
 without

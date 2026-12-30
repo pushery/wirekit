@@ -86,8 +86,8 @@ export function themeModeOf(element) {
 export function resolveThemeColors(style, element = null, options = {}) {
     const isDark = themeModeOf(element) === 'dark';
 
-    // Probe element: hidden div appended to <body> so var() resolves
-    // through the correct cascade. Appending to <html> would fail when
+    // Probe element: a hidden div beside the chart, or under <body> without one,
+    // so var() resolves through the correct cascade. Appending to <html> would fail when
     // .dark is on <body> only (probe would be a sibling outside the cascade).
     //
     // A missing <body> costs the probe, not the page. Every call site here runs
@@ -95,7 +95,7 @@ export function resolveThemeColors(style, element = null, options = {}) {
     // uncaught throw ends the evaluation of the entire bundle, and a page whose
     // script died renders completely while nothing on it is bound. That is a
     // disproportionate price for reading a color, and it is invisible: no error a
-    // reader sees, no failing control, just a page that quietly does nothing.
+    // reader sees, no failing control, just a page that does nothing.
     // Beside the chart when there is one: a probe under <body> resolves every token in the page's
     // cascade, which is not the chart's inside a `.light` or `.dark` panel.
     const host = element?.parentElement ?? document.body ?? null;
@@ -286,14 +286,14 @@ export function resolveThemeColors(style, element = null, options = {}) {
             resolve('--color-wk-chart-8', '#d59bcc', '#bb82b2'),
         ];
         colors.chartEdge = [
-            resolve('--color-wk-chart-1-edge', '#5393cd', '#80b7eb'),
-            resolve('--color-wk-chart-2-edge', '#9d8f36', '#f0e399'),
-            resolve('--color-wk-chart-3-edge', '#159cb7', '#adeeff'),
-            resolve('--color-wk-chart-4-edge', '#cd776c', '#e79a8f'),
-            resolve('--color-wk-chart-5-edge', '#a28d34', '#d3c178'),
-            resolve('--color-wk-chart-6-edge', '#35a07e', '#80d5b5'),
-            resolve('--color-wk-chart-7-edge', '#7d89d2', '#c4ceff'),
-            resolve('--color-wk-chart-8-edge', '#ba78b0', '#d59bcc'),
+            resolve('--color-wk-chart-1-edge', '#4694da', '#80b7eb'),
+            resolve('--color-wk-chart-2-edge', '#9e8f2f', '#f0e399'),
+            resolve('--color-wk-chart-3-edge', '#29798b', '#adeeff'),
+            resolve('--color-wk-chart-4-edge', '#c45c51', '#e79a8f'),
+            resolve('--color-wk-chart-5-edge', '#86720e', '#d3c178'),
+            resolve('--color-wk-chart-6-edge', '#1b9673', '#80d5b5'),
+            resolve('--color-wk-chart-7-edge', '#6974c9', '#c4ceff'),
+            resolve('--color-wk-chart-8-edge', '#bd75b3', '#d59bcc'),
         ];
         colors.chartLabel = resolve('--color-wk-chart-label', '#171717', '#171717');
     }

@@ -34,10 +34,12 @@
     // body and footer, folds away beneath it. Without it the card has no head, no region and no
     // script of its own.
     'collapsible' => false,
-    // Start a collapsible card open. A fold the reader made on an earlier visit never closes it on
-    // load, so a card that needs the reader is open every time. Read when the card first renders:
-    // during the visit the state is the reader's. Null unless given: a card that does not fold
-    // hands an `open` it was given to its element, as `as="details"` needs.
+    // Start a collapsible card open, or closed with false. An open the call gives beats a fold the
+    // reader made on an earlier visit, so a card that needs the reader is open every time. Without
+    // it the card starts as `wirekit.components.card.open` says, open unless set to false, and a
+    // fold the reader made wins over that. Read when the card first renders: during the visit the
+    // state is the reader's. Null unless given: a card that does not fold hands an `open` it was
+    // given to its element, as `as="details"` needs.
     'open' => null,
     // The reasons a collapsible card stands open for, as the server sees them now: a list of names, or
     // a map of each name to whether it holds. With one the card starts open, and after a response
@@ -295,7 +297,12 @@
     }
 
     $openReasons = array_values(array_unique($openReasons));
-    $openNow = $collapsible && (BooleanProp::from($open, false, 'card', 'open') || $openReasons !== []);
+    // An open the call gives, or a reason, opens the card on every load. Without either, and without
+    // a closed start the call asks for, the configured start opens it, and a fold the reader made on
+    // an earlier visit wins over that one.
+    $forcedOpen = $collapsible && (($open !== null && BooleanProp::from($open, false, 'card', 'open')) || $openReasons !== []);
+    $startsOpen = $collapsible && ! $forcedOpen && $open === null && BooleanProp::from(config('wirekit.components.card.open', true));
+    $openNow = $forcedOpen || $startsOpen;
 
     // The head is drawn only on a card that folds, so these say nothing on any other card; debug says so.
     if (! $collapsible && (filled($heading) || filled($description) || filled($persist) || $openReasons !== []) && config('app.debug')) {
@@ -502,10 +509,12 @@
              reasons are read again after every response, so a reason the card did not have opens
              it. The server's `open` is an attribute the factory reads once rather than a value in
              `x-data`, which must not change between responses: Alpine builds a component anew from
-             a changed expression, and the reader's state would go with it. The composition warning
-             rides in the same factory, since an element cannot carry two `x-data`. --}}
+             a changed expression, and the reader's state would go with it. A card that starts open
+             because the configuration says so carries another attribute, which a fold the reader
+             remembers wins over. The composition warning rides in the same factory, since an
+             element cannot carry two `x-data`. --}}
         data-wk-card-collapsible
-        @if($openNow) data-wk-card-open @endif
+        @if($forcedOpen) data-wk-card-open @elseif($startsOpen) data-wk-card-starts-open @endif
         @if($openReasons !== []) data-wk-card-reasons="{{ implode(' ', $openReasons) }}" @endif
         x-data="wirekitCardDisclosure({ persist: {{ \Pushery\WireKit\Support\AlpinePayload::from(filled($persist) ? (string) $persist : null) }}, name: {{ \Pushery\WireKit\Support\AlpinePayload::from(filled($name) ? (string) $name : null) }}, warning: {{ \Pushery\WireKit\Support\AlpinePayload::from($warnNoBody ? '[wirekit] card: content sits directly in the card with no card.body — the card root is a padding-free frame, so this content renders flush against the border. Wrap it in card.body (or card.footer). See https://docs.wirekit.app/components/card.' : null) }} })"
         x-on:invalid.capture="revealForInvalid()"
@@ -537,9 +546,11 @@
             <div class="flex items-center gap-[var(--gap-wk-sm)]">
                 {{-- The heading asks for 16rem, and the hints stand beside it while the head has room
                      and drop under it where it has not, as the buttons of `card.header` do. The break
-                     is the head's own width, not the window's, and the chevron keeps to the end. --}}
+                     is the head's own width, not the window's, and the chevron keeps to the end. The
+                     heading's longest word is the least it takes, up to the width of the line, so a
+                     word that grows with the type takes the hints under it rather than breaking. --}}
                 <div data-wk-card-head-line class="flex min-w-0 flex-1 flex-wrap items-center gap-x-[var(--gap-wk-sm)] gap-y-[var(--gap-wk-xs)]">
-                    <h{{ $levelValue }} data-wk-prose-skip class="m-0 min-w-0 grow basis-[16rem]">
+                    <h{{ $levelValue }} data-wk-prose-skip class="m-0 max-w-full grow basis-[16rem]">
                         <button
                             type="button"
                             id="{{ $triggerId }}"
@@ -566,7 +577,7 @@
                 <span data-wk-card-chevron-frame aria-hidden="true" class="pointer-events-none {{ $chevronClasses }}">
                     {{-- Drawn whole, or a pointer into the page's glyphs while `wirekit.icons.sprite` is on;
                          the turn stays on the instance. --}}
-                    {{ \Pushery\WireKit\Support\KitIcons::svg('card-arrow', 'wk-card-chevron shrink-0 w-4 h-4 transition-transform duration-[var(--transition-wk-duration)]', ':class="isOpen ? \'rotate-180\' : \'\'" aria-hidden="true"') }}
+                    {{ \Pushery\WireKit\Support\KitIcons::svg('card-arrow', 'wk-card-chevron shrink-0 w-4 h-4 transition-transform duration-[var(--transition-wk-duration)]'.($openNow ? ' rotate-180' : ''), ':class="{ '.e(\Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\CompactClasses::map('rotate-180'))).': isOpen }" aria-hidden="true" data-wk-disclosure-arrow') }}
                 </span>
             </div>
             @wirekitLast(filled($description))
@@ -576,7 +587,10 @@
         {{-- The part that folds, body and footer together, one box that is never `display:
              contents`. Findable, it is `hidden="until-found"` while closed where the engine
              supports it, so find in page opens it; the line and the padding sit on the elements
-             inside, because a closed until-found element keeps its box. See utils/findable.js. --}}
+             inside, because a closed until-found element keeps its box. Drawn open, it says so
+             with `data-wk-rendered-open`: a fold the reader remembers closes it at the start, and
+             without the mark the start would read the open panel as one find in page revealed
+             and open it again. See utils/findable.js. --}}
         @if($findable)
             <div
                 id="{{ $panelId }}"
@@ -584,7 +598,7 @@
                 data-wk-card-region
                 x-wk-findable.collapse="isOpen"
                 x-on:beforematch="reveal()"
-                @unless($openNow) hidden="until-found" @endunless
+                @if($openNow) data-wk-rendered-open @else hidden="until-found" @endif
             >
                 <div data-wk-card-content class="{{ $contentClasses }}">{{ $slot }}</div>
             </div>
@@ -592,6 +606,13 @@
             <div id="{{ $panelId }}" x-ref="region" data-wk-card-region x-show="isOpen" x-collapse @unless($openNow) x-cloak @endunless>
                 <div data-wk-card-content class="{{ $contentClasses }}">{{ $slot }}</div>
             </div>
+        @endif
+        {{-- A fold the reader remembers is in the browser, which the server cannot read: the script
+             right after the region draws it before the first paint, so a card the reader folded does
+             not appear open and then close. An open the call gives wins over a remembered fold, and
+             needs none. --}}
+        @if(filled($persist) && ! $forcedOpen)
+            @include('wirekit::components.partials.disclosure-persist-seed', ['seedKey' => (string) $persist, 'seedOn' => $openNow, 'seedTurn' => 'rotate-180'])
         @endif
     @elseif($showChevron)
         {{-- The content takes the column that can shrink and the chevron the one that cannot, so no

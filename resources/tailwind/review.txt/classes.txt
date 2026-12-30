@@ -181,7 +181,6 @@ anything
 anywhere
 apart
 app
-appear
 appears
 appended
 application
@@ -200,6 +199,7 @@ aria-atomic
 aria-checked
 aria-describedby
 aria-disabled
+aria-errormessage
 aria-hidden
 aria-invalid
 aria-label
@@ -369,6 +369,7 @@ button
 buttons
 by
 byte-identical
+bytes
 cache
 calibrated
 call
@@ -395,6 +396,7 @@ ceiling
 cell
 center
 change
+changed
 changes
 channel
 characters
@@ -422,9 +424,7 @@ classes
 classic
 clean
 clear
-clearTimeout
 clearable
-clears
 click
 clickable
 client-only
@@ -479,11 +479,9 @@ copies
 copy
 corner
 correct
-costs
 could
 count
 counted
-counterpart
 counts
 cover
 covered
@@ -507,6 +505,7 @@ data-replayable
 data-wk-badge-after
 data-wk-badge-dismiss
 data-wk-cut-tip
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-heading-row
@@ -530,6 +529,7 @@ data-wk-review-body
 data-wk-review-meta
 data-wk-review-reply
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -537,6 +537,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
@@ -590,6 +591,7 @@ dfn
 dialect
 dialog
 diamond
+differ
 different
 differs
 digit
@@ -620,7 +622,6 @@ double
 double-announce
 down
 draw
-drawer
 drawing
 drawn
 draws
@@ -663,7 +664,6 @@ empty-state
 end
 ends
 ensures
-enter
 enters
 entry
 enum
@@ -679,7 +679,6 @@ evaluates
 even
 evens
 event
-events
 ever
 every
 everybody
@@ -715,6 +714,7 @@ false
 families
 family
 feature
+few
 fewest
 field
 field-help
@@ -836,7 +836,6 @@ grid
 group
 grows
 guarantees
-guard
 guarded
 guess
 h-1.5
@@ -847,7 +846,6 @@ h-5
 h-6
 h-7
 h-8
-had
 half
 halves
 hand
@@ -855,7 +853,6 @@ hand-written
 handled
 handler
 handlers
-handles
 hands
 hangs
 hard
@@ -908,6 +905,7 @@ how
 however
 href
 hue
+hundred
 hydration
 i
 icon
@@ -1036,6 +1034,7 @@ letter
 level
 lg
 library
+lie
 lift
 lifted
 light
@@ -1114,7 +1113,6 @@ mean
 means
 meant
 measure
-mechanism
 medium
 meets
 menus
@@ -1159,7 +1157,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-md)]
 ms-[var(--space-wk-sm)]
@@ -1193,7 +1190,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-null
@@ -1211,6 +1207,7 @@ nteractive
 null
 number
 numeric
+object
 observeServerValue
 observed
 occurrence
@@ -1249,6 +1246,7 @@ optimistic-ui
 optimisticArgs
 option
 optional
+options
 or
 order
 org
@@ -1333,7 +1331,6 @@ pointed
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 policy
 polite
@@ -1440,7 +1437,6 @@ region
 registered
 registers
 registry
-regularly
 reject
 rel
 relative
@@ -1504,6 +1500,7 @@ ring
 role
 roll
 rollback
+room
 root
 roots
 rounded
@@ -1719,7 +1716,6 @@ synced
 t
 tab
 tabStop
-tabbed
 tabbing
 tabindex
 table
@@ -1801,6 +1797,7 @@ thing
 things
 third
 this
+those
 three
 threshold
 through
@@ -1938,6 +1935,7 @@ w-5
 w-6
 w-8
 w-max
+waiting
 waits
 walk
 wants
@@ -1977,6 +1975,7 @@ widens
 wider
 widest
 width
+will
 win
 window
 winning

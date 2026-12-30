@@ -109,7 +109,7 @@
         $shortcutKeys = \Pushery\WireKit\Support\KeyShortcuts::hintKeys($shortcut);
     @endphp
     @if($shortcutKeys !== [])
-        <span class="flex shrink-0 items-center gap-[var(--gap-wk-xs)] text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" aria-hidden="true">
+        <span class="flex shrink-0 items-center gap-[var(--gap-wk-xs)] text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" aria-hidden="true" data-wk-shortcut-hint>
             @foreach($shortcutKeys as $key)
                 {{-- The component, not a copy of it — see command-palette/item for what the
                      hand-rolled chip was dropping. --}}

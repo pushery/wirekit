@@ -64,6 +64,9 @@
     WireKit::warnUnknownProps('captcha', $attributes->getAttributes());
 
     // The prop first, then a form around the captcha, then the configuration.
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'captcha', 'announceError');
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
     $required = BooleanProp::from($required, false, 'captcha', 'required');
     $defer = BooleanProp::from($defer ?? config('wirekit.components.captcha.defer', false), false, 'captcha', 'defer');
@@ -96,6 +99,10 @@
     $error = FieldControl::errorOf($wkField instanceof FieldControl ? $wkField : null, $error);
     $errorMessage = FieldGroup::entryMessage($wkFieldSet, $errors ?? null, $fieldName, $error);
     $hasError = filled($errorMessage);
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($fieldName, $error, $announceErrorAsked);
     $showsHint = ! $hasError && filled($hint);
 
     $hasLabel = filled($label);
@@ -145,6 +152,12 @@
     ];
 
     $classes = WireKit::resolveClasses('captcha', 'base', 'flex min-w-0 flex-col gap-[var(--gap-wk-xs)] [overflow-wrap:break-word]', $scope);
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 {{-- A group once something names it, described by its hint or error. The widget inside names
      itself: Turnstile's frame and ALTCHA's checkbox each carry their own label. A caller's role
@@ -198,9 +211,15 @@
              the provider's check in the browser gives a token, which the server never holds first. --}}
         <input type="hidden" name="{{ $fieldName }}" value="" data-wk-captcha-field x-ref="field" {{ $attributes->whereStartsWith(['wire:model', 'x-wk-model']) }}>
     </div>
-    @wirekitLast($hasError)
-        <p data-wk-prose-skip id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
-    @elseif($showsHint)
+    {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+         while there is no error, so a message a Livewire update brings changes a live region the page
+         already has and is announced. It comes first among the messages, and empty it takes no room
+         (`data-wk-field-error`, dist/wirekit.css). The hint can follow it, so it is an `@if` with the
+         markers Livewire pairs it by; only the last block of a level goes without them. --}}
+    @if($errorAwaited || $hasError)
+        <p data-wk-prose-skip data-wk-field-error id="{{ $id }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $hasError ? $errorMessage : '' }}</p>
+    @endif
+    @wirekitLast(! $hasError && $showsHint)
         <p data-wk-prose-skip id="{{ $id }}-hint" class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $hint }}</p>
     @endwirekitLast
 </div>

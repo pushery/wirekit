@@ -101,6 +101,9 @@
     // `.number` and sends a number (Support\NumericModel).
     $attributes = \Pushery\WireKit\Support\NumericModel::number($attributes);
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'slider', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -120,6 +123,10 @@
      * an error message about that field. The sibling controls write it the same way.
      */
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
     $error = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     // Whether a message line renders below the control: the error, or the hint when there is none.
     $hasMessage = (bool) $error || (bool) $hint;
@@ -554,6 +561,12 @@
     // `data-wk-ref-scope` (resources/js/utils/caller-ref.js).
     $callerRef = trim((string) $attributes->get('x-ref', ''));
     $attributes = $attributes->except('x-ref');
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($error) {
+        $attributes = $attributes->except('aria-invalid');
+    }
 @endphp
 
 {{-- Alpine tracks the current value so the display (and the tooltip bubble /
@@ -806,15 +819,20 @@
     {{-- The layout keys are written out in each `@class` rather than kept in one array and
          spread in: a class that exists only in a PHP variable is one the drift audit cannot
          trace to this file, and Tailwind would still compile it. --}}
-    @wirekitLast($error)
-        <p data-wk-prose-skip id="{{ $sliderId }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif @class([
+    @if($errorAwaited || $error)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $sliderId }}-error" @if($announceError) aria-live="polite" aria-atomic="true" @endif @class([
             'col-span-full' => $valueBelow,
             'basis-full' => ! $valueBelow,
             'mt-7' => ! $valueBelow && $hasLabeledMarks,
             'mt-[var(--space-wk-sm)]' => ! $valueBelow && ! $hasLabeledMarks && ! empty($normalizedMarks),
             'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]',
-        ])>{{ $error }}</p>
-    @elseif($hint)
+        ])>{{ $error ?: '' }}</p>
+    @endif
+    @wirekitLast(! $error && $hint)
         <p data-wk-prose-skip id="{{ $sliderId }}-hint" @class([
             'col-span-full' => $valueBelow,
             'basis-full' => ! $valueBelow,

@@ -102,6 +102,7 @@ announced
 announcement
 announces
 announcing
+another
 answer
 answers
 anticipate
@@ -173,7 +174,6 @@ because
 become
 becomes
 becoming
-been
 before
 begins
 behaves
@@ -219,6 +219,7 @@ button
 buttons
 by
 byte-identical
+bytes
 cache
 call
 caller
@@ -258,8 +259,6 @@ class
 classes
 classic
 clause
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -319,7 +318,6 @@ costs
 could
 count
 counted
-counterpart
 counts
 covers
 crashed
@@ -331,6 +329,7 @@ cut
 cuts
 d
 data
+data-wk-field-error
 data-wk-field-label
 data-wk-fill
 data-wk-kbd-guess
@@ -344,6 +343,7 @@ data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-slider-mark-label
 data-wk-slider-marks
 data-wk-slider-overlay
@@ -355,6 +355,7 @@ data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -391,6 +392,7 @@ descriptions
 developer
 did
 didn
+differ
 different
 differs
 dir
@@ -404,8 +406,6 @@ disabled:cursor-not-allowed
 disabled:opacity-[var(--opacity-wk-disabled)]
 disables
 discrete
-dismiss
-dismissible
 dispatches
 display
 distance
@@ -421,7 +421,6 @@ doubles
 down
 drag
 dragging
-drawer
 drawing
 drawn
 draws
@@ -449,7 +448,6 @@ empty
 end
 ends
 ensures
-enter
 enum
 error
 errorRegion
@@ -457,8 +455,8 @@ escape
 escapes
 escaping
 evaluated
+even
 event
-events
 ever
 every
 everything
@@ -489,6 +487,7 @@ few
 field
 field-help
 fields
+files
 fill
 filled
 fills
@@ -537,7 +536,6 @@ forced-colors
 forces
 foreach
 form
-four
 fourth
 fragment
 frame
@@ -574,7 +572,6 @@ grid-cols-[auto_minmax(0,1fr)]
 grid-cols-[minmax(0,1fr)]
 grouped
 guard
-guarded
 guess
 h-1
 h-2
@@ -588,7 +585,6 @@ hand-written
 handled
 handler
 handlers
-handles
 hands
 hang
 hangs
@@ -599,6 +595,7 @@ hatch
 have
 head
 hear
+hears
 height
 help
 helpField
@@ -624,6 +621,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 icon
 icon-only
 id
@@ -718,9 +716,9 @@ legend
 legitimate
 legitimately
 length
-let
 lets
 lg
+lie
 light
 like
 line
@@ -731,6 +729,7 @@ list
 list/map
 listen
 listener
+listeners
 listens
 lists
 literal
@@ -777,10 +776,8 @@ md
 mean
 meaning
 means
-meant
 measured
 measures
-mechanism
 meets
 menus
 message
@@ -816,7 +813,6 @@ mouseleave
 move
 moved
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-0.5
@@ -853,7 +849,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 non-focusable
@@ -891,7 +886,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -901,6 +895,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 opts
 or
 order
@@ -961,7 +956,6 @@ pointer-events
 pointer-events-auto
 pointer-events-none
 pointerup
-pointing
 points
 polite
 politely
@@ -1038,7 +1032,6 @@ refused
 refuses
 region
 registers
-regularly
 reject
 relative
 release
@@ -1242,7 +1235,6 @@ switched
 syncToInput
 t
 tab
-tabbed
 tabindex
 table
 tabular-nums
@@ -1253,6 +1245,7 @@ take
 takes
 tall
 taller
+tap
 target
 technology
 teleport
@@ -1290,6 +1283,7 @@ they
 thing
 third
 this
+those
 through
 throw
 throws
@@ -1315,6 +1309,7 @@ tooltips
 top
 top-full
 top-left
+touch
 towards
 trace
 track
@@ -1392,6 +1387,7 @@ w-4
 w-full
 w-max
 w-px
+waiting
 waits
 walk
 warned
@@ -1422,7 +1418,6 @@ wider
 widest
 width
 will
-window
 winning
 wins
 wire:id

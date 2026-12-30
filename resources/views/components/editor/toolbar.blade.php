@@ -35,7 +35,7 @@
     // The keys are written out literally, one `__()` per row, for the same reason
     // countdown.blade.php gives: `lang:extract` reads the source, so a key built from a
     // variable is a key no reference file can ever know about.
-    $svgAttrs = 'class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    $svgAttrs = 'class="'.e(\Pushery\WireKit\Support\CompactClasses::map('h-4 w-4')).'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
     $meta = [
         'bold' => [__('wirekit::Bold'), 'B', 'font-bold', "isActive('bold')"],
         'italic' => [__('wirekit::Italic'), 'I', 'italic', "isActive('italic')"],
@@ -70,6 +70,15 @@
         'text-[color:var(--color-wk-text-muted)]',
         'transition-colors duration-[var(--transition-wk-duration)]',
         'hover:bg-[var(--color-wk-bg-active)] hover:text-[color:var(--color-wk-text)]',
+        // A pressed command: the fill and text of the hover paint, and an inset edge the hover
+        // does not add, so a command the pointer rests on is not taken for a pressed one. The edge
+        // is drawn in the muted text color, which holds 3:1 against the pressed fill in every
+        // preset. `inset-ring` keeps the focus ring outside, since it writes its own shadow rather
+        // than the ring's, and the floor holds the edge under a theme whose border width is 0px.
+        // The state is `aria-pressed`, whose selector outranks the muted resting color above
+        // whatever the order of the two in the stylesheet, and buttons without it are untouched.
+        'aria-pressed:bg-[var(--color-wk-bg-active)] aria-pressed:text-[color:var(--color-wk-text)]',
+        'aria-pressed:inset-ring-[length:max(1px,var(--border-wk-width))] aria-pressed:inset-ring-[var(--color-wk-text-muted)]',
         'focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]',
         'cursor-pointer',
         // Disabled state — only the history buttons (undo/redo) ever set [disabled]
@@ -112,6 +121,7 @@
         'px-[var(--padding-wk-x-sm)] py-[var(--padding-wk-y-sm)]',
         'border-b-[length:var(--border-wk-width)] border-[var(--color-wk-border)]',
         'bg-[var(--color-wk-bg-subtle)]',
+        'text-[color:var(--color-wk-text)]',
     ]), $scope);
 @endphp
 
@@ -160,17 +170,11 @@
                         :disabled="!{{ $historyGuard[$command] }}"
                     @endif
                     @if($active)
-                        {{-- The pressed fill and text are the hover paint as well, so a pressed
-                             command also carries an inset edge, which a button the pointer rests
-                             on does not. It is drawn in the muted text color, which holds 3:1
-                             against the pressed fill in every preset; the strong border color it
-                             replaced stood at 2.85:1 there. `inset-ring` keeps the focus ring outside: it writes its
-                             own shadow rather than the ring's. The floor holds the edge under a
-                             theme whose border width is 0px. --}}
-                        {{-- Not pressed until the editor exists and reads the selection. --}}
+                        {{-- Not pressed until the editor exists and reads the selection. The
+                             pressed look follows this state through the `aria-pressed:` classes
+                             of the button. --}}
                         aria-pressed="false"
                         :aria-pressed="{{ $active }} ? 'true' : 'false'"
-                        :class="{{ $active }} ? 'bg-[var(--color-wk-bg-active)] text-[color:var(--color-wk-text)] inset-ring-[length:max(1px,var(--border-wk-width))] inset-ring-[var(--color-wk-text-muted)]' : ''"
                     @endif
                     aria-label="{{ $label }}"
                     tabindex="{{ $commandKey === $tabStopKey ? '0' : '-1' }}"

@@ -15,6 +15,67 @@ import { controlThatSent, holdPageInert, inOverlayRoot, openerOf, releasePageIne
 import { prefersReducedMotion, scrollBehavior } from '../utils/motion.js';
 
 import { watchCurrent } from '../utils/watch-current.js';
+
+/**
+ * Stand a step in the middle of the window: a step with no target, or with one the page does not
+ * hold.
+ *
+ * The stylesheet parks every step off screen until it is placed, so a step nothing places would be
+ * a dialog nobody can see, holding the focus behind the scrim. Its height stops short of the
+ * window, and the step scrolls the rest.
+ *
+ * A framework update patches the step against its template, whose `style` attribute carries none
+ * of this, and the step would go back off screen, so the centering is put back as `position()`
+ * puts a placement back (`repairErasure`). The emptiness test ends the loop: the write that
+ * repairs it is seen once more and finds `top` set.
+ *
+ * @param {HTMLElement} step
+ * @returns {Function|null} stops the repair, or null where there is no MutationObserver
+ */
+function centerInTheWindow(step) {
+    const apply = () => {
+        step.style.left = '50%';
+        step.style.top = '50%';
+        step.style.translate = '-50% -50%';
+        step.style.maxHeight = 'calc(100dvh - 1rem)';
+    };
+
+    apply();
+
+    if (typeof MutationObserver !== 'function') {
+        return null;
+    }
+
+    const repair = new MutationObserver(() => {
+        if (step.style.top === '') {
+            apply();
+        }
+    });
+
+    repair.observe(step, { attributes: true, attributeFilter: ['style'] });
+
+    return () => repair.disconnect();
+}
+
+/**
+ * The element a step points at, or null: none named, none on the page, or a selector the browser
+ * cannot read, which throws rather than finding nothing.
+ *
+ * @param {string|undefined} selector
+ * @returns {Element|null}
+ */
+function targetOf(selector) {
+    if (! selector) {
+        return null;
+    }
+
+    try {
+        return document.querySelector(selector);
+    } catch {
+        return null;
+    }
+}
+
 /**
  * @param {Object} config - Tour configuration from Blade
  * @param {string} config.name - Unique tour identifier
@@ -210,15 +271,24 @@ export default function wirekitTour(config = {}) {
             const stepEl = overlay.querySelector(`[data-wk-tour-step="${this.currentStep}"]`);
             if (!stepEl) return;
 
-            const targetSelector = stepEl.dataset.wkTarget;
             const placement = stepEl.dataset.wkPlacement || 'bottom';
-            const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+            const targetEl = targetOf(stepEl.dataset.wkTarget);
+
+            // Every step re-places a different element, so the previous step's observer is dropped
+            // here, whichever way this step stands, rather than only on finish().
+            this._stopRepair?.();
+            this._stopRepair = null;
+
+            if (! targetEl) {
+                this._stopRepair = centerInTheWindow(stepEl);
+
+                return;
+            }
 
             if (targetEl && stepEl) {
-                // Every step re-places a different element, so the previous step's observer is
-                // dropped here rather than only on finish().
-                this._stopRepair?.();
-                this._stopRepair = null;
+                // A step centered once, whose target the page holds by now, is placed beside it.
+                stepEl.style.translate = '';
+                stepEl.style.maxHeight = '';
 
                 const placed = await position(targetEl, stepEl, {
                     placement,

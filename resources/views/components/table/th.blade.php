@@ -482,9 +482,9 @@
              The direction indicator is shared between both shapes. --}}
         @php
             $sortIndicator = match ($sortDirection) {
-                'asc' => '<svg aria-hidden="true" class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 3L2 8h8L6 3z"/></svg>',
-                'desc' => '<svg aria-hidden="true" class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 9L2 4h8L6 9z"/></svg>',
-                default => '<svg aria-hidden="true" class="h-3 w-3 opacity-40" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L3 5h6L6 2zM6 10L3 7h6L6 10z"/></svg>',
+                'asc' => '<svg aria-hidden="true" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('h-3 w-3')).'" viewBox="0 0 12 12" fill="currentColor"><path d="M6 3L2 8h8L6 3z"/></svg>',
+                'desc' => '<svg aria-hidden="true" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('h-3 w-3')).'" viewBox="0 0 12 12" fill="currentColor"><path d="M6 9L2 4h8L6 9z"/></svg>',
+                default => '<svg aria-hidden="true" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('h-3 w-3 opacity-40')).'" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L3 5h6L6 2zM6 10L3 7h6L6 10z"/></svg>',
             };
         @endphp
         @if($sortAction)

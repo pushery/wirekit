@@ -59,6 +59,8 @@
 @endwirekitLast
 @php
 @props
+[.peer:checked~*_&]:block
+[.peer:indeterminate~*_&]:block
 [overflow-wrap:anywhere]
 [overflow-wrap:break-word]
 a
@@ -107,11 +109,10 @@ announce_error
 announced
 announcement
 announcing
-answer
+another
 answers
 anticipate
 any
-appear
 appears
 appended
 application
@@ -163,7 +164,6 @@ because
 become
 becomes
 becoming
-been
 before
 begin
 behind
@@ -172,10 +172,10 @@ belongs
 below
 beside
 between
+bg
 bg-[var(--color-wk-bg-input)]
 bg-[var(--color-wk-bg-muted)]
 bg-[var(--color-wk-tooltip-bg)]
-bg/border
 bind
 binding
 binds
@@ -211,6 +211,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -238,7 +239,6 @@ change
 changes
 changing
 check
-check/indeterminate
 checkbox
 checkboxes
 checked
@@ -252,8 +252,6 @@ class
 classes
 classic
 clean
-clearTimeout
-clears
 click
 clickable
 client-only
@@ -293,12 +291,10 @@ controls
 copies
 copy
 corner
-costs
 could
 count
 counted
 counter-check
-counterpart
 counts
 crossed
 cursor-help
@@ -310,6 +306,7 @@ dash
 data-wk-choice
 data-wk-choice-description
 data-wk-choice-trailing
+data-wk-field-error
 data-wk-fill
 data-wk-indeterminate
 data-wk-kbd-guess
@@ -323,12 +320,14 @@ data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-ref-scope
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -362,16 +361,16 @@ description
 desk
 detection
 developer
+differ
 different
 differs
 direction
 directives
+directly
 disable-on-loading
 disableOnLoading
 disabled
 disables
-dismiss
-dismissible
 dispatches
 display
 div
@@ -381,7 +380,6 @@ documented
 does
 dot
 down
-drawer
 drawing
 drawn
 draws
@@ -408,7 +406,6 @@ empty
 end
 ends
 ensures
-enter
 entry
 enum
 error
@@ -420,7 +417,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 exactly
@@ -435,6 +431,7 @@ fade
 false
 far
 feature
+few
 field
 field-help
 fields
@@ -479,7 +476,6 @@ forced-colors
 forces
 form
 forms
-four
 fragment
 frame
 free
@@ -497,6 +493,7 @@ gap-[var(--gap-wk-xs)]
 gap-x-[var(--gap-wk-sm)]
 gap-y-[var(--gap-wk-xs)]
 gated
+gave
 get
 gets
 given
@@ -511,26 +508,18 @@ gray
 greater
 grid
 group
-group-has-[:checked]
-group-has-[:checked]:block
-group-has-[:indeterminate]
-group-has-[:indeterminate]:block
 groupError
 grow
-guard
-guarded
 guess
 h-4
 h-5
 h-6
 h-full
-had
 half
 halfway
 halves
 handler
 handlers
-handles
 hands
 hangs
 has
@@ -571,6 +560,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 icon
 icon-only
 id
@@ -604,7 +594,6 @@ invocation
 is
 isOpen
 isPending
-isn
 isolate
 isolation
 it
@@ -652,6 +641,7 @@ let
 lets
 lg
 library
+lie
 light
 like
 line
@@ -661,6 +651,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -697,8 +688,6 @@ max-w-[var(--size-wk-tooltip-max)]
 may
 md
 mean
-meant
-mechanism
 meet
 meets
 menus
@@ -729,7 +718,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 ms-auto
@@ -757,7 +745,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -766,6 +753,8 @@ not
 nothing
 null
 number
+numbered
+object
 occurrence
 of
 off
@@ -791,6 +780,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 original
@@ -847,6 +837,8 @@ peer-hover:border-[var(--color-wk-border-strong-hover)]
 peer-indeterminate:bg-[var(--color-wk-accent)]
 peer-indeterminate:border-[var(--color-wk-accent)]
 peer-indeterminate:peer-hover:border-[var(--color-wk-accent)]
+peer:checked
+peer:indeterminate
 pending
 per
 per-instance
@@ -865,7 +857,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 points
 polite
 popover
@@ -935,7 +926,6 @@ ref
 refuses
 region
 registers
-regularly
 reject
 rejection
 relative
@@ -1107,9 +1097,7 @@ swatch
 sweep
 switch
 switched
-t
 tab
-tabbed
 tabindex
 table
 tag
@@ -1127,6 +1115,7 @@ teleport
 teleported
 tell
 template
+test
 text
 text-[color:var(--color-wk-accent-fg)]
 text-[color:var(--color-wk-danger-text)]
@@ -1154,6 +1143,7 @@ these
 they
 third
 this
+those
 three
 through
 tick
@@ -1191,6 +1181,7 @@ trigger
 trip
 true
 truncate
+truthiness
 truthy
 turn
 turns
@@ -1213,6 +1204,7 @@ unrelated
 unsteady
 until
 up
+update
 upper
 usable
 use
@@ -1237,6 +1229,7 @@ w-5
 w-6
 w-full
 w-max
+waiting
 waits
 walk
 wants
@@ -1263,7 +1256,6 @@ widening
 wider
 width
 will
-window
 wins
 wire:id
 wire:key

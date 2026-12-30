@@ -139,11 +139,12 @@ final class Schema
      * A unit is `mg`, `g`, `kg`, `ml`, `cl`, `l`, `cm` or `m`, or its UN/CEFACT code,
      * and is written as that code, the form Google reads a unit price in. A quantity
      * with more than two decimals moves to the next smaller unit until it has two or
-     * fewer, as Merchant Center asks: `0.125` kg is written as `125` g. A quantity that
-     * keeps more than two decimals in `mg`, `ml` or `cm`, the smallest units, is one
-     * Merchant Center does not read: it is reported through the strictness gate, which
-     * throws in a test and on the console, and in a request the price is written without
-     * its unit price.
+     * fewer, as Merchant Center asks: `0.125` kg is written as `125` g. A quantity keeps
+     * every digit it is written with; one passed as a float, which has no written digits,
+     * is read to eight decimals. A quantity that keeps more than two decimals in `mg`,
+     * `ml` or `cm`, the smallest units, is one Merchant Center does not read: it is
+     * reported through the strictness gate, which throws in a test and on the console, and
+     * in a request the price is written without its unit price.
      *
      * The price is a number of zero or more and each quantity a number above zero, each
      * written with a full stop for the decimal point, as schema.org reads them; a value
@@ -231,8 +232,8 @@ final class Schema
     private static function unitQuantity(float|int|string $value, string $unit, string $key): ?array
     {
         $codes = ['mg' => 'MGM', 'g' => 'GRM', 'kg' => 'KGM', 'ml' => 'MLT', 'cl' => 'CLT', 'l' => 'LTR', 'cm' => 'CMT', 'm' => 'MTR'];
-        // Each code's next smaller unit, and how many of it one of the larger makes.
-        $smaller = ['KGM' => ['GRM', 1000], 'GRM' => ['MGM', 1000], 'LTR' => ['CLT', 100], 'CLT' => ['MLT', 10], 'MTR' => ['CMT', 100]];
+        // Each code's next smaller unit, and how many places the decimal point moves to reach it.
+        $smaller = ['KGM' => ['GRM', 3], 'GRM' => ['MGM', 3], 'LTR' => ['CLT', 2], 'CLT' => ['MLT', 1], 'MTR' => ['CMT', 2]];
 
         $code = $codes[strtolower(trim($unit))] ?? strtoupper(trim($unit));
 
@@ -246,34 +247,47 @@ final class Schema
 
         // A quantity as schema.org reads a number: digits and a full stop, above zero. A cast
         // would read `1,5` as 1 and a word as 0, and the unit price would be wrong without a word.
-        $written = is_string($value) ? trim($value) : (string) $value;
+        // A float carries no written digits, so it is read to eight decimals, two in mg, the finest
+        // quantity a unit price is written in. That also drops what float arithmetic leaves behind,
+        // such as the last digit of `0.1 + 0.2`, and the exponent PHP writes a small float with.
+        $written = match (true) {
+            is_string($value) => trim($value),
+            is_float($value) => rtrim(rtrim(number_format($value, 8, '.', ''), '0'), '.'),
+            default => (string) $value,
+        };
 
-        if (preg_match('/^\d+(?:\.\d+)?$/', $written) !== 1 || (float) $written <= 0.0) {
+        if (preg_match('/^(\d+)(?:\.(\d+))?$/', $written, $parts) !== 1 || (float) $written <= 0.0) {
             throw new \InvalidArgumentException(sprintf(
                 'Schema::unitPrice() takes a quantity as a number above zero with a full stop for the decimal point; "%s" is not one.',
                 $written,
             ));
         }
 
-        $number = round((float) $written, 6);
+        // The decimal point moves, so the quantity keeps every digit it was written with. A unit
+        // changes only while three decimals or more are left, and a change moves the point three
+        // places at most, so there are always enough digits to move.
+        $whole = $parts[1];
+        $decimals = rtrim($parts[2] ?? '', '0');
 
-        while (isset($smaller[$code]) && abs(round($number, 2) - $number) > 1e-9) {
-            [$code, $factor] = $smaller[$code];
-            $number = round($number * $factor, 6);
+        while (strlen($decimals) > 2 && isset($smaller[$code])) {
+            [$code, $places] = $smaller[$code];
+            $whole .= substr($decimals, 0, $places);
+            $decimals = substr($decimals, $places);
         }
 
         // No smaller unit is left, and Merchant Center reads no quantity with more than two
         // decimals, so this one cannot be written as a unit price it would read.
-        if (abs(round($number, 2) - $number) > 1e-9) {
+        if (strlen($decimals) > 2) {
             StrictnessGate::reject('Schema::unitPrice()', $key, $written.' '.$unit, 'a quantity with two decimals or fewer once it is in mg, ml or cm', '');
 
             return null;
         }
 
-        // Written as text, as a price is: no exponent, no trailing zeros, a full stop for the point.
-        $text = rtrim(rtrim(number_format($number, 6, '.', ''), '0'), '.');
+        // Written as text, as a price is: no exponent, no leading or trailing zeros, a full stop
+        // for the point.
+        $whole = ltrim($whole, '0');
 
-        return [$text === '-0' ? '0' : $text, $code];
+        return [($whole === '' ? '0' : $whole).($decimals === '' ? '' : '.'.$decimals), $code];
     }
 
     /**

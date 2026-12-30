@@ -3,14 +3,11 @@ import { timerDelay } from '../utils/timer-delay.js';
 /**
  * Clipboard button — copies a fixed value and shows a brief confirmation.
  *
- * The handler was three statements and an arrow function written straight into
- * the template. Alpine's CSP build parses one expression and accepts neither
- * shape, so under a strict Content-Security-Policy the button rendered, took
- * focus, and copied nothing — with no error a reader could act on.
+ * A factory, because the handler takes several statements and an arrow function,
+ * and Alpine's CSP build parses one expression in the template and accepts neither.
  *
  * The confirmation is optimistic: `copied` flips as soon as the write is
- * requested, not when it resolves. That is what the template did, and changing
- * it here would quietly alter what the live region announces.
+ * requested, not when it resolves, and the live region announces it then.
  *
  * Lifecycle resources held on `this`:
  *   - _resetTimer (setTimeout) — cleared in destroy(), null-guarded inside the
@@ -31,6 +28,9 @@ export default function wirekitClipboardButton(config = {}) {
         _value: config.value == null ? '' : String(config.value),
         _duration: Number(config.duration) || 2000,
         _resetTimer: null,
+        // The number of the last click. A refusal that settles for an earlier one is that
+        // click's result, so it reaches the page as an event and leaves the button alone.
+        _attempt: 0,
 
         // Neither confirmation is up. The resting icon and label show only then, so a refusal
         // replaces them with the failure state instead of falling back to the look of a button
@@ -47,9 +47,16 @@ export default function wirekitClipboardButton(config = {}) {
         },
 
         copy() {
+            const attempt = ++this._attempt;
+
             // Flip first. The label swap and the live region are the reader's
             // only feedback, and they must not wait on a promise that may never
             // settle in a denied or insecure context.
+            //
+            // A click after a refusal is the reader trying again, and its result replaces the
+            // refusal. The reset below clears the timer that would have ended the refusal, so a
+            // refusal left standing here would stay on the button for good.
+            this.failed = false;
             this.copied = true;
             this._scheduleReset();
 
@@ -57,7 +64,13 @@ export default function wirekitClipboardButton(config = {}) {
             // writeText rejects when the permission is denied. Neither belongs
             // in the developer's console as an uncaught error.
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(this._value).then(() => this._tell(true), () => this._announceFailure());
+                navigator.clipboard.writeText(this._value).then(() => this._tell(true), () => {
+                    if (attempt === this._attempt) {
+                        this._announceFailure();
+                    } else {
+                        this._tell(false);
+                    }
+                });
             } else {
                 // No clipboard API at all — outside a secure context, or an old engine. The
                 // optimistic flip above already told the reader it worked, so it has to be

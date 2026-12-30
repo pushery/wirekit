@@ -5,6 +5,7 @@
 --color-wk-bg-hover
 --color-wk-bg-muted
 --color-wk-border
+--color-wk-border-error
 --color-wk-border-strong
 --color-wk-danger-text
 --color-wk-ring
@@ -58,6 +59,7 @@
 @php
 @pointerdown
 @props
+[[aria-invalid=true]_&]:inset-ring-[var(--color-wk-border-error)]
 [overflow-wrap:anywhere]
 a
 able
@@ -110,11 +112,11 @@ announces
 announcing
 another
 answer
+answers
 anticipate
 any
 apart
 app
-appear
 appears
 appended
 applies
@@ -234,6 +236,7 @@ but
 button
 buttons
 by
+bytes
 cache
 call
 caller
@@ -270,8 +273,6 @@ clamps
 class
 classes
 classic
-clearTimeout
-clears
 click
 client-only
 climbs
@@ -325,7 +326,6 @@ costs
 could
 count
 counted
-counterpart
 covers
 crossed
 current
@@ -340,6 +340,7 @@ danger-text
 dark
 data
 data-wk-field
+data-wk-field-error
 data-wk-field-label
 data-wk-field-part
 data-wk-fill
@@ -353,12 +354,14 @@ data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-prose-skip
 data-wk-server-value
+data-wk-shortcut-hint
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
 data-wk-tip-offset
 data-wk-tip-placement
 data-wk-tip-words
+data-wk-toggletip
 data-wk-tooltip-cut-words
 data-wk-tooltip-describedby
 data-wk-tooltip-disabled
@@ -394,6 +397,7 @@ design
 deterministic
 developer
 did
+differ
 different
 differs
 dim
@@ -401,11 +405,10 @@ dims
 direction
 directive
 directives
+directly
 disabled
 disables
 discrete
-dismiss
-dismissible
 dispatches
 display
 display:none
@@ -421,11 +424,9 @@ dot
 double-announce
 double-render
 drag
-drawer
 drawing
 drawn
 draws
-drift
 drives
 drop
 dropped
@@ -454,7 +455,6 @@ end
 ends
 enough
 ensures
-enter
 enters
 entry
 enum
@@ -470,7 +470,6 @@ et
 evaluated
 even
 event
-events
 ever
 every
 everywhere
@@ -553,7 +552,6 @@ forced-colors
 forces
 foreach
 form
-four
 fragment
 free
 fresh
@@ -590,14 +588,11 @@ grid
 group
 grouping
 guarantees
-guard
-guarded
 guess
 h-2
 h-4
 h-full
 habit
-had
 half
 half-thumb
 half-translated
@@ -646,6 +641,7 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
+hundred
 hung
 hydrated
 icon
@@ -744,6 +740,7 @@ legitimately
 let
 lets
 lg
+lie
 light
 like
 line
@@ -752,6 +749,7 @@ link
 linked
 list
 listener
+listeners
 listens
 lists
 little
@@ -803,8 +801,6 @@ may
 md
 mean
 means
-meant
-mechanism
 medium
 meets
 menus
@@ -834,7 +830,6 @@ minted
 mints
 mirror
 mirrors
-mis-trace
 mismatch
 modal
 mode
@@ -847,7 +842,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-0.5
 ms-[var(--space-wk-sm)]
 mt-3
@@ -879,7 +873,6 @@ newer
 newline
 next
 no
-no-op
 nobody
 node
 none
@@ -914,7 +907,6 @@ opacity-0
 opacity-100
 opacity-[var(--opacity-wk-disabled)]
 open
-opened
 opening
 opens
 operable
@@ -925,6 +917,7 @@ optimistic
 optimistic-ui
 optimisticArgs
 option
+options
 or
 order
 origin
@@ -1074,7 +1067,6 @@ regardless
 region
 registered
 registers
-regularly
 reject
 relative
 remain
@@ -1108,7 +1100,6 @@ rests
 restyles
 result
 return
-reverse-diff
 reverted
 ride
 right
@@ -1139,7 +1130,6 @@ say
 says
 scales
 scan
-scanner
 scope
 scopes
 screen
@@ -1261,7 +1251,6 @@ submits
 submitted
 subtree
 such
-suite
 summary
 supported
 supposed
@@ -1278,7 +1267,6 @@ sync
 syntax
 t
 tab
-tabbed
 tabindex
 table
 tabular-nums
@@ -1288,6 +1276,7 @@ take
 takes
 tall
 taller
+tap
 target
 targets
 technology
@@ -1323,6 +1312,7 @@ these
 they
 thing
 this
+those
 three
 through
 throw
@@ -1354,6 +1344,7 @@ tooltips
 top
 top-1/2
 top-left
+touch
 towards
 track
 tracking-[var(--font-wk-letter-spacing)]
@@ -1396,13 +1387,13 @@ untouched
 untrue
 unusable
 up
+update
 updates
 upper
 usable
 use
 user
 uses
-utility
 valid
 validated
 validation
@@ -1430,6 +1421,7 @@ w-0
 w-4
 w-max
 w-px
+waiting
 waits
 walk
 warning
@@ -1459,6 +1451,7 @@ wider
 widest
 width
 width/height
+will
 win
 window
 winning

@@ -38,11 +38,13 @@ import { installArrowFocus } from './utils/arrow-focus.js';
 import { installScrollInset } from './utils/scroll-inset.js';
 import { installFocusInvalid } from './utils/focus-invalid.js';
 import { installLazySelectOptions } from './utils/lazy-select-options.js';
+import { installTimeWindowHints } from './utils/time-window-hints.js';
 import { installFocusTarget } from './utils/focus-target.js';
 import { installChoicesFollowTheServer } from './utils/choices-follow-the-server.js';
 import { installApexOnDemand } from './utils/apex-on-demand.js';
 import { installCartRemovalFocus } from './utils/cart-removal-focus.js';
 import { installSubmitOnce } from './utils/submit-once.js';
+import { installPrintInLight } from './utils/print-in-light.js';
 import { installCanceledTransitionHandler } from './utils/canceled-transition.js';
 import collapse from '@alpinejs/collapse';
 import { installOverlayRoot } from './utils/overlay-root.js';
@@ -177,6 +179,9 @@ export function installRuntime(Alpine) {
     // A lazy select builds its list the first time it is used, and keeps it through Livewire's
     // renders. See utils/lazy-select-options.js.
     installLazySelectOptions();
+    // A moment of a time window says whether it has passed when it is pointed at.
+    // See utils/time-window-hints.js.
+    installTimeWindowHints();
     // `wirekit:focus` takes the focus to the element a response names, opening what hides it.
     // See utils/focus-target.js.
     installFocusTarget();
@@ -192,6 +197,9 @@ export function installRuntime(Alpine) {
     // A form with `data-wk-submit-once` sends itself once until the page changes. See
     // utils/submit-once.js.
     installSubmitOnce();
+    // A dark page prints in its light colors, its dark parts included, and gets its modes back
+    // after printing. See utils/print-in-light.js.
+    installPrintInLight();
     // A panel opened again while it closes reports no unhandled rejection: Alpine handles the
     // hide it cancels a frame late. See utils/canceled-transition.js.
     installCanceledTransitionHandler();

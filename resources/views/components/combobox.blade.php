@@ -170,6 +170,9 @@
 
 
 @php
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'combobox', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -336,6 +339,10 @@
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The paragraph and the idref pointing at it move together. `$hasError` can
     // be true with nothing to say (`error=""` plus a bag hit), and a described-by
@@ -458,6 +465,11 @@
         'rounded-[var(--radius-wk-md)]',
         'focus:outline-hidden',
         'focus-visible:ring-[length:var(--ring-wk-width)]',
+        // A field marked `aria-invalid="true"` from outside, by a page that writes one message for
+        // several fields, draws the colors of `error` without a message of its own, also while it
+        // has the focus: these come after the focus colors in the stylesheet.
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
+        '[&[aria-invalid=true]:focus-visible]:ring-[var(--color-wk-danger-text)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         'transition-colors',
@@ -495,6 +507,35 @@
             }
         }
     }
+
+    // A chosen option may show a shorter `selectedLabel` in the field, such as "+49" for
+    // "Germany (+49)". The field's text is what a screen reader reads as its value, so while the
+    // short text shows, the option's full label joins the field's accessible name through a hidden
+    // element the factory keeps current (`chosenName`). The name is then built by reference: the
+    // field's own name first, the full label after it. A caller's own `aria-labelledby` stays as
+    // it is, and a field with no name of its own gets none from the choice alone.
+    $shortLabels = ! $freeInput && ($server || collect($normalized)->contains(fn (array $option): bool => filled($option['selectedLabel'] ?? null)));
+    $chosenNameId = $comboId.'-chosen';
+    $initialChosenName = '';
+    if ($shortLabels && $value !== null) {
+        foreach ($normalized as $option) {
+            if ($option['value'] === (string) $value) {
+                if (filled($option['selectedLabel'] ?? null) && $option['selectedLabel'] !== $option['label']) {
+                    $initialChosenName = $option['label'];
+                }
+                break;
+            }
+        }
+    }
+    $ownNameId = match (true) {
+        (bool) $label => $comboId.'-label',
+        filled($fieldLabelId) => $fieldLabelId,
+        filled($resolvedAriaLabel) => $comboId.'-name',
+        default => null,
+    };
+    $nameIds = $shortLabels && $ownNameId !== null && ! $attributes->has('aria-labelledby')
+        ? $ownNameId.' '.$chosenNameId
+        : null;
 
     // One placement vocabulary for every overlay that opens against a trigger.
     $placement = WireKit::validateProp('combobox', 'placement', (string) $placement, \Pushery\WireKit\Support\FloatingPlacement::ALL);
@@ -622,6 +663,18 @@
     $lazy = BooleanProp::from($lazy, BooleanProp::from(config('wirekit.components.combobox.lazy', false)), 'combobox', 'lazy');
     $lazyPanelOpen = $lazy ? new \Illuminate\Support\HtmlString('<template data-wk-lazy-panel>') : '';
     $lazyPanelClose = $lazy ? new \Illuminate\Support\HtmlString('</template>') : '';
+
+    // While it has an error, the component writes `aria-invalid="true"` itself, so a caller's copy
+    // is left out of the attributes it spreads and the tag carries the attribute once.
+    if ($hasError) {
+        $attributes = $attributes->except('aria-invalid');
+    }
+
+    // A field the page marks `aria-invalid` carries the mark with its attributes, and the binding of
+    // a required message keeps it as its answer where it has no message to give, so Alpine does not
+    // take it off as it starts.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageInvalid = $pageInvalid === true ? 'true' : (is_string($pageInvalid) && $pageInvalid !== '' ? $pageInvalid : null);
 @endphp
 
 {{-- `wk-combobox` is a marker with no rules of its own. The reduced-motion clamp matches a `wk-` class
@@ -768,13 +821,16 @@
         @if($hasError)
             aria-invalid="true"
         @elseif($requiredMessageId)
-            x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+            x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
         @endif
         @if($describedBy) aria-describedby="{{ $describedBy }}" @endif
         {{-- Accessible name: a visible <label for> wins; otherwise aria-label
              from the ariaLabel prop / caller attribute lands on this input (the
              labelable role="combobox" control), never the roleless wrapper. --}}
         @if(! $label && $resolvedAriaLabel) aria-label="{{ $resolvedAriaLabel }}" @endif
+        {{-- While the field can show a chosen option's shorter text, its name is built by reference,
+             the option's full label after the field's own name (`$nameIds` above). --}}
+        @if($nameIds) aria-labelledby="{{ $nameIds }}" @endif
         {{-- Every other caller attribute (data-*, required, readonly …) reaches the actual
              control here, not the wrapper. A caller's `autocomplete` does not: the field keeps
              `autocomplete="off"` above, so the browser's own suggestions do not open over the
@@ -818,7 +874,7 @@
         :aria-expanded="isOpen"
         @if($lazy) :aria-controls="_listBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($listId) }} : null" @else aria-controls="{{ $listId }}" @endif
         :aria-activedescendant="isOpen && filtered[highlight] ? {{ \Pushery\WireKit\Support\AlpinePayload::string($listId) }} + '-opt-' + highlight : null"
-        @if($label) aria-labelledby="{{ $comboId }}-label" @elseif($fieldLabelId) aria-labelledby="{{ $fieldLabelId }}" @elseif($resolvedAriaLabel) aria-label="{{ $resolvedAriaLabel }}" @endif
+        @if($nameIds) aria-labelledby="{{ $nameIds }}" @elseif($label) aria-labelledby="{{ $comboId }}-label" @elseif($fieldLabelId) aria-labelledby="{{ $fieldLabelId }}" @elseif($resolvedAriaLabel) aria-label="{{ $resolvedAriaLabel }}" @endif
         @if($disabled)
             aria-disabled="true"
         @else
@@ -834,7 +890,7 @@
         @if($hasError)
             aria-invalid="true"
         @elseif($requiredMessageId)
-            x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : null"
+            x-bind:aria-invalid="requiredMessage !== '' && requiredValue === '' ? 'true' : {{ \Pushery\WireKit\Support\AlpinePayload::from($pageInvalid) }}"
         @endif
         @if($describedBy) aria-describedby="{{ $describedBy }}" @endif
         {{-- `required` is an input attribute, and a `div` has no validity to carry it. --}}
@@ -852,6 +908,18 @@
         <span class="block min-w-0 truncate" :title="selectedText" @if($initialText !== '') title="{{ $initialText }}" @endif x-show="selectedText !== ''" x-text="selectedText" @if($initialText === '') x-cloak @endif>{{ $initialText }}</span>
         <span class="block min-w-0 truncate text-[color:var(--color-wk-text-placeholder)]" x-show="selectedText === ''" @if($initialText !== '') x-cloak @endif>{{ $placeholder }}</span>
     </div>
+    @endif
+
+    @if($nameIds)
+        {{-- The parts of the field's name that have no element of their own: its `aria-label`, when
+             that is where the name comes from, and the chosen option's full label, which the factory
+             keeps current and empties while the field shows anything but the option's shorter text.
+             `hidden` keeps both out of the page and out of the reading order, and a reference by
+             `aria-labelledby` still reads them. --}}
+        @if($ownNameId === $comboId.'-name')
+            <span id="{{ $comboId }}-name" hidden>{{ $resolvedAriaLabel }}</span>
+        @endif
+        <span id="{{ $chosenNameId }}" hidden x-text="chosenName">{{ $initialChosenName }}</span>
     @endif
 
     @if($optionUses['media'])
@@ -1198,9 +1266,14 @@
     @if($inAlignedRow)
         <div data-wk-field-messages class="space-y-1.5 min-w-0">
     @endif
-    @if($showsError)
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif @class(['mt-1.5' => ! $inAlignedRow, 'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'])>{{ $errorMessage }}</p>
-    @elseif($showsHint)
+    @if($errorAwaited || $showsError)
+        {{-- With `announce-error` the error paragraph stands in the field from the first render, empty
+             while there is no error, so a message a Livewire update brings changes a live region the
+             page already has and is announced. Empty, it takes no room (`data-wk-field-error`,
+             dist/wirekit.css). --}}
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif @class(['mt-1.5' => ! $inAlignedRow, 'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]'])>{{ $showsError ? $errorMessage : '' }}</p>
+    @endif
+    @if(! $showsError && $showsHint)
         <p data-wk-prose-skip id="{{ $hintId }}" @class(['mt-1.5' => ! $inAlignedRow, 'text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'])>{{ $hint }}</p>
     @endif
 

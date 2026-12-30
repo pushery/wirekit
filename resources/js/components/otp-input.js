@@ -1,6 +1,7 @@
 import { inlineKey } from '../utils/inline-direction.js';
 import { onFormReset } from '../utils/form-reset.js';
 import { requiredCheckState } from '../utils/required-check.js';
+import { asciiOfTyped } from '../utils/typed-digits.js';
 import { watchModelEvents } from '../utils/model-events.js';
 
 /**
@@ -14,15 +15,19 @@ import { watchModelEvents } from '../utils/model-events.js';
  *
  * ## The alphabet
  *
- * A one-time code is often deliberately not digits — dropping the ambiguous
- * pairs buys entropy per character and survives being read aloud. `alphabet`
- * drives the keystroke filter, the paste filter and the case handling together;
+ * A one-time code is often deliberately not digits: letters carry more entropy
+ * per character, and an alphabet without the ambiguous pairs survives being read
+ * aloud. `alphabet` drives the keystroke filter, the paste filter and the case handling together;
  * a prop that set only one of them would be worse than none, because the field
  * would accept a character it then discarded.
  *
  * Membership is tested by lookup, never by a generated character class. An
  * alphabet may legitimately contain `-`, `]`, `^` or a backslash, and those are
  * exactly the characters a character class would need escaped.
+ *
+ * A character the alphabet does not hold as it is reads as its ASCII character
+ * first: a digit of another script, which a Persian keyboard types, and the
+ * full-width form an input method writes (utils/typed-digits.js).
  *
  * ## The bound value
  *
@@ -233,15 +238,21 @@ export default function wirekitOtpInput(config = {}) {
             }
         },
 
-        /** Fold a character toward the alphabet's case, if it folds at all. */
+        /**
+         * A typed character as the alphabet reads it: as its ASCII character where the
+         * alphabet does not hold it as it is, then folded toward the alphabet's case, if it
+         * folds at all.
+         */
         _normalize(char) {
+            const read = this._alphabet.includes(char) ? char : asciiOfTyped(char);
+
             if (! this._caseFold) {
-                return char;
+                return read;
             }
 
-            const upper = char.toUpperCase();
+            const upper = read.toUpperCase();
 
-            return this._alphabet.includes(upper) ? upper : char.toLowerCase();
+            return this._alphabet.includes(upper) ? upper : read.toLowerCase();
         },
 
         _accepts(char) {
@@ -420,7 +431,15 @@ export default function wirekitOtpInput(config = {}) {
                 return;
             }
 
-            this._fill(event.clipboardData ? event.clipboardData.getData('text') : '');
+            const text = event.clipboardData ? event.clipboardData.getData('text') : '';
+
+            // A paste that holds no character of the alphabet, a sentence or an image, brings no
+            // code and inserts nothing, so the boxes keep what the reader typed.
+            if (this._codeIn(text) === '') {
+                return;
+            }
+
+            this._fill(text);
         },
 
         /** What the alphabet accepts in a text, in order: a code pasted with spaces or dashes still reads. */

@@ -140,9 +140,10 @@
         'dark' => 'dark bg-[var(--color-wk-bg)] text-[color:var(--color-wk-text)]',
         // The accent fill sets the focus ring to its foreground for what sits on it, as a filled
         // banner does: the page ring is the accent's own color in the default preset. A heading, a
-        // link, a prose and a text on it take that foreground too, through `--wk-fill-ink` (see
-        // announcement-banner.blade.php).
-        'accent' => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent]',
+        // link, a prose and a text on it take that foreground too, through `--wk-fill-ink`, and a
+        // filled primary or info button fills with it and writes its label in the accent, through
+        // `--wk-fill-control` and `--wk-fill-control-ink` (see announcement-banner.blade.php).
+        'accent' => 'bg-[var(--color-wk-accent)] text-[color:var(--color-wk-accent-fg)] [--color-wk-ring:var(--color-wk-accent-fg)] [--color-wk-ring-offset:transparent] [--wk-fill-ink:currentColor] [--wk-fill-surface:transparent] [--wk-fill-control:var(--color-wk-accent-fg)] [--wk-fill-control-ink:var(--color-wk-accent)]',
         'muted' => 'bg-[var(--color-wk-bg-muted)] text-[color:var(--color-wk-text)]',
     };
 
@@ -279,15 +280,22 @@
                 @endif
 
                 @if($title instanceof \Illuminate\View\ComponentSlot ? $title->hasActualContent() : filled($title))
-                    <h{{ $levelValue }} data-wk-prose-skip class="text-[length:var(--text-wk-3xl,1.875rem)] sm:text-[length:var(--font-wk-heading-2xl,3.5rem)] font-[number:var(--font-wk-heading-weight)] leading-[var(--font-wk-heading-line-height,1.25)] tracking-tight mb-[var(--space-wk-md,1rem)]">
+                    {{-- `wk-heading`, so the title evens out its lines where it wraps the way a heading does,
+                         and its last line holds more than one word. --}}
+                    <h{{ $levelValue }} data-wk-prose-skip class="wk-heading text-[length:var(--text-wk-3xl,1.875rem)] sm:text-[length:var(--font-wk-heading-2xl,3.5rem)] font-[number:var(--font-wk-heading-weight)] leading-[var(--font-wk-heading-line-height,1.25)] tracking-tight mb-[var(--space-wk-md,1rem)]">
                         {{ $fitBag !== null ? \Pushery\WireKit\Support\FitText::box($title, $fitBag) : $title }}
                     </h{{ $levelValue }}>
                 @endif
 
                 @if(\Pushery\WireKit\Support\SlotContent::given($lede ?? null))
-                    {{-- The step back is `$ledeStepsBack`, decided above with the gradient. --}}
-                    <p data-wk-prose-skip @class(['text-[length:var(--text-wk-lg)]', 'opacity-80' => $ledeStepsBack, 'max-w-[40rem] mb-[var(--space-wk-lg,1.5rem)]', $ledeAlignClasses])>
-                        {{ $lede }}
+                    {{-- The step back is `$ledeStepsBack`, decided above with the gradient. The lede is
+                         running text, so its inline code holds its operators together as in a prose
+                         body: `--color-wk-bg` or `$user->name` never breaks after a hyphen of its
+                         operator, while a hyphen inside a name still may. It also leaves no single
+                         word on its last line where the browser supports pretty line breaking
+                         (`wk-lines-pretty`); below the support it wraps as any text. --}}
+                    <p data-wk-prose-skip @class(['wk-lines-pretty', 'text-[length:var(--text-wk-lg)]', 'opacity-80' => $ledeStepsBack, 'max-w-[40rem] mb-[var(--space-wk-lg,1.5rem)]', $ledeAlignClasses])>
+                        {{ new \Illuminate\Support\HtmlString(\Pushery\WireKit\Support\CodeWrapJoins::inProse((string) $lede)) }}
                     </p>
                 @endif
 

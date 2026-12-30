@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pushery\WireKit\Support;
 
+use Dom\HTMLDocument;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Stringable;
@@ -110,6 +111,65 @@ final class SlotContent
         $html = $slot instanceof Htmlable ? $slot->toHtml() : (string) $slot;
 
         return self::spoken($html) !== '' || preg_match('/\s(aria-label|aria-labelledby|alt)="[^"]+"/', $html) === 1;
+    }
+
+    /**
+     * The words the slot draws: its text without what is there for a screen reader alone, an
+     * element with the `sr-only` class (or its short name under compact classes), with the
+     * `hidden` attribute or in a `<template>`, and without the text of an SVG, which draws a glyph.
+     *
+     * A slot that draws no words is a glyph, an image or a swatch, however a screen reader names
+     * it. The markup is parsed rather than matched, so a hidden element that holds elements of
+     * its own leaves nothing of its text behind.
+     */
+    public static function shown(Htmlable|string|null $slot): string
+    {
+        $html = self::text($slot);
+
+        if (! str_contains($html, '<')) {
+            return self::plain($html);
+        }
+
+        if (! class_exists(HTMLDocument::class)) {
+            return self::plain((string) preg_replace('~<(svg|template)\b.*?</\1\s*>~is', '', $html));
+        }
+
+        $document = HTMLDocument::createFromString('<!DOCTYPE html><html><head></head><body>'.$html.'</body></html>', LIBXML_NOERROR, 'UTF-8');
+        $hidden = array_unique(['sr-only', CompactClasses::map('sr-only')]);
+        $selector = implode(', ', [...array_map(static fn (string $class): string => '.'.$class, $hidden), '[hidden]', 'template', 'svg']);
+
+        foreach ([...$document->querySelectorAll($selector)] as $node) {
+            $node->remove();
+        }
+
+        return trim((string) preg_replace('/[ \t\n\f\r]+/', ' ', (string) $document->body?->textContent), " \t\n\f\r");
+    }
+
+    /**
+     * Whether the last element of the slot sets a side of a value group with its own classes,
+     * under a variant or not, as UtilityClasses::callerSets() reads a caller's `class`.
+     *
+     * For a wrapper that renders a part of its own right after the slot: `field` asks whether
+     * the last element keeps a bottom margin of its own, which its empty error paragraph then
+     * leaves alone (`data-wk-field-error`, dist/wirekit.css). Text after that element and its
+     * comments do not count, as a sibling selector skips them too. Where the HTML parser of
+     * PHP 8.4 is missing, the answer is false.
+     *
+     * @param  string  $group  a key of the value groups: `padding`, `margin`, `gap` or `size`
+     * @param  list<string>  $sides  the sides asked for, as the groups name them (`b`, `be`, …)
+     */
+    public static function lastElementSets(Htmlable|string|null $slot, string $group, array $sides): bool
+    {
+        $html = self::text($slot);
+
+        if (! str_contains($html, '<') || ! class_exists(HTMLDocument::class)) {
+            return false;
+        }
+
+        $document = HTMLDocument::createFromString('<!DOCTYPE html><html><head></head><body>'.$html.'</body></html>', LIBXML_NOERROR, 'UTF-8');
+        $last = $document->body?->lastElementChild;
+
+        return $last !== null && UtilityClasses::sets((string) $last->getAttribute('class'), $group, $sides);
     }
 
     /**

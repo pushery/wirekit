@@ -7,7 +7,8 @@ namespace Pushery\WireKit\Support;
 /**
  * The tags `@wirekitStyles`, `@wirekitScripts` and `@wirekitThemeScript` print: each points at the
  * published copy in `public/vendor/wirekit/` while that copy is current, and at the package's asset
- * route when it is missing or stale.
+ * route when it is missing or stale, or when the application serves every file through the route
+ * (`wirekit.assets.route_only`).
  *
  * The directives compile to calls on WireKitServiceProvider's methods of the same names, which
  * delegate here. Those methods stay where they are because an application's compiled views call
@@ -46,20 +47,32 @@ final class AssetTags
      * Every tag this class prints decides through this one method, so the stylesheet and the
      * scripts cannot disagree about which copy is current. The staleness check exists so a
      * developer who published the assets once and then upgraded the package does not silently
-     * keep serving the old file.
+     * keep serving the old file. With `wirekit.assets.route_only` on, the route is the answer
+     * whatever is published, since the web server answers a published copy itself and a server
+     * of an older release would hand its own file to a page that names a newer one.
      */
     public static function source(string $file): string
     {
         $published = public_path('vendor/wirekit/'.$file);
         $dist = self::distPath($file);
 
-        if (self::publishedIsStale($published, $dist)) {
+        if (self::routeOnly() || self::publishedIsStale($published, $dist)) {
             $version = $dist ? self::version($dist) : (string) time();
 
             return url('/wirekit/'.$file).'?v='.$version;
         }
 
         return asset('vendor/wirekit/'.$file).'?v='.self::version($published);
+    }
+
+    /**
+     * Whether the application serves every file of the kit through the package's asset route,
+     * also where a copy is published: `wirekit.assets.route_only`. Read on every call, so a
+     * value set while the application runs applies to the next tag.
+     */
+    public static function routeOnly(): bool
+    {
+        return BooleanProp::from(config('wirekit.assets.route_only', false), false);
     }
 
     /**

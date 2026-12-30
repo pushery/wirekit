@@ -181,6 +181,9 @@
         ? $callerLabel
         : ($name ? __('wirekit:::name color', ['name' => Str::headline((string) $name)]) : __('wirekit::Color picker'));
 
+    // `announce-error` written on this control itself and true: the caller says a message will come,
+    // so the error paragraph waits even where the bag files nothing under a key (FieldError::awaits()).
+    $announceErrorAsked = $announceError !== null && BooleanProp::from($announceError, false, 'color-picker', 'announceError');
     // announce-error precedence: explicit prop > form container (@aware announceErrors) > global config.
     $announceError = BooleanProp::from($announceError ?? $announceErrors ?? config('wirekit.a11y.announce_error', true), true);
 
@@ -205,6 +208,19 @@
     $errorName = \Pushery\WireKit\Support\FieldError::nameOf($name, $attributes);
     $errorMessage = \Pushery\WireKit\Support\FieldGroup::entryMessage($wkFieldSet, $errorName ? ($errors ?? null) : null, $errorName, $error);
     $hasError = $errorMessage !== null;
+    // `aria-invalid="true"` from the page marks the picker as its own error does, without a
+    // message: the control a screen reader reaches carries the attribute, once, and the swatch
+    // draws the border of the error. Taken out of the attributes, so neither the root of the
+    // popover nor the native field writes it a second time.
+    $pageInvalid = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid');
+    $pageMarked = ! $hasError && ($pageInvalid === true || (is_string($pageInvalid) && strtolower(trim($pageInvalid)) === 'true'));
+    $pageErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $pageErrorMessage = is_string($pageErrorMessage) && trim($pageErrorMessage) !== '' ? $pageErrorMessage : null;
+    $attributes = $attributes->except(['aria-invalid', 'aria-errormessage']);
+    // `announce-error` keeps the error paragraph waiting on the page, empty, only where a message
+    // from the bag can still arrive: the field reads it under a key and its error is not off
+    // (FieldError::awaits()). A message given directly shows in the paragraph with or without a key.
+    $errorAwaited = $announceError && \Pushery\WireKit\Support\FieldError::awaits($errorName, $error, $announceErrorAsked);
 
     // The error replaces the hint in the single paragraph below, so the description
     // names whichever id is actually on the page. An idref pointing at nothing is not
@@ -292,7 +308,7 @@
         // way every sibling control does. Outside the error state it stays on the
         // decorative token: a ring around an arbitrary user-chosen color cannot be held
         // to a contrast floor against what is inside it.
-        $hasError ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border)]',
+        $hasError || $pageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border)]',
         'overflow-hidden',
         'cursor-pointer',
         'focus-within:ring-[length:var(--ring-wk-width)]',
@@ -387,7 +403,7 @@
                 @input="current = $event.target.value"
                 x-ref="wkNativeColor"
                 @if($disabled) disabled @endif
-                @if($hasError) aria-invalid="true" @endif
+                @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                 @if($controlDescribedBy) aria-describedby="{{ $controlDescribedBy }}" @endif
                 @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
                 {{ \Pushery\WireKit\Support\CallerModel::onField($attributes->except('type')->except('aria-describedby'))->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$inputClasses])) }}
@@ -416,6 +432,8 @@
             'withAlpha' => (bool) $withAlpha,
             'withClear' => (bool) $withClear,
             'recentsKey' => $recentsKey,
+            // Without the strip a picker keeps no recent colors, in the page or in the browser.
+            'withRecents' => $withRecents,
             'nativeOnMobile' => (bool) $nativeOnMobile,
             // The cleared readout is spoken through an aria-live region and this file is
             // the only place with a translator, so the word travels with the config.
@@ -537,7 +555,7 @@
                         @input="onInput($event.target.value)"
                         @change="pickColor($event.target.value)"
                         @if($disabled) disabled @endif
-                        @if($hasError) aria-invalid="true" @endif
+                        @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                         @if($controlDescribedBy) aria-describedby="{{ $controlDescribedBy }}" @endif
                         class="{{ $inputClasses }} disabled:opacity-[var(--opacity-wk-disabled)]"
                     />
@@ -570,7 +588,7 @@
                 aria-haspopup="dialog"
                 @if($callerLabelledBy) aria-labelledby="{{ $callerLabelledBy }}" @elseif(filled($callerLabel)) aria-label="{{ $callerLabel }}" @elseif($fieldLabelId) aria-labelledby="{{ $fieldLabelId }} {{ $pickerId }}" @endif
                 @if($disabled) disabled @endif
-                @if($hasError) aria-invalid="true" @endif
+                @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                 @if($controlDescribedBy) aria-describedby="{{ $controlDescribedBy }}" @endif
                 class="wk-touch-row inline-flex items-center cursor-pointer rounded-[var(--radius-wk-sm)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] disabled:opacity-[var(--opacity-wk-disabled)] disabled:cursor-not-allowed"
             >
@@ -592,7 +610,7 @@
                      `<label for>` name the button. --}}
                 @if($callerLabelledBy) aria-labelledby="{{ $callerLabelledBy }}" @elseif($fieldLabelId === null && (filled($callerLabel) || (! filled($id) && ! $slot->hasActualContent()))) aria-label="{{ $triggerLabel }}" @endif
                 @if($disabled) disabled @endif
-                @if($hasError) aria-invalid="true" @endif
+                @if($hasError || $pageMarked) aria-invalid="true" @endif @if($pageErrorMessage !== null) aria-errormessage="{{ $pageErrorMessage }}" @endif
                 @if($controlDescribedBy) aria-describedby="{{ $controlDescribedBy }}" @endif
                 class="wk-touch-row {{ $swatchClasses }} disabled:opacity-[var(--opacity-wk-disabled)] disabled:cursor-not-allowed"
                 style="{{ $checker }}"
@@ -895,9 +913,14 @@
     // The message stands last, after the field and every part with a state of its own, so it
     // is an echo rather than a block and Livewire writes no morph markers around it. It is
     // built right before the echo, so it runs on the path and in the scope the echo does.
-    $messagePart = $hasError && $errorMessage
-        ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($pickerId).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.e($errorMessage).'</p>')
-        : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($pickerId).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : '');
+    $errorShown = $hasError && $errorMessage;
+    // With `announce-error` the error paragraph stands from the first render, empty while there is
+    // no error, so a message a Livewire update brings changes a live region the page already has
+    // and is announced. Empty, it takes no room (`data-wk-field-error`, dist/wirekit.css).
+    $messagePart = new \Illuminate\Support\HtmlString(
+        ($errorAwaited || $errorShown ? '<p data-wk-prose-skip data-wk-field-error id="'.e($pickerId).'-error" '.($announceError ? ' aria-live="polite" aria-atomic="true" ' : '').' class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]')).'">'.($errorShown ? e($errorMessage) : '').'</p>' : '')
+        .($errorShown ? '' : ($hint ? new \Illuminate\Support\HtmlString('<p data-wk-prose-skip id="'.e($pickerId).'-hint" class="'.e(\Pushery\WireKit\Support\CompactClasses::map('text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]')).'">'.e($hint).'</p>') : ''))
+    );
 @endphp
 {{ $messagePart }}
 </div>

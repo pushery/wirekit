@@ -126,14 +126,12 @@ announced
 announcement
 announcing
 anonymous
-answer
 answers
 anticipate
 any
 anywhere
 apart
 app
-appear
 appears
 application
 applied
@@ -188,7 +186,6 @@ because
 become
 becomes
 becoming
-been
 before
 behind
 being
@@ -281,6 +278,7 @@ but
 button
 buttons
 by
+bytes
 cache
 calibrated
 call
@@ -305,6 +303,7 @@ caught
 cell
 center
 change
+changed
 changes
 characters
 check
@@ -325,8 +324,6 @@ clamps
 class
 classes
 classic
-clearTimeout
-clears
 client-only
 climbs
 clipping
@@ -370,10 +367,8 @@ control
 copies
 copy
 corner
-costs
 could
 count
-counterpart
 counts
 cover
 covered
@@ -399,6 +394,7 @@ data-wk-kbd-shortcut
 data-wk-kbd-single
 data-wk-lazy-panel-host
 data-wk-prose-skip
+data-wk-shortcut-hint
 data-wk-sr-host
 data-wk-tip
 data-wk-tip-delay-hide
@@ -445,6 +441,7 @@ dev
 developer
 dialect
 dialog
+differ
 different
 differs
 digit
@@ -467,7 +464,6 @@ does
 dot
 double
 down
-drawer
 drawing
 drawn
 draws
@@ -503,7 +499,6 @@ empty-state
 end
 ends
 ensures
-enter
 entry
 enum
 enum-alias
@@ -514,7 +509,6 @@ escaping
 evaluated
 even
 event
-events
 ever
 every
 exactly
@@ -539,6 +533,7 @@ false
 families
 family
 feature
+few
 fewest
 field
 file
@@ -635,8 +630,6 @@ gray
 grid
 grows
 guarantees
-guard
-guarded
 guess
 h-1.5
 h-12
@@ -646,14 +639,12 @@ h-5
 h-6
 h-7
 h-8
-had
 half
 halves
 hand
 hand-written
 handler
 handlers
-handles
 hands
 hangs
 hard
@@ -662,6 +653,7 @@ has
 hatch
 have
 hear
+hears
 height
 help
 helper
@@ -690,6 +682,7 @@ how
 however
 href
 hue
+hundred
 icon
 icon-only
 icons
@@ -787,6 +780,7 @@ lets
 letter
 lg
 library
+lie
 lift
 lifted
 light
@@ -818,6 +812,7 @@ lives
 log
 logs
 long
+look
 looks
 lose
 lost
@@ -852,7 +847,6 @@ md
 mean
 meant
 measure
-mechanism
 medium
 menus
 merge
@@ -886,7 +880,6 @@ mouseenter
 mouseleave
 move
 moves
-moving
 ms-[var(--space-wk-sm)]
 mt-[var(--space-wk-xs)]
 much
@@ -912,7 +905,6 @@ new
 newline
 next
 no
-no-op
 nobody
 node
 non-null
@@ -926,6 +918,7 @@ nothing
 nowrap
 null
 number
+object
 occurrence
 of
 off
@@ -954,6 +947,7 @@ opportunity
 opposite
 optimistic-ui
 option
+options
 or
 order
 org
@@ -994,7 +988,6 @@ passthrough
 past
 patches
 path
-pending
 per
 per-instance
 per-set
@@ -1015,7 +1008,6 @@ point
 pointer
 pointer-events
 pointer-events-none
-pointing
 popover
 popovers
 popular
@@ -1030,7 +1022,6 @@ present
 presentational
 preserves
 preset
-press
 preview
 pricing-card
 primary
@@ -1083,7 +1074,6 @@ refuses
 registered
 registers
 registry
-regularly
 rel
 relative
 relaxed
@@ -1278,7 +1268,6 @@ switches
 t
 tab
 tabStop
-tabbed
 tabindex
 table
 tabular
@@ -1345,6 +1334,7 @@ they
 thing
 third
 this
+those
 three
 through
 throw
@@ -1415,7 +1405,6 @@ unique
 unknown
 unknown-alias
 unless
-unlike
 unsteady
 until
 unvalidated
@@ -1484,7 +1473,6 @@ wider
 widest
 width
 win
-window
 wins
 wire:id
 wire:key

@@ -2,6 +2,14 @@ import { controlIsDisabled, watchFieldsetDisabled } from '../utils/fieldset-disa
 import { decimalPlaces, scaleText } from '../utils/locale-number.js';
 import { watchModelEvents } from '../utils/model-events.js';
 import { observeServerValue, WK_SERVER_VALUE_ATTRIBUTE } from '../utils/server-value.js';
+import { watchCurrent } from '../utils/watch-current.js';
+
+/**
+ * Sent from the field, bubbling, each time − turns into the action at `min` or back, with
+ * `{ acts }`. A cart line offers the same removal as its remove control, and hides that control
+ * while − is the removal, so the line offers it once.
+ */
+export const WK_NUMBER_INPUT_MIN_ACTS_EVENT = 'wirekit:number-input-min-acts';
 
 /**
  * How far a step ratio may sit from a whole number and still count as on the grid, for the values
@@ -153,6 +161,9 @@ export default function wirekitNumberInput(config = {}) {
 
             // Before the return below: an unbound field is locked and freed the same way.
             this._stopLockWatch = this._watchLock();
+
+            // Before the return below as well: a bound field's − turns into the action the same way.
+            this._followMinAction();
 
             if (!this.bound) {
                 return;
@@ -370,6 +381,22 @@ export default function wirekitNumberInput(config = {}) {
             return this.atMin && this.minAction !== null;
         },
 
+        /**
+         * Tells the element around the field each time − turns into the action at `min` and back,
+         * as the value moves, so a line that offers the same action beside the field can show it
+         * once. The state at the start is the server's to draw. A field without an action sends
+         * nothing.
+         */
+        _followMinAction() {
+            if (this.minAction === null || typeof this.$watch !== 'function') {
+                return;
+            }
+
+            // Through `watchCurrent()`, so a second `init()` on the same object leaves the
+            // first watcher silent instead of sending the event twice.
+            watchCurrent(this, 'minActs', (acts) => this.$dispatch(WK_NUMBER_INPUT_MIN_ACTS_EVENT, { acts }));
+        },
+
         /** Whether − is out of use: at `min` without an action there, or the field locked. */
         get decreaseOff() {
             return (this.atMin && this.minAction === null) || this.locked;
@@ -383,6 +410,15 @@ export default function wirekitNumberInput(config = {}) {
         /** The name of −: the action's at `min`, its own everywhere else. */
         get decreaseName() {
             return this.minActs && this._minActionLabel !== '' ? this._minActionLabel : this._decreaseLabel;
+        },
+
+        /**
+         * Where − stands in the tab order. A step down is ↓ in the field, so − takes no stop of its
+         * own; the action at `min` is not, since ↓ stops at `min`, so − takes one while it carries
+         * the action, or the keyboard could not reach it.
+         */
+        get decreaseTabIndex() {
+            return this.minActs ? 0 : -1;
         },
 
         /**

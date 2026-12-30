@@ -25,9 +25,7 @@ namespace Pushery\WireKit\Support;
  *      seventh intent arrives here the day it is added rather than when somebody retypes it.
  *
  * A fifth spelling must not pass silently, so an argument this class cannot resolve comes back
- * as an entry with an empty `values` and its `expression` intact. The catalog case of this
- * class's unit test allows exactly one such entry, the allow-list built at runtime: a new shape
- * is then a red test rather than a quietly shorter list.
+ * as an entry with an empty `values` and its `expression` intact.
  *
  * An allow-list is not the whole contract, either. `card` turns `variant="outline"` into `outlined`
  * a line above its call, so a caller's spelling can be one `validateProp()` never sees. Each entry

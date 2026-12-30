@@ -4,6 +4,7 @@
 --color-wk-bg-muted
 --color-wk-border
 --color-wk-danger-text
+--color-wk-info-text
 --color-wk-rail-
 --color-wk-rail-active-bg
 --color-wk-rail-active-fg
@@ -225,6 +226,7 @@ automatically
 avatar
 avoids
 away
+axe
 axis
 back
 back-compat
@@ -312,6 +314,7 @@ button
 buttons
 buys
 by
+bytes
 cache
 calc
 call
@@ -324,6 +327,7 @@ cancels
 cannot
 canonical
 cap
+capitalized
 caps
 caption
 captions
@@ -351,6 +355,7 @@ changing
 characters
 chart-bar
 check
+checker
 checks
 chevron
 child
@@ -368,9 +373,7 @@ class
 classes
 classic
 clear
-clearTimeout
 clearance
-clears
 click
 client-only
 climbs
@@ -403,6 +406,7 @@ come
 comes
 comment
 comments
+compact
 compares
 compete
 compile
@@ -413,7 +417,6 @@ component
 component-local
 composer
 composers
-compound
 computed
 concentric-radius
 condition
@@ -431,6 +434,7 @@ container
 containing
 content
 contents
+contrast
 control
 controls
 convention
@@ -444,9 +448,9 @@ could
 count
 counted
 counter
-counterpart
 counting
 counts
+covered
 cramped
 cross
 crossed
@@ -479,6 +483,7 @@ data-wk-names
 data-wk-prose-skip
 data-wk-rail
 data-wk-rail-badge
+data-wk-rail-brand
 data-wk-rail-brand-desc
 data-wk-rail-brand-mark
 data-wk-rail-brand-mark-wide
@@ -496,6 +501,9 @@ data-wk-seed-class-on
 data-wk-seed-key
 data-wk-seed-min
 data-wk-seed-on
+data-wk-shell-foot-collapse
+data-wk-shell-foot-with-rows
+data-wk-shortcut-hint
 data-wk-sidebar-collapse
 data-wk-tip
 data-wk-tip-delay-hide
@@ -553,6 +561,7 @@ destinations
 developer
 did
 dies
+differ
 difference
 different
 differs
@@ -566,8 +575,6 @@ disabled
 disables
 disagree
 disclosure
-dismiss
-dismissible
 display
 dist/wirekit.css
 dist/wirekit.css.
@@ -636,7 +643,6 @@ ends
 engages
 enough
 ensures
-enter
 entirely
 entries
 entry
@@ -651,7 +657,6 @@ evaluated
 evaluator
 even
 event
-events
 ever
 every
 everything
@@ -687,11 +692,14 @@ falls
 false
 families
 family
+far
 fault
 feature
 fell
 few
+fewer
 fewest
+fewestLines
 field
 file
 filed
@@ -709,6 +717,7 @@ first
 fit
 fits
 fitted
+fitting
 fixable
 fixed
 fixes
@@ -865,6 +874,7 @@ guard
 guarded
 guess
 gutter
+h-0
 h-2
 h-5
 h-[calc(100%-2*var(--space-wk-sm,0.5rem))]
@@ -877,7 +887,6 @@ half-mark
 halves
 handler
 handlers
-handles
 hands
 hangs
 happening
@@ -890,6 +899,7 @@ have
 heading
 heads
 hear
+hears
 height
 held
 help
@@ -899,7 +909,6 @@ hero
 hidden
 hide
 hideName
-hides
 high
 highlight
 hint
@@ -921,6 +930,9 @@ hoverable
 how
 however
 href
+hundred
+hyphen
+hyphenate
 hypothetical
 icon
 icon-only
@@ -944,6 +956,7 @@ indent
 indented
 indicator
 inert
+info
 inherit
 inherits
 init
@@ -1048,6 +1061,7 @@ lets
 letter
 lg
 library
+lie
 lies
 lighter
 like
@@ -1092,11 +1106,13 @@ long
 long-lived
 longer
 look
+looking
 looks
 lose
 loud
 loudly
 m-[var(--space-wk-sm,0.5rem)]
+m-auto
 mac
 made
 main
@@ -1135,7 +1151,6 @@ means
 meant
 measure
 measurement
-mechanism
 medium
 meets
 menu
@@ -1158,7 +1173,6 @@ mirrors
 mismatch
 missing
 mistake
-modal
 mode
 model
 modes
@@ -1212,7 +1226,6 @@ new-tab
 newline
 next
 no
-no-op
 nobody
 node
 noise
@@ -1256,7 +1269,6 @@ onto
 opacity-0
 opacity-100
 open
-opened
 opening
 opens
 operation
@@ -1268,6 +1280,7 @@ optical
 optimistic-ui
 option
 optional
+options
 or
 order
 ordinary
@@ -1323,7 +1336,6 @@ patches
 pauses
 pays
 pe-[var(--wk-rail-inset-end,var(--padding-wk-y-sm))]
-pending
 people
 per
 per-instance
@@ -1375,7 +1387,6 @@ present
 presentation
 presentational
 presented
-press
 prev
 prevent
 preventing
@@ -1460,7 +1471,6 @@ regardless
 region
 registered
 registers
-regularly
 reintroducing
 rejected
 rejoins
@@ -1589,6 +1599,7 @@ set
 sets
 settles
 seven
+several
 severity
 shadow-[var(--shadow-wk-md)]
 shape
@@ -1612,6 +1623,7 @@ shown
 shows
 shrink
 shrink-0
+shrinks
 sibling
 siblings
 side
@@ -1749,7 +1761,6 @@ symmetrical
 symptom
 tab
 tabStop
-tabbed
 tabindex
 table
 tabnabbing
@@ -1774,6 +1785,7 @@ ternary
 test
 text
 text-[color:var(--color-wk-danger-text)]
+text-[color:var(--color-wk-info-text)]
 text-[color:var(--color-wk-rail-active-text)]
 text-[color:var(--color-wk-rail-muted)]
 text-[color:var(--color-wk-rail-text)]
@@ -1952,6 +1964,7 @@ visits
 visual
 visually
 vouchers
+w-0
 w-2
 w-5
 w-[calc(var(--size-wk-rail,3.25rem)_+_var(--wk-rail-gutter,0px))]
@@ -2001,10 +2014,10 @@ widened
 widening
 widens
 wider
+widest
 width
 widths
 win
-window
 winner
 wins
 wire:id

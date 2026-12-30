@@ -75,6 +75,13 @@
     $popoverReadonly = $attributes->has('readonly') && ! $disabled;
     $popoverClearable = \Pushery\WireKit\Support\BooleanProp::from($clearable, false) && ! $disabled && ! $popoverReadonly;
 
+    // `aria-invalid` from the page marks the trigger, the control a screen reader reaches, and
+    // draws the border of `error` on it; on the root it would mark nothing. While the picker has
+    // an error of its own, the trigger writes the attribute itself.
+    $popoverInvalid = $attributes->has('aria-invalid') ? \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-invalid') : null;
+    $popoverErrorMessage = \Pushery\WireKit\Support\AttributeText::get($attributes, 'aria-errormessage');
+    $popoverErrorMessage = is_string($popoverErrorMessage) && trim($popoverErrorMessage) !== '' ? $popoverErrorMessage : null;
+
     $popoverTriggerClasses = \Pushery\WireKit\WireKit::resolveClasses('date-picker', 'trigger', implode(' ', [
         'flex w-full items-center gap-[var(--gap-wk-sm)]',
         'ps-[var(--padding-wk-x-md)]',
@@ -93,6 +100,7 @@
         'focus:outline-hidden',
         'focus-visible:ring-[length:var(--ring-wk-width)]',
         'focus-visible:ring-[var(--color-wk-ring)]',
+        '[&[aria-invalid=true]]:border-[var(--color-wk-border-error)]',
         'disabled:opacity-[var(--opacity-wk-disabled)]',
         'disabled:cursor-not-allowed',
         'aria-disabled:cursor-default',
@@ -125,7 +133,7 @@
     @if($lazy) data-wk-lazy-panel-host @endif
     data-wk-server-value="{{ $popoverValue }}"
     x-bind:data-open="isOpen ? '' : null"
-    {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'form', 'readonly'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative w-full space-y-1.5'])) }}
+    {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->except(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'form', 'readonly'])->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['relative w-full space-y-1.5'])) }}
     @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif
     @if($inAlignedRow) data-wk-field @endif
     data-wk-sr-host
@@ -153,7 +161,8 @@
             @if($lazy) :aria-controls="_panelBuilt ? {{ \Pushery\WireKit\Support\AlpinePayload::string($popoverPanelId) }} : null" @else aria-controls="{{ $popoverPanelId }}" @endif
             aria-labelledby="{{ $popoverTriggerNameIds }}"
             @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-            @if($hasError) aria-invalid="true" @endif
+            @if($hasError) aria-invalid="true" @elseif($popoverInvalid !== null && $popoverInvalid !== false) aria-invalid="{{ $popoverInvalid === true ? 'true' : $popoverInvalid }}" @endif
+            @if($popoverErrorMessage !== null) aria-errormessage="{{ $popoverErrorMessage }}" @endif
             @if($disabled) disabled @endif
             @if($popoverReadonly) aria-disabled="true" @endif
             @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
@@ -297,9 +306,11 @@
     @endif
 
     {{-- A block with markers, though nothing renders after it outside an aligned row: the block
-         that closes the row's track stands after it on its level. --}}
-    @if($showsError)
-        <p data-wk-prose-skip id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $errorMessage }}</p>
+         that closes the row's track stands after it on its level. With `announce-error` the
+         paragraph stands from the first render, empty while there is no error, and takes no room
+         (date-picker.blade.php). --}}
+    @if($errorAwaited || $showsError)
+        <p data-wk-prose-skip data-wk-field-error id="{{ $errorId }}" @if($announceError) aria-live="polite" aria-atomic="true" @endif class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-danger-text)]">{{ $showsError ? $errorMessage : '' }}</p>
     @endif
     {{-- Last in the element, so it takes no morph markers and the error above stays the last
          thing a morph sees outside an aligned row. --}}

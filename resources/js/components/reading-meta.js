@@ -292,10 +292,14 @@ export default function wirekitReadingMeta(config = {}) {
         /**
          * Each annotation says how long is left from there, so the counts are
          * accumulated from the end backwards. Annotations above the reading
-         * position are hidden rather than removed — the reader may scroll back.
+         * position are hidden rather than removed — the reader may scroll back —
+         * and hidden where they stand: an annotation is a row of the article, and
+         * one taken out of the flow would move the text under it up by that row
+         * as its paragraph passed the line, in the part of the page the reader sees.
          */
         _updateParagraphLabels() {
-            const viewportTop = window.scrollY + 80; // header offset
+            const scrollY = window.scrollY;
+            const viewportTop = scrollY + 80; // header offset
 
             const wordsFromHere = new Map();
             let cumulative = 0;
@@ -306,21 +310,27 @@ export default function wirekitReadingMeta(config = {}) {
                 wordsFromHere.set(item, cumulative);
             }
 
-            this._paragraphData.forEach((item) => {
-                const paragraphTop = item.paragraph.getBoundingClientRect().top + window.scrollY;
+            // Every position is read before any annotation is written. A read after a write lays the
+            // page out again, and this runs in every frame while the reader scrolls, so the page is
+            // laid out once a frame rather than once for each paragraph.
+            const tops = this._paragraphData.map((item) => item.paragraph.getBoundingClientRect().top + scrollY);
 
-                if (paragraphTop < viewportTop) {
-                    item.el.style.display = 'none';
-
+            // An annotation is written only where it changes: most frames of a scroll change none.
+            this._paragraphData.forEach((item, i) => {
+                const behind = tops[i] < viewportTop;
+                const visibility = behind ? 'hidden' : '';
+                if (item.el.style.visibility !== visibility) {
+                    item.el.style.visibility = visibility;
+                }
+                if (behind) {
                     return;
                 }
 
-                item.el.style.display = '';
-
-                const minutes = Math.max(1, Math.ceil(wordsFromHere.get(item) / this._wpm));
-
-                item.el.dataset.minutes = String(minutes);
-                item.el.textContent = this._paragraphTemplate.replace('{n}', String(minutes));
+                const minutes = String(Math.max(1, Math.ceil(wordsFromHere.get(item) / this._wpm)));
+                if (item.el.dataset.minutes !== minutes) {
+                    item.el.dataset.minutes = minutes;
+                    item.el.textContent = this._paragraphTemplate.replace('{n}', minutes);
+                }
             });
         },
     };

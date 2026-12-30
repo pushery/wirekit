@@ -45,8 +45,8 @@
 
     $surfaceClasses = match (WireKit::validateProp('band', 'surface', $surface, ['none', 'subtle', 'muted'])) {
         'none' => '',
-        'subtle' => 'bg-[var(--color-wk-bg-subtle)]',
-        'muted' => 'bg-[var(--color-wk-bg-muted)]',
+        'subtle' => 'bg-[var(--color-wk-bg-subtle)] text-[color:var(--color-wk-text)]',
+        'muted' => 'bg-[var(--color-wk-bg-muted)] text-[color:var(--color-wk-text)]',
     };
 
     // `$as` is interpolated into the tag name below, so an unvalidated value is written

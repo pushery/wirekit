@@ -338,10 +338,48 @@
  */
 @font-face {
     font-family: 'Noto Serif Fallback';
-    src: local('Times New Roman'), local('Times'), local('Liberation Serif');
+    font-weight: 400;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
     size-adjust: 120.02%;
     ascent-override: 89.07%;
     descent-override: 24.41%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight Noto Serif ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Times New Roman Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'Noto Serif Fallback';
+    font-weight: 500;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
+    size-adjust: 122.06%;
+    ascent-override: 87.58%;
+    descent-override: 24.0%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Noto Serif Fallback';
+    font-weight: 600;
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times Bold'), local('Times-Bold'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+    size-adjust: 117.0%;
+    ascent-override: 91.37%;
+    descent-override: 25.04%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'Noto Serif Fallback';
+    font-weight: 700;
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times Bold'), local('Times-Bold'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+    size-adjust: 119.62%;
+    ascent-override: 89.36%;
+    descent-override: 24.49%;
     line-gap-override: 0.0%;
 }
 

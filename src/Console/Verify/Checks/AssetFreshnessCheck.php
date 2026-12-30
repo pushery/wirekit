@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pushery\WireKit\Console\Verify\Checks;
 
 use Pushery\WireKit\Console\Verify\VerifyCheck;
+use Pushery\WireKit\Support\AssetTags;
 use Pushery\WireKit\WireKit;
 
 /**
@@ -27,7 +28,7 @@ final class AssetFreshnessCheck extends VerifyCheck
     private function checkAssetFreshness(): void
     {
         // The ground set is derived from what the package ships, not listed here: a list
-        // stops being true quietly the day a bundle is added and nothing requires the list
+        // stops being true the day a bundle is added and nothing requires the list
         // to grow with it. A stale bundle is a page running new markup from the new PHP on
         // the old JavaScript, which is precisely the state this command exists to name.
         //
@@ -40,8 +41,13 @@ final class AssetFreshnessCheck extends VerifyCheck
         // A file present in the package but never published stays the presence
         // check's business: checkFileFreshness() returns early when the published
         // copy is absent, so nothing is reported twice.
+        //
+        // With `wirekit.assets.route_only` on, no tag names a published copy of a package file,
+        // so its age says nothing about the page, and PublishedAssetsCheck says whether one is
+        // left. The Liquid Glass extension below is not a package file and is read either way.
+        $routeOnly = AssetTags::routeOnly();
         $distDir = dirname(__DIR__, 2).'/../../dist';
-        $sources = glob($distDir.'/*.{css,js}', GLOB_BRACE) ?: [];
+        $sources = $routeOnly ? [] : (glob($distDir.'/*.{css,js}', GLOB_BRACE) ?: []);
         sort($sources);
 
         foreach ($sources as $source) {
@@ -66,6 +72,18 @@ final class AssetFreshnessCheck extends VerifyCheck
                 dirname(__DIR__, 2).'/../../resources/glass/'.$file,
                 public_path('vendor/wirekit/glass/'.$file),
                 'php artisan wirekit:glass install'
+            );
+        }
+
+        // The per-page bundle lives one level down, in `dist/auto/`, and is read only where
+        // `wirekit.scripts.bundle` is `auto`. Its manifest carries a fingerprint of every file
+        // of its build, so comparing the manifest compares the build: the same reading the
+        // page makes before it serves the published copy instead of the package route.
+        if (! $routeOnly && config('wirekit.scripts.bundle', 'full') === 'auto') {
+            $this->checkFileFreshness(
+                'auto/manifest.json',
+                AssetTags::distPath('auto/manifest.json') ?? '',
+                public_path('vendor/wirekit/auto/manifest.json')
             );
         }
     }

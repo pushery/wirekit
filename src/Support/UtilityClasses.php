@@ -329,8 +329,19 @@ final class UtilityClasses
      */
     public static function callerSets(ComponentAttributeBag $attributes, string $group, array $sides): bool
     {
-        $classes = self::callerClasses($attributes);
+        return self::sets(self::callerClasses($attributes), $group, $sides);
+    }
 
+    /**
+     * Whether a class string sets a side of a value group, under a variant or not, as callerSets()
+     * reads a caller's `class`. For classes read from rendered markup, such as the last element of
+     * a slot (SlotContent::lastElementSets()).
+     *
+     * @param  string  $group  a key of the value groups: `padding`, `margin`, `gap` or `size`
+     * @param  list<string>  $sides  the sides asked for, as the groups name them (`t`, `bs`, …)
+     */
+    public static function sets(string $classes, string $group, array $sides): bool
+    {
         foreach (self::GROUPS[$group] ?? [] as $pattern => $covered) {
             if (array_intersect($sides, $covered) !== [] && self::reaches($classes, $pattern)) {
                 return true;

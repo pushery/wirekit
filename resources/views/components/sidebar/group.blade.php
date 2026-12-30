@@ -228,9 +228,8 @@
         @if(\Pushery\WireKit\Support\SlotContent::given($action ?? null))<div data-wk-rail-gone class="shrink-0">{{ $action }}</div></div>@endif
         {{-- Children — shown/hidden with Alpine when expanded; FORCE-SHOWN as a flat
              icon list in the collapsed rail (the item icons stay reachable), matching
-             the static sidebar.group + sidebar.collapsible. The `typeof collapsed`
-             guard avoids a ReferenceError when the group sits in a non-collapsible
-             sidebar (no `collapsed` in Alpine scope). --}}
+             the static sidebar.group + sidebar.collapsible. `childrenVisible()` checks that
+             `collapsed` is in scope: a sidebar that does not collapse has none. --}}
         {{-- `x-cloak` only on a section the server renders closed. An open one paints with the
              page instead of appearing once Alpine starts; a closed one stays hidden until then,
              so it never shows its entries for a frame. --}}

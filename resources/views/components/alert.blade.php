@@ -73,7 +73,10 @@
         // out of the box. Inherited by everything inside; `break-word` leaves every min-content width
         // alone, so a table or a flex row in the content keeps the layout it had.
         '[overflow-wrap:break-word]',
-        'relative flex items-start gap-[var(--gap-wk-md)]',
+        // The row wraps: where the message's longest word does not fit beside the icon, as when the
+        // type grows and the alert's width does not, the message takes a line of its own under the
+        // icon rather than breaking the word.
+        'relative flex flex-wrap items-start gap-[var(--gap-wk-md)]',
         'px-[var(--padding-wk-x-md)]',
         'py-[var(--padding-wk-x-md)]',
         'rounded-[var(--radius-wk-md)]',
@@ -191,15 +194,18 @@
         </div>
     @endif
 
-    {{-- Body: title (optional) + message + actions (optional) --}}
-    <div class="flex-1 min-w-0">
+    {{-- Body: title (optional) + message + actions (optional). `max-w-full` keeps the column's
+         automatic minimum width, which is its longest word, and caps it at the row: a word that does
+         not fit beside the icon takes the column under it, and a token wider than the whole alert
+         still breaks inside the column rather than pushing it past the alert. --}}
+    <div class="flex-1 max-w-full">
         @if($title)
             {{-- The marker stands first whatever the tag renders: prose styles a heading, and on a div it costs nothing. --}}
             <{{ $titleTag }} data-wk-prose-skip data-wk-alert-text data-wk-alert-title class="font-[number:var(--font-wk-heading-weight)] mb-0.5">{{ $title }}</{{ $titleTag }}>
         @endif
         <div class="text-[color:var(--color-wk-text-muted)]" data-wk-alert-text data-wk-alert-message>{{ $slot }}</div>
         @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($actions ?? null))
-            <div class="mt-[var(--space-wk-sm)] flex items-center gap-[var(--gap-wk-sm)]">{{ $actions }}</div>
+            <div class="mt-[var(--space-wk-sm)] flex flex-wrap items-center gap-[var(--gap-wk-sm)]">{{ $actions }}</div>
         @endwirekitLast
     </div>
 

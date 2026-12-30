@@ -260,10 +260,38 @@
  */
 @font-face {
     font-family: 'IBM Plex Serif Fallback';
-    src: local('Times New Roman'), local('Times'), local('Liberation Serif');
+    font-weight: 400;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
     size-adjust: 117.49%;
     ascent-override: 87.24%;
     descent-override: 23.41%;
+    line-gap-override: 0.0%;
+}
+
+/*
+ * The same for every other weight IBM Plex Serif ships, one face each, so the
+ * browser picks the same weight here as in the web font, whatever weight
+ * the text asks for. From 600 on the faces are measured against and
+ * drawn from Times New Roman Bold, the face bold text is set in, rather than
+ * a bold the browser would synthesize from the regular face.
+ */
+@font-face {
+    font-family: 'IBM Plex Serif Fallback';
+    font-weight: 500;
+    src: local('Times New Roman'), local('Times Roman'), local('Times-Roman'), local('Liberation Serif');
+    size-adjust: 119.82%;
+    ascent-override: 85.55%;
+    descent-override: 22.95%;
+    line-gap-override: 0.0%;
+}
+
+@font-face {
+    font-family: 'IBM Plex Serif Fallback';
+    font-weight: 700;
+    src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Times Bold'), local('Times-Bold'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+    size-adjust: 115.74%;
+    ascent-override: 88.56%;
+    descent-override: 23.76%;
     line-gap-override: 0.0%;
 }
 
