@@ -10,6 +10,20 @@ Browse it online — one page per version — at
 
 ---
 
+## [2.76.1] — 2027-01-01
+
+**Patch.** One security fix, in how WireKit folds a text for its searches. Nothing else changed.
+
+### Security
+
+- **A search folds a text of any length in time that grows with its length.** That holds for `WireKit::foldForSearch()`, for the rows a [data table](https://docs.wirekit.app/components/data-table) starts with and for the searches in the browser alike. Every word folds as before.
+
+### Components
+
+Every component this release changes, each linked to its page: [Accordion](https://docs.wirekit.app/components/accordion) · [Combobox](https://docs.wirekit.app/components/combobox) · [Command Palette](https://docs.wirekit.app/components/command-palette) · [Context Menu](https://docs.wirekit.app/components/context-menu) · [Data Table](https://docs.wirekit.app/components/data-table) · [Dropdown](https://docs.wirekit.app/components/dropdown) · [Editor](https://docs.wirekit.app/components/editor) · [Menubar](https://docs.wirekit.app/components/menubar) · [Multi-Select](https://docs.wirekit.app/components/multi-select) · [Reading](https://docs.wirekit.app/components/reading) · [Scope Switcher](https://docs.wirekit.app/components/scope-switcher) · [Status Matrix](https://docs.wirekit.app/components/status-matrix) · [Table](https://docs.wirekit.app/components/table) · [Tabs](https://docs.wirekit.app/components/tabs) · [Tree View](https://docs.wirekit.app/components/tree-view)
+
+---
+
 ## [2.76.0] — 2026-12-30
 
 **Minor.** One new component: a [time window](https://docs.wirekit.app/components/time-window), which shows "from: …" over "until: …" and says on the pointer whether a moment has passed. A [sidebar](https://docs.wirekit.app/components/sidebar#fetching-the-entries-of-a-closed-section) section can fetch the entries it holds while closed from an address, an [item](https://docs.wirekit.app/components/item#rows-that-link) with `href` is a row that links, and a [form field](https://docs.wirekit.app/components/input#a-field-your-page-marks-invalid) the page marks `aria-invalid="true"` draws its error state. The per-page modules in `dist/auto/` work through an application's own bundler, and a dark page prints in its [light colors](https://docs.wirekit.app/theming#printing-a-dark-page).
