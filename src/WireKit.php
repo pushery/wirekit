@@ -880,7 +880,8 @@ class WireKit
      * folded away and lower-cased, so `munchen` finds `München`.
      *
      * It folds the way the browser folds a query, so the rows a `table.search` with `server` asks
-     * the application to filter match what the same field finds in the browser:
+     * the application to filter match what the same field finds in the browser. A text that holds
+     * 31 or more combining marks in a row is only lower-cased, on both sides:
      *
      *   $needle = WireKit::foldForSearch(trim($this->search));
      *   $rows = $rows->filter(fn ($row) => str_contains(WireKit::foldForSearch($row->name), $needle));

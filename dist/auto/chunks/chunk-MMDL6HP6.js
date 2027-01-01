@@ -1,2 +1,0 @@
-/*! WireKit per page v2.76.0 | MIT License | https://wirekit.app | bundled packages: wirekit.auto.js */
-var i=/\p{Nd}/u;function o(r){let e=String(r??""),t=e.codePointAt(0);if(t===void 0)return e;if(t>=65281&&t<=65374)return String.fromCharCode(t-65248);if(t<128||!i.test(e))return e;let n=t;for(;n>0&&i.test(String.fromCodePoint(n-1));)n-=1;return String((t-n)%10)}function c(r){return[...String(r??"")].map(o).join("")}export{o as a,c as b};
