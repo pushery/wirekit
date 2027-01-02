@@ -251,7 +251,6 @@ button
 button-group
 buttons
 by
-bytes
 cache
 call
 called
@@ -685,7 +684,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 iOS-zoom
 icon
 icon-only
@@ -706,6 +704,7 @@ include
 including
 increase
 increaseLabel
+indentation
 indicator
 inert
 informative
@@ -981,6 +980,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passes
@@ -1253,6 +1253,7 @@ standing
 stands
 start
 starting
+starts
 state
 static
 status
@@ -1486,6 +1487,7 @@ wherever
 whether
 which
 while
+white
 whitespace
 who
 whoever

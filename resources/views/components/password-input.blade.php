@@ -324,6 +324,26 @@
     if ($hasError) {
         $attributes = $attributes->except('aria-invalid');
     }
+
+    // A caller's `min-w-*` holds on a touch screen too, where the stylesheet's floor of 44px would
+    // replace it: the mark hands the minimum width back to the classes (dist/wirekit.css).
+    $ownMinWidth = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'min-width', ['all']);
+
+    // A width of the caller's own moves to a box around the field and its button, and the margins go
+    // with it, so the button stands on the field whatever the width (UtilityClasses::fieldBox()). The
+    // line around the box lets `w-auto` and `mx-auto` act on it as they did on the field.
+    [$boxClasses, $fieldClasses] = \Pushery\WireKit\Support\UtilityClasses::fieldBox(\Illuminate\Support\Arr::toCssClasses($attributes->get('class')));
+    $boxClass = \Pushery\WireKit\Support\CompactClasses::map('relative');
+    $lineStart = $lineEnd = '';
+
+    if ($boxClasses !== '') {
+        $attributes = new \Illuminate\View\ComponentAttributeBag([...$attributes->getAttributes(), 'class' => $fieldClasses]);
+        $boxKit = \Pushery\WireKit\Support\UtilityClasses::yieldToCaller(new \Illuminate\View\ComponentAttributeBag(['class' => $boxClasses]), 'relative shrink-0 w-full');
+        // The caller's classes arrive escaped, so nothing is encoded twice.
+        $boxClass = new \Illuminate\Support\HtmlString(e(trim(\Pushery\WireKit\Support\CompactClasses::map($boxKit).' '.$boxClasses), false));
+        $lineStart = new \Illuminate\Support\HtmlString('<div class="'.e(\Pushery\WireKit\Support\CompactClasses::map('flex')).'">');
+        $lineEnd = new \Illuminate\Support\HtmlString('</div>');
+    }
 @endphp
 
 {{-- The toggle and the meter live in resources/js/components/password-input.js.
@@ -358,7 +378,7 @@
         <span data-wk-field-part="label" aria-hidden="true"></span>
     @endif
 
-    <div class="relative">
+    {{ $lineStart }}<div class="{{ $boxClass }}">
         <input
             {{-- The static type comes first and is not decoration. With only the binding,
                  an <input> has no type until Alpine builds the scope — and an input with
@@ -388,6 +408,7 @@
                 x-on:change="run($event.target.value)"
             @endif
             @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
+            @if($ownMinWidth) data-wk-own-min-width @endif
             {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
             {{ $attributes->except('type')->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $inputClasses, $stateClasses, $sizeClasses])) }}
         />
@@ -434,7 +455,7 @@
                 </svg>
             </button>
         @endwirekitLast
-    </div>
+    </div>{{ $lineEnd }}
 
     {{-- In an aligned row the strength meter and the message stand in one element, the row's
          third track: a second element would have no track of its own. Empty, it holds the

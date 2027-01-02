@@ -137,6 +137,21 @@
     // Built from the id without whitespace (Support\DomId::valid()): a caller's `filters for orders`
     // keeps its place on the root, and the popover's `aria-labelledby` names one id.
     $popoverTitleId = \Pushery\WireKit\Support\DomId::valid((string) $id).'-popover-title';
+    $valueLabelId = \Pushery\WireKit\Support\DomId::valid((string) $id).'-popover-value';
+
+    // Whether a field offers an operator that takes a range (`range: true`). Only then does the
+    // popover hold the two fields of one, and stand wide enough for them side by side.
+    $offersRange = false;
+
+    foreach ($fieldsArr as $field) {
+        if (is_array($field) && is_array($field['operators'] ?? null)) {
+            foreach ($field['operators'] as $operator) {
+                $offersRange = $offersRange || (is_array($operator) && \Pushery\WireKit\Support\FilterChipText::takesRange($field, $operator));
+            }
+        }
+    }
+
+    $panelWidth = $offersRange ? 'w-[18rem] sm:w-[22rem]' : 'w-[18rem]';
 
     $base = WireKit::resolveClasses('filter-builder', 'base',
         'w-full font-[family-name:var(--font-wk-sans)]',
@@ -280,6 +295,9 @@
                  the structured filters (keyword search vs. field filters). --}}
             <input
                 type="search"
+                {{-- What is typed into a search box is no input to lose: a dialog asks nothing
+                     about it (utils/discard-guard.js). --}}
+                data-wk-discard-ignore
                 x-wk-ime
                 x-ref="search"
                 placeholder="{{ $searchPlaceholder }}"
@@ -373,7 +391,7 @@
                 x-on:keydown.escape="escapePanel($event)"
                 role="dialog"
                 aria-labelledby="{{ $popoverTitleId }}"
-                class="fixed z-[var(--z-wk-dropdown)] w-[18rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain p-[var(--padding-wk-x-md)] bg-[var(--color-wk-bg-elevated)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-lg)] shadow-[var(--shadow-wk-lg)] space-y-[var(--space-wk-sm)]"
+                class="fixed z-[var(--z-wk-dropdown)] {{ $panelWidth }} max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain p-[var(--padding-wk-x-md)] bg-[var(--color-wk-bg-elevated)] border-[length:var(--border-wk-width)] border-[var(--color-wk-border)] rounded-[var(--radius-wk-lg)] shadow-[var(--shadow-wk-lg)] space-y-[var(--space-wk-sm)]"
             >
                 <p data-wk-prose-skip id="{{ $popoverTitleId }}" class="text-[length:var(--text-wk-sm)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]"
                    x-text="editIndex === null ? {{ \Pushery\WireKit\Support\AlpinePayload::from(\Pushery\WireKit\Support\SlotContent::textOf($addLabel)) }} : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Edit filter')) }}"></p>
@@ -397,7 +415,7 @@
                 <label class="block">
                     <span class="{{ $controlLabel }}">{{ __('wirekit::Condition') }}</span>
                     <div class="relative">
-                        <select x-model="draft.op" class="wk-field {{ $selectControl }}">
+                        <select x-model="draft.op" @change="onOperatorChange()" class="wk-field {{ $selectControl }}">
                             <template x-for="o in operatorsFor(draft.field)" :key="o.op">
                                 <option :value="o.op" x-text="o.label"></option>
                             </template>
@@ -408,8 +426,9 @@
                     </div>
                 </label>
 
-                {{-- Value editor (typed by field). An operator that takes no value hides it. --}}
-                <label class="block" x-show="draftTakesValue()">
+                {{-- Value editor (typed by field). An operator that takes no value hides it, and one
+                     that takes a range has the two fields below in its place. --}}
+                <label class="block" x-show="draftTakesValue() && ! draftTakesRange()">
                     <span class="{{ $controlLabel }}">{{ __('wirekit::Value') }}</span>
                     <template x-if="draftValueType() === 'select'">
                         <div class="relative">
@@ -440,16 +459,47 @@
                             </div>
                         </div>
                     </template>
-                    <template x-if="draftValueType() === 'number'">
+                    <template x-if="draftValueType() === 'number' && ! draftTakesRange()">
                         <input type="number" x-wk-ime x-model.number="draft.value" class="wk-field {{ $control }}" />
                     </template>
-                    <template x-if="draftValueType() === 'date'">
+                    <template x-if="draftValueType() === 'date' && ! draftTakesRange()">
                         <input type="date" x-wk-ime x-model="draft.value" class="wk-field {{ $control }}" />
                     </template>
                     <template x-if="draftValueType() === 'text'">
                         <input type="text" x-wk-ime x-model="draft.value" @keydown.enter.prevent="apply()" class="wk-field {{ $control }}" />
                     </template>
                 </label>
+
+                {{-- The two ends of a range, each in a field with a word of its own, in a group named
+                     as the single field is. Only a builder that offers such an operator has them,
+                     side by side from the `sm` width on. --}}
+                @if($offersRange)
+                    <template x-if="draftTakesRange()">
+                        <div role="group" aria-labelledby="{{ $valueLabelId }}">
+                            <span id="{{ $valueLabelId }}" class="{{ $controlLabel }}">{{ __('wirekit::Value') }}</span>
+                            <div class="grid grid-cols-1 gap-[var(--gap-wk-sm)] sm:grid-cols-2">
+                                <label class="block min-w-0">
+                                    <span class="{{ $controlLabel }}">{{ __('wirekit::From') }}</span>
+                                    <template x-if="draftValueType() === 'number'">
+                                        <input type="number" x-wk-ime x-model.number="draft.value" class="wk-field {{ $control }}" />
+                                    </template>
+                                    <template x-if="draftValueType() === 'date'">
+                                        <input type="date" x-wk-ime x-model="draft.value" class="wk-field {{ $control }}" />
+                                    </template>
+                                </label>
+                                <label class="block min-w-0">
+                                    <span class="{{ $controlLabel }}">{{ __('wirekit::To') }}</span>
+                                    <template x-if="draftValueType() === 'number'">
+                                        <input type="number" x-wk-ime x-model.number="draft.end" class="wk-field {{ $control }}" />
+                                    </template>
+                                    <template x-if="draftValueType() === 'date'">
+                                        <input type="date" x-wk-ime x-model="draft.end" class="wk-field {{ $control }}" />
+                                    </template>
+                                </label>
+                            </div>
+                        </div>
+                    </template>
+                @endif
 
                 {{-- Actions --}}
                 <div class="flex items-center justify-end gap-[var(--gap-wk-sm)] pt-[var(--padding-wk-y-xs)]">

@@ -113,6 +113,7 @@ appear
 appearance-none
 appears
 appended
+application
 applies
 apply
 arams
@@ -219,7 +220,6 @@ button
 buttons
 by
 byte-identical
-bytes
 cache
 call
 caller
@@ -292,6 +292,7 @@ complain
 compliant
 component
 computed
+condition
 conditional
 config/wirekit.php
 configuration
@@ -621,7 +622,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -633,6 +633,7 @@ immediately
 imports
 in
 include
+indentation
 index
 inert
 init
@@ -930,6 +931,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passthrough
@@ -1043,6 +1045,7 @@ render
 rendered
 renders
 replace
+replaced
 replacement
 reported
 request
@@ -1406,6 +1409,7 @@ whether
 which
 whichever
 while
+white
 whitespace-nowrap
 who
 whole

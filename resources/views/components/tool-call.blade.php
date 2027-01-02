@@ -180,7 +180,7 @@
              re-renders, and a morph preserves Alpine's open state — so a call that settles
              while the reader has it open would stay open, and one that fails would stay
              closed. A key that changes replaces the element instead. --}}
-        <div class="mt-[var(--space-wk-sm)]" wire:key="wk-tool-call-{{ $status }}">
+        <div class="mt-[var(--space-wk-sm)]" {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-tool-call-'.$status) }}>
             <x-wirekit::collapsible :open="$open" :trigger="$isFailed ? __('wirekit::Error') : __('wirekit::Result')">
                 {{ $slot }}
             </x-wirekit::collapsible>

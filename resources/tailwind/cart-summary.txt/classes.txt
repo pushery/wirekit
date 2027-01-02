@@ -104,6 +104,7 @@ baseLabel
 baseline
 baselines
 be
+bears
 because
 become
 becomes
@@ -274,6 +275,7 @@ does
 double
 down
 draw
+drawer
 drawn
 draws
 drop
@@ -404,6 +406,7 @@ heights
 helper
 here
 hidden
+hideLabel
 hides
 hold
 holds
@@ -447,6 +450,7 @@ keep
 keeps
 key
 key-value
+kg
 kit
 knows
 label
@@ -538,6 +542,7 @@ name
 named
 names
 narrow
+narrower
 native
 naturally
 needs
@@ -598,6 +603,7 @@ padding
 page
 pair
 pairs
+panel
 paragraph
 parent
 part
@@ -753,6 +759,7 @@ sits
 size
 sized
 skips
+slash
 slot
 sm
 small
@@ -851,6 +858,7 @@ through
 tiered
 tighten
 times
+titled
 to
 token
 too
@@ -913,6 +921,7 @@ wherever
 which
 while
 white-space
+whitespace-nowrap
 whole
 whose
 why

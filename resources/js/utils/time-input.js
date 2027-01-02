@@ -1,17 +1,20 @@
 import { inlineStep } from './inline-direction.js';
 import { position } from './floating.js';
+import { readTime } from './moment-segments.js';
 import { insideWindow, minutesOf, readTimeLimits, slotClosed, timeText } from './time-slots.js';
-import { digitOf, periodOf, segmentRange, segmentShape, segmentsOf, segmentText, stepSegment, timeFormatter, timeOfSegments, typeDigit } from './time-segments.js';
+import { digitOf, isSeparator, periodOf, segmentRange, segmentShape, segmentsOf, segmentText, stepSegment, timeFormatter, timeOfSegments, typeDigit, typesInTurn } from './time-segments.js';
 
 /**
  * The state and the keyboard of a time typed in segments, spread into the factory of a component
  * that shows one, beside the markup in `partials/time-input`.
  *
  * Each segment is a field of its own with the keyboard of a spin button. A digit sets it, and the
- * focus moves on once no further digit fits (utils/time-segments.js, typeDigit). The arrow keys
- * step it round its range without carrying into the next segment, Home and End go to the ends of
- * the range, `a` and `p` set the period of the day from any segment, and Backspace empties a
- * segment, or moves back from an empty one. Left and Right move between the segments.
+ * focus moves on once no further digit fits (utils/time-segments.js, typeDigit); a separator, such
+ * as the colon, ends the number typed and moves on as well. The arrow keys step it round its range
+ * without carrying into the next segment, Home and End go to the ends of the range, `a` and `p` set
+ * the period of the day from any segment, and Backspace empties a segment, or moves back from an
+ * empty one. Left and Right move between the segments. A pasted or dropped text fills the segments
+ * with the time it is (utils/moment-segments.js, readTime), and one that is none changes nothing.
  *
  * A time the segments make whole is checked against the limits of the list's day and becomes the
  * list's `timeListValue`; one outside the day's window or closed on the day leaves it empty, and
@@ -90,6 +93,8 @@ export function timeInputState(config = {}) {
         // The digits typed into one segment since it took the focus, and which segment that is.
         _timeInputTyped: '',
         _timeInputTypedIn: null,
+        // The text an input method composed last, so the same text said once more types nothing.
+        _timeInputComposed: '',
         _timeInputStopList: null,
 
         /** The segments in the locale's order, with the text between them. */
@@ -225,13 +230,14 @@ export function timeInputState(config = {}) {
         },
 
         /**
-         * What a segment is about to receive as text, a typed digit, a letter of the period or a
-         * deletion, handled here rather than written: the segment shows its value, never the keys.
-         * Text that spills past a segment goes on into the next, as a pasted `1430` does.
+         * What a segment is about to receive as text, a typed digit, a separator, a letter of the
+         * period or a deletion, handled here rather than written: the segment shows its value, never
+         * the keys.
          */
         timeInputBeforeInput(event, type) {
-            // An input method's text cannot be stopped while it is composed; it is read on `input`.
-            if (event.isComposing || event.inputType === 'insertCompositionText') {
+            // An input method's text cannot be stopped, neither while it is composed nor by the
+            // events that end a composition: it is read on `input`.
+            if (event.isComposing || String(event.inputType ?? '').includes('Composition')) {
                 return;
             }
 
@@ -247,25 +253,90 @@ export function timeInputState(config = {}) {
                 return;
             }
 
-            let at = type;
+            // A paste or a drop can bring its text beside the event and leave `data` empty.
+            this._timeInputTake(type, String(event.data || event.dataTransfer?.getData?.('text/plain') || ''));
+        },
 
-            for (const key of Array.from(String(event.data ?? ''))) {
-                at = this._timeInputType(at, key);
+        /** A paste: a time, or a day with its time, fills the segments, and other text changes nothing. */
+        timeInputPaste(event, type) {
+            event?.preventDefault?.();
+
+            if (! readonly) {
+                this._timeInputTake(type, String(event?.clipboardData?.getData?.('text') ?? ''));
             }
+        },
+
+        /** A composition starts with nothing of it read yet. */
+        timeInputComposing() {
+            this._timeInputComposed = '';
         },
 
         /** What an input method left in a segment: its last character, typed as a key. */
         timeInputInput(event, type) {
             const field = event?.target;
-            const last = Array.from(String(field?.value ?? '')).pop();
+            const kind = String(event?.inputType ?? '');
 
-            if (last !== undefined && ! readonly) {
-                this._timeInputType(type, last);
+            // WebKit ends a composition with two more events for a text that was read already.
+            if (! readonly && kind !== 'deleteCompositionText' && kind !== 'insertFromComposition') {
+                if (kind.startsWith('delete')) {
+                    // A deletion the browser made while it composed: what is left was not typed.
+                    this._timeInputDelete(type, false);
+                } else {
+                    const text = String(event?.data ?? field?.value ?? '');
+                    // The event that ends a composition can say its text once more.
+                    const again = kind === 'insertCompositionText' && text === this._timeInputComposed;
+                    const last = Array.from(text).pop();
+
+                    if (kind === 'insertCompositionText') {
+                        this._timeInputComposed = text;
+                    }
+
+                    if (last !== undefined && ! again) {
+                        this._timeInputType(type, last);
+                    }
+                }
             }
 
             if (field) {
                 field.value = this.timeInputText(type);
             }
+        },
+
+        /**
+         * Text that arrives at once. A single character, or digits alone such as a pasted `1430`, is
+         * typed in turn, from one segment into the next; any other text is taken as the time it is,
+         * whole or not at all.
+         */
+        _timeInputTake(type, text) {
+            if (! typesInTurn(text, shape.digits)) {
+                this._timeInputFill(text);
+
+                return;
+            }
+
+            let at = type;
+
+            for (const key of Array.from(text)) {
+                at = this._timeInputType(at, key);
+            }
+        },
+
+        /** Fill the segments with the time a text is; a segment it does not name stays. */
+        _timeInputFill(text) {
+            const read = readTime(text, shape);
+
+            if (read === null) {
+                return;
+            }
+
+            for (const type of order) {
+                if (read[type] !== null) {
+                    this._timeInputSet(type, read[type]);
+                }
+            }
+
+            this._timeInputTyped = '';
+            this.timeInputCheck();
         },
 
         /** One typed character, into a segment; the segment the next one goes to. */
@@ -281,6 +352,22 @@ export function timeInputState(config = {}) {
             }
 
             const digit = digitOf(key, shape.digits);
+
+            // What stands between two segments ends the number typed into one, such as the `1` of `1:45`.
+            if (digit === null && isSeparator(key) && this._timeInputTypedIn === type && this._timeInputTyped !== '') {
+                const after = this._timeInputNext(type, 1);
+
+                if (after) {
+                    this._timeInputFocusSegment(after);
+
+                    return after;
+                }
+
+                // In the last segment the focus stays, and the next digit starts a new number.
+                this._timeInputTyped = '';
+
+                return type;
+            }
 
             if (digit === null || type === 'dayPeriod') {
                 return type;

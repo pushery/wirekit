@@ -51,6 +51,12 @@
     // `name[]`, is reported and read as no value (Support\FieldValue).
     $value = \Pushery\WireKit\Support\FieldValue::one($value, 'radio');
 
+    // A boolean is written as `1` or `0`, which a binding to a `bool` reads back as that boolean;
+    // written as text, `false` is empty and matches no property (Support\BooleanModel).
+    if (is_bool($value)) {
+        $value = $value ? '1' : '0';
+    }
+
     // `@aware` reads a value from the parent component, but — unlike `@props` —
     // it does not remove that key from the attribute bag. So when the key is also
     // written as an attribute on the tag, it survives into `{{ $attributes }}` and
@@ -97,6 +103,23 @@
     // property for a change and writes it over a newer choice: a binding to one gets `.number`
     // and sends a number (Support\NumericModel).
     $attributes = \Pushery\WireKit\Support\NumericModel::number($attributes);
+
+    // A binding to a `bool` property gets `.boolean` and sends a boolean: the text "0" or "false"
+    // would reach the server as text (Support\BooleanModel).
+    $attributes = \Pushery\WireKit\Support\BooleanModel::boolean($attributes);
+
+    // A radio button reads `1`, `0`, `true`, `false`, `yes`, `no`, `on` and `off` as booleans; any
+    // other value is none, and a choice of it would be read as `true`.
+    if ($value !== null) {
+        \Pushery\WireKit\Support\BooleanModel::report(
+            'radio',
+            'value',
+            $attributes,
+            [\Pushery\WireKit\Support\NumericProp::text($value)],
+            \Pushery\WireKit\Support\BooleanModel::READINGS,
+            ':value="true" or :value="false" for a property of type bool',
+        );
+    }
 
     // A caller's `wire:key`, `x-show`, `wire:show` and their transitions are about the whole
     // component, so they go on the outermost element while the bag lands further in: see

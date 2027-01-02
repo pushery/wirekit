@@ -34,6 +34,11 @@
     // `false` renders a select-only combobox: a focusable trigger instead of a text field, for a
     // short list nobody needs to search, with the keyboard of the WAI-ARIA select-only pattern.
     'searchable' => true,
+    // `false` lets the chosen value of a select-only combobox (`searchable` off) wrap onto as many
+    // lines as it takes, inside a word too where a word is wider than the field, and the field grows
+    // with it. The placeholder wraps the same way. A text field holds one line, so with a search
+    // field it has no effect, and a debug run says so.
+    'truncate' => true,
     // Free input, after the WAI-ARIA editable combobox with list autocomplete: the text in the field
     // is the value. `wire:model` binds the text, `required` checks it, `name` submits it, and the
     // caller's `autocomplete` token stays on the field, so a browser can fill an address into it.
@@ -147,6 +152,13 @@
     // Free text needs the text field; a select-only trigger takes no typing.
     $searchable = BooleanProp::from($searchable, true, 'combobox', 'searchable') || $freeInput;
     $clearable = BooleanProp::from($clearable, true, 'combobox', 'clearable');
+    $truncate = BooleanProp::from($truncate, true, 'combobox', 'truncate');
+    // Only a select-only trigger can wrap.
+    $wraps = ! $truncate && ! $searchable;
+
+    if (! $truncate && $searchable && config('app.debug')) {
+        logger()->debug('WireKit combobox: `truncate` is read only with `searchable` off, so `:truncate="false"` does nothing on a text field, which holds one line.');
+    }
     $server = BooleanProp::from($server, false, 'combobox', 'server') && $searchable;
     $truncated = BooleanProp::from($truncated, false, 'combobox', 'truncated');
     $emptyNavigate = BooleanProp::from($emptyNavigate, false, 'combobox', 'emptyNavigate');
@@ -407,6 +419,42 @@
         'lg' => 'h-[var(--size-wk-lg)] text-[length:var(--text-wk-lg)]',
         default => 'h-[var(--size-wk-md)] text-[length:var(--text-wk-md)]',
     };
+
+    // Where the parts drawn on the field stand: in its middle, and on a wrapping trigger in the
+    // middle of its first line.
+    $partsTop = 'top-1/2';
+
+    // A wrapping trigger takes its size as the smallest height and grows with its lines. Its padding
+    // puts one line in the middle of that height, so the first line stands where the only one does.
+    // On a touch surface the height is the larger of the size and the floor the box around the field
+    // names (`data-wk-combobox-wraps`, dist/wirekit.css).
+    if ($wraps) {
+        [$heightClasses, $partsTop] = match ($size) {
+            'sm' => [
+                'min-h-[var(--size-wk-sm)] py-[max(0px,calc((max(var(--size-wk-sm),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))] text-[length:var(--text-wk-sm)]',
+                'top-[calc(max(var(--size-wk-sm),var(--wk-combobox-floor,0px))/2)]',
+            ],
+            'lg' => [
+                'min-h-[var(--size-wk-lg)] py-[max(0px,calc((max(var(--size-wk-lg),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))] text-[length:var(--text-wk-lg)]',
+                'top-[calc(max(var(--size-wk-lg),var(--wk-combobox-floor,0px))/2)]',
+            ],
+            default => [
+                'min-h-[var(--size-wk-md)] py-[max(0px,calc((max(var(--size-wk-md),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))] text-[length:var(--text-wk-md)]',
+                'top-[calc(max(var(--size-wk-md),var(--wk-combobox-floor,0px))/2)]',
+            ],
+        };
+    }
+
+    // The text of a select-only trigger, its chosen value and its placeholder: one line cut with
+    // an ellipsis, or with `truncate` off as many lines as it takes, a word wider than the field
+    // broken too.
+    $triggerTextClasses = $wraps ? 'block min-w-0 whitespace-normal [overflow-wrap:anywhere]' : 'block min-w-0 truncate';
+
+    // What the script reads as a choice (`selected`, or the typed text with free input), so the room
+    // for the clear button stands before the script starts exactly where the button will show. The
+    // bound expression is the one that shows the button.
+    $choiceExpression = $freeInput ? 'query' : 'selected';
+    $hasChoice = $freeInput ? $value !== null && $value !== '' : ! in_array($value, [null, '', 0, 0.0, false], true);
 
     // Option-row sizing — scales the dropdown with `size` so the open panel
     // matches its trigger (a `lg` combobox with `sm`-sized options would read as
@@ -751,7 +799,7 @@
     {{-- In a row that lines its fields up, the field keeps below it the space `space-y-1.5` keeps
          below the field of an `input`, so a row of comboboxes sets its messages as far below the
          fields as a row of inputs does. --}}
-    <div @class(['relative', 'mb-1.5' => $inAlignedRow]) @if($lazy) x-on:pointerenter="preparePanel()" x-on:focusin="preparePanel()" @endif>
+    <div @class(['relative', 'mb-1.5' => $inAlignedRow]) @if($wraps) data-wk-combobox-wraps @endif @if($lazy) x-on:pointerenter="preparePanel()" x-on:focusin="preparePanel()" @endif>
     {{-- Hidden input holding the selected *value* for form submission. With free input the text field
          below carries the name itself, since its text is the value. --}}
     @if($name && ! $freeInput)
@@ -848,7 +896,11 @@
         {{-- The search field: on a touch surface its chevron and its clear button take the touch
              target, and the end padding holds whichever of them it has. --}}
         data-wk-combobox-search
-        @if(! $disabled && ! $readonly && $clearable) data-wk-combobox-clearable @endif
+        {{-- Room for the clear button, only while there is something to clear. --}}
+        @if(! $disabled && ! $readonly && $clearable)
+            x-bind:data-wk-combobox-clearable="{{ $choiceExpression }} ? '' : null"
+            @if($hasChoice) data-wk-combobox-clearable @endif
+        @endif
         @if($optionUses['media']) x-bind:class="fieldMedia.length ? {{ \Pushery\WireKit\Support\AlpinePayload::string($fieldMediaPadding) }} : ''" @endif
     />
     @else
@@ -898,15 +950,19 @@
         @if($callerRef !== '') x-wk-ref="{{ $callerRef }}" @endif
         {{ $attributes->except('aria-controls')->except('aria-expanded')->except(['aria-label', 'class', 'style', 'aria-describedby', 'required', 'autocomplete', 'placeholder', 'readonly'])->whereDoesntStartWith(['wire:model', 'x-model']) }}
         class="wk-field {{ $triggerClasses }}"
-        @if(! $disabled && ! $readonly && $clearable) data-wk-combobox-clearable @endif
+        {{-- Room for the clear button, only while there is something to clear. --}}
+        @if(! $disabled && ! $readonly && $clearable)
+            x-bind:data-wk-combobox-clearable="{{ $choiceExpression }} ? '' : null"
+            @if($hasChoice) data-wk-combobox-clearable @endif
+        @endif
         @if($optionUses['media']) x-bind:class="fieldMedia.length ? {{ \Pushery\WireKit\Support\AlpinePayload::string($fieldMediaPadding) }} : ''" @endif
     >
         {{-- Two spans rather than one binding that swaps the text and its color: the placeholder
              color would otherwise live in a runtime class string no scope can restyle. The text
              carries itself as its title from the server, so a value cut short reads whole before
              the script starts as after. --}}
-        <span class="block min-w-0 truncate" :title="selectedText" @if($initialText !== '') title="{{ $initialText }}" @endif x-show="selectedText !== ''" x-text="selectedText" @if($initialText === '') x-cloak @endif>{{ $initialText }}</span>
-        <span class="block min-w-0 truncate text-[color:var(--color-wk-text-placeholder)]" x-show="selectedText === ''" @if($initialText !== '') x-cloak @endif>{{ $placeholder }}</span>
+        <span class="{{ $triggerTextClasses }}" @if(! $wraps) :title="selectedText" @if($initialText !== '') title="{{ $initialText }}" @endif @endif x-show="selectedText !== ''" x-text="selectedText" @if($initialText === '') x-cloak @endif>{{ $initialText }}</span>
+        <span class="{{ $triggerTextClasses }} text-[color:var(--color-wk-text-placeholder)]" x-show="selectedText === ''" @if($initialText !== '') x-cloak @endif>{{ $placeholder }}</span>
     </div>
     @endif
 
@@ -928,7 +984,7 @@
              is empty once the reader starts typing a new search, because the medium of the last
              choice beside a half-typed word names something the field no longer says. --}}
         <template x-for="chosen in fieldMedia" :key="chosen.value">
-            <span class="pointer-events-none absolute start-[var(--padding-wk-x-md)] top-1/2 flex -translate-y-1/2 text-[color:var(--color-wk-text-muted)]">
+            <span class="pointer-events-none absolute start-[var(--padding-wk-x-md)] {{ $partsTop }} flex -translate-y-1/2 text-[color:var(--color-wk-text-muted)]">
                 @include('wirekit::components.partials.listbox-option-media', [
                     'option' => 'chosen',
                     'boxClasses' => $fieldMediaBox,
@@ -946,13 +1002,13 @@
         <button
             type="button"
             data-wk-combobox-clear
-            x-show="{{ $freeInput ? 'query' : 'selected' }}"
+            x-show="{{ $choiceExpression }}"
             x-cloak
             {{-- run(null), not runIf: clearing is a choice — "none of them" — and it
                  is a mutation the server has to hear about. `undefined` would be
                  the absence of a choice; null is a choice. --}}
             @click="{{ $optimisticConfig ? 'run(null)' : 'clearSelection()' }}"
-            class="wk-field-affordance absolute end-8 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[24px] min-h-[24px] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors duration-[var(--transition-wk-duration)] cursor-pointer"
+            class="wk-field-affordance absolute end-8 {{ $partsTop }} -translate-y-1/2 inline-flex items-center justify-center min-w-[24px] min-h-[24px] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors duration-[var(--transition-wk-duration)] cursor-pointer"
             aria-label="{{ $clearSelectionLabel }}"
         >
             <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -997,7 +1053,7 @@
          the click through to the trigger underneath. --}}
     <span
         aria-hidden="true"
-        class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 p-0.5 text-[color:var(--color-wk-text-muted)] transition-transform duration-[var(--transition-wk-duration)]"
+        class="pointer-events-none absolute end-3 {{ $partsTop }} -translate-y-1/2 p-0.5 text-[color:var(--color-wk-text-muted)] transition-transform duration-[var(--transition-wk-duration)]"
         :class="isOpen ? 'rotate-180' : ''"
     >
         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -1039,7 +1095,7 @@
              Static on purpose: a teleported node is patched against its own
              counterpart, one to one, never against a keyed sibling, so several
              comboboxes on a page do not compete for this value. --}}
-        wire:key="wk-combobox-list"
+        {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-combobox-list') }}
         id="{{ $listId }}"
         x-ref="cbxList"
         role="listbox"
@@ -1207,7 +1263,7 @@
              are two nodes. Naming them alike would be a claim that the morph may
              treat either as the other, which is not something this component has
              any reason to promise. --}}
-        wire:key="wk-combobox-empty"
+        {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-combobox-empty') }}
         id="{{ $listId }}-empty"
         {{-- "No results" is the outcome of what the reader just typed, and an
              outcome that only appears on screen reaches nobody using a screen

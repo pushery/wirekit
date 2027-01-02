@@ -15,9 +15,9 @@
     'help' => null,
     // The options, each an array: `value`, `label` (the name, which a color alone cannot say),
     // and `color` or `image` as on a swatch. `available` false draws a line across the swatch
-    // and reads "unavailable" with the name, and the option stays a choice; `disabled` true
-    // takes it out of the choice. `lang` names the language of the label where it differs from the
-    // page's.
+    // and reads "unavailable" with the name, and the option stays a choice; `'discontinued'` draws
+    // the same line and reads "no longer available". `disabled` true takes it out of the choice.
+    // `lang` names the language of the label where it differs from the page's.
     'options' => [],
     // The chosen value, or with `multiple` a list of them, for a form without `wire:model`.
     'value' => null,
@@ -83,6 +83,10 @@
     // (Support\NumericModel).
     $attributes = \Pushery\WireKit\Support\NumericModel::number($attributes);
 
+    // A binding to a `bool` property gets `.boolean` and reads a choice as a boolean
+    // (Support\BooleanModel).
+    $attributes = \Pushery\WireKit\Support\BooleanModel::boolean($attributes);
+
     // A caller's `wire:key`, `x-show`, `wire:show` and their transitions are about the whole
     // component, so they go on the outermost element (Support\OuterAttributes).
     [$outerAttributes, $attributes] = \Pushery\WireKit\Support\OuterAttributes::split($attributes);
@@ -139,24 +143,38 @@
     // (Support\FieldControl::requiredBy()).
     $fieldRequired = \Pushery\WireKit\Support\FieldControl::requiredBy($wkField instanceof \Pushery\WireKit\Support\FieldControl ? $wkField : null, $required);
 
+    $records = \Pushery\WireKit\Support\ListProp::renumbered(\Pushery\WireKit\Support\ListProp::records($options, 'swatch-group', 'options'));
+    $records = is_array($records) ? $records : [];
+
+    // A boolean value of an option is written as `1` or `0`: as text, `false` is empty and would
+    // read as no value (Support\BooleanModel).
+    foreach ($records as $index => $option) {
+        if (is_array($option) && is_bool($option['value'] ?? null)) {
+            $records[$index]['value'] = $option['value'] ? '1' : '0';
+        }
+    }
+
     // What is chosen, as text, the way the browser compares an input's value. A list may arrive as a
     // Collection, which ListProp reads as the list it holds; a single value passes through. An enum
     // in the list, as a model attribute cast to a collection of enums hands one over, is read as its
-    // value, and an entry that is a list itself is reported and left out (Support\FieldValue).
+    // value, and an entry that is a list itself is reported and left out (Support\FieldValue). A
+    // boolean chooses the option named for it.
     $chosen = \Pushery\WireKit\Support\ListProp::renumbered($value);
     $chosen = is_array($chosen) ? \Pushery\WireKit\Support\FieldValue::items($chosen, 'swatch-group') : $chosen;
+    $optionValues = array_map(
+        static fn (mixed $option): string => \Pushery\WireKit\Support\NumericProp::text(is_array($option) ? ($option['value'] ?? '') : ''),
+        array_values($records),
+    );
     $chosen = array_map(
-        static fn (mixed $item): string => (string) $item,
-        array_values(array_filter(is_array($chosen) ? $chosen : [$chosen], static fn (mixed $item): bool => is_scalar($item) && (string) $item !== '')),
+        static fn (mixed $item): string => is_bool($item) ? \Pushery\WireKit\Support\BooleanModel::option($item, $optionValues) : (string) $item,
+        array_values(array_filter(is_array($chosen) ? $chosen : [$chosen], static fn (mixed $item): bool => is_bool($item) || (is_scalar($item) && (string) $item !== ''))),
     );
 
     // The options. One without a value has nothing to send, and one without a name leaves the
     // color to say what it is, which a reader who cannot see it never learns: both are reported.
     $swatches = [];
 
-    $records = \Pushery\WireKit\Support\ListProp::renumbered(\Pushery\WireKit\Support\ListProp::records($options, 'swatch-group', 'options'));
-
-    foreach (is_array($records) ? $records : [] as $index => $option) {
+    foreach ($records as $index => $option) {
         $optionValue = is_array($option) ? ($option['value'] ?? null) : null;
 
         if (! is_scalar($optionValue) || (string) $optionValue === '') {
@@ -172,20 +190,25 @@
             $optionLabel = (string) $optionValue;
         }
 
-        $available = BooleanProp::from($option['available'] ?? true, true);
+        // `'discontinued'` is drawn as unavailable and named for a value that does not come back.
+        $discontinued = is_string($option['available'] ?? null) && trim($option['available']) === 'discontinued';
+        $available = ! $discontinued && BooleanProp::from($option['available'] ?? true, true);
         $optionLang = \Pushery\WireKit\Support\LanguageTag::of($option['lang'] ?? null);
 
         // The name of an unavailable option is a sentence of the page with the label in it, so the
         // label alone takes the option's language: the sentence is translated around a token, and
         // the token becomes the label in a span of its own.
-        $optionName = $available ? $optionLabel : __('wirekit:::label, unavailable', ['label' => $optionLabel]);
+        $unavailableName = static fn (string $label): string => $discontinued
+            ? __('wirekit:::label, no longer available', ['label' => $label])
+            : __('wirekit:::label, unavailable', ['label' => $label]);
+        $optionName = $available ? $optionLabel : $unavailableName($optionLabel);
 
         if (! $available && $optionLang !== null) {
             $token = "\u{E000}";
             $optionName = new \Illuminate\Support\HtmlString(str_replace(
                 $token,
                 '<span lang="'.e($optionLang).'">'.e($optionLabel).'</span>',
-                e(__('wirekit:::label, unavailable', ['label' => $token])),
+                e($unavailableName($token)),
             ));
         }
 
@@ -201,6 +224,18 @@
             'disabled' => $disabled || BooleanProp::from($option['disabled'] ?? false, false),
             'checked' => in_array((string) $optionValue, $multiple ? $chosen : array_slice($chosen, 0, 1), true),
         ];
+    }
+
+    // One choice bound to a `bool` needs an option a boolean can show; several values are a list.
+    if (! $multiple) {
+        \Pushery\WireKit\Support\BooleanModel::report(
+            'swatch-group',
+            'options',
+            $attributes,
+            array_column($swatches, 'value'),
+            \Pushery\WireKit\Support\BooleanModel::READINGS,
+            'options with the values "true" and "false" for a property of type bool',
+        );
     }
 
     // The tab stop a caller's `autofocus` lands on: the chosen option, or the first.

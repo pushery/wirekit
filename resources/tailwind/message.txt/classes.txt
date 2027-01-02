@@ -336,7 +336,6 @@ but
 button
 buttons
 by
-bytes
 cache
 calibrated
 call
@@ -663,7 +662,6 @@ families
 family
 feature
 fetches
-few
 fewest
 fg
 field
@@ -853,7 +851,6 @@ how
 however
 href
 hue
-hundred
 icon
 icon-only
 icons

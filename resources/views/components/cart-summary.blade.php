@@ -29,6 +29,9 @@
     // Accessible name for the panel. It is a `<section>` with a name rather than a bare box, so
     // a reader can reach the totals directly instead of arrowing through every cart line.
     'label' => __('wirekit::Order summary'),
+    // The heading for a screen reader only, where what holds the panel already bears the name, such
+    // as a drawer titled "Order summary". The section keeps its name, and the heading its level.
+    'hideLabel' => false,
     // The heading level is the CALLER's, not this component's. A cart page whose outline already
     // has an <h2> above the summary needs an <h3> here, and a component that writes its tag
     // literally forces a broken outline on it. Default 2: the summary under the page's <h1>.
@@ -44,6 +47,7 @@
     // Blade hands `minor-units="false"` through as the string "false", which is truthy —
     // so `minor-units="false"` does not silently read amounts as cents.
     $minorUnits = BooleanProp::from($minorUnits, false, 'cart-summary', 'minorUnits');
+    $hideLabel = BooleanProp::from($hideLabel, false, 'cart-summary', 'hideLabel');
 
     // An empty string is no amount yet, the value of a field nobody has filled, and hides its row
     // as null does rather than standing empty beside its label.
@@ -98,10 +102,11 @@
 
 <section
     data-wk-cart-summary
+    @if($hideLabel) data-wk-sr-host @endif
     @unless($attributes->has('aria-label') || $attributes->has('aria-labelledby')) aria-label="{{ \Pushery\WireKit\Support\SlotContent::textOf($label) }}" @endunless
     {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
-    <h{{ $levelValue }} data-wk-prose-skip class="{{ $headingClasses }}">{{ $label }}</h{{ $levelValue }}>
+    <h{{ $levelValue }} data-wk-prose-skip class="{{ $hideLabel ? 'sr-only' : $headingClasses }}">{{ $label }}</h{{ $levelValue }}>
 
     <x-wirekit::data-list layout="summary">
         @if($subtotal !== null)

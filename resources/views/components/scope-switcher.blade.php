@@ -354,7 +354,7 @@
                         @if($row['url'] !== '') href="{{ $row['url'] }}" @endif
                         role="option"
                         id="{{ $row['optionId'] }}"
-                        wire:key="{{ $id }}-{{ $row['key'] }}"
+                        {{ \Pushery\WireKit\Support\MorphKey::attribute($id.'-'.$row['key']) }}
                         {{-- Not on the current row, and a preventDefault cannot take its
                              place. Livewire's navigate binds its own click and mousedown
                              listeners to this element and checks neither `defaultPrevented`

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pushery\WireKit\Support;
 
+use Illuminate\View\View;
 use InvalidArgumentException;
 use Pushery\WireKit\ComponentRegistry;
 use Pushery\WireKit\WireKit;
@@ -442,6 +443,41 @@ final class StrictnessGate
     public static function forgetLogged(): void
     {
         self::$logged = [];
+    }
+
+    /**
+     * Warn once per view of the application, however often its parts call: the first view on the
+     * stack that is not one of the kit's own, whose path ends the message. A report about what a
+     * view writes repeats with every row and every render of it. The caller decides when to report.
+     */
+    public static function warnOncePerView(string $context, string $message): void
+    {
+        $view = self::applicationView();
+
+        self::logOnce(false, $context, $message, $view ?? '', $view === null ? $message : $message.' (in '.$view.')');
+    }
+
+    /** The path of the nearest view on the stack that is not one of the kit's own, or null. */
+    private static function applicationView(): ?string
+    {
+        $kit = dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'views';
+        $kit = (realpath($kit) ?: $kit).DIRECTORY_SEPARATOR;
+
+        foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $view = $frame['object'] ?? null;
+
+            if (! $view instanceof View) {
+                continue;
+            }
+
+            $path = (string) $view->getPath();
+
+            if (! str_starts_with(realpath($path) ?: $path, $kit)) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -346,7 +346,6 @@ button-high
 buttons
 by
 byte
-bytes
 cache
 calibrated
 call
@@ -875,7 +874,6 @@ how
 however
 href
 hue
-hundred
 hyphen
 hyphens
 hypothetical

@@ -214,6 +214,7 @@ jumps
 jurisdiction
 keep
 keeps
+kg
 knows
 label
 lacks
@@ -269,6 +270,7 @@ muted
 name
 named
 narrow
+narrower
 neutral
 never
 new
@@ -376,6 +378,7 @@ simply
 site
 sits
 size
+slash
 slot
 sm
 smaller
@@ -468,6 +471,7 @@ when
 where
 which
 while
+whitespace-nowrap
 whole
 whose
 wide

@@ -12,7 +12,10 @@
      The visible words name the select or the list of links through `aria-labelledby` rather than a
      label element with `for`: the select derives its own page-unique id, and a second pager on the
      page would leave a `for` pointing at the first one's select. --}}
-<div data-wk-pagination-per-page class="flex items-center gap-[var(--gap-wk-sm)]">
+{{-- The word and the choice stand in one line while both fit, and the line breaks between them
+     where they do not. The choice is never narrower than its widest option: at twice the type, a
+     select that shrank with the row cut "100" to its first digits. --}}
+<div data-wk-pagination-per-page class="flex flex-wrap items-center gap-[var(--gap-wk-sm)]">
     <span id="{{ $perPageLabelId }}" class="text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::Per page') }}</span>
     @wirekitLast($perPageLinks !== [])
         {{-- Outside Livewire: a link per size and no form, so a pager inside a form of the
@@ -31,6 +34,8 @@
             @endforeach
         </ul>
     @else
-        <x-wirekit::select :align-fields="false" size="sm" :options="$perPageChoices" :value="$perPageCurrent" :attributes="$perPageSelectAttributes" />
+        <div class="shrink-0">
+            <x-wirekit::select :align-fields="false" size="sm" :options="$perPageChoices" :value="$perPageCurrent" :attributes="$perPageSelectAttributes" />
+        </div>
     @endwirekitLast
 </div>

@@ -36,11 +36,18 @@
     // Unset, `gap` spaces both. `row` takes the same prop.
     'rowGap' => null,
     'align' => null,
+    // The `product-card`s of a row share their lines: picture, text, `options`, price, `priceNote`
+    // and `action` each as high as the highest in the row, through CSS `subgrid`. Each card has to
+    // be a child of the grid itself; any other child spans all the lines. A browser without
+    // `subgrid` draws the grid as without it.
+    'alignCards' => false,
     'as' => 'div',
     'scope' => null,
 ])
 
 @php
+    use Pushery\WireKit\Support\BooleanProp;
+    use Pushery\WireKit\Support\UtilityClasses;
     use Pushery\WireKit\WireKit;
 
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
@@ -342,6 +349,39 @@
         $alignClasses,
     ])), $scope);
 
+    $alignCards = BooleanProp::from($alignCards, false, 'grid', 'alignCards');
+
+    // The stylesheet takes the gap between the rows out of the grid and gives each child that much
+    // margin instead, so a line no card of a row fills takes no gap. It reads the size from here,
+    // and makes up the margin of the first row on the side the grid leaves free: a top margin of
+    // the caller's own keeps its value, and the grid gives back the space at its end instead.
+    $cardsMarginSide = null;
+    $cardsGapClass = '';
+
+    if ($alignCards) {
+        $cardsMarginSide = UtilityClasses::callerSets($attributes, 'margin', ['t', 'bs']) ? 'end' : 'start';
+        $cardsRung = $rowGapRung ?? $gapRung;
+        $cardsGapClass = $scale === 'gap'
+            ? match ($cardsRung) {
+                'none' => '[--wk-cards-row-gap:0px]',
+                'xs' => '[--wk-cards-row-gap:var(--gap-wk-xs,0.25rem)]',
+                'sm' => '[--wk-cards-row-gap:var(--gap-wk-sm,0.5rem)]',
+                'md' => '[--wk-cards-row-gap:var(--gap-wk-md,0.75rem)]',
+                'lg' => '[--wk-cards-row-gap:var(--gap-wk-lg,1rem)]',
+                'xl' => '[--wk-cards-row-gap:var(--gap-wk-xl,1.5rem)]',
+                '2xl' => '[--wk-cards-row-gap:var(--gap-wk-2xl,2rem)]',
+            }
+            : match ($cardsRung) {
+                'none' => '[--wk-cards-row-gap:0px]',
+                'xs' => '[--wk-cards-row-gap:var(--space-wk-xs,0.25rem)]',
+                'sm' => '[--wk-cards-row-gap:var(--space-wk-sm,0.5rem)]',
+                'md' => '[--wk-cards-row-gap:var(--space-wk-md,1rem)]',
+                'lg' => '[--wk-cards-row-gap:var(--space-wk-lg,1.5rem)]',
+                'xl' => '[--wk-cards-row-gap:var(--space-wk-xl,2.5rem)]',
+                '2xl' => '[--wk-cards-row-gap:var(--space-wk-2xl,4rem)]',
+            };
+    }
+
     // `as` is interpolated straight into the opening tag, and Blade's escaping does
     // not stop a space or an `=` — so an unvalidated value renders as an attribute.
     $as = \Pushery\WireKit\WireKit::tagName('grid', (string) $as);
@@ -354,6 +394,11 @@
 
     if ($trackStyle !== null) {
         $attrs = $attrs->merge(['style' => $trackStyle]);
+    }
+
+    if ($cardsMarginSide !== null) {
+        // Beside the base classes, so a personalized base keeps the size of the row gap.
+        $attrs = $attrs->merge(['data-wk-align-cards' => $cardsMarginSide])->class(\Pushery\WireKit\Support\CompactClasses::list($cardsGapClass));
     }
 @endphp
 

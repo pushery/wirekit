@@ -73,6 +73,7 @@ another
 answers
 anticipate
 appears
+application
 applies
 arams
 are
@@ -138,7 +139,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -184,6 +184,7 @@ compete
 compiles
 component
 components
+condition
 conditional
 config/wirekit.php
 configuration
@@ -302,7 +303,6 @@ factory
 fade
 false
 feature
-few
 field
 field-help
 fields
@@ -398,7 +398,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -407,6 +406,7 @@ if
 imports
 in
 include
+indentation
 indicator
 inert
 init
@@ -551,7 +551,6 @@ nor
 not
 nothing
 null
-object
 of
 off
 offset
@@ -596,6 +595,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 patches
@@ -662,6 +662,7 @@ removing
 render
 rendered
 renders
+replaced
 replacement
 reported
 reports
@@ -746,6 +747,7 @@ stacking-context
 stand
 stands
 start
+starts
 state
 static
 stay
@@ -881,6 +883,7 @@ where
 whether
 which
 while
+white
 who
 whole
 whose

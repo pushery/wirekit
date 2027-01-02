@@ -596,6 +596,9 @@
         @if($lazyList && ! $optimisticConfig) data-wk-lazy-panel-host @endif
         @if($lazyList) x-on:pointerenter="preparePanel()" x-on:focusin="preparePanel()" @endif
         data-wk-server-value="{{ \Pushery\WireKit\Support\AlpinePayload::json($selectedValues) }}"
+        {{-- A dialog compares the whole selection, in any order, when it asks before it closes
+             (utils/discard-guard.js). A disabled one takes no part, as a disabled field takes none. --}}
+        @unless($disabled) data-wk-discard-list="set" @endunless
         @if($serverOptions !== null) data-wk-server-options="{{ $serverOptions }}" @else data-wk-options="{{ \Pushery\WireKit\Support\AlpinePayload::json($encodedOptions) }}" @endif
         @click.away="closeOutside($event)"
         @keydown.escape="escapeDropdown($event)"
@@ -806,7 +809,7 @@
                         @click="{{ $optimisticConfig ? 'runRemoval(val)' : 'deselect(val)' }}"
                         @if($disabled) disabled @endif
                         :aria-label="{{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Remove :name')) }}.replace(':name', getLabel(val))"
-                        class="-my-[3px] inline-flex size-[var(--size-wk-target-min)] shrink-0 items-center justify-center rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors cursor-pointer"
+                        class="-my-[3px] inline-flex size-[var(--size-wk-target-min)] shrink-0 items-center justify-center rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:text-[color:var(--color-wk-danger-text)] hover:bg-[var(--color-wk-bg-hover)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] disabled:cursor-not-allowed disabled:hover:text-[color:var(--color-wk-text-muted)] disabled:hover:bg-transparent transition-colors cursor-pointer"
                     >
                         <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 12 12" fill="currentColor"><path d="M3.05 3.05a.5.5 0 01.7 0L6 5.29l2.25-2.24a.5.5 0 01.7.7L6.71 6l2.24 2.25a.5.5 0 01-.7.7L6 6.71 3.75 8.95a.5.5 0 01-.7-.7L5.29 6 3.05 3.75a.5.5 0 010-.7z"/></svg>
                     </button>
@@ -880,7 +883,10 @@
                 :placeholder="selection.length === 0 ? {{ \Pushery\WireKit\Support\AlpinePayload::string(\Pushery\WireKit\Support\SlotContent::textOf($placeholder)) }} : ''"
                 {{-- `w-0`: the input grows into the row through `flex-1`, and asks for no more than its
                      minimum. Without it WebKit takes a text input's default width as its minimum, and
-                     a framed field 258px wide would stand 13px past its container. --}}
+                     a framed field 258px wide would stand 13px past its container.
+                     `data-wk-affixed` keeps that minimum on a touch screen, where the stylesheet takes
+                     the minimum width from a field in a frame (dist/wirekit.css). --}}
+                data-wk-affixed
                 class="wk-field flex-1 w-0 min-w-[80px] bg-transparent text-[color:var(--color-wk-text)] text-[length:var(--text-wk-md)] placeholder:text-[color:var(--color-wk-text-placeholder)] focus-visible:outline-hidden"
             />
         </div>
@@ -906,7 +912,7 @@
                  would not agree across renders. Static on purpose: the morph patches a teleported node
                  against its own counterpart, one to one, never against a keyed
                  sibling, so several multi-selects on a page do not compete. --}}
-            wire:key="wk-multi-select-listbox"
+            {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-multi-select-listbox') }}
             {{-- Open is open, whether or not anything matched. A panel that hid
                  itself on an empty list would make a filter that matched nothing
                  and a filter not typed yet look identical — no panel either way —

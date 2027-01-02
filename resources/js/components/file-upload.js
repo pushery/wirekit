@@ -57,28 +57,52 @@ export function splitFileName(name) {
  *   - _screen (a `change` listener on the input, in the capture phase, added before every
  *     other listener there).
  *   - _takeUpload (a `change` listener on the input, in the capture phase, while the input is
- *     `multiple` and bound).
+ *     bound).
  * Held outside `this`, and released with the component object itself: the cached root element
- * below, the two sets of `change` events and the count of checked selections.
+ * below, the two sets of `change` events, the count of checked selections, and the selection
+ * that uploads with the one that waits for it. destroy() ends the one that uploads, and the
+ * interceptors of its upload are released once Livewire calls the upload back.
  *
- * A selection on a `multiple` input bound with `wire:model` replaces the one before it, on the
- * property as in the list. Livewire's own handler appends every selection to the array the
- * property holds, so a second selection would add to the first while the list shows only the
+ * An input bound with `wire:model` uploads through the component, one file or several, so the
+ * field can end what it started. A selection replaces the one before it, on the property as in
+ * the list. Livewire's own handler appends every selection on a `multiple` input to the array
+ * the property holds, so a second selection would add to the first while the list shows only the
  * second, and the `change` a removal sends would upload the files that stay once more beside
  * the ones already there, the removed one among them. So the listener takes the `change` before
- * Livewire's own does and uploads with `append` off.
+ * Livewire's own does and uploads with `append` off. A field of one file still lets that `change`
+ * reach its tag and what stands above it.
+ *
+ * Livewire takes an upload out of its queue only once the component answers it, and
+ * `$cancelUpload` takes the first entry without waiting for a request on its way, whose answer
+ * would then meet an empty queue or the next upload in it. So the field gives Livewire one upload
+ * at a time, and a newer selection waits at the field. A newer selection, an emptied list, reset()
+ * and destroy() end the one that uploads: no further file of it is asked for, its upload is
+ * canceled while the file itself goes up, and while a request to the component is on its way the
+ * field waits for the answer. Where no newer selection replaces it, the property is then emptied,
+ * as the list is. The field's own emptying of the property ends nothing, and neither does one the
+ * component sends in answer to the upload. A field that leaves the page keeps on the property what
+ * the server has stored, unless the reader had let go of it, since the page may take the field
+ * away to show it.
+ *
+ * A request without an answer, a 500, a lost network or one Livewire drops, would leave the
+ * upload at the head of Livewire's queue, where it holds back every later one. The field cancels
+ * it, so the queue moves on, marks the file failed and does not send it again: it may have
+ * arrived.
  *
  * With `uploadSeparately`, a selection of several files goes up one file per request, so a
  * file over a server's or a proxy's limit fails alone. The files go up one after another, and
  * the first that arrives replaces what the property held while the rest append, so a failure
  * at the start of a selection leaves no file of the one before. A selection none of whose files
  * arrives, uploaded either way, empties the property, without a request of its own, so the
- * property never holds a selection the list no longer shows. Livewire's events keep their
- * meaning for the whole selection: `livewire-upload-start` once, `livewire-upload-progress`
- * across all of it with the file and its index in the detail, and once every file has settled
- * `livewire-upload-finish`, or `livewire-upload-error` naming the files that failed, or
- * `livewire-upload-cancel` where one was canceled and none failed. Each row says whether its
- * file failed, and a canceled file leaves the list as it leaves the property.
+ * property never holds a selection the list no longer shows.
+ *
+ * Livewire's events keep their meaning for a whole selection: `livewire-upload-start` once,
+ * `livewire-upload-progress` across all of it, with the file and its index in the detail where
+ * the files go up one by one, and then one of `livewire-upload-finish`, `livewire-upload-error`,
+ * naming the files that failed there, and `livewire-upload-cancel`, before a newer selection
+ * sends its start. A cancel is followed by a `livewire-upload-finish` on `window` alone, marked
+ * `canceled`, so `wire:loading` ends with the selection. Each row says whether its file failed,
+ * and a canceled file leaves the list as it leaves the property.
  *
  * A page can check a selection before the field takes it: the files a reader picks, drops or
  * takes with the camera first go out in `wirekit:file-upload-selecting`, a cancelable event that
@@ -144,6 +168,11 @@ export default function wirekitFileUpload(config = {}) {
     const held = new WeakSet();
     // Counts the selections checked, so a check that settles after a newer selection leaves it be.
     let checked = 0;
+    // The selection that uploads, and a newer one that waits for it to end. Kept outside the
+    // component's data, where Alpine would hand each out as a proxy of itself, and no selection
+    // would be the one it was compared with.
+    let running = null;
+    let waiting = null;
 
     return {
         dragging: false,
@@ -180,11 +209,8 @@ export default function wirekitFileUpload(config = {}) {
         failedMessage: config.failedMessage || '',
         _screen: null,
         _takeUpload: null,
-        // Counts the selections this input has uploaded, so a selection uploading one file after
-        // another can tell that a newer one replaced it.
-        _selection: 0,
-        // Set when _emptyAfterNothingArrived() empties the property, so the watch in init()
-        // keeps the rows that hold what became of their files.
+        // Set when the component changes the property itself, so the watch in init() does not take
+        // it for a reset, and the rows of failed files stay.
         _emptiedItself: false,
 
         _unwatch: null,
@@ -199,8 +225,8 @@ export default function wirekitFileUpload(config = {}) {
          * becomes `null` or `''`, or an empty array on a `multiple` input, and this empties
          * the list on the same transitions. Outside a Livewire component `$wire.$watch` is
          * a no-op returning nothing, which is why the result is checked rather than assumed.
-         * The one empty value it lets pass is the component's own, after a selection none of
-         * whose files arrived, so those rows keep the state their files ended in.
+         * The one empty value it lets pass is the component's own, such as after a selection
+         * none of whose files arrived, so those rows keep the state their files ended in.
          *
          * The event is matched on the input's id, never taken as "every upload on the
          * page": a form with two uploads that resets one would otherwise lose both lists.
@@ -220,7 +246,15 @@ export default function wirekitFileUpload(config = {}) {
 
                     this._emptiedItself = false;
 
-                    if (empty && ! emptiedItself) {
+                    if (! empty || emptiedItself) {
+                        return;
+                    }
+
+                    // Emptied by the answer to this field's own upload: the server has the file
+                    // by then, so the list is emptied and the upload is left to end as it does.
+                    if (running?.upload?.stored) {
+                        this._clearTheList();
+                    } else {
                         this.reset();
                     }
                 });
@@ -255,7 +289,7 @@ export default function wirekitFileUpload(config = {}) {
             }
 
             // In the capture phase, so it runs before Livewire's listener on the same input.
-            if (this.model !== null && input?.multiple === true && typeof input.addEventListener === 'function') {
+            if (this.model !== null && typeof input?.addEventListener === 'function') {
                 this._takeUpload = (event) => this._uploadSelection(event);
                 input.addEventListener('change', this._takeUpload, true);
             }
@@ -293,6 +327,23 @@ export default function wirekitFileUpload(config = {}) {
             }
 
             this._takeUpload = null;
+
+            if (this.model !== null) {
+                // A selection a check of the page still holds back is not taken once the field is
+                // gone, where Livewire's own handler would upload it from a node that left the page.
+                checked += 1;
+            }
+
+            // The selection that uploads ends with the field. A file the server has stored already
+            // stays, unless the reader let go of it: the page may have taken the field away in
+            // answer to it, to show the file.
+            if (running?.upload?.stored && ! running.dropped) {
+                running.ended = false;
+                running.left = true;
+                waiting = null;
+            } else {
+                this._endSelection();
+            }
         },
 
         /**
@@ -417,9 +468,7 @@ export default function wirekitFileUpload(config = {}) {
         },
 
         /** Give the input the files the list holds, without a `change`: nothing new was taken. */
-        _keepTheListedFiles() {
-            const input = this.$refs?.input;
-
+        _keepTheListedFiles(input = this.$refs?.input) {
             if (! input) {
                 return;
             }
@@ -430,7 +479,7 @@ export default function wirekitFileUpload(config = {}) {
         },
 
         /**
-         * Empty the list, and the input with it.
+         * Empty the list, and the input with it, and end the selection that uploads.
          *
          * Silent on purpose: nobody removed a file. The removal sentence is for a person
          * who pressed a remove button, and reading it out after a save would announce a
@@ -438,6 +487,12 @@ export default function wirekitFileUpload(config = {}) {
          * nothing to upload, and Livewire's own handler would only return early on it.
          */
         reset() {
+            this._clearTheList();
+            this._endSelection();
+        },
+
+        /** Empty the list, and the input with it. */
+        _clearTheList() {
             this.files = [];
             this._rawFiles = [];
             this.dragging = false;
@@ -502,10 +557,15 @@ export default function wirekitFileUpload(config = {}) {
          * Light the zone up while a file is dragged over it, unless the field is disabled:
          * a zone that lights up promises to take the file, and handleDrop() will not.
          * Disabled includes a fieldset around the field, which the field's own `disabled` does
-         * not report (utils/fieldset-disabled.js).
+         * not report (utils/fieldset-disabled.js). Text or a link dragged from the page carries
+         * no file, so the zone stays as it is; `types` says so before the drop.
+         *
+         * @param {DragEvent} [event]
          */
-        dragOver() {
-            this.dragging = ! controlIsDisabled(this.$refs.input);
+        dragOver(event) {
+            const types = event?.dataTransfer?.types;
+
+            this.dragging = (! types || Array.from(types).includes('Files')) && ! controlIsDisabled(this.$refs.input);
         },
 
         /**
@@ -519,83 +579,197 @@ export default function wirekitFileUpload(config = {}) {
          * returns early on a `change` that brings nothing, so without this the earlier upload
          * stays on the property and the next save takes a file the reader removed. An empty
          * list arrives here when removeFile() takes out the last file, whose `change` lands in
-         * this method, and with any other `change` that reports no file.
+         * this method, and with any other `change` that reports no file. While a selection
+         * uploads, it is ended instead, and the property is emptied once it has ended.
          */
         handleFiles(fileList) {
             this._rawFiles = Array.from(fileList);
             this.files = this._rawFiles.map((f) => ({ name: f.name, size: f.size }));
 
             if (this._rawFiles.length === 0) {
-                this._emptyTheModel();
+                const uploading = running !== null && ! running.done;
+
+                this._endSelection();
+
+                if (! uploading) {
+                    this._emptyTheModel();
+                }
             }
         },
 
         /**
-         * Upload a selection on a `multiple` input bound with `wire:model` so it replaces the one
-         * before it (see the note at the top). The listener stops the `change` from reaching
-         * Livewire's handler and this view's own, and does the list's part itself. An empty
-         * selection is left to them: Livewire returns early on it, and handleFiles() empties the
-         * property.
+         * Take a selection on a bound input, so the field uploads it and can end it (see the note
+         * at the top). The listener stops the `change` from reaching Livewire's handler and this
+         * view's own, and does the list's part itself. An empty selection is left to them: Livewire
+         * returns early on it, and handleFiles() empties the property.
          *
          * @param {Event} event
          */
         _uploadSelection(event) {
             const input = event?.target;
             const selection = input && input.files ? Array.from(input.files) : [];
+            const wire = this.$wire;
 
-            if (selection.length === 0 || ! this.$wire || typeof this.$wire.uploadMultiple !== 'function') {
+            // Outside a Livewire component `$wire` answers every name with a function, `$id` among
+            // them, so the id tells a component apart.
+            if (selection.length === 0 || ! wire || typeof wire.$id !== 'string'
+                || typeof wire[input.multiple ? 'uploadMultiple' : 'upload'] !== 'function') {
                 return;
             }
 
             event.stopImmediatePropagation();
-            this._selection += 1;
             this.handleFiles(input.files);
+            this._endSelection(this._newSelection(input, selection, wire));
 
-            const property = this.model;
-            const id = this.$wire.$id;
-            const fire = (name, detail = {}) => input.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { id, property, ...detail } }));
+            if (input.multiple !== true) {
+                this._passOn(input);
+            }
+        },
 
-            if (this._uploadsSeparately && selection.length > 1) {
-                this._uploadEachFile(selection, fire);
+        /**
+         * Let the `change` of a field of one file reach its tag and what stands above it:
+         * stopped at the input, so that this field uploads the selection, it is said once more at
+         * the element around the input, with the input as its target. A `multiple` field keeps its
+         * `change` to itself.
+         *
+         * @param {HTMLInputElement} input
+         */
+        _passOn(input) {
+            if (! input.parentElement) {
+                return;
+            }
+
+            const change = new Event('change', { bubbles: true });
+
+            Object.defineProperty(change, 'target', { value: input });
+            input.parentElement.dispatchEvent(change);
+        },
+
+        /**
+         * What the field keeps of a selection while it uploads. Taken while the field is on the page,
+         * so the selection can still be ended and answered once the field has left it.
+         *
+         * @param {HTMLInputElement} input
+         * @param {File[]} files
+         * @param {Object} wire  the component's `$wire`
+         * @returns {Object}
+         */
+        _newSelection(input, files, wire) {
+            const above = [];
+
+            for (let element = input.parentElement; element; element = element.parentElement) {
+                above.push(element);
+            }
+
+            return {
+                input,
+                above,
+                files,
+                wire,
+                id: wire.$id,
+                property: this.model,
+                multiple: input.multiple === true,
+                separately: this._uploadsSeparately && files.length > 1,
+                // Set once the selection is ended: no further file of it goes up.
+                ended: false,
+                // Set once it is ended with nothing to replace it: its files are not to be kept.
+                dropped: false,
+                // Set once the field left the page with a file of it stored on the server.
+                left: false,
+                // Set once its last event goes out.
+                done: false,
+                // The upload Livewire holds for it; null between two files.
+                upload: null,
+                sent: files.map(() => 0),
+                failed: [],
+                canceled: 0,
+                arrived: 0,
+            };
+        },
+
+        /**
+         * End the selection that uploads: a newer one, an emptied list, reset() and destroy() all
+         * come here. No further file of it is asked for. While its file goes up, the upload is
+         * canceled. While a request to the component is on its way, the answer is awaited, since a
+         * cancel would leave it to meet the next upload in Livewire's queue.
+         *
+         * @param {Object|null} [next]  the selection to upload once the running one has ended
+         */
+        _endSelection(next = null) {
+            // A selection that still waits is replaced or dropped without a word: it never started.
+            waiting = next;
+
+            const job = running;
+
+            if (job === null) {
+                this._startWaiting();
 
                 return;
             }
 
-            // One request for the whole selection, as Livewire's own handler sends it, with its
-            // events, and with `append` off: the files replace what the property held. A request
-            // that fails or is canceled replaces nothing, so the property is emptied, unless a
-            // newer selection has taken the list over in the meantime. The rows of a failed
-            // request stay and say so; a canceled one takes its files out of the list, as it
-            // took them off the property.
-            const selectionId = this._selection;
-            const nothingArrived = (state) => {
-                if (selectionId === this._selection) {
-                    if (state === 'canceled') {
-                        this.reset();
-                    } else {
-                        this.files = this.files.map((row) => ({ ...row, state }));
-                    }
+            if (next === null) {
+                job.dropped = true;
+            }
 
-                    this._emptyAfterNothingArrived();
+            if (job.ended || job.done) {
+                return;
+            }
+
+            job.ended = true;
+
+            if (job.upload === null) {
+                // Between two files, so nothing is on its way.
+                this._over(job);
+            } else if (job.upload.phase === 'file') {
+                job.wire.$cancelUpload(job.property);
+            }
+        },
+
+        /** Start the selection that waits, once none uploads. */
+        _startWaiting() {
+            const job = waiting;
+
+            if (job === null || running !== null) {
+                return;
+            }
+
+            waiting = null;
+            running = job;
+
+            if (job.separately) {
+                this._uploadEachFile(job);
+            } else {
+                this._uploadAtOnce(job);
+            }
+        },
+
+        /**
+         * One request for the selection, as Livewire's own handler sends it, with its events, and
+         * with `append` off on a `multiple` input: the files replace what the property held. An
+         * upload that fails or is canceled replaces nothing, so the property is emptied. The rows of
+         * a failed upload stay and say so; a canceled one takes its files out of the list, as it
+         * took them off the property.
+         *
+         * @param {Object} job
+         */
+        _uploadAtOnce(job) {
+            this._say(job, 'start');
+            this._send(job, job.files, (progress) => this._say(job, 'progress', { progress }), (state) => {
+                if (state === 'uploaded') {
+                    this._close(job, 'finish');
+
+                    return;
                 }
-            };
 
-            fire('livewire-upload-start');
-            this.$wire.uploadMultiple(
-                property,
-                selection,
-                () => fire('livewire-upload-finish'),
-                () => {
-                    nothingArrived('failed');
-                    fire('livewire-upload-error');
-                },
-                (progress) => fire('livewire-upload-progress', { progress: Number(progress?.detail?.progress) || 0 }),
-                () => {
-                    nothingArrived('canceled');
-                    fire('livewire-upload-cancel');
-                },
-                false,
-            );
+                if (state === 'canceled') {
+                    this._clearTheList();
+                } else {
+                    this.files = this.files.map((row) => ({ ...row, state }));
+                }
+
+                this._emptyAfterNothingArrived(job);
+                this._close(job, state === 'canceled' ? 'cancel' : 'error');
+            });
         },
 
         /**
@@ -608,33 +782,17 @@ export default function wirekitFileUpload(config = {}) {
          * from an upload that finished or failed, and an upload asked for inside that call would be
          * started a second time.
          *
-         * A newer selection, such as the files that stay after a removal, replaces this one while it
-         * uploads. Livewire uploads what it was given in order, so the file in flight still lands
-         * before the newer selection replaces it, but this one asks for no further file: one the
-         * reader removed would otherwise be appended after the replacement. It ends as canceled,
-         * so every start is answered once.
+         * A newer selection, such as the files that stay after a removal, ends this one: it asks for
+         * no further file, since one the reader removed would otherwise be appended after the
+         * replacement, and it ends as canceled, so every start is answered once.
          *
-         * @param {File[]} selection
-         * @param {function(string, Object=): boolean} fire  dispatches an upload event on the input
+         * @param {Object} job
          */
-        _uploadEachFile(selection, fire) {
+        _uploadEachFile(job) {
             this.files = this.files.map((row) => ({ ...row, state: 'uploading' }));
 
-            const property = this.model;
-            const selectionId = this._selection;
-            const current = () => selectionId === this._selection;
-            const sent = selection.map(() => 0);
-            const failed = [];
-            let canceled = 0;
-            let arrived = 0;
-
-            // Each file ends `uploaded`, `failed` or `canceled`. The rows belong to a newer
-            // selection once one has replaced this, so a late answer leaves them to it.
+            // Each file ends `uploaded`, `failed` or `canceled`.
             const settle = (file, state) => {
-                if (! current()) {
-                    return;
-                }
-
                 // The row of this file, found by the file itself: one removed meanwhile has none.
                 const at = this._rawFiles.indexOf(file);
 
@@ -648,62 +806,298 @@ export default function wirekitFileUpload(config = {}) {
                 }
 
                 if (state === 'failed') {
-                    failed.push(file.name);
+                    job.failed.push(file.name);
                     // A function, so a `$&` or `$$` in the file's name stays text rather than a
                     // replacement pattern of `replace()`.
                     this.fileAnnouncement = this.failedMessage.replace(':name', () => file.name);
                 }
 
-                arrived += state === 'uploaded' ? 1 : 0;
-                canceled += state === 'canceled' ? 1 : 0;
+                job.canceled += state === 'canceled' ? 1 : 0;
             };
 
             // The selection ends as Livewire's own upload ends: an error if a file failed, else a
             // cancel if one was canceled, else finished.
             const next = (index) => {
-                if (! current()) {
-                    fire('livewire-upload-cancel', { failed: [...failed] });
+                // Ended meanwhile: _over() answers the start.
+                if (job.ended) {
+                    return;
+                }
+
+                // The field left the page with files still to send, which stay unsent.
+                if (job.left && index < job.files.length) {
+                    this._close(job, 'cancel', { failed: [...job.failed] });
 
                     return;
                 }
 
-                if (index === selection.length) {
+                if (index === job.files.length) {
                     // No file of it arrived, so none replaced the selection before it.
-                    if (arrived === 0) {
-                        this._emptyAfterNothingArrived();
+                    if (job.arrived === 0) {
+                        this._emptyAfterNothingArrived(job);
                     }
 
-                    fire(failed.length > 0 ? 'livewire-upload-error' : (canceled > 0 ? 'livewire-upload-cancel' : 'livewire-upload-finish'), { failed: [...failed] });
+                    this._close(job, job.failed.length > 0 ? 'error' : (job.canceled > 0 ? 'cancel' : 'finish'), { failed: [...job.failed] });
 
                     return;
                 }
 
-                const file = selection[index];
-                const done = (state) => {
-                    settle(file, state);
-                    queueMicrotask(() => next(index + 1));
+                const file = job.files[index];
+                const progress = (percent) => {
+                    job.sent[index] = percent;
+                    this._say(job, 'progress', {
+                        progress: Math.round(job.sent.reduce((sum, part) => sum + part, 0) / job.files.length),
+                        file: file.name,
+                        index,
+                    });
                 };
 
-                this.$wire.uploadMultiple(
-                    property,
-                    [file],
-                    () => done('uploaded'),
-                    () => done('failed'),
-                    (progress) => {
-                        sent[index] = Number(progress?.detail?.progress) || 0;
-                        fire('livewire-upload-progress', {
-                            progress: Math.round(sent.reduce((sum, part) => sum + part, 0) / selection.length),
-                            file: file.name,
-                            index,
-                        });
-                    },
-                    () => done('canceled'),
-                    arrived > 0,
-                );
+                this._send(job, [file], progress, (state) => {
+                    settle(file, state);
+                    queueMicrotask(() => next(index + 1));
+                });
             };
 
-            fire('livewire-upload-start');
+            this._say(job, 'start');
             next(0);
+        },
+
+        /**
+         * Give Livewire one upload of a selection, and follow the requests it takes.
+         *
+         * Livewire takes an upload out of its queue only when the request that finishes it, or the
+         * one that reports its error, is answered. A request that ends without an answer would leave
+         * the upload at the head of the queue, and no later one would start. The field cancels it,
+         * which frees the queue, and counts it as failed, without sending it again: the file may
+         * have arrived.
+         *
+         * @param {Object} job
+         * @param {File[]} files  the files of this upload
+         * @param {function(number): void} progress  takes the share sent, 0 to 100
+         * @param {function(string): void} settle  takes 'uploaded', 'failed' or 'canceled'
+         */
+        _send(job, files, progress, settle) {
+            const upload = { phase: 'start', lost: false, stored: false, release: [] };
+
+            job.upload = upload;
+            this._watchRequests(job, upload);
+
+            const end = (state) => {
+                // Once each: Livewire 4.0 removes a listener by its index, so a second removal
+                // would take another one's.
+                upload.release.splice(0).forEach((release) => release());
+                job.upload = null;
+                job.arrived += state === 'uploaded' ? 1 : 0;
+
+                if (job.ended) {
+                    this._over(job);
+                } else {
+                    settle(upload.lost ? 'failed' : state);
+                }
+            };
+
+            const callbacks = [
+                () => end('uploaded'),
+                () => end('failed'),
+                (event) => {
+                    if (! job.ended) {
+                        progress(Number(event?.detail?.progress) || 0);
+                    }
+                },
+                () => end('canceled'),
+            ];
+
+            if (job.multiple) {
+                job.wire.uploadMultiple(job.property, files, ...callbacks, job.arrived > 0);
+            } else {
+                job.wire.upload(job.property, files[0], ...callbacks);
+            }
+        },
+
+        /**
+         * Listen, for the time of one upload, to the requests to the component that it takes.
+         *
+         * @param {Object} job
+         * @param {Object} upload
+         */
+        _watchRequests(job, upload) {
+            const wire = job.wire;
+
+            if (typeof wire.$interceptAction !== 'function') {
+                return;
+            }
+
+            const ofThisUpload = (action) => ['_startUpload', '_finishUpload', '_uploadErrored'].includes(action.name)
+                && action.params?.[0] === job.property;
+
+            upload.release.push(wire.$interceptAction(({ action, onSuccess, onError, onFailure, onFinish }) => {
+                if (! ofThisUpload(action)) {
+                    return;
+                }
+
+                let answered = false;
+                const unanswered = () => {
+                    answered = true;
+                    this._unanswered(job, upload);
+                };
+
+                // The file has gone up, and from here on the upload waits for an answer.
+                if (action.name !== '_startUpload') {
+                    upload.phase = 'finish';
+                }
+
+                onSuccess(() => {
+                    answered = true;
+
+                    // The file goes up from this answer on. Livewire 4.0 runs what the answer
+                    // carries after this callback, so the step is taken a turn later.
+                    if (action.name === '_startUpload') {
+                        setTimeout(() => this._fileGoesUp(job, upload), 0);
+                    }
+                });
+                onError(unanswered);
+                onFailure(unanswered);
+                // A request Livewire cancels or drops ends with neither.
+                onFinish(() => {
+                    if (! answered) {
+                        unanswered();
+                    }
+                });
+            }));
+
+            if (typeof wire.$interceptMessage === 'function') {
+                // Livewire puts an answer on the page before it reports the upload, and a page may
+                // take the field away in that very step. The answer is noted before either.
+                upload.release.push(wire.$interceptMessage(({ message, onSuccess }) => {
+                    if (Array.from(message.actions ?? []).some((action) => action.name === '_finishUpload' && ofThisUpload(action))) {
+                        onSuccess(() => {
+                            upload.stored = true;
+                        });
+                    }
+                }));
+            }
+        },
+
+        /** A request of this upload ended without an answer (see _send()). */
+        _unanswered(job, upload) {
+            // Livewire has called the upload back already, so nothing of it is left to free.
+            if (job.upload !== upload) {
+                return;
+            }
+
+            upload.lost = true;
+            job.wire.$cancelUpload(job.property);
+        },
+
+        /** The answer to `_startUpload` is in: the file goes up, and a cancel is safe from here. */
+        _fileGoesUp(job, upload) {
+            if (job.upload !== upload || upload.phase !== 'start') {
+                return;
+            }
+
+            upload.phase = 'file';
+
+            if (job.ended) {
+                job.wire.$cancelUpload(job.property);
+            }
+        },
+
+        /**
+         * Answer the start of an ended selection. Where no newer one waits to replace it, the
+         * property is emptied, as the list is, also where a file of it arrived while its answer was
+         * awaited.
+         *
+         * @param {Object} job
+         */
+        _over(job) {
+            if (waiting === null) {
+                this._takeBack(job);
+            }
+
+            this._close(job, 'cancel', job.separately ? { failed: [...job.failed] } : {});
+        },
+
+        /**
+         * Empty the property of an ended selection. A field of one file bound to an array gives back
+         * only the file this selection added, since Livewire appends each one to the array.
+         *
+         * @param {Object} job
+         */
+        _takeBack(job) {
+            const wire = job.wire;
+
+            // Nothing is set once the component itself has left the page.
+            if (wire.$el?.isConnected === false || typeof wire.set !== 'function') {
+                return;
+            }
+
+            const current = wire.get?.(job.property);
+
+            if (current === null || current === undefined || current === '' || (Array.isArray(current) && current.length === 0)) {
+                return;
+            }
+
+            if (! job.multiple && Array.isArray(current)) {
+                if (job.arrived > 0) {
+                    this._setTheProperty(wire, job.property, current.slice(0, -1), true);
+                }
+
+                return;
+            }
+
+            this._setTheProperty(wire, job.property, job.multiple ? [] : null, true);
+        },
+
+        /**
+         * Send the last event of a selection, and let the one that waits start.
+         *
+         * @param {Object} job
+         * @param {string} type  'finish', 'error' or 'cancel'
+         * @param {Object} [detail]
+         */
+        _close(job, type, detail = {}) {
+            job.done = true;
+            this._say(job, type, detail);
+
+            if (type === 'cancel') {
+                // Livewire's handler empties the input on a cancel, so the listed files go back.
+                this._keepTheListedFiles(job.input);
+            }
+
+            running = null;
+            // A turn later: Livewire starts what waits in its queue right after it calls back.
+            queueMicrotask(() => this._startWaiting());
+        },
+
+        /**
+         * Dispatch one of Livewire's upload events for a selection, from its input. A field that has
+         * left the page says it once more on the nearest element above it that is still there, so a
+         * listener there hears the end of what it saw start. `wire:loading` listens on `window` for
+         * `finish` and `error` only, so a cancel is followed by a `finish` sent to `window` alone,
+         * marked `canceled`, which a listener on the field or above it does not hear.
+         *
+         * @param {Object} job
+         * @param {string} type
+         * @param {Object} [detail]
+         */
+        _say(job, type, detail = {}) {
+            const send = (target, happening, extra) => target.dispatchEvent(new CustomEvent(`livewire-upload-${happening}`, {
+                bubbles: true,
+                detail: { id: job.id, property: job.property, ...extra },
+            }));
+
+            send(job.input, type, detail);
+
+            if (job.input.isConnected === false) {
+                const above = job.above.find((element) => element.isConnected !== false);
+
+                if (above) {
+                    send(above, type, detail);
+                }
+            }
+
+            if (type === 'cancel' && typeof window !== 'undefined') {
+                send(window, 'finish', { canceled: true });
+            }
         },
 
         /**
@@ -717,7 +1111,19 @@ export default function wirekitFileUpload(config = {}) {
                 return;
             }
 
-            this.$wire.set(this.model, this.$refs?.input?.multiple === true ? [] : null);
+            this._setTheProperty(this.$wire, this.model, this.$refs?.input?.multiple === true ? [] : null, true);
+        },
+
+        /**
+         * Set the bound property, marked as the component's own doing where the value changes.
+         *
+         * Livewire writes the value into the component's reactive data, so the watch in init()
+         * hears it as it hears a reset from the server, and would end the selection and empty the
+         * list. The mark tells it this change is the component's own.
+         */
+        _setTheProperty(wire, property, value, live) {
+            this._emptiedItself = Array.isArray(value) || wire.get?.(property) !== value;
+            wire.set(property, value, live);
         },
 
         /**
@@ -725,20 +1131,23 @@ export default function wirekitFileUpload(config = {}) {
          * replaces the property only with a file that arrives, so the property would still hold
          * the selection before, which the list no longer shows and a submission would send. Set
          * without a request of its own (`live` off): the message the failed upload left on the
-         * property stays until the next request, which carries the change.
+         * property stays until the next request, which carries the change. A field of one file
+         * bound to an array keeps it, since Livewire appends each file and replaces none.
          *
-         * Livewire writes the value into the component's reactive data, so the watch in init()
-         * hears it as it hears a reset from the server, and would empty the list with the rows
-         * whose files failed or were canceled. The mark tells it this emptying is the
-         * component's own.
+         * @param {Object} job
          */
-        _emptyAfterNothingArrived() {
-            if (this.model === null || ! this.$wire || typeof this.$wire.set !== 'function') {
+        _emptyAfterNothingArrived(job) {
+            const wire = job.wire;
+
+            if (wire.$el?.isConnected === false || typeof wire.set !== 'function') {
                 return;
             }
 
-            this._emptiedItself = true;
-            this.$wire.set(this.model, this.$refs?.input?.multiple === true ? [] : null, false);
+            if (! job.multiple && Array.isArray(wire.get?.(job.property))) {
+                return;
+            }
+
+            this._setTheProperty(wire, job.property, job.multiple ? [] : null, false);
         },
 
         /**
@@ -760,7 +1169,8 @@ export default function wirekitFileUpload(config = {}) {
 
             const transfer = event.dataTransfer;
 
-            if (! transfer || ! transfer.files) {
+            // A drop that carries no file, such as dragged text, leaves the selection as it is.
+            if (! transfer || ! transfer.files || transfer.files.length === 0) {
                 return;
             }
 

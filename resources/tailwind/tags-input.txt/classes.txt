@@ -122,6 +122,7 @@ anything
 anywhere
 appears
 appended
+application
 applies
 arams
 are
@@ -232,7 +233,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -287,6 +287,7 @@ comfortably
 comma
 comma-separated
 common
+compares
 compete
 compiles
 complain
@@ -294,6 +295,7 @@ component
 components
 composing
 concatenated
+condition
 conditional
 config
 config/wirekit.php
@@ -324,6 +326,8 @@ cuts
 d
 danger-text
 dark
+data-wk-affixed
+data-wk-discard-list
 data-wk-field
 data-wk-field-error
 data-wk-field-label
@@ -384,6 +388,7 @@ description
 design
 developer
 developers
+dialog
 did
 differ
 different
@@ -479,7 +484,6 @@ fall
 fallback
 false
 feature
-few
 field
 field-help
 fields
@@ -613,7 +617,6 @@ how
 however
 hug
 hugging
-hundred
 i
 icon
 icon-only
@@ -626,6 +629,7 @@ ignoring
 imports
 in
 include
+indentation
 indented
 indicator
 inert
@@ -772,6 +776,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[80px]
+minimum
 mints
 mismatch
 modal
@@ -822,7 +827,6 @@ nothing
 notice
 now
 null
-object
 of
 off
 offset
@@ -884,6 +888,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passthrough
@@ -986,6 +991,7 @@ removing
 render
 rendered
 renders
+replaced
 replacement
 reported
 reports
@@ -1315,6 +1321,7 @@ where
 whether
 which
 while
+white
 who
 whole
 whose

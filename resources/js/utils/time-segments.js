@@ -3,7 +3,7 @@ import { minutesOf, timeText } from './time-slots.js';
 /**
  * The segments of a time typed in place, the hour, the minute and the period of the day, as pure
  * functions: their order and the text between them in a locale, the range of each, what a typed
- * digit does, and the time they make together.
+ * character does, and the time they make together.
  *
  * Order and separators come from the locale through `Intl.DateTimeFormat#formatToParts`, so the
  * segments read `02:47 PM` in English, `14:47` in German and `午後02:47` in Japanese on a
@@ -34,24 +34,33 @@ export function timeFormatter(locale, timeFormat) {
 }
 
 /**
- * The shape of a time in a locale: its clock, its segments in order with the text between them,
- * the names of the two periods of the day, and the ten digits it writes.
+ * The shape of what a locale writes of a time, or of a day and a time, with the fields `asked`
+ * names: its clock, the segments `segments` names in their order with the text between them, the
+ * names of the two periods of the day and the ten digits it writes.
  *
- * @param {?string} locale
- * @param {?string} timeFormat
- * @param {{ am?: string, pm?: string }} [options]  the names of the two periods where the locale's
+ * A pasted text is read by the rest (utils/moment-segments.js): the locale, the names of the two
+ * halves of the day on any clock, the further names its short times give them, each with its half,
+ * and whether the locale writes the period before the hour.
+ *
+ * @param {?string} locale  BCP 47
+ * @param {?string} timeFormat  `auto`, `12-hour` or `24-hour`
+ * @param {{ am?: string, pm?: string }} options  the names of the two periods where the locale's
  *   format gives none, in the application's language
- * @returns {{ clock: string, parts: Array<{ type: string, text?: string }>, periods: string[], digits: string[] }}
+ * @param {Intl.DateTimeFormatOptions} asked
+ * @param {Set<string>} segments
+ * @returns {{ clock: string, parts: Array<{ type: string, text?: string }>, periods: string[], digits: string[], locale: (string|undefined), halves: string[], moreHalves: Array<[string, number]>, halvesFirst: boolean }}
  */
-export function segmentShape(locale, timeFormat, options = {}) {
-    const format = timeFormatter(locale, timeFormat);
+export function writtenShape(locale, timeFormat, options, asked, segments) {
+    const tag = locale || undefined;
+    const hourCycle = { '12-hour': 'h12', '24-hour': 'h23' }[timeFormat];
+    const format = new Intl.DateTimeFormat(tag, { ...asked, ...(hourCycle ? { hourCycle } : {}) });
     const resolved = format.resolvedOptions();
     const clock = CLOCKS[resolved.hourCycle] ? resolved.hourCycle : (resolved.hour12 ? 'h12' : 'h23');
-    const at = (hour) => format.formatToParts(new Date(2000, 0, 1, hour, 47));
+    const at = (hour, written = format) => written.formatToParts(new Date(2026, 9, 27, hour, 47));
     const parts = [];
 
     for (const part of at(14)) {
-        if (SEGMENTS.has(part.type)) {
+        if (segments.has(part.type)) {
             if (! parts.some((known) => known.type === part.type)) {
                 parts.push({ type: part.type });
             }
@@ -71,21 +80,57 @@ export function segmentShape(locale, timeFormat, options = {}) {
         parts.pop();
     }
 
-    const period = (hour) => at(hour).find((part) => part.type === 'dayPeriod')?.value ?? '';
     const twelve = isTwelveHour(clock);
 
     if (twelve && ! parts.some((part) => part.type === 'dayPeriod')) {
         parts.push({ type: 'literal', text: ' ' }, { type: 'dayPeriod' });
     }
 
-    const numbers = new Intl.NumberFormat(locale || undefined, { numberingSystem: resolved.numberingSystem, useGrouping: false });
+    // A clock of twenty-four hours writes no period, so its names come from one of twelve.
+    const named = twelve ? format : new Intl.DateTimeFormat(tag, { hour: 'numeric', hourCycle: 'h12' });
+    const period = (hour) => at(hour, named).find((part) => part.type === 'dayPeriod')?.value ?? '';
+    const halves = [period(1) || options.am || 'AM', period(13) || options.pm || 'PM'];
+
+    // A short time can name the half of the day by the hour, as `凌晨` does. A name that stands for
+    // hours of both halves names neither.
+    const short = new Intl.DateTimeFormat(tag, { timeStyle: 'short', hourCycle: 'h12' });
+    const byName = new Map();
+
+    for (let hour = 0; hour < 24; hour += 1) {
+        const name = at(hour, short).find((part) => part.type === 'dayPeriod')?.value ?? '';
+        const half = Number(hour >= 12);
+
+        byName.set(name, ! byName.has(name) || byName.get(name) === half ? half : null);
+    }
+
+    const order = at(14, named).map((part) => part.type);
+    const first = order.indexOf('dayPeriod');
+    const numbers = new Intl.NumberFormat(tag, { numberingSystem: resolved.numberingSystem, useGrouping: false });
 
     return {
         clock,
         parts,
-        periods: twelve ? [period(1) || options.am || 'AM', period(13) || options.pm || 'PM'] : [],
+        periods: twelve ? halves : [],
         digits: Array.from({ length: 10 }, (_, digit) => numbers.format(digit)),
+        locale: tag,
+        halves,
+        moreHalves: Array.from(byName).filter(([name, half]) => name !== '' && half !== null && ! halves.includes(name)),
+        halvesFirst: first !== -1 && first < order.indexOf('hour'),
     };
+}
+
+/**
+ * The shape of a time in a locale: its clock, its segments in order with the text between them,
+ * the names of the two periods of the day, and the ten digits it writes.
+ *
+ * @param {?string} locale
+ * @param {?string} timeFormat
+ * @param {{ am?: string, pm?: string }} [options]  the names of the two periods where the locale's
+ *   format gives none, in the application's language
+ * @returns {ReturnType<typeof writtenShape>}
+ */
+export function segmentShape(locale, timeFormat, options = {}) {
+    return writtenShape(locale, timeFormat, options, { hour: 'numeric', minute: '2-digit' }, SEGMENTS);
 }
 
 /**
@@ -180,7 +225,8 @@ export function typeDigit(typed, digit, range) {
 /**
  * A segment's value a step up or down, round from one end of its range to the other. It carries
  * nothing into the next segment: 59 minutes and a step up are 00 in the same hour. An empty
- * segment starts at the end the step comes from.
+ * segment starts at the end the step comes from, and so does one whose value lies outside its
+ * range, such as the day 31 once the month is February.
  *
  * @param {?number} value
  * @param {{ min: number, max: number }} range
@@ -188,13 +234,39 @@ export function typeDigit(typed, digit, range) {
  * @returns {number}
  */
 export function stepSegment(value, range, direction) {
-    if (value === null || value === undefined) {
+    if (value === null || value === undefined || value < range.min || value > range.max) {
         return direction > 0 ? range.min : range.max;
     }
 
     const span = range.max - range.min + 1;
 
     return range.min + ((((value - range.min + direction) % span) + span) % span);
+}
+
+/**
+ * Whether a typed character stands between two segments: punctuation, a symbol or a space, such as
+ * the colon of a time or the dot of a date.
+ *
+ * @param {string} key
+ * @returns {boolean}
+ */
+export function isSeparator(key) {
+    return /^[\p{P}\p{S}\s]$/u.test(String(key ?? ''));
+}
+
+/**
+ * Whether a text is typed character by character rather than read as a whole: a single character,
+ * or digits alone, such as `1430`. Spaces around it and the marks that only set the direction of a
+ * text do not count.
+ *
+ * @param {string} text
+ * @param {string[]} digits  the locale's ten digits
+ * @returns {boolean}
+ */
+export function typesInTurn(text, digits = []) {
+    const characters = Array.from(String(text ?? '').replace(/\p{Cf}/gu, '').trim());
+
+    return characters.length <= 1 || characters.every((character) => digitOf(character, digits) !== null);
 }
 
 /**

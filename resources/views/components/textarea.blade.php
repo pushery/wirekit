@@ -327,6 +327,10 @@
     if ($hasError) {
         $attributes = $attributes->except('aria-invalid');
     }
+
+    // A caller's `min-w-*` holds on a touch screen too, where the stylesheet's floor of 44px would
+    // replace it: the mark hands the minimum width back to the classes (dist/wirekit.css).
+    $ownMinWidth = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'min-width', ['all']);
 @endphp
 
 <div {{ $outerAttributes }} @if($callerRef !== '' || $modelScope) data-wk-ref-scope @endif @if($inAlignedRow) data-wk-field @endif class="relative space-y-1.5 min-w-0" @if($optimisticConfig) x-data="wirekitOptimistic({{ $optimisticConfig }})" @endif>
@@ -362,6 +366,7 @@
             x-on:change="commitFromControl()"
         @endif
         @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
+        @if($ownMinWidth) data-wk-own-min-width @endif
         {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
         {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $textareaClasses, $stateClasses, $sizeClasses, $resize ? 'resize-y' : 'resize-none', 'wk-autosize' => $autosize])) }}
     >{{ $fieldContent }}</textarea>

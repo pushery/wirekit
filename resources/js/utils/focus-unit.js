@@ -29,13 +29,14 @@ import { belongsThroughTeleports } from './teleport.js';
  */
 export function watchFocusUnit(root, handlers = {}) {
     const doc = root?.ownerDocument;
-    let inside = false;
+    const belongs = (node) => Boolean(node) && belongsThroughTeleports(node, root);
+    // A reader already inside as this starts, in a field focused before the page's scripts ran,
+    // counts as entered, so moving on still reads as leaving.
+    let inside = typeof root?.contains === 'function' && belongs(doc?.activeElement);
     let stopped = false;
     // Whether the latest press landed inside. A press on a part that takes no focus, such as an
     // option of a teleported list, moves focus to nowhere, and that is not the reader leaving.
     let pressedInside = false;
-
-    const belongs = (node) => Boolean(node) && belongsThroughTeleports(node, root);
 
     const leave = (focusOut) => {
         inside = false;

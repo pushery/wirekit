@@ -19,9 +19,10 @@ use Illuminate\View\ComponentAttributeBag;
  * and these methods take the competing utilities out of it.
  *
  * Only utilities without a variant are read. `hover:p-2` or `sm:h-6` applies in a state or at a
- * width of its own, so it does not compete with the base utility, and it stays. An inline style is
- * the exception: it wins over a utility under a variant as well, so `yieldStyleToCaller()` reads
- * those too.
+ * width of its own, so it does not compete with the base utility, and it stays. There are two
+ * exceptions. An inline style wins over a utility under a variant as well, so
+ * `yieldStyleToCaller()` reads those too. And `split()` and `fieldBox()` hand utilities to another
+ * element, each with its variants, so that `sm:w-64` still applies from its breakpoint there.
  */
 final class UtilityClasses
 {
@@ -122,6 +123,32 @@ final class UtilityClasses
      */
     private const SIZE = '(?:\d+(?:\.\d+)?|px|auto|full|screen|[sld]?v[wh]|min|max|fit|lh|none|prose|\d+\/\d+|[23]?xs|sm|md|lg|[2-7]?xl|\[[^\]]+\]|\([^)]+\))$';
 
+    /** Every width utility: `w-*`, `min-w-*` and `max-w-*`. */
+    private const WIDTH = '/^(?:min-|max-)?w-'.self::SIZE.'/';
+
+    /**
+     * A width that can make an element narrower or wider than the line it stands in: `w-full`,
+     * `max-w-full`, `max-w-none`, `min-w-0` and `min-w-full` leave it as wide as its line.
+     */
+    private const OWN_WIDTH = '/^(?:w-(?!full$)|max-w-(?!(?:full|none)$)|min-w-(?!(?:0|full)$))'.self::SIZE.'/';
+
+    /** `WIDTH` and `OWN_WIDTH` without the minimum width, for a field that stands in a frame of its own. */
+    private const FRAME_WIDTH = '/^(?:max-)?w-'.self::SIZE.'/';
+
+    private const FRAME_OWN_WIDTH = '/^(?:w-(?!full$)|max-w-(?!(?:full|none)$))'.self::SIZE.'/';
+
+    /** A width as narrow as the content. */
+    private const CONTENT_WIDTH = '/^(?:min-|max-)?w-min$/';
+
+    /** Every margin utility. */
+    private const MARGIN = '/^m(?:[xytrblse]|bs|be)?-'.self::SPACING.'/';
+
+    /**
+     * The variants a box around a field cannot follow: a state of the field itself, such as
+     * `focus:` or `disabled:`, and a selector of the caller's own, which may name a part of it.
+     */
+    private const FIELD_VARIANT = '/(?:^|:)(?:\[|\*|(?:focus|focus-visible|active|disabled|enabled|read-only|required|optional|valid|invalid|user-valid|user-invalid|placeholder-shown|autofill|default|checked|indeterminate|in-range|out-of-range|empty|open)(?=[:\/])|(?:aria|data|peer|has|not)-)/';
+
     /**
      * The value groups in which a caller's class replaces a component's own: each maps the utilities
      * of one property family to the sides of it they set.
@@ -216,6 +243,74 @@ final class UtilityClasses
             self::tokens($classes),
             static fn (string $token): bool => ! self::matches($token, $pattern),
         ));
+    }
+
+    /**
+     * The class string in two: the utilities whose name matches `$pattern`, and the others, each in
+     * the order they were written. Variants are read, so `sm:w-64` matches `/^w-/`, and the
+     * important marker and the minus sign are removed before a name is read, as `without()` does.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function split(string $classes, string $pattern): array
+    {
+        $taken = [];
+        $kept = [];
+
+        foreach (self::tokens($classes) as $token) {
+            if (preg_match($pattern, self::utility($token)) === 1) {
+                $taken[] = $token;
+            } else {
+                $kept[] = $token;
+            }
+        }
+
+        return [implode(' ', $taken), implode(' ', $kept)];
+    }
+
+    /**
+     * The caller's classes for a field with parts drawn on it, such as the arrow of a select or the
+     * button of a password field, split between a box around the field and the field itself.
+     *
+     * A width that leaves the field narrower or wider than its line (`w-24`, `sm:w-64`, `max-w-xs`,
+     * `min-w-max`) belongs to the box, so that the parts stay on the field, and the margins go with
+     * it. A width as narrow as the content (`w-min`) stays on the field too: a share of the box,
+     * which the field takes, adds nothing to how wide the box has to be. Without such a width every
+     * class stays on the field, and so it does where a class for the box follows a state of the
+     * field (`focus:w-64`), which the box is never in.
+     *
+     * @param  bool  $frame  the box is the frame around the field: a minimum width stays with the
+     *                       field, which keeps its share of the frame
+     * @return array{0: string, 1: string} the box's classes, empty where it needs none, and the field's
+     */
+    public static function fieldBox(string $classes, bool $frame = false): array
+    {
+        if (self::split($classes, $frame ? self::FRAME_OWN_WIDTH : self::OWN_WIDTH)[0] === '') {
+            return ['', $classes];
+        }
+
+        $width = $frame ? self::FRAME_WIDTH : self::WIDTH;
+        $box = [];
+        $field = [];
+
+        foreach (self::tokens($classes) as $token) {
+            $utility = self::utility($token);
+            $moves = preg_match($width, $utility) === 1 || preg_match(self::MARGIN, $utility) === 1;
+
+            if ($moves && preg_match(self::FIELD_VARIANT, self::variants($token)) === 1) {
+                return ['', $classes];
+            }
+
+            if ($moves) {
+                $box[] = $token;
+            }
+
+            if (! $moves || preg_match(self::CONTENT_WIDTH, $utility) === 1) {
+                $field[] = $token;
+            }
+        }
+
+        return [implode(' ', $box), implode(' ', $field)];
     }
 
     /**
@@ -448,12 +543,24 @@ final class UtilityClasses
     private static function reaches(string $classes, string $pattern): bool
     {
         foreach (self::tokens($classes) as $token) {
-            if (preg_match($pattern, ltrim(trim(self::withoutVariants($token), '!'), '-')) === 1) {
+            if (preg_match($pattern, self::utility($token)) === 1) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** The variants of a token, each with its colon: `md:focus:` of `md:focus:w-64`. */
+    private static function variants(string $token): string
+    {
+        return substr($token, 0, strlen($token) - strlen(self::withoutVariants($token)));
+    }
+
+    /** A token's utility alone: without its variants, its important marker and its minus sign. */
+    private static function utility(string $token): string
+    {
+        return ltrim(trim(self::withoutVariants($token), '!'), '-');
     }
 
     /**

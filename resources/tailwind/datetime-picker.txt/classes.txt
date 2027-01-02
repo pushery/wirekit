@@ -401,6 +401,7 @@ breakpoints
 breaks
 brighter
 brings
+broken
 brought
 browser
 bubble
@@ -521,6 +522,7 @@ composer
 composers
 computed
 concern
+condition
 conditional
 config
 config/wirekit.php
@@ -573,6 +575,7 @@ danger-text
 dark
 data-orientation
 data-stack-below
+data-wk-affixed
 data-wk-band
 data-wk-busy-spinner
 data-wk-busy-text
@@ -1075,7 +1078,6 @@ how
 however
 href
 hue
-hundred
 hyphens
 iOS
 icon
@@ -1106,6 +1108,7 @@ inRange
 include
 included
 including
+indentation
 index
 indicator
 inert
@@ -1359,6 +1362,7 @@ min-h-[var(--size-wk-lg)]
 min-h-[var(--size-wk-md)]
 min-h-[var(--size-wk-md-compact)]
 min-h-[var(--size-wk-sm)]
+min-h-[var(--size-wk-target-min)]
 min-h-[var(--size-wk-xl)]
 min-w-0
 min-w-5
@@ -1569,6 +1573,7 @@ parser
 parses
 part
 partial
+partials
 partials/calendar-sizing-row
 parts
 pass
@@ -1608,6 +1613,7 @@ picker
 picks
 pill
 pills
+pixels
 place
 placed
 placeholder
@@ -1754,6 +1760,7 @@ rendering
 renders
 repeat
 replace
+replaced
 replacement
 replaces
 reported
@@ -2464,6 +2471,7 @@ x-model
 x-on:beforeinput
 x-on:change
 x-on:click
+x-on:compositionstart
 x-on:focus
 x-on:focusin
 x-on:focusout

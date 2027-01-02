@@ -382,10 +382,13 @@
          main price. It is read out like any other visible text, not hidden
          behind the wrapper's aria-label: that label sits on a roleless <span>,
          where ARIA prohibits it, so the figure the Price Indication Directive
-         requires would hang on a name nothing guarantees is spoken. --}}
+         requires would hang on a name nothing guarantees is spoken.
+
+         The reference and its slash do not wrap, so "1 kg" never breaks between the 1 and the
+         kg; a box narrower than the whole unit price breaks it before the slash. --}}
     @wirekitLast($formattedUnitPrice !== null)
         <span class="text-[color:var(--color-wk-text-muted)] text-[length:var(--text-wk-sm)]">
-            (<bdi{{ $amountLang }} data-wk-prose-skip>{{ $formattedUnitPrice }}</bdi> / {{ $unitMeasure }})
+            (<bdi{{ $amountLang }} data-wk-prose-skip>{{ $formattedUnitPrice }}</bdi> <span class="whitespace-nowrap">/ {{ $unitMeasure }}</span>)
         </span>
     @endwirekitLast
 </span>

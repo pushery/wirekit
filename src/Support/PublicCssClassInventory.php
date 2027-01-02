@@ -118,10 +118,11 @@ final class PublicCssClassInventory
             $source = (string) file_get_contents($file->getPathname());
 
             // A `wire:key` value is a morph identity, never a CSS class — it appears in no
-            // stylesheet and styles nothing. Blanking the value rather than allowlisting the
-            // name keeps the exclusion tied to the attribute: a real class sitting beside a
-            // `wire:key` is still captured, and the next key needs no new entry.
-            $source = (string) preg_replace('/(wire:key\s*=\s*)(["\']).*?\2/s', '$1$2$2', $source);
+            // stylesheet and styles nothing. The views write it as the literal first argument of
+            // `MorphKey::attribute(…)`. Blanking that value rather than allowlisting the name
+            // keeps the exclusion tied to the call: a real class sitting beside a key is still
+            // captured, and the next key needs no new entry.
+            $source = (string) preg_replace('/(MorphKey::attribute\s*\(\s*)(["\']).*?\2/s', '$1$2$2', $source);
 
             // Same reasoning, second shape: the first argument of `WireKit::stableId(…)` is a
             // DOM-ID prefix. The scan already carves out the older way of building one —

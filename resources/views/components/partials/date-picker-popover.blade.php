@@ -228,7 +228,7 @@
         <div
             x-show="isOpen && dialogModal"
             x-cloak
-            wire:key="wk-date-picker-backdrop"
+            {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-date-picker-backdrop') }}
             x-transition:enter="transition-opacity ease-out duration-[var(--transition-wk-duration)]"
             x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100"
@@ -249,7 +249,7 @@
         <div
             x-show="isOpen"
             x-cloak
-            wire:key="wk-date-picker-panel"
+            {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-date-picker-panel') }}
             {{-- Theme marker — see docs/theming.md "Theme markers". --}}
             data-wk-picker-dialog
             x-bind:data-wk-picker-modal="dialogModal ? '' : null"

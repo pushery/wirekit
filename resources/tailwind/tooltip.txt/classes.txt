@@ -124,7 +124,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -170,6 +169,7 @@ console
 content
 control
 copies
+copy
 corner
 could
 count
@@ -261,7 +261,6 @@ factory
 fade
 false
 feature
-few
 field
 fill
 filled
@@ -337,7 +336,6 @@ hover:bg-[var(--color-wk-bg-hover)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -468,7 +466,6 @@ nor
 not
 nothing
 null
-object
 of
 off
 offset

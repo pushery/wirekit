@@ -120,6 +120,7 @@ apostrophe
 app
 appears
 appended
+application
 applies
 arams
 arbitration
@@ -195,6 +196,7 @@ blocks
 blur
 body
 bool
+boolean
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-border)]
 border-b-2
@@ -220,7 +222,6 @@ button
 buttons
 by
 byte-identical
-bytes
 cache
 call
 caller
@@ -249,6 +250,7 @@ checks
 child
 children
 choice
+chooses
 circle
 clamp
 class
@@ -279,6 +281,7 @@ component
 components
 composite
 computes
+condition
 conditional
 config/wirekit.php
 configuration
@@ -563,7 +566,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -575,6 +577,7 @@ imports
 in
 include
 including
+indentation
 indicator
 inert
 init
@@ -617,6 +620,7 @@ keeps
 kept
 key
 keyboard
+keyed
 keys
 kinds
 kit
@@ -833,6 +837,7 @@ parser
 parses
 part
 partial
+partials
 participating
 parts
 passed
@@ -940,6 +945,7 @@ render
 rendered
 renders
 repeating
+replaced
 replacement
 replacing
 reported
@@ -1280,6 +1286,7 @@ whether
 which
 whichever
 while
+white
 whitespace-nowrap
 who
 whole
@@ -1354,5 +1361,6 @@ x-transition:leave-end
 x-transition:leave-start
 x-wk-focus-unit
 x-wk-shortcut
+yes
 z-[1]
 z-[var(--z-wk-tooltip)]

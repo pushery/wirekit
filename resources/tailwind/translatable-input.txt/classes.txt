@@ -680,6 +680,7 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-required-word
@@ -1185,6 +1186,7 @@ hit-area
 hits
 hoists
 hold
+holding
 holds
 honoring
 honors
@@ -1221,7 +1223,6 @@ however
 href
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1255,6 +1256,7 @@ included
 includes
 including
 indent
+indentation
 independently
 indicator
 inert
@@ -1428,6 +1430,7 @@ longer
 look
 looked
 looks
+loop
 lose
 loses
 lost
@@ -1727,6 +1730,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1953,6 +1957,7 @@ render
 rendered
 rendering
 renders
+replace
 replaced
 replacement
 replaces

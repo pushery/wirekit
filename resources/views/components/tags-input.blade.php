@@ -324,6 +324,9 @@
              and through `x-modelable` the answer to a `wire:model.live` change would send the set
              of the request back, without a tag the reader added since. --}}
         data-wk-server-value="{{ \Pushery\WireKit\Support\AlpinePayload::json($initialTags) }}"
+        {{-- A dialog compares the whole list of tags, in their order, when it asks before it closes
+             (utils/discard-guard.js). A disabled one takes no part, as a disabled field takes none. --}}
+        @unless($disabled) data-wk-discard-list="list" @endunless
         x-data="wirekitTagsInput({ name: {{ \Pushery\WireKit\Support\AlpinePayload::string($name) }}, maxTags: {{ $tagLimit ?? 'null' }}, announcements: {{ $tagAnnouncements }}, readonly: {{ $readonly ? 'true' : 'false' }} })"
         {{-- The tag set lives only in Alpine and leaves through hidden inputs, which
              emit nothing when a binding writes their value. `x-modelable` is the bridge
@@ -519,7 +522,10 @@
                 @keydown.escape="onEscape($event)"
                 {{-- `w-0`: the input grows into the row through `flex-1`, and asks for no more than its
                      minimum. Without it WebKit takes a text input's default width as its minimum, and
-                     a framed field 258px wide stood 13px past its container. --}}
+                     a framed field 258px wide stood 13px past its container.
+                     `data-wk-affixed` keeps that minimum on a touch screen, where the stylesheet takes
+                     the minimum width from a field in a frame (dist/wirekit.css). --}}
+                data-wk-affixed
                 class="wk-field flex-1 w-0 min-w-[80px] px-2 bg-transparent text-[color:var(--color-wk-text)] text-[length:var(--text-wk-md)] placeholder:text-[color:var(--color-wk-text-placeholder)] focus-visible:outline-hidden disabled:cursor-not-allowed"
             />
         </div>

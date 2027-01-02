@@ -210,7 +210,7 @@
 @unless($bare)
 
     @wirekitLast($caption)
-        <{{ $captionTag }} data-wk-prose-skip @if(filled($captionLang)) lang="{{ $captionLang }}" @endif @class(['block' => $captionTag === 'span', 'mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'])>
+        <{{ $captionTag }} data-wk-prose-skip data-wk-image-caption @if(filled($captionLang)) lang="{{ $captionLang }}" @endif @class(['block' => $captionTag === 'span', 'mt-[var(--space-wk-xs)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]'])>
             {{ $caption }}
         </{{ $captionTag }}>
     @endwirekitLast

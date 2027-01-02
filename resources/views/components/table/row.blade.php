@@ -47,8 +47,8 @@
     $hasDetails = \Pushery\WireKit\Support\SlotContent::given($details ?? null) && trim((string) $details) !== '';
 
     $detailsBelowContainer = filled($detailsBelowContainer) ? (string) $detailsBelowContainer : null;
-    if ($detailsBelowContainer !== null && ! in_array($detailsBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
-        WireKit::validateProp('table.row', 'detailsBelowContainer', $detailsBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']);
+    if ($detailsBelowContainer !== null && ! in_array($detailsBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'], true)) {
+        WireKit::validateProp('table.row', 'detailsBelowContainer', $detailsBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl']);
         $detailsBelowContainer = null;
     }
 
@@ -75,6 +75,8 @@
         '3xl' => '@3xl/wk-table:hidden @3xl/wk-table:[--wk-table-row-display:none]',
         '4xl' => '@4xl/wk-table:hidden @4xl/wk-table:[--wk-table-row-display:none]',
         '5xl' => '@5xl/wk-table:hidden @5xl/wk-table:[--wk-table-row-display:none]',
+        '6xl' => '@6xl/wk-table:hidden @6xl/wk-table:[--wk-table-row-display:none]',
+        '7xl' => '@7xl/wk-table:hidden @7xl/wk-table:[--wk-table-row-display:none]',
         default => '',
     };
     $detailsHiddenFromViewport = match ($detailsBelow) {
@@ -108,6 +110,8 @@
         '3xl' => '@max-3xl/wk-table:border-b-0 @3xl/wk-table:nth-last-2:border-b-0',
         '4xl' => '@max-4xl/wk-table:border-b-0 @4xl/wk-table:nth-last-2:border-b-0',
         '5xl' => '@max-5xl/wk-table:border-b-0 @5xl/wk-table:nth-last-2:border-b-0',
+        '6xl' => '@max-6xl/wk-table:border-b-0 @6xl/wk-table:nth-last-2:border-b-0',
+        '7xl' => '@max-7xl/wk-table:border-b-0 @7xl/wk-table:nth-last-2:border-b-0',
         default => '',
     };
     $detailsBorderFixViewport = match ($detailsBelow) {
@@ -167,7 +171,7 @@
          record row's `class` on this row and overwrite the details classes below, and a `@class`
          on the record would silently start applying to both. --}}
     <tr data-wk-table-details
-        @if(filled($attributes->get('wire:key'))) wire:key="{{ $attributes->get('wire:key') }}-details" @endif
+        @if(filled($attributes->get('wire:key'))) {{ \Pushery\WireKit\Support\MorphKey::attribute($attributes->get('wire:key').'-details') }} @endif
         class="{{ $detailsClasses }}">
         {{-- The marker is what `table`'s debug check reads to tell this cell from a raw `<td>`.
              It follows `data-wk-prose-skip`, which prose reads only as the first attribute. --}}

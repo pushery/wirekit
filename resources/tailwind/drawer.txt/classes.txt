@@ -747,6 +747,7 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-shortcut-hint
@@ -1321,7 +1322,6 @@ href
 hreflang
 hue
 humanized
-hundred
 hyphenated
 iOS
 iOS-zoom
@@ -1353,6 +1353,7 @@ includes
 including
 increments
 indent
+indentation
 independently
 indicator
 inert
@@ -1647,6 +1648,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minimum
 mints
 minus
@@ -1859,6 +1861,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -2091,6 +2094,8 @@ repairing
 repeated
 repeating
 repeats
+replace
+replaced
 replacement
 replaces
 replacing

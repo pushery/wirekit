@@ -11,6 +11,13 @@
  * and `<x-wirekit::main>` scrolls inside it. A button that read only `window.scrollY` would never
  * appear there, and its click would scroll a window with nowhere to go.
  *
+ * A button over a floating action button (`data-wk-above-fab`) also names its size on the root, in
+ * `data-wk-fab-stack`, where `.wk-fab-clearance` reads it to keep the end of a long page clear of
+ * the pair. The root is where the stylesheet can read it from anywhere in the page, and the script
+ * says it because a `:has()` that asked the root whether such a button is there made Blink
+ * recompute the whole page after every element added to it, together with other `:has()` rules of
+ * the sheet. See markFabStack().
+ *
  * Lifecycle resources held on `this`:
  *   - _onScroll (document scroll listener, capture phase) — registered passive,
  *     removed in destroy(). A listener that outlives its component keeps a
@@ -18,6 +25,11 @@
  *   - _ticking (rAF coalescing flag) — the frame itself is deliberately not
  *     canceled: its callback only assigns to `this`, which is inert once Alpine
  *     has released the component.
+ *   - _sizeObserver (MutationObserver on this button's `data-wk-above-fab`) —
+ *     disconnected in destroy(). Its callback reads nothing of `this`, so a
+ *     delivery that was queued before the teardown changes nothing.
+ *   - _onNavigating, _onNavigated (document listeners for `wire:navigate`) —
+ *     removed in destroy().
  *
  * @param {Object}  config
  * @param {boolean} [config.forceVisible]  skip the scroll logic entirely and
@@ -30,6 +42,42 @@ import { controlIsDisabled } from '../utils/fieldset-disabled.js';
 import { prefersReducedMotion, scrollBehavior } from '../utils/motion.js';
 import { FOCUSABLE } from '../utils/first-control.js';
 import { scrollRootOf } from '../utils/scroll-root.js';
+
+/** The sizes of a button over a floating action button, the largest first. */
+const FAB_STACK_SIZES = ['lg', 'md', 'sm'];
+
+/** The buttons whose component has ended, which can stay in the document for a moment. */
+const endedButtons = new WeakSet();
+
+/**
+ * Name on the root, in `data-wk-fab-stack`, the size of the largest button over the floating
+ * action button, and take the attribute away when the page holds no such button.
+ *
+ * Read from the document and not from a list of components: after a `wire:navigate` swap, the
+ * buttons of the new page are there before their components start. A button counts whether it
+ * shows or not, below its threshold or hidden by its caller, since the end of the page is where it
+ * shows.
+ *
+ * @param {Document|null} [doc]
+ */
+function markFabStack(doc = typeof document !== 'undefined' ? document : null) {
+    const root = doc?.documentElement;
+
+    if (! root || typeof root.setAttribute !== 'function' || typeof root.removeAttribute !== 'function') {
+        return;
+    }
+
+    const sizes = [...doc.querySelectorAll('[data-wk-above-fab]')]
+        .filter((button) => ! endedButtons.has(button))
+        .map((button) => button.getAttribute('data-wk-above-fab'));
+    const largest = FAB_STACK_SIZES.find((size) => sizes.includes(size));
+
+    if (largest) {
+        root.setAttribute('data-wk-fab-stack', largest);
+    } else {
+        root.removeAttribute('data-wk-fab-stack');
+    }
+}
 
 /**
  * The region that scrolls the page for this button, or null when the window does.
@@ -72,10 +120,17 @@ export default function wirekitScrollToTop(config = {}) {
         _forceVisible: config.forceVisible === true,
         _onScroll: null,
         _ticking: false,
+        _button: null,
+        _sizeObserver: null,
+        _onNavigating: null,
+        _onNavigated: null,
 
         init() {
+            // Before the forced-visible return: the room is for any button that is on the page.
+            this._holdFabRoom();
+
             // A forced-visible button has nothing to react to, so it registers
-            // no listener at all rather than one that can never change anything.
+            // no scroll listener at all rather than one that can never change anything.
             if (this._forceVisible) {
                 return;
             }
@@ -105,6 +160,68 @@ export default function wirekitScrollToTop(config = {}) {
                 document.removeEventListener('scroll', this._onScroll, { capture: true });
                 this._onScroll = null;
             }
+
+            this._releaseFabRoom();
+        },
+
+        /**
+         * Name this button's size on the root, and keep it named: through a render that changes it
+         * and through a `wire:navigate` visit that keeps the button.
+         */
+        _holdFabRoom() {
+            // Kept while attached: `$root` is resolved when it is read, and by destroy() the
+            // element may be on its way out of the page.
+            this._button = this.$root ?? null;
+
+            if (this._button) {
+                endedButtons.delete(this._button);
+            }
+
+            markFabStack();
+
+            // A render that changes the size, or turns `above-fab` on or off, patches the
+            // attribute on this button without starting the component again.
+            if (typeof MutationObserver === 'function' && typeof this._button?.getAttribute === 'function') {
+                this._sizeObserver = new MutationObserver(() => markFabStack());
+                this._sizeObserver.observe(this._button, { attributes: true, attributeFilter: ['data-wk-above-fab'] });
+            }
+
+            if (typeof document === 'undefined') {
+                return;
+            }
+
+            // A `wire:navigate` visit gives the root the attributes of the new page, which takes
+            // this one away, and a button kept with `@persist` does not start again. Marked in the
+            // swap, before the new page paints, and once more when the visit is done.
+            this._onNavigating = (event) => {
+                const onSwap = event?.detail?.onSwap;
+
+                if (typeof onSwap === 'function') {
+                    onSwap(() => markFabStack());
+                }
+            };
+            this._onNavigated = () => markFabStack();
+            document.addEventListener('livewire:navigating', this._onNavigating);
+            document.addEventListener('livewire:navigated', this._onNavigated);
+        },
+
+        _releaseFabRoom() {
+            this._sizeObserver?.disconnect();
+            this._sizeObserver = null;
+
+            if (this._onNavigating) {
+                document.removeEventListener('livewire:navigating', this._onNavigating);
+                document.removeEventListener('livewire:navigated', this._onNavigated);
+                this._onNavigating = null;
+                this._onNavigated = null;
+            }
+
+            if (this._button) {
+                endedButtons.add(this._button);
+                this._button = null;
+            }
+
+            markFabStack();
         },
 
         _scrolledPast() {

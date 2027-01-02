@@ -101,6 +101,7 @@
 --transition-wk-duration
 --transition-wk-easing
 --wk-button-square
+--wk-cart-item-media-size
 --wk-fill-control
 --wk-fill-control-ink
 --wk-fill-control-ring
@@ -377,6 +378,7 @@ barely
 base
 baseLabel
 basis
+basis-full
 be
 beat
 beats
@@ -768,6 +770,8 @@ data-wk-cart-item-info
 data-wk-cart-item-layout
 data-wk-cart-item-main
 data-wk-cart-item-media
+data-wk-cart-item-media-size
+data-wk-cart-item-message
 data-wk-cart-item-name
 data-wk-cart-item-quantity
 data-wk-cart-item-quantity-cell
@@ -777,7 +781,9 @@ data-wk-cart-item-row
 data-wk-cart-item-stepper
 data-wk-cart-item-total
 data-wk-cart-item-with-actions
+data-wk-cart-item-with-details
 data-wk-cart-item-with-media
+data-wk-cart-item-with-unit-measure
 data-wk-clearable
 data-wk-counter
 data-wk-counter-for
@@ -800,6 +806,7 @@ data-wk-grouped-locale
 data-wk-grouped-marks
 data-wk-icon-missing
 data-wk-icon-only
+data-wk-image-caption
 data-wk-insert-for
 data-wk-insert-token
 data-wk-insert-tokens
@@ -814,6 +821,7 @@ data-wk-lazy-panel-host
 data-wk-number-adjusted
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-server-value
@@ -1125,6 +1133,7 @@ field
 field-help
 field-value
 fields
+fifths
 figcaption
 figure
 file
@@ -1132,6 +1141,7 @@ files
 fill
 fill-rule
 filled
+fills
 final
 find
 findable
@@ -1444,7 +1454,6 @@ however
 href
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1486,6 +1495,7 @@ increase
 increaseLabel
 increments
 indent
+indentation
 indented
 independently
 indicator
@@ -1794,6 +1804,7 @@ measured
 measures
 mechanism
 media
+mediaSize
 medium
 meet
 meeting
@@ -2076,6 +2087,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -2265,6 +2277,7 @@ rack
 radius
 raised
 raises
+ran
 range
 rapper
 rather
@@ -2352,6 +2365,7 @@ repairing
 repeated
 repeating
 repeats
+replace
 replaced
 replacement
 replaces
@@ -2426,6 +2440,7 @@ rtl:peer-checked:-translate-x-4
 rtl:peer-checked:-translate-x-5
 rtl:peer-checked:-translate-x-6
 rule
+rules
 run
 running
 runs
@@ -2572,6 +2587,7 @@ sizing
 skip
 skipped
 skips
+slash
 slides
 slightly
 slot

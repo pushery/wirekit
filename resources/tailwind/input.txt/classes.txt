@@ -502,6 +502,7 @@ composer
 composers
 computed
 concern
+condition
 conditional
 config
 config/wirekit.php
@@ -602,6 +603,7 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-shortcut-hint
@@ -822,6 +824,7 @@ files
 fill
 fill-rule
 filled
+fills
 final
 find
 finds
@@ -1067,7 +1070,6 @@ however
 href
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1096,6 +1098,7 @@ included
 includes
 including
 indent
+indentation
 independently
 indicator
 inert
@@ -1345,6 +1348,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minimum
 mints
 minus
@@ -1522,6 +1526,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1716,6 +1721,8 @@ render
 rendered
 rendering
 renders
+replace
+replaced
 replacement
 replaces
 reported

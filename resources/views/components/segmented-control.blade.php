@@ -244,6 +244,35 @@
             : ['label' => $optLabel, 'lang' => null];
     }
 
+    // A boolean value chooses the segment named `true` or `false`, or `1` or `0`, and `false` an
+    // empty one where neither is there, as text, which is what the script compares. A `bool`
+    // property shows its choice only in a segment named for it (Support\BooleanModel).
+    $segmentValues = array_map(strval(...), array_keys($options));
+    $segmentChoices = array_map(static fn (string $name): array => [$name, false], $segmentValues);
+
+    // A binding to a `bool` property gets `.boolean` and sends a boolean: the text "false" reads
+    // as `true` on the server. Only where a segment is named for it; segments keyed `1` and `0`
+    // stay text.
+    if (\Pushery\WireKit\Support\BooleanModel::reads($segmentChoices)) {
+        $attributes = \Pushery\WireKit\Support\BooleanModel::boolean($attributes);
+    }
+
+    if (is_bool($value)) {
+        $value = \Pushery\WireKit\Support\BooleanModel::option($value, $segmentValues);
+    }
+
+    // An empty segment beside words for "yes" stands for "no", and nothing is reported.
+    if (! \Pushery\WireKit\Support\BooleanModel::emptyMeansNo($segmentChoices)) {
+        \Pushery\WireKit\Support\BooleanModel::report(
+            'segmented-control',
+            'options',
+            $attributes,
+            $segmentValues,
+            \Pushery\WireKit\Support\BooleanModel::CARRIED,
+            'options with the keys "true" and "false" for a property of type bool, as in [\'true\' => \'Yes\', \'false\' => \'No\']',
+        );
+    }
+
     // Determine the default selected value
     $selected = $value ?? array_key_first($options);
 @endphp

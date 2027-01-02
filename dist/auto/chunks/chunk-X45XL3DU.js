@@ -1,0 +1,2 @@
+/*! WireKit per page v2.77.0 | MIT License | https://wirekit.app | bundled packages: wirekit.auto.js */
+var e=new WeakSet,a=/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/;function r(t){if(!t||typeof t.defaultValue!="string"||e.has(t))return null;e.add(t);let u=t.type==="number"?a.test(t.defaultValue)?t.defaultValue:"":t.defaultValue.replace(/[\r\n]/g,"");return t.value!==u||t.validity?.badInput===!0?t.value:null}export{r as a};

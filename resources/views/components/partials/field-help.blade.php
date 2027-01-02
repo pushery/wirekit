@@ -29,7 +29,12 @@
 
      The description is a `hidden` element. A screen reader reading the page in order then
      meets the text once, on the field, rather than again after the label; an element that is
-     hidden still describes the control that points at it. --}}
+     hidden still describes the control that points at it.
+
+     The tooltip around the button is written by Support\FieldHelpTooltip, from the tooltip's
+     partials rendered once per request rather than through the `tooltip` component for every
+     field. It draws the component around the same button where an application replaced one of
+     the tooltip's views. --}}
 @php
     // The name is one line of text: a label or legend written over several lines in a view hands
     // over its line breaks and indentation, and neither belongs in the button's name or the
@@ -37,12 +42,16 @@
     $helpName = trim((string) preg_replace('/\s+/u', ' ', (string) ($helpName ?? '')));
 @endphp
 @if($helpButton ?? true)
-    <x-wirekit::tooltip as="span" :text="$helpText" :text-from="filled($helpId ?? null) ? $helpId : null" :focusable-trigger="false" class="shrink-0" data-wk-field-help>
+    @php
+        $helpAriaLabel = filled($helpName) ? __('wirekit::Help for :label', ['label' => $helpName]) : __('wirekit::Help');
+        // The button is captured, so either way of drawing the tooltip writes this one markup.
+        ob_start();
+    @endphp
         <span
             role="button"
             tabindex="0"
             data-wk-toggletip
-            aria-label="{{ filled($helpName ?? null) ? __('wirekit::Help for :label', ['label' => $helpName]) : __('wirekit::Help') }}"
+            aria-label="{{ $helpAriaLabel }}"
             @if($helpStopsClick ?? false)
                 x-on:click.stop="$dispatch('wirekit:field-help', { name: {{ \Pushery\WireKit\Support\AlpinePayload::string($helpField ?? '') }}, label: {{ \Pushery\WireKit\Support\AlpinePayload::string($helpName ?? '') }} })"
             @else
@@ -64,7 +73,15 @@
                  circle contrast as circle and page do, light and dark. --}}
             {{ \Pushery\WireKit\Support\KitIcons::svg('help', 'w-4 h-4') }}
         </span>
-    </x-wirekit::tooltip>
+    @php
+        $helpTrigger = trim((string) ob_get_clean());
+        $helpTextFrom = filled($helpId ?? null) ? $helpId : null;
+        $helpTooltip = \Pushery\WireKit\Support\FieldHelpTooltip::markup($helpText, $helpTextFrom, $helpTrigger, $helpAriaLabel);
+        // The line below holds its condition in PHP, which Livewire does not mark at both ends as
+        // it marks a Blade one, and starts at the margin: the help can stand in running text, and
+        // the only white space in front of its tooltip is the indentation of the block above.
+    @endphp
+@php if ($helpTooltip === null): @endphp<x-wirekit::tooltip as="span" :text="$helpText" :text-from="$helpTextFrom" :focusable-trigger="false" class="shrink-0" data-wk-field-help>{{ new \Illuminate\Support\HtmlString($helpTrigger) }}</x-wirekit::tooltip>@php else: echo $helpTooltip; endif; @endphp
 @endif
 @if(filled($helpId ?? null))
     <span id="{{ $helpId }}" hidden>{{ $helpText }}</span>

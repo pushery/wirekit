@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Response;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
@@ -990,7 +991,10 @@ class WireKitServiceProvider extends ServiceProvider
                     $headers['Access-Control-Allow-Origin'] = '*';
                 }
 
-                return response($body, 200, $headers);
+                // Every asset route builds its response itself. The `response()` helper builds the
+                // response factory, which builds the redirector, which takes the session store.
+                // With sessions in the database, serving a file would then reach for the database.
+                return new Response($body, 200, $headers);
             })->where('path', '.*');
         });
 
@@ -1006,7 +1010,7 @@ class WireKitServiceProvider extends ServiceProvider
                     abort(404);
                 }
 
-                return response($start['module'], 200, [
+                return new Response($start['module'], 200, [
                     'Content-Type' => 'application/javascript; charset=utf-8',
                     'X-Content-Type-Options' => 'nosniff',
                     // The key names the build and where the imports point. A page of another
@@ -1051,7 +1055,7 @@ class WireKitServiceProvider extends ServiceProvider
                     $headers['Cache-Control'] = 'no-cache';
                 }
 
-                return response((string) file_get_contents($file), 200, $headers);
+                return new Response((string) file_get_contents($file), 200, $headers);
             })->where('path', '[A-Za-z0-9_./-]+');
         });
 
@@ -1088,7 +1092,7 @@ class WireKitServiceProvider extends ServiceProvider
                     $headers['Cache-Control'] = 'no-cache';
                 }
 
-                return response((string) file_get_contents($file), 200, $headers);
+                return new Response((string) file_get_contents($file), 200, $headers);
             })->where(['format' => '4x3|1x1', 'code' => '[a-z]{2,6}(?:-[a-z]{2,3})?']);
         });
 
@@ -1113,7 +1117,7 @@ class WireKitServiceProvider extends ServiceProvider
                     // the bytes at that URL are not the ones its key names.
                     $named = request()->query('v') === AssetTags::version($path);
 
-                    return response(file_get_contents($path), 200, [
+                    return new Response(file_get_contents($path), 200, [
                         'Content-Type' => $meta['type'],
                         'Cache-Control' => $named ? 'public, max-age=31536000, immutable' : 'no-cache',
                     ]);

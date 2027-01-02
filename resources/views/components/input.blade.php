@@ -489,6 +489,25 @@
     $hasLeading = \Pushery\WireKit\Support\SlotContent::given($leading ?? null);
     $hasTrailing = \Pushery\WireKit\Support\SlotContent::given($trailing ?? null);
     $useWrapper = $hasPrefix || $hasSuffix || $hasAffordances || $hasLeading || $hasTrailing;
+
+    // A caller's `min-w-*` holds on a touch screen too, where the stylesheet's floor of 44px would
+    // replace it: the mark hands the minimum width back to the classes (dist/wirekit.css).
+    $ownMinWidth = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'min-width', ['all']);
+
+    // In a frame, the field the eye sees is the frame, so a width of the caller's own goes to it, and
+    // the input fills it. The margins go with it; a minimum width stays with the input, which keeps
+    // its share of the frame (UtilityClasses::fieldBox()).
+    $frameClasses = '';
+
+    if ($useWrapper) {
+        [$frameClasses, $fieldClasses] = \Pushery\WireKit\Support\UtilityClasses::fieldBox(\Illuminate\Support\Arr::toCssClasses($attributes->get('class')), frame: true);
+
+        if ($frameClasses !== '') {
+            $attributes = new \Illuminate\View\ComponentAttributeBag([...$attributes->getAttributes(), 'class' => $fieldClasses]);
+        }
+    }
+
+    $frameAttributes = new \Illuminate\View\ComponentAttributeBag($frameClasses === '' ? [] : ['class' => $frameClasses]);
 @endphp
 
 @php
@@ -557,7 +576,7 @@
              affordance buttons) as inline siblings so the input padding adjusts
              to the actual content width instead of a hardcoded value. --}}
         <div
-            @class([
+            {{ $frameAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($frameAttributes, [
             // A field of a number of characters keeps its frame around its parts, as wide as they are.
             $chars === null ? 'flex items-center' : 'inline-flex items-center max-w-full',
             // At the start of its track in an aligned row, where the frame is a grid item: with a
@@ -594,7 +613,8 @@
                     ? 'border-[var(--color-wk-border-success)] has-[:focus-visible]:ring-[var(--color-wk-success-text)]'
                     : 'border-[var(--color-wk-border-strong)] hover:border-[var(--color-wk-border-strong-hover)] has-[:focus-visible]:ring-[var(--color-wk-ring)]'),
             $prefixWrapperSizeClass,
-        ])>
+        ])) }}
+            @if($frameClasses !== '' && $errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif>
             @if($hasLeading)
                 {{-- Leading addon (an icon / unit glyph) inside the frame. The slot
                      owns its own a11y — a decorative <x-wirekit::icon> is aria-hidden
@@ -629,6 +649,7 @@
                      its minimum width back to its classes through this marker (dist/wirekit.css), so
                      it keeps the half of the frame the classes below give it there too. --}}
                 @if($hasPrefix || $hasSuffix) data-wk-affixed @endif
+                @if($ownMinWidth) data-wk-own-min-width @endif
                 @if($required) required @elseif($fieldRequired) aria-required="true" @endif
                 @if($disabled) disabled @endif
                 @if($readonly) readonly @endif
@@ -777,6 +798,7 @@
                 x-on:change="run($event.target.value)"
             @endif
             @if($errorAwaited && $callerMarginBelow) data-wk-field-own-margin @endif
+            @if($ownMinWidth) data-wk-own-min-width @endif
             {{-- wk-field: 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
             {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', 'self-start', $inputClasses, $stateClasses, $sizeClasses])) }}
         />

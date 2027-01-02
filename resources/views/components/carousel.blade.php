@@ -10,6 +10,12 @@
     // rest show neighbors, which is what a product row or a logo rail wants.
     // Only meaningful horizontally — a vertical carousel is one slide tall.
     'perView' => 1,
+    // The `product-card`s on the slides share their lines: picture, text, `options`, price,
+    // `priceNote` and `action` each as high as the highest on any slide, through CSS `subgrid`. Each
+    // card has to be the only child of its slide; any other slide is laid out as without it.
+    // A vertical carousel shows one slide at a time and ignores it, and a browser without `subgrid`
+    // draws the carousel as without it.
+    'alignCards' => false,
     // What this carousel is for. A carousel of testimonials is not an image
     // carousel, and the name is the first thing a screen reader reads.
     'label' => __('wirekit::Carousel'),
@@ -40,6 +46,12 @@
         default => WireKit::validateProp('carousel', 'orientation', $orientation, ['horizontal', 'vertical']),
     };
     $isVertical = $orientationValue === 'vertical';
+
+    $alignCards = BooleanProp::from($alignCards, false, 'carousel', 'alignCards');
+
+    if ($alignCards && $isVertical && config('app.debug')) {
+        logger()->debug('WireKit carousel: `alignCards` shares the lines of the cards on the slides of a horizontal carousel. A vertical one shows one slide at a time and ignores it.');
+    }
 
     // Vertical stacks one slide per view by construction: the track is one
     // viewport tall, so there is no second slot to share.
@@ -168,6 +180,9 @@
     data-wk-carousel
     data-wk-carousel-orientation="{{ $orientationValue }}"
     data-wk-carousel-per-view="{{ $perViewValue }}"
+@if($alignCards && ! $isVertical)
+    data-wk-carousel-align-cards
+@endif
     {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
     {{-- Slide stage: the scroll region plus the prev/next arrows. It is `relative`

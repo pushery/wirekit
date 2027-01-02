@@ -135,6 +135,7 @@ apart
 appears
 appended
 appending
+application
 applies
 arams
 are
@@ -252,7 +253,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 called
@@ -333,6 +333,7 @@ component
 components
 composing
 concatenation
+condition
 conditional
 config/wirekit.php
 configurable
@@ -533,7 +534,6 @@ fallback
 false
 far
 feature
-few
 field
 field-help
 fields
@@ -699,6 +699,7 @@ in
 include
 included
 includes
+indentation
 index
 indicator
 inert
@@ -994,6 +995,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passthrough
@@ -1101,6 +1103,7 @@ rendered
 rendering
 renders
 repeated
+replaced
 replacement
 replaces
 report
@@ -1451,6 +1454,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose

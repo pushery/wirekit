@@ -768,6 +768,7 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-shortcut-hint
@@ -1357,7 +1358,6 @@ however
 href
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1392,6 +1392,7 @@ includes
 including
 increments
 indent
+indentation
 indented
 independently
 indicator
@@ -1703,6 +1704,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minimum
 mints
 minus
@@ -1911,6 +1913,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed

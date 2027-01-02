@@ -1825,7 +1825,6 @@ win
 window
 wins
 wire:click
-wire:key
 wire:keydown
 wire:loading
 wire:navigate

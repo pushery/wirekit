@@ -114,6 +114,9 @@
 >
     <input
         type="search"
+        {{-- What is typed into a search box is no input to lose: a dialog asks nothing about it
+             (utils/discard-guard.js). --}}
+        data-wk-discard-ignore
         x-model="query"
         x-on:input="search()"
         aria-label="{{ $labelText }}"

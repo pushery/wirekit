@@ -93,6 +93,7 @@
 -ms-1
 -my-[3px]
 -popover-title
+-popover-value
 -variant
 -variants
 @change
@@ -409,6 +410,7 @@ data-table
 data-wk-busy-spinner
 data-wk-busy-text
 data-wk-button-group
+data-wk-discard-ignore
 data-wk-filter-builder-start
 data-wk-filter-remove
 data-wk-icon-only
@@ -631,6 +633,8 @@ glyph
 glyphs
 go
 goes
+grid
+grid-cols-1
 group
 grown
 grows
@@ -899,6 +903,7 @@ min-h-[var(--size-wk-lg)]
 min-h-[var(--size-wk-md)]
 min-h-[var(--size-wk-md-compact)]
 min-h-[var(--size-wk-sm)]
+min-w-0
 minimum
 mirrored
 mirrors
@@ -965,6 +970,7 @@ object
 of
 off
 offer
+offers
 often
 omission
 on
@@ -1241,6 +1247,7 @@ shrink
 shrink-0
 shrinks
 sibling
+side
 sides
 sighted
 silent
@@ -1263,6 +1270,8 @@ slots
 slow
 sm
 sm:flex-wrap
+sm:grid-cols-2
+sm:w-[22rem]
 small
 smaller
 smallest

@@ -143,7 +143,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -292,7 +291,6 @@ factory
 fade
 false
 feature
-few
 field
 filed
 fill
@@ -376,7 +374,6 @@ hover:bg-[var(--color-wk-bg-hover)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id

@@ -44,8 +44,8 @@ final class DialingCodes
      * ISO 3166-1 alpha-2 region code to its international dialing code, without the leading plus.
      *
      * Several regions share one code — `US`, `CA` and the Caribbean regions are all 1 — so this
-     * maps in one direction only. Going back from a code to a country is a guess, and the
-     * component never makes it: the country is state the field holds, not something it infers.
+     * maps in one direction only. Going back from a code to a country takes a choice, which
+     * `split()` makes: the country is state the field holds, and a number alone cannot say it.
      *
      * @var array<string, int>
      */
@@ -134,6 +134,30 @@ final class DialingCodes
     ];
 
     /**
+     * The main region of each dialing code that several regions share: the one a number with that
+     * code is shown as where neither the field's own country nor its `countryOrder` names another.
+     *
+     * @var array<int, string>
+     */
+    private const MAIN_REGIONS = [
+        1 => 'US', 7 => 'RU', 39 => 'IT', 44 => 'GB', 47 => 'NO', 61 => 'AU',
+        212 => 'MA', 262 => 'RE', 290 => 'SH', 358 => 'FI', 590 => 'GP', 599 => 'CW',
+    ];
+
+    /**
+     * How many digits a national number has, per dialing code, where that count settles what a
+     * first `8` means.
+     *
+     * Russia and Kazakhstan dial `8` first at home, and their numbers, all of ten digits, can begin
+     * with an `8` themselves: ten digits typed without a prefix are the number, and eleven begin
+     * with the digit dialed first. Belarus and Turkmenistan dial `8` first as well, and there a
+     * first `8` is always read as that digit.
+     *
+     * @var array<int, int>
+     */
+    private const NATIONAL_LENGTHS = [7 => 10];
+
+    /**
      * The dialing code for a region, or null when the table does not carry it.
      *
      * Case does not matter, so a form that stores `de` and one that stores `DE` both resolve. A
@@ -210,7 +234,9 @@ final class DialingCodes
      *   2. Digits that start with `00`, the international prefix, name their own country, and the
      *      rest of this list runs for that country. On the North American plan `011` does too.
      *   3. A leading trunk prefix is removed where the region has one — see TRUNK_PREFIXES for
-     *      why that is a lookup rather than "strip the zero".
+     *      why that is a lookup rather than "strip the zero". An `8` stays where it is part of the
+     *      number: after a prefix dialed from abroad, and in Russia and Kazakhstan at the start of
+     *      ten digits (`nationalLengths()`).
      *   4. The dialing code goes in front, behind a plus.
      *
      * What it does not do is decide whether the result is a real, reachable number. It cannot:
@@ -223,6 +249,16 @@ final class DialingCodes
      * answer and be a fragment.
      */
     public static function toE164(string $country, string $national): ?string
+    {
+        return self::assemble($country, $national, abroad: false);
+    }
+
+    /**
+     * The rule of `toE164()`. `$abroad` says that the digits followed a prefix dialed from abroad, a
+     * plus, `00` or `011`: the digit dialed first at home is dropped from them all the same, as in
+     * `+44 (0)20 …`, unless it is the `8`, which there is part of the number.
+     */
+    private static function assemble(string $country, string $national, bool $abroad): ?string
     {
         $code = self::for($country);
 
@@ -253,16 +289,68 @@ final class DialingCodes
         if ($international !== null) {
             $parts = self::split('+'.$international, $country);
 
-            return $parts === null ? null : self::toE164($parts['country'], $parts['national']);
+            return $parts === null ? null : self::assemble($parts['country'], $parts['national'], abroad: true);
         }
 
         $trunk = self::trunkPrefix($country);
+        // A first `8` is part of the number after a prefix dialed from abroad, and where every number
+        // has the same count of digits and these are that many.
+        $partOfNumber = $trunk === '8' && ($abroad || strlen($digits) === (self::NATIONAL_LENGTHS[$code] ?? null));
 
-        if ($trunk !== null && str_starts_with($digits, $trunk)) {
+        if ($trunk !== null && ! $partOfNumber && str_starts_with($digits, $trunk)) {
             $digits = substr($digits, strlen($trunk));
         }
 
         return $digits === '' ? null : '+'.$code.$digits;
+    }
+
+    /**
+     * The main region of each dialing code that several regions share.
+     *
+     * The phone field hands these to its script, so both sides show the same country for a number.
+     *
+     * @internal Called from the phone view; not a developer-facing API.
+     *
+     * @return array<int, string>
+     */
+    public static function mainRegions(): array
+    {
+        return self::MAIN_REGIONS;
+    }
+
+    /**
+     * How many digits a national number has, per dialing code, where that count settles what a
+     * first `8` means. Empty for every other code.
+     *
+     * @internal Called from the phone view; not a developer-facing API.
+     *
+     * @return array<int, int>
+     */
+    public static function nationalLengths(): array
+    {
+        return self::NATIONAL_LENGTHS;
+    }
+
+    /**
+     * The digits a phone field shows for a number split off an E.164 value, chosen so that
+     * assembling them gives that value again.
+     *
+     * Where a region dials `8` first and its number begins with an `8`, as Saint Petersburg's
+     * `+7 812 …` does, the field holds that digit in front: `8812 …`. A number one digit short of a
+     * region's count would become a whole one with it, so it is shown as written from abroad.
+     * Any other number is shown as it is.
+     *
+     * @internal Called from the phone view; not a developer-facing API.
+     */
+    public static function shownNumber(string $country, string $national): string
+    {
+        if (self::trunkPrefix($country) !== '8' || ! str_starts_with($national, '8')) {
+            return $national;
+        }
+
+        $code = (int) self::for($country);
+
+        return strlen($national) + 1 === (self::NATIONAL_LENGTHS[$code] ?? null) ? '+'.$code.$national : '8'.$national;
     }
 
     /**
@@ -272,16 +360,18 @@ final class DialingCodes
      *
      * Dialing codes are one to three digits and several regions share one — the United States,
      * Canada and the Caribbean are all 1 — so the longest code that matches wins, and among the
-     * regions sharing it `$prefer` is kept when it is one of them, otherwise the first of `$among`.
-     * `$among` narrows the regions considered, in its order; null considers every region this
-     * table carries. The field's script splits a value the same way when it starts.
+     * regions sharing it the first of these that is one of them: `$prefer`, the regions of
+     * `$order` in their order, the main region of the code (`mainRegions()`), and the first of
+     * `$among`. `$among` narrows the regions considered, in its order; null considers every region
+     * this table carries. The field's script splits a value the same way when it starts.
      *
      * Null when the value does not start with a plus, or when no region has its dialing code.
      *
      * @param  list<string>|null  $among
+     * @param  list<string>  $order
      * @return array{country: string, national: string}|null
      */
-    public static function split(string $value, ?string $prefer = null, ?array $among = null): ?array
+    public static function split(string $value, ?string $prefer = null, ?array $among = null, array $order = []): ?array
     {
         $value = TypedDigits::ascii($value);
 
@@ -291,6 +381,7 @@ final class DialingCodes
 
         $digits = preg_replace('/\\D+/', '', $value) ?? '';
         $prefer = $prefer === null ? null : strtoupper(trim($prefer));
+        $order = array_map(static fn (string $region): string => strtoupper(trim($region)), $order);
         $regions = $among === null
             ? array_keys(self::CODES)
             : array_values(array_filter(
@@ -307,8 +398,10 @@ final class DialingCodes
             $matching = array_values(array_filter($regions, static fn (string $region): bool => (string) self::CODES[$region] === $code));
 
             if ($matching !== []) {
+                $preferred = [$prefer, ...$order, self::MAIN_REGIONS[(int) $code] ?? null];
+
                 return [
-                    'country' => in_array($prefer, $matching, true) ? (string) $prefer : $matching[0],
+                    'country' => array_find($preferred, static fn (?string $region): bool => in_array($region, $matching, true)) ?? $matching[0],
                     'national' => substr($digits, $length),
                 ];
             }
@@ -320,12 +413,13 @@ final class DialingCodes
     /**
      * The E.164 value a phone field sent, whether its script ran or not.
      *
-     * With its script the field sends E.164 under its name, and that comes back as it was sent.
-     * Without it the field cannot assemble one, so it sends the two parts under the same name: the
-     * country it stood on as `name[country]` and the number as typed as `name[number]`. They are
-     * read the way the field reads them while somebody types: a number that starts with a plus, or
-     * with `00` (`011` on the North American plan), names its own country, and any other number is
-     * one of the country beside it.
+     * With its script the field sends E.164 under its name, or the text in the box where no number
+     * can be made of it, and either comes back as it was sent. Without its script the field cannot
+     * assemble one, so it sends the two parts under the same name: the country it stood on as
+     * `name[country]` and the number as typed as `name[number]`. They are read the way the field
+     * reads them while somebody types: a number with a plus before its first digit, or with `00`
+     * (`011` on the North American plan), names its own country, and any other number is one of the
+     * country beside it.
      *
      * Null for an empty field, and for parts no number can be made of.
      *
@@ -340,12 +434,14 @@ final class DialingCodes
         }
 
         $country = is_string($submitted['country'] ?? null) ? $submitted['country'] : '';
-        $number = is_string($submitted['number'] ?? null) ? trim($submitted['number']) : '';
+        $number = is_string($submitted['number'] ?? null) ? TypedDigits::ascii($submitted['number']) : '';
 
-        if (str_starts_with($number, '+')) {
-            $parts = self::split($number, $country);
+        // A plus before the first digit names the country, whatever stands in front of it: the
+        // brackets of `(+49) 151 …`, a `tel:`, or the marks of a text direction around a number.
+        if (preg_match('/^[^\d+]*\+/', $number, $match) === 1) {
+            $parts = self::split('+'.substr($number, strlen($match[0])), $country);
 
-            return $parts === null ? null : self::toE164($parts['country'], $parts['national']);
+            return $parts === null ? null : self::assemble($parts['country'], $parts['national'], abroad: true);
         }
 
         return self::toE164($country, $number);

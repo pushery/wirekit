@@ -42,9 +42,9 @@
  * `wire:submit` of the form around the field that comes back without a validation error, or a
  * `wirekit:saved` the component dispatches, with `scope` naming the scope
  * (`x-wk-unsaved.until-saved="name"`), `paths` naming bound properties and everything under them,
- * `trigger` for the part of the page around the element that sent the request, the one clicked or
- * else the one with the focus (its form, a `data-wk-unsaved-area`, its card, else its scope), or
- * none of them for every field of the
+ * `trigger` for the part of the page around the element that sent the request, the one whose event
+ * called the method, else the one clicked or with the focus (its form, a `data-wk-unsaved-area`,
+ * its card, else its scope), or none of them for every field of the
  * component. A save the server turns away without a validation error, over a conflict or an
  * edit someone else holds, says so with `wirekit:not-saved` in the same response, which names its
  * fields the same way: they stay unsaved although the request came back clean. A value the server
@@ -61,16 +61,21 @@
  * dispatches included, so the question asked before a redirect that a save starts already counts
  * the save, although the redirect runs before the response is painted.
  *
+ * The form and the element a request came from are read as each of its actions fires, from the
+ * origin Livewire gives the action: a component that waits for an answer holds a save back and
+ * sends it later, seconds after the submit. A field bound with `wire:model="$parent.…"` belongs to
+ * the component above, and is compared there, under the rest of its path.
+ *
  * A field in a dialog stands where the dialog's template was written: every panel is teleported to
  * the end of the page, out of the scope around it and out of the element of its Livewire component,
  * so the scope, the component, the form and the part around a field are each looked for through
  * the teleports (utils/teleport.js), and a scope counts the fields of the panels teleported out of
  * it with its own.
  *
- * Lifecycle: one Alpine effect per scope, released with the directive; one commit hook and the
- * page listeners it reads (leaving, a `wire:navigate` visit and its answer, the link pressed for it,
- * a submit, a click, a new width of the window and `wirekit:saved`), installed once per page and
- * reading the scopes that are registered.
+ * Lifecycle: one Alpine effect per scope, released with the directive; one commit hook, one action
+ * interceptor and the page listeners they read (leaving, a `wire:navigate` visit and its answer,
+ * the link pressed for it, a submit, a click, a new width of the window and `wirekit:saved`),
+ * installed once per page and reading the scopes that are registered.
  */
 
 import { afterPress, pressUnderWay } from './field-validity.js';
@@ -184,7 +189,7 @@ const QUESTION_IDS_KEY = '__wirekitUnsavedQuestionIds';
 const UNSAVED_PATHS_KEY = '__wirekitUnsavedPaths';
 const HELD_HINTS_KEY = '__wirekitUnsavedHeldHints';
 
-/** How long a submit or a click waits for the request it starts before it is taken for something else. */
+/** How long after its event a submit or a click can still be what started a request. */
 const SUBMIT_WINDOW_MS = 2000;
 
 /** A value on `window`, made once, which a second copy of this module shares with the first. */
@@ -268,12 +273,63 @@ export function valueAt(object, path) {
  * @returns {{canonical: object, reactive: object}|null}
  */
 function componentOf(el) {
+    return instanceOf(wireOf(el));
+}
+
+/** The `$wire` of the Livewire component around an element, or null outside one. */
+function wireOf(el) {
     const root = closestThroughTeleports(el, '[wire\\:id]');
     const id = root ? root.getAttribute('wire:id') : null;
-    const wire = id && typeof window !== 'undefined' ? window.Livewire?.find?.(id) : null;
+
+    return id && typeof window !== 'undefined' ? window.Livewire?.find?.(id) ?? null : null;
+}
+
+/** The component behind a `$wire`, with both sides of its state, or null. */
+function instanceOf(wire) {
     const component = wire ? wire.__instance : null;
 
     return component && component.canonical && component.reactive ? component : null;
+}
+
+/**
+ * The component a path bound in the view around an element belongs to, and the path in it, or null
+ * where there is none. Each leading `$parent.` goes one component up, as Livewire reads such a path
+ * in a `wire:model`.
+ *
+ * @param {Element} el
+ * @param {string} path
+ * @returns {{component: object, path: string}|null}
+ */
+function boundTo(el, path) {
+    let wire = wireOf(el);
+    let rest = path;
+
+    while (wire && rest.startsWith('$parent.')) {
+        rest = rest.slice('$parent.'.length);
+
+        try {
+            wire = wire.$parent;
+        } catch {
+            // Livewire 4.0 throws where no component stands above; a later one gives nothing.
+            return null;
+        }
+    }
+
+    const component = instanceOf(wire);
+
+    return component ? { component, path: rest } : null;
+}
+
+/** The ids of the Livewire components around an element, from the nearest one up. */
+function componentIdsAround(el) {
+    const ids = [];
+    const selector = '[wire\\:id]';
+
+    for (let root = closestThroughTeleports(el, selector); root; root = closestThroughTeleports(root.parentElement, selector)) {
+        ids.push(root.getAttribute('wire:id'));
+    }
+
+    return ids;
 }
 
 /**
@@ -383,26 +439,139 @@ export function areaAround(el) {
  */
 function focusedIn(component) {
     const active = typeof document !== 'undefined' ? document.activeElement ?? null : null;
-    const root = active ? closestThroughTeleports(active, '[wire\\:id]') : null;
 
-    return root && root.getAttribute('wire:id') === component.id ? active : null;
+    return active && componentIdsAround(active).includes(component.id) ? active : null;
+}
+
+/** Whether an element stands inside another, or in a panel teleported out of it. */
+function holds(container, node) {
+    return Boolean(container) && Boolean(node) && typeof container.contains === 'function' && belongsThroughTeleports(node, container);
 }
 
 /**
- * Whether a field stands where a signal counts: anywhere for a signal without `trigger`, inside the
- * part around the element that sent the request for one with it, and nowhere for one with it but
- * no element to read the part from.
+ * Whether a remembered submit or click can still be what started a request: its event is being
+ * handled now, or it came a moment ago.
+ */
+function recent(record) {
+    return record !== undefined && (record.event?.eventPhase > 0 || Date.now() - record.at < SUBMIT_WINDOW_MS);
+}
+
+/** Take the record remembered for a component, for the components around it as well. */
+function take(records, id) {
+    const record = records.get(id);
+
+    if (record !== undefined) {
+        for (const [key, other] of records) {
+            if (other === record) {
+                records.delete(key);
+            }
+        }
+    }
+
+    return record;
+}
+
+/**
+ * The form of the `wire:submit` that fired an action, or null. Livewire calls the method while the
+ * submit event is dispatched. An action fired later, after a debounce, or with an origin Livewire
+ * still holds from a submit that called nothing, has to match a submit of a moment ago.
+ *
+ * @param {{el?: Element, directive?: {eventContext?: Event}}} origin
+ * @param {string} id the component that runs the action
+ * @returns {Element|null}
+ */
+function submittedForm(origin, id) {
+    const event = origin.directive.eventContext;
+    const form = event?.target?.tagName === 'FORM' ? event.target : origin.el ?? null;
+
+    if (event?.eventPhase > 0) {
+        return form;
+    }
+
+    const record = shared(SUBMITS_KEY, () => new Map()).get(id);
+
+    return recent(record) && record.form === form ? form : null;
+}
+
+/**
+ * What fired an action, read as it fires: the form a `wire:submit` sends, and the element a
+ * `wirekit:saved` with `trigger` reads its part of the page from. Livewire holds an action back
+ * while its component waits for an answer and sends it later, so neither is read when the request
+ * leaves. Null for a request no reader started, a poll, `wire:init` or `wire:intersect`.
+ *
+ * @param {{name?: string, component: {id: string}, origin?: object|null, metadata?: {type?: string}}} action
+ * @returns {{form: Element|null, sender: Element|null, commit: boolean}|null}
+ */
+function causeOf(action) {
+    const origin = action.origin ?? null;
+    const directive = origin?.directive?.value ?? null;
+
+    if (action.metadata?.type === 'poll' || ['poll', 'init', 'intersect'].includes(directive)) {
+        return null;
+    }
+
+    const { id } = action.component;
+    // A request that only sends a changed value, rather than calling a method.
+    const commit = action.name === '$commit' || directive === 'model';
+    const click = shared(CLICKS_KEY, () => new Map()).get(id);
+    const clicked = recent(click) ? click.el : null;
+
+    if (directive === 'submit') {
+        const form = submittedForm(origin, id);
+
+        if (form) {
+            const active = typeof document !== 'undefined' ? document.activeElement ?? null : null;
+
+            // The submit button, the one pressed or the form's own, else the field Enter was on.
+            return { form, sender: origin.targetEl ?? (holds(form, active) ? active : form), commit };
+        }
+    } else if (directive !== null && origin.el) {
+        // The element whose directive fired the action, or what was clicked inside it.
+        return { form: null, sender: holds(origin.el, clicked) ? clicked : origin.el, commit };
+    }
+
+    // A `$wire` call or an event listener: the submit and the click of a moment ago.
+    const submit = shared(SUBMITS_KEY, () => new Map()).get(id);
+
+    return { form: recent(submit) ? submit.form : null, sender: clicked ?? focusedIn(action.component), commit };
+}
+
+/**
+ * What started a request: each method call it carries, or, without one, each change it sends, and
+ * without any action heard, what the page saw as the request left.
+ *
+ * @param {{causes: Array<{form: Element|null, sender: Element|null, commit: boolean}>, fallback: object|null}} request
+ */
+function causesOf(request) {
+    if (request.causes.length === 0) {
+        return request.fallback ? [request.fallback] : [];
+    }
+
+    const calls = request.causes.filter((cause) => ! cause.commit);
+
+    return calls.length > 0 ? calls : request.causes;
+}
+
+/** The parts of the page a request saves, for a signal with `trigger`. */
+function areasOf(causes) {
+    return causes.map((cause) => areaAround(cause.sender)).filter(Boolean);
+}
+
+/**
+ * Whether a field stands where a signal counts: anywhere for a signal without `trigger`, inside a
+ * part around an element that sent the request for one with it, and nowhere for one with it but
+ * no element to read a part from.
  *
  * @param {object} signal
- * @param {Element|null} area
+ * @param {Element[]} areas
  * @param {Element|null} el
  */
-function standsWhereItCounts(signal, area, el) {
+function standsWhereItCounts(signal, areas, el) {
     if (signal.trigger !== true) {
         return true;
     }
 
-    return area !== null && el !== null && typeof area.contains === 'function' && belongsThroughTeleports(el, area);
+    return el !== null && areas.some((area) => holds(area, el));
 }
 
 /**
@@ -443,7 +612,7 @@ function settle(component) {
     settled.set(component, snapshot);
 
     const requests = shared(REQUESTS_KEY, () => new WeakMap());
-    const request = requests.get(component) ?? { sent: new Map(), form: null, sender: null };
+    const request = requests.get(component) ?? { sent: new Map(), causes: [], fallback: null };
     const saved = shared(SAVED_KEY, () => new WeakMap()).get(component);
 
     requests.delete(component);
@@ -458,7 +627,9 @@ function settle(component) {
     const refusals = signalsNamed(component.effects, (name) => name === 'wirekit:not-saved');
     const fields = shared(FIELDS_KEY, () => new WeakMap()).get(component) ?? new Map();
     const departures = shared(DEPARTURES_KEY, () => new WeakMap());
-    const area = areaAround(request.sender ?? null);
+    const causes = causesOf(request);
+    const forms = causes.map((cause) => cause.form).filter(Boolean);
+    const areas = areasOf(causes);
 
     for (const path of Array.from(saved.keys())) {
         // The field last compared under this path, and the scope it answers to; none outside a
@@ -470,11 +641,9 @@ function settle(component) {
         const server = JSON.stringify(valueAt(component.canonical, path));
         const sent = request.sent.get(path);
         const wrote = sent !== undefined && ! sameJson(sent, server);
-        const submitted = request.form !== null && el !== null && (left
-            ? left.form === request.form
-            : typeof request.form.contains === 'function' && belongsThroughTeleports(el, request.form));
-        const signaled = signals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, area, el));
-        const refused = refusals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, area, el));
+        const submitted = el !== null && forms.some((form) => (left ? left.form === form : holds(form, el)));
+        const signaled = signals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, areas, el));
+        const refused = refusals.some((signal) => names(signal, entry, path) && standsWhereItCounts(signal, areas, el));
 
         if (wrote || signaled || (! failed && ! refused && (entry === null || ! entry.untilSaved || submitted))) {
             saved.set(path, server);
@@ -542,7 +711,7 @@ export function differsFromSaved(component, path, el = null) {
  * start, or inside the element when no component is around it; one sent to `window` counts on
  * the whole page. With `trigger` it counts the part around the element: the element an Alpine
  * `$dispatch` starts from, or, for the component's own dispatch, which Livewire sends from the
- * component's root, the element that sent its last request.
+ * component's root, the elements that sent its last request.
  *
  * @param {unknown} detail
  * @param {unknown} target
@@ -553,13 +722,16 @@ export function markSaved(detail, target = null) {
     const within = element ? closestThroughTeleports(element, '[wire\\:id]') ?? element : null;
     const fromRoot = element !== null && typeof element.hasAttribute === 'function' && element.hasAttribute('wire:id');
     const component = fromRoot ? componentOf(element) : null;
-    const area = signal.trigger === true
-        ? areaAround(fromRoot ? (component ? shared(TRIGGERS_KEY, () => new WeakMap()).get(component) ?? null : null) : element)
-        : null;
+    const last = component ? shared(TRIGGERS_KEY, () => new WeakMap()).get(component) : undefined;
+    let areas = [];
+
+    if (signal.trigger === true) {
+        areas = fromRoot ? areasOf(last ? causesOf(last) : []) : [areaAround(element)].filter(Boolean);
+    }
 
     for (const entry of registry()) {
         for (const field of trackedFields(entry.el)) {
-            if (entryOf(field.el) !== entry || ! names(signal, entry, field.path) || (within !== null && ! belongsThroughTeleports(field.el, within)) || ! standsWhereItCounts(signal, area, field.el)) {
+            if (entryOf(field.el) !== entry || ! names(signal, entry, field.path) || (within !== null && ! belongsThroughTeleports(field.el, within)) || ! standsWhereItCounts(signal, areas, field.el)) {
                 continue;
             }
 
@@ -643,19 +815,23 @@ function addFieldsAmong(elements, fields) {
         }
 
         const path = trackedModelPath(el);
-        const component = path === null ? null : componentOf(el);
+        const bound = path === null ? null : boundTo(el, path);
 
-        if (component) {
-            fields.push({ el, path, component });
+        if (bound) {
+            fields.push({ el, path: bound.path, component: bound.component });
         }
 
         // A stand-in counts where a field would: never inside a part that is switched off.
         const standing = standInPathsOf(el);
-        const owner = standing.length > 0 && ! closestThroughTeleports(el, `[${WK_UNSAVED_OFF_ATTRIBUTE}]`) ? componentOf(el) : null;
 
-        if (owner) {
+        if (standing.length > 0 && ! closestThroughTeleports(el, `[${WK_UNSAVED_OFF_ATTRIBUTE}]`)) {
             for (const [standInPath, name] of standing) {
-                fields.push({ el, path: standInPath, component: owner, standIn: true, name });
+                const at = boundTo(el, standInPath);
+
+                if (at) {
+                    // A path that is its own name is named as the component above knows it.
+                    fields.push({ el, path: at.path, component: at.component, standIn: true, name: name === standInPath ? at.path : name });
+                }
             }
         }
     }
@@ -1516,7 +1692,8 @@ function pathsOfHint(hint) {
  * Show each hint that names its fields by their paths while one of those fields is unsaved, in
  * any scope of the page: a path names everything under it, so `variants` speaks for
  * `variants.3.sku`. A hint inside a Livewire component speaks for that component's fields only, so
- * two components that both hold a `name` keep their hints apart.
+ * two components that both hold a `name` keep their hints apart; a path with `$parent.` speaks for
+ * the component above.
  */
 export function refreshPathHints() {
     if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') {
@@ -1537,10 +1714,12 @@ export function refreshPathHints() {
     }
 
     for (const hint of document.querySelectorAll(`[${WK_UNSAVED_HINT_ATTRIBUTE}][${WK_UNSAVED_PATHS_ATTRIBUTE}]`)) {
-        const named = pathsOfHint(hint);
         const own = componentOf(hint);
-        const shown = unsaved.some((field) => (own === null || field.component === own)
-            && named.some((path) => field.path === path || field.path.startsWith(`${path}.`)));
+        const named = pathsOfHint(hint)
+            .map((path) => (path.startsWith('$parent.') ? boundTo(hint, path) : { component: own, path }))
+            .filter(Boolean);
+        const shown = unsaved.some((field) => named.some(({ component, path }) => (component === null || field.component === component)
+            && (field.path === path || field.path.startsWith(`${path}.`))));
         showHint(hint, shown);
     }
 }
@@ -2142,24 +2321,23 @@ function install() {
 
     // A `wire:submit` sends its form's fields with the method it calls: the form is remembered, in
     // the capture phase before Livewire's own listener, so the request it starts saves the fields
-    // inside it.
+    // inside it. For the component around it and those above, one of which `$parent` may call.
     document.addEventListener('submit', (event) => {
         const form = event.target;
-        const root = form ? closestThroughTeleports(form, '[wire\\:id]') : null;
+        const record = { form, event, at: Date.now() };
 
-        if (root) {
-            shared(SUBMITS_KEY, () => new Map()).set(root.getAttribute('wire:id'), { form, at: Date.now() });
+        for (const id of componentIdsAround(form)) {
+            shared(SUBMITS_KEY, () => new Map()).set(id, record);
         }
     }, true);
 
     // A click inside a component, remembered the same way, so a `wirekit:saved` with `trigger` in
     // the response to the request it starts counts the part of the page around the clicked element.
     document.addEventListener('click', (event) => {
-        const clicked = event.target;
-        const root = clicked ? closestThroughTeleports(clicked, '[wire\\:id]') : null;
+        const record = { el: event.target, event, at: Date.now() };
 
-        if (root) {
-            shared(CLICKS_KEY, () => new Map()).set(root.getAttribute('wire:id'), { el: clicked, at: Date.now() });
+        for (const id of componentIdsAround(event.target)) {
+            shared(CLICKS_KEY, () => new Map()).set(id, record);
         }
     }, true);
 
@@ -2169,56 +2347,68 @@ function install() {
         markSaved(event.detail, event.target);
     });
 
-    const hook = (livewire) => livewire.hook('commit', ({ component, commit, succeed }) => {
-        if (component) {
-            // The previous response first, so its request is not mixed with this one; then what
-            // each tracked field holds as this request leaves, and the form a submit sent it from.
-            settle(component);
+    const hook = (livewire) => {
+        livewire.hook('commit', ({ component, commit, succeed }) => {
+            if (component) {
+                // The previous response first, so its request is not mixed with this one; then what
+                // each tracked field holds as this request leaves.
+                settle(component);
 
-            const saved = shared(SAVED_KEY, () => new WeakMap()).get(component);
-            const sent = new Map();
-            const fields = shared(FIELDS_KEY, () => new WeakMap()).get(component) ?? new Map();
-            const departures = shared(DEPARTURES_KEY, () => new WeakMap());
+                const saved = shared(SAVED_KEY, () => new WeakMap()).get(component);
+                const sent = new Map();
+                const fields = shared(FIELDS_KEY, () => new WeakMap()).get(component) ?? new Map();
+                const departures = shared(DEPARTURES_KEY, () => new WeakMap());
 
-            for (const path of saved ? saved.keys() : []) {
-                sent.set(path, JSON.stringify(valueAt(component.reactive, path)));
+                for (const path of saved ? saved.keys() : []) {
+                    sent.set(path, JSON.stringify(valueAt(component.reactive, path)));
 
-                // Where the field is when the request leaves. The response is weighed once the
-                // page has rendered it, and by then it may have taken the field out of the page.
-                const el = fields.get(path);
+                    // Where the field is when the request leaves. The response is weighed once the
+                    // page has rendered it, and by then it may have taken the field out of the page.
+                    const el = fields.get(path);
 
-                if (el && el.isConnected !== false) {
-                    departures.set(el, { entry: entryOf(el), form: closestThroughTeleports(el, 'form') });
+                    if (el && el.isConnected !== false) {
+                        departures.set(el, { entry: entryOf(el), form: closestThroughTeleports(el, 'form') });
+                    }
                 }
+
+                const submit = take(shared(SUBMITS_KEY, () => new Map()), component.id);
+                const click = take(shared(CLICKS_KEY, () => new Map()), component.id);
+                const calls = commit && Array.isArray(commit.calls) ? commit.calls : [];
+                const request = {
+                    sent,
+                    // What fired each action of the request, added as each is sent (below).
+                    causes: [],
+                    // For a request no action was heard for: the form a submit sent a moment before,
+                    // and the element clicked there then, else the one with the focus.
+                    fallback: calls.length === 0 ? null : {
+                        form: recent(submit) ? submit.form : null,
+                        sender: recent(click) ? click.el : focusedIn(component),
+                        commit: false,
+                    },
+                };
+
+                shared(REQUESTS_KEY, () => new WeakMap()).set(component, request);
+                // The component's own dispatch reaches the page from its root after the response, so
+                // what sent the request is kept for it until the next request.
+                shared(TRIGGERS_KEY, () => new WeakMap()).set(component, request);
             }
 
-            const submits = shared(SUBMITS_KEY, () => new Map());
-            const submit = submits.get(component.id);
-            const clicks = shared(CLICKS_KEY, () => new Map());
-            const click = clicks.get(component.id);
-            const calls = commit && Array.isArray(commit.calls) ? commit.calls : [];
-            // The element that sent the request: the one clicked inside the component a moment
-            // before, else the one there that has the focus as the request leaves. Enter on a field
-            // bound with `wire:keydown.enter`, or in a form without a submit button, sends a
-            // request no click started, and a save with `trigger` would otherwise count nothing.
-            const sender = calls.length === 0 ? null : (click && Date.now() - click.at < SUBMIT_WINDOW_MS ? click.el : focusedIn(component));
+            // After the response has rendered, on a timer as Livewire's own `wire:dirty` refreshes:
+            // the effect reads the fields again and weighs the response.
+            succeed(() => setTimeout(() => registry().forEach((entry) => entry.rerun())));
+        });
 
-            submits.delete(component.id);
-            clicks.delete(component.id);
-            shared(REQUESTS_KEY, () => new WeakMap()).set(component, {
-                sent,
-                form: submit && calls.length > 0 && Date.now() - submit.at < SUBMIT_WINDOW_MS ? submit.form : null,
-                sender,
-            });
-            // The component's own dispatch reaches the page from its root after the response, so
-            // the element that sent the request is kept for it until the next request.
-            shared(TRIGGERS_KEY, () => new WeakMap()).set(component, sender);
-        }
+        // Livewire 4 hands each action what fired it, and keeps that with an action it holds back
+        // until an earlier request of the component is answered. It is read as the action fires and
+        // joins the request the action leaves with, which the commit hook above has made by then.
+        livewire.interceptAction?.(({ action, onSend }) => {
+            const cause = causeOf(action);
 
-        // After the response has rendered, on a timer as Livewire's own `wire:dirty` refreshes:
-        // the effect reads the fields again and weighs the response.
-        succeed(() => setTimeout(() => registry().forEach((entry) => entry.rerun())));
-    });
+            if (cause) {
+                onSend(() => shared(REQUESTS_KEY, () => new WeakMap()).get(action.component)?.causes.push(cause));
+            }
+        });
+    };
 
     if (window.Livewire && window.Livewire.hook) {
         hook(window.Livewire);

@@ -222,7 +222,6 @@ button
 buttons
 by
 byte
-bytes
 cache
 call
 caller
@@ -292,6 +291,7 @@ complain
 component
 computed
 concatenated
+condition
 conditional
 config/wirekit.php
 configuration
@@ -476,7 +476,6 @@ falls
 false
 feature
 feedback
-few
 field
 field-help
 fields
@@ -618,7 +617,6 @@ hoverable
 how
 however
 hugs
-hundred
 icon
 icon-only
 id
@@ -631,6 +629,7 @@ imports
 in
 include
 including
+indentation
 inert
 init
 inline
@@ -881,6 +880,7 @@ parse
 parser
 part
 partial
+partials
 parts
 passed
 passthrough
@@ -1115,6 +1115,7 @@ stand
 stands
 start
 starting
+starts
 state
 statements
 states
@@ -1311,6 +1312,7 @@ whereStartsWith
 whether
 which
 while
+white
 whitespace-pre
 who
 whole

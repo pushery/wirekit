@@ -130,7 +130,7 @@
          of one comparison — the morph patches a teleported node against its own
          counterpart, one to one — so it must not carry the per-render id, which
          is exactly the value that cannot agree across two renders. --}}
-    wire:key="wk-dropdown-panel"
+    {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-dropdown-panel') }}
     x-ref="panel"
     {{-- The menu keyboard model is bound here, on the panel, and not only on the wrapper.
 

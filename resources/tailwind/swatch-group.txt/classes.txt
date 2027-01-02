@@ -177,6 +177,7 @@ block
 blur
 body
 bool
+boolean
 border-[length:var(--border-wk-width)]
 border-[var(--color-wk-border)]
 border-[var(--color-wk-border-strong)]
@@ -198,7 +199,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -228,6 +228,7 @@ checks
 child
 children
 choice
+chooses
 chosen
 circle
 class
@@ -254,6 +255,7 @@ compete
 compiles
 component
 components
+condition
 conditional
 config/wirekit.php
 configuration
@@ -340,6 +342,7 @@ directives
 directly
 disabled
 disables
+discontinued
 dispatches
 div
 do
@@ -399,7 +402,6 @@ failed
 fails
 false
 feature
-few
 field
 field-help
 fields
@@ -521,7 +523,6 @@ how
 however
 http
 https
-hundred
 icon
 icon-only
 id
@@ -532,6 +533,7 @@ img
 imports
 in
 include
+indentation
 indicator
 inert
 init
@@ -703,7 +705,6 @@ not
 nothing
 null
 number
-object
 of
 off
 offset
@@ -756,6 +757,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passes
@@ -855,6 +857,7 @@ removing
 render
 rendered
 renders
+replaced
 replacement
 reported
 reports
@@ -966,6 +969,7 @@ stacking-context
 stand
 stands
 start
+starts
 state
 static
 stay

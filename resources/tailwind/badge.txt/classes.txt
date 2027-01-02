@@ -278,7 +278,6 @@ but
 button
 buttons
 by
-bytes
 cache
 calibrated
 call
@@ -533,7 +532,6 @@ false
 families
 family
 feature
-few
 fewest
 field
 file
@@ -682,7 +680,6 @@ how
 however
 href
 hue
-hundred
 icon
 icon-only
 icons
@@ -918,7 +915,6 @@ nothing
 nowrap
 null
 number
-object
 occurrence
 of
 off
