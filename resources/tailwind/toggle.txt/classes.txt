@@ -218,7 +218,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -274,6 +273,7 @@ comes
 compete
 compiles
 component
+condition
 conditional
 config/wirekit.php
 configuration
@@ -400,6 +400,7 @@ either
 element
 elements
 elevated
+else
 empty
 encodes
 end
@@ -554,7 +555,6 @@ hoverable
 how
 however
 humanized
-hundred
 icon
 icon-only
 id
@@ -565,6 +565,7 @@ imports
 in
 include
 indent
+indentation
 inert
 init
 inline
@@ -739,7 +740,6 @@ not
 nothing
 null
 number
-object
 of
 off
 off-intent
@@ -800,6 +800,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passes
@@ -916,6 +917,7 @@ removing
 render
 rendered
 renders
+replaced
 replacement
 reported
 request
@@ -1219,6 +1221,7 @@ where
 whether
 which
 while
+white
 who
 whole
 whose

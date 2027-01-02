@@ -1,7 +1,7 @@
 import { inlineStep } from './inline-direction.js';
 import { dayClosed, readLimits } from './date-limits.js';
 import { emptyMoment, momentOfSegments, momentRange, momentSegmentText, momentShape, readPasted, segmentsOfMoment, typeYearDigit } from './moment-segments.js';
-import { digitOf, periodOf, stepSegment, timeFormatter, typeDigit } from './time-segments.js';
+import { digitOf, isSeparator, periodOf, stepSegment, timeFormatter, typeDigit, typesInTurn } from './time-segments.js';
 import { insideWindow, minutesOf, readTimeLimits, slotClosed } from './time-slots.js';
 
 const DATE_SEGMENTS = ['year', 'month', 'day'];
@@ -50,10 +50,11 @@ export function momentPartGroups(parts) {
  *
  * Each segment is a field of its own with the keyboard of a spin button, as in a typed time
  * (utils/time-input.js): a digit sets it and the focus moves on once no further digit fits, a year
- * at its fourth; the arrow keys step it round its range, Home and End go to its ends, `a` and `p`
- * set the period of the day, Backspace empties it or moves back from an empty one, and Left and
- * Right move between the segments. Alt with Down Arrow opens the dialog, as on a native field.
- * A pasted moment fills every segment it names (utils/moment-segments.js, readPasted).
+ * at its fourth, and a separator ends the number typed and moves on as well; the arrow keys step it
+ * round its range, Home and End go to its ends, `a` and `p` set the period of the day, Backspace
+ * empties it or moves back from an empty one, and Left and Right move between the segments. Alt with
+ * Down Arrow opens the dialog, as on a native field. A pasted or dropped text fills every segment it
+ * names (utils/moment-segments.js, readPasted), and one that is no date or time changes nothing.
  *
  * A moment the segments make whole is checked against the days and the times the picker closes;
  * one that does not exist or is closed is not taken, and the field says why in words. Every check
@@ -135,6 +136,8 @@ export function momentInputState(config = {}) {
         // The digits typed into one segment since it took the focus, and which segment that is.
         _momentTyped: '',
         _momentTypedIn: null,
+        // The text an input method composed last, so the same text said once more types nothing.
+        _momentComposed: '',
 
         /** The segments in the locale's order, with the text between them. */
         momentInputParts() {
@@ -259,8 +262,10 @@ export function momentInputState(config = {}) {
 
             const range = momentRange(type, this.momentInputValues, shape.clock);
             const value = this.momentInputValues[type];
-            // An empty year steps to the current one, as a native field's does, never to the year 1.
-            const thisYear = type === 'year' && value === null ? new Date().getFullYear() : null;
+            // An empty year steps to the current one, as a native field's does, never to the year 1,
+            // and so does one outside its range, such as the 0 of a pasted `0000`.
+            const empty = value === null || value < range.min || value > range.max;
+            const thisYear = type === 'year' && empty ? new Date().getFullYear() : null;
             const steps = {
                 ArrowUp: () => thisYear ?? stepSegment(value, range, 1),
                 ArrowDown: () => thisYear ?? stepSegment(value, range, -1),
@@ -277,13 +282,14 @@ export function momentInputState(config = {}) {
         },
 
         /**
-         * What a segment is about to receive as text, a typed digit, a letter of the period or a
-         * deletion, handled here rather than written: the segment shows its value, never the keys.
-         * Text that spills past a segment goes on into the next.
+         * What a segment is about to receive as text, a typed digit, a separator, a letter of the
+         * period or a deletion, handled here rather than written: the segment shows its value, never
+         * the keys.
          */
         momentInputBeforeInput(event, type) {
-            // An input method's text cannot be stopped while it is composed; it is read on `input`.
-            if (event.isComposing || event.inputType === 'insertCompositionText') {
+            // An input method's text cannot be stopped, neither while it is composed nor by the
+            // events that end a composition: it is read on `input`.
+            if (event.isComposing || String(event.inputType ?? '').includes('Composition')) {
                 return;
             }
 
@@ -299,10 +305,64 @@ export function momentInputState(config = {}) {
                 return;
             }
 
-            const text = String(event.data ?? '');
+            // A paste or a drop can bring its text beside the event and leave `data` empty.
+            this._momentTake(type, String(event.data || event.dataTransfer?.getData?.('text/plain') || ''));
+        },
 
-            // A whole moment, as a paste or a drop brings one, fills every segment it names.
-            if (Array.from(text).length > 2 && this._momentFill(text)) {
+        /** A paste: a day, a time or both fill the segments they name, and other text changes nothing. */
+        momentInputPaste(event, type) {
+            event?.preventDefault?.();
+
+            if (! readonly) {
+                this._momentTake(type, String(event?.clipboardData?.getData?.('text') ?? ''));
+            }
+        },
+
+        /** A composition starts with nothing of it read yet. */
+        momentInputComposing() {
+            this._momentComposed = '';
+        },
+
+        /** What an input method left in a segment: its last character, typed as a key. */
+        momentInputInput(event, type) {
+            const field = event?.target;
+            const kind = String(event?.inputType ?? '');
+
+            // WebKit ends a composition with two more events for a text that was read already.
+            if (! readonly && kind !== 'deleteCompositionText' && kind !== 'insertFromComposition') {
+                if (kind.startsWith('delete')) {
+                    // A deletion the browser made while it composed: what is left was not typed.
+                    this._momentDelete(type, false);
+                } else {
+                    const text = String(event?.data ?? field?.value ?? '');
+                    // The event that ends a composition can say its text once more.
+                    const again = kind === 'insertCompositionText' && text === this._momentComposed;
+                    const last = Array.from(text).pop();
+
+                    if (kind === 'insertCompositionText') {
+                        this._momentComposed = text;
+                    }
+
+                    if (last !== undefined && ! again) {
+                        this._momentType(type, last);
+                    }
+                }
+            }
+
+            if (field) {
+                field.value = this.momentInputText(type);
+            }
+        },
+
+        /**
+         * Text that arrives at once. A single character, or digits alone such as a pasted `1430`, is
+         * typed in turn, from one segment into the next; any other text is taken as what it names,
+         * whole or not at all.
+         */
+        _momentTake(type, text) {
+            if (! typesInTurn(text, shape.digits)) {
+                this._momentFill(text);
+
                 return;
             }
 
@@ -313,45 +373,12 @@ export function momentInputState(config = {}) {
             }
         },
 
-        /** A paste: a whole moment fills every segment it names, other text is typed. */
-        momentInputPaste(event, type) {
-            const text = event?.clipboardData?.getData?.('text') ?? '';
-
-            event?.preventDefault?.();
-
-            if (readonly) {
-                return;
-            }
-
-            if (! this._momentFill(text)) {
-                let at = type;
-
-                for (const key of Array.from(text)) {
-                    at = this._momentType(at, key);
-                }
-            }
-        },
-
-        /** What an input method left in a segment: its last character, typed as a key. */
-        momentInputInput(event, type) {
-            const field = event?.target;
-            const last = Array.from(String(field?.value ?? '')).pop();
-
-            if (last !== undefined && ! readonly) {
-                this._momentType(type, last);
-            }
-
-            if (field) {
-                field.value = this.momentInputText(type);
-            }
-        },
-
-        /** Fill the segments a pasted text names; whether it named a day. */
+        /** Fill the segments a text names as a whole; a segment it does not name stays. */
         _momentFill(text) {
             const pasted = readPasted(text, shape);
 
             if (pasted === null) {
-                return false;
+                return;
             }
 
             const values = { ...this.momentInputValues };
@@ -365,8 +392,6 @@ export function momentInputState(config = {}) {
             this.momentInputValues = values;
             this._momentTyped = '';
             this.momentInputCheck();
-
-            return true;
         },
 
         _momentSet(type, value) {
@@ -386,6 +411,22 @@ export function momentInputState(config = {}) {
             }
 
             const digit = digitOf(key, shape.digits);
+
+            // What stands between two segments ends the number typed into one, such as the `1` of `1:45`.
+            if (digit === null && isSeparator(key) && this._momentTypedIn === type && this._momentTyped !== '') {
+                const after = this._momentNext(type, 1);
+
+                if (after) {
+                    this._momentFocusSegment(after);
+
+                    return after;
+                }
+
+                // In the last segment the focus stays, and the next digit starts a new number.
+                this._momentTyped = '';
+
+                return type;
+            }
 
             if (digit === null || type === 'dayPeriod') {
                 return type;

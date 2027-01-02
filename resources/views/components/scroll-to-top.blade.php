@@ -156,8 +156,9 @@
         $positionClasses = 'bottom-[calc(var(--padding-wk-x-lg)_+_var(--wk-fab-lift,0px)_+_var(--size-wk-fab)_+_var(--gap-wk-sm)_+_env(safe-area-inset-bottom,0px))] '
             .(in_array($position, ['bottom-left', 'bottom-start'], true) ? $centeredOnFab[0] : $centeredOnFab[1]);
 
-        // The size this button stands in over the floating action button, which `.wk-fab-clearance`
-        // reads to keep the end of a long page out from under the pair.
+        // The size of this button over the floating action button. Its component carries it to the
+        // root, where `.wk-fab-clearance` reads it to keep the end of a long page out from under
+        // the pair.
         $stackedSize = match ($size) {
             'sm' => 'sm',
             'lg' => 'lg',

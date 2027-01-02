@@ -175,6 +175,7 @@ accessible
 ackgrounds
 acknowledgment
 across
+act
 action
 actions
 activated
@@ -537,6 +538,7 @@ child
 children
 choice
 choose
+chooses
 chose
 chosen
 chrome
@@ -597,6 +599,7 @@ committing
 common
 compact
 compare
+compared
 compares
 comparison
 compete
@@ -744,6 +747,7 @@ data-wk-number-adjusted
 data-wk-optimistic-announcer
 data-wk-options-from
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-select-empty
@@ -972,6 +976,7 @@ emptyText
 enable
 enabled
 enablement
+encoded
 encodes
 end
 end-0
@@ -1373,7 +1378,6 @@ href
 hreflang
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1412,6 +1416,7 @@ increase
 increaseLabel
 indefinitely
 indent
+indentation
 independently
 indicator
 inert
@@ -1503,6 +1508,7 @@ kept
 key
 keyboard
 keydown
+keyed
 keys
 kill
 kinds
@@ -1710,6 +1716,7 @@ min-w-7
 min-w-[24px]
 min-w-[6rem]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minAction
 minActionIcon
 minActionLabel
@@ -1756,6 +1763,7 @@ multiply
 must
 mutation
 muted
+mx-auto
 my
 myself
 name
@@ -1936,6 +1944,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -2197,6 +2206,7 @@ rendering
 renders
 repeated
 repeats
+replace
 replaced
 replacement
 replaces

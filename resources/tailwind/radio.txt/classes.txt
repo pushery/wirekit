@@ -202,7 +202,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -382,6 +381,7 @@ either
 element
 elements
 elevated
+else
 emitted
 empty
 enabled
@@ -410,7 +410,6 @@ fade
 fallback
 false
 feature
-few
 field
 field-help
 fields
@@ -540,7 +539,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 hung
 icon
 icon-only
@@ -554,6 +552,7 @@ image
 imports
 in
 include
+indentation
 inert
 init
 inline
@@ -659,6 +658,7 @@ mask
 mask-image
 masked
 match
+matches
 matching
 max-w-[var(--size-wk-tooltip-max)]
 may
@@ -730,7 +730,6 @@ nothing
 nudges
 null
 number
-object
 of
 off
 offset
@@ -786,6 +785,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 past
@@ -903,6 +903,7 @@ render
 rendered
 renders
 repeats
+replaced
 replacement
 reported
 request
@@ -1025,6 +1026,7 @@ stand
 standalone
 stands
 start
+starts
 state
 states
 static
@@ -1192,6 +1194,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose
@@ -1255,4 +1258,5 @@ x-transition:leave
 x-transition:leave-end
 x-transition:leave-start
 x-wk-shortcut
+yes
 z-[var(--z-wk-tooltip)]

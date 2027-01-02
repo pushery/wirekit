@@ -82,6 +82,9 @@ export function placementReference(wrapper) {
  * keep the order they have on the page. A panel of the page finds no such ancestor and keeps its
  * own layer; a panel opened from a panel that was lifted is lifted above that one in turn.
  *
+ * `position()` calls it before the first placement, and `erasureRepair()` again when it puts an
+ * erased placement back.
+ *
  * @param {HTMLElement} reference
  * @param {HTMLElement} floating
  */
@@ -159,7 +162,8 @@ export function isSideways(placement) {
  * The middleware `position()` places a panel with, without the writes around it.
  *
  * Built apart from `position()` so the geometry can be computed against a stand-in platform: the
- * unit harness proves where a panel lands without a DOM. The options are `position()`'s.
+ * unit harness proves where a panel lands without a DOM. The options are `position()`'s, and
+ * `mayWrite`, which the size pass asks before it writes the height cap and the widths.
  *
  * @param {Object} options
  * @returns {Array<Object>}
@@ -172,6 +176,7 @@ export function placementMiddleware({
     minHeight = 48,
     matchReferenceWidth = false,
     minReferenceWidth = false,
+    mayWrite = () => true,
 } = {}) {
     // Whether the panel also shifts across the placement, decided for the placement `flip` chose
     // rather than the one asked for: a sideways panel that turned below its trigger is no longer
@@ -204,6 +209,10 @@ export function placementMiddleware({
         middleware.push(size({
             padding: 8,
             apply({ availableHeight, availableWidth, rects, elements }) {
+                if (! mayWrite()) {
+                    return;
+                }
+
                 if (fitViewport) {
                     elements.floating.style.maxHeight = `${Math.max(availableHeight, minHeight)}px`;
                 }
@@ -269,6 +278,71 @@ function followWindowSize(place) {
             cancelAnimationFrame(queued);
             queued = 0;
         }
+    };
+}
+
+/**
+ * The callback of the observer `repairErasure` sets on a placed panel's `style`. It puts back what a
+ * render took: the layer above the dialog the trigger stands in, what the caller writes besides the
+ * placement, and the placement itself. Where the trigger stands in no dialog, the panel keeps the
+ * `z-index` the render left on it, such as one of the caller's own in the panel's template.
+ *
+ * It acts only while `top` is empty and while no repair of its own is running. `top` alone ends a
+ * repair that has placed the panel, but not one that is still placing it: `place` writes `top` after
+ * an `await`, and the layer and the caller's styles are written before it. Each of those writes calls
+ * the observer again while `top` is still empty, so without the second condition every such call
+ * would start another repair until the first had placed the panel. Once the caller has stopped the
+ * placement, or the reference has left the page, a repair writes nothing more.
+ *
+ * Built apart from `position()`, so it runs against stand-in objects, without a DOM.
+ *
+ * @param {HTMLElement} reference
+ * @param {HTMLElement} floating
+ * @param {Object} steps
+ * @param {function(function(): boolean): Promise<unknown>} steps.place - places the panel, and asks
+ *   the predicate it is given before it writes
+ * @param {?function(HTMLElement): void} [steps.restore] - what the caller writes besides the placement
+ * @param {function(): boolean} [steps.stopped] - whether the caller has stopped the placement
+ * @param {function(HTMLElement, HTMLElement): void} [steps.lift] - writes the layer, and leaves
+ *   `z-index` empty where there is none to write
+ * @returns {function(): (Promise<unknown>|undefined)} the observer's callback, which hands back the
+ *   placement of the repair it started
+ */
+export function erasureRepair(reference, floating, { place, restore = null, stopped = () => false, lift = liftAboveTriggerDialog }) {
+    let running = false;
+    const mayWrite = () => ! stopped() && reference?.isConnected !== false;
+
+    // `lift` empties the panel's `z-index` before it looks for a dialog, so where it finds none,
+    // what was there goes back.
+    const raise = () => {
+        const left = floating.style.zIndex;
+        lift(reference, floating);
+
+        if (floating.style.zIndex === '') {
+            floating.style.zIndex = left;
+        }
+    };
+
+    return () => {
+        if (running || floating.style.top !== '' || ! mayWrite()) {
+            return undefined;
+        }
+
+        running = true;
+        raise();
+        restore?.(floating);
+
+        // The layer as this repair leaves it. A render that comes while the placement is waited for
+        // takes it again, and the call that render makes is turned away above.
+        const layer = floating.style.zIndex;
+
+        return place(mayWrite).finally(() => {
+            running = false;
+
+            if (floating.style.zIndex !== layer && mayWrite()) {
+                raise();
+            }
+        });
     };
 }
 
@@ -345,19 +419,22 @@ function followWindowSize(place) {
  *   away. The mutation record arrives with `top` already empty when the callback runs, early
  *   enough to put it back.
  *
- *   It re-places only when `top` is empty, and that condition is the termination proof rather
- *   than an optimization: a write from inside the callback re-enters the observer, so an
- *   unconditional repair loops forever. Writing a `top`
- *   makes the re-entrant run see a placed panel and stop, after exactly one extra pass.
+ *   The layer above a dialog goes back with the placement: the template carries no `z-index`
+ *   either.
+ *
+ *   It re-places only when `top` is empty and no repair is already running, and both conditions are
+ *   what ends it rather than an optimization: a write from inside the callback re-enters the
+ *   observer, so an unconditional repair loops forever. A written `top` makes every later call see a
+ *   placed panel, and until the placement has written it the running repair turns the calls away.
+ *   See `erasureRepair()`.
  *
  *   Opt-in, like the options above. Like `autoReposition` it returns a `stop` the caller owns.
  *
  *   A function instead of `true` is called with the panel before the placement is put back, for a
  *   caller that writes inline style of its own besides the placement. The same update removes that
  *   too: a tooltip copies its colors onto its teleported panel, and without the callback it would
- *   come back placed but in the default colors. The emptiness test still ends it: a write from the
- *   callback re-enters the observer like any other, and every pass ends in a `run()` that writes
- *   `top`.
+ *   come back placed but in the default colors. The two conditions above still end it: a write from
+ *   the callback re-enters the observer like any other, and the running repair turns it away.
  * @param {(() => void)|null} options.onReferenceGone - Called once with `autoReposition` when the
  *   reference has left the page by the time a reposition comes, a row a render removed for one.
  *   An element off the page has no box: its rectangle is 0x0 at the origin, and the panel would
@@ -381,20 +458,14 @@ export async function position(reference, floating, {
     // A side of the line is resolved here, once, so every overlay that places through this takes it.
     placement = physicalPlacement(placement, reference);
 
-    const middleware = placementMiddleware({
-        placement,
-        offset,
-        crossAxisShift,
-        fitViewport,
-        minHeight,
-        matchReferenceWidth,
-        minReferenceWidth,
-    });
+    // Set by the teardown the caller gets: a placement still waiting for a frame or for Floating UI
+    // writes nothing after it.
+    let stopped = false;
 
     // One code path for the initial placement and every autoUpdate tick, so the
     // first paint and the repositioned geometry never drift — important because the
     // `size`/`matchReferenceWidth` middleware mutate inline styles on every run.
-    const run = async () => {
+    const run = async (mayWrite = () => ! stopped) => {
         // A panel with no box yet reads as 0x0, and every placement that
         // subtracts the panel's own size then lands one panel-width off:
         // `bottom-end` computes `reference.left + reference.width - floating.width`,
@@ -413,13 +484,24 @@ export async function position(reference, floating, {
         const result = await computePosition(reference, floating, {
             strategy,
             placement,
-            middleware,
+            middleware: placementMiddleware({
+                placement,
+                offset,
+                crossAxisShift,
+                fitViewport,
+                minHeight,
+                matchReferenceWidth,
+                minReferenceWidth,
+                mayWrite,
+            }),
         });
 
-        Object.assign(floating.style, {
-            left: `${result.x}px`,
-            top: `${result.y}px`,
-        });
+        if (mayWrite()) {
+            Object.assign(floating.style, {
+                left: `${result.x}px`,
+                top: `${result.y}px`,
+            });
+        }
 
         return result;
     };
@@ -429,24 +511,18 @@ export async function position(reference, floating, {
     const result = await run();
 
     // Put the placement back when something takes it away. See the option's docblock for why
-    // `autoReposition` cannot do this and why the emptiness test is what makes it terminate.
+    // `autoReposition` cannot do this and what makes it terminate.
     let stopRepair = null;
 
     if (repairErasure && typeof MutationObserver === 'function') {
-        const repair = new MutationObserver(() => {
-            if (floating.style.top !== '') {
-                return;
-            }
+        const observer = new MutationObserver(erasureRepair(reference, floating, {
+            place: run,
+            restore: typeof repairErasure === 'function' ? repairErasure : null,
+            stopped: () => stopped,
+        }));
 
-            if (typeof repairErasure === 'function') {
-                repairErasure(floating);
-            }
-
-            run();
-        });
-
-        repair.observe(floating, { attributes: true, attributeFilter: ['style'] });
-        stopRepair = () => repair.disconnect();
+        observer.observe(floating, { attributes: true, attributeFilter: ['style'] });
+        stopRepair = () => observer.disconnect();
     }
 
     if (! autoReposition) {
@@ -466,6 +542,7 @@ export async function position(reference, floating, {
         return {
             ...result,
             stop: () => {
+                stopped = true;
                 stopRepair();
                 stopFollowingTheWindow?.();
             },
@@ -524,6 +601,7 @@ export async function position(reference, floating, {
     // already finished with.
     // So `stop` cancels the frame as well; `stopAutoUpdate` alone would leave it running.
     const stop = () => {
+        stopped = true;
         stopAutoUpdate();
         stopRepair?.();
 

@@ -301,7 +301,6 @@ button
 buttons
 by
 bypass
-bytes
 cache
 calendar
 calibrated
@@ -599,7 +598,6 @@ family
 feature
 featured
 featuredLabel
-few
 fewer
 fewest
 field
@@ -771,7 +769,6 @@ how
 however
 href
 hue
-hundred
 icon
 icon-only
 icons
@@ -846,6 +843,7 @@ kept
 key
 keyboard
 keys
+kg
 kill
 kinds
 kit
@@ -1025,6 +1023,7 @@ named
 names
 naming
 narrow
+narrower
 native
 need
 needed
@@ -1055,7 +1054,6 @@ nowrap
 null
 number
 numeric
-object
 occurrence
 odd
 of
@@ -1387,6 +1385,7 @@ six
 size
 size-[var(--size-wk-target-min)]
 sizes
+slash
 slot
 sm
 small

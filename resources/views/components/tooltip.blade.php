@@ -263,7 +263,7 @@
     $tipWordsAttribute = $wordsOnTrigger && ! $triggerNamedByWords ? \Pushery\WireKit\Support\SlotContent::textOf($text) : null;
     $describedById = $sharedPanel && $textFromId !== null ? $textFromId : ($wordsOnTrigger ? '' : $tooltipId);
     $ownWords = $sharedPanel && $textFromId === null && ! $wordsOnTrigger
-        ? new \Illuminate\Support\HtmlString('<span id="'.e($tooltipId).'" hidden data-wk-tooltip-words>'.e($text).'</span>')
+        ? \Pushery\WireKit\Support\FieldHelpTooltip::words($tooltipId, e($text))
         : '';
 
     // A lazy tooltip holds the teleport of its panel in a template of its own, which the browser

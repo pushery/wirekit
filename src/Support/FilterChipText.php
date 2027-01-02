@@ -112,28 +112,46 @@ final class FilterChipText
             return $said.' '.(BooleanProp::orNull($value) === true ? $words['yes'] : $words['no']);
         }
 
-        // A list joins its entries with a comma and a space, and an empty entry stays empty.
-        if (is_array($value) && array_is_list($value)) {
-            $parts = [];
-            foreach ($value as $entry) {
-                $parts[] = $entry === null ? '' : ScriptText::of($entry);
-            }
-
-            return $said.' '.implode(', ', $parts);
-        }
-
-        // An option names its value by its label; only a list of options does, as only a list
-        // reaches the script as one.
+        // An option names its value by its label, a single value and each entry of a list alike;
+        // only a list of options does, as only a list reaches the script as one.
+        $labels = [];
         $options = $field['options'] ?? null;
         if (is_array($options) && array_is_list($options)) {
             foreach ($options as $option) {
-                if (is_array($option) && ScriptText::of($option['value'] ?? null) === ScriptText::of($value)) {
-                    return $said.' '.ScriptText::of($option['label'] ?? null);
+                if (is_array($option)) {
+                    // Of two options with the same value the first one names it, as in the script.
+                    $labels[ScriptText::of($option['value'] ?? null)] ??= ScriptText::of($option['label'] ?? null);
                 }
             }
         }
 
-        return $said.' '.($value === null ? '' : ScriptText::of($value));
+        // The two ends of a range stand with a dash between them, any other list with a comma and
+        // a space; an empty entry stays empty.
+        if (is_array($value) && array_is_list($value)) {
+            $parts = [];
+            foreach ($value as $entry) {
+                $parts[] = $entry === null ? '' : ($labels[ScriptText::of($entry)] ?? ScriptText::of($entry));
+            }
+
+            return $said.' '.implode(self::takesRange($field, $operator) ? ' – ' : ', ', $parts);
+        }
+
+        return $said.' '.($labels[ScriptText::of($value)] ?? ($value === null ? '' : ScriptText::of($value)));
+    }
+
+    /**
+     * Whether an operator takes a range: one that a field of type `date` or `number` brings with
+     * `range: true`, and that compares against a value. Its filter carries the two ends as a
+     * list, `[start, end]`.
+     *
+     * @param  array<array-key, mixed>|null  $field
+     * @param  array<array-key, mixed>|null  $operator
+     */
+    public static function takesRange(?array $field, ?array $operator): bool
+    {
+        return in_array($field['type'] ?? null, ['date', 'number'], true)
+            && ($operator['range'] ?? null) === true
+            && ($operator['valueless'] ?? null) !== true;
     }
 
     /**

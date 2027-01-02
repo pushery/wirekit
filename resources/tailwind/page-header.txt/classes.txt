@@ -225,7 +225,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -290,6 +289,7 @@ component
 composer
 composers
 concatenated
+condition
 conditional
 config/wirekit.php
 configuration
@@ -607,7 +607,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 i
 icon
 icon-only
@@ -619,6 +618,7 @@ in
 include
 includes
 indent
+indentation
 indented
 inert
 info
@@ -825,7 +825,6 @@ nowhere
 nowrap
 null
 number
-object
 of
 off
 offset
@@ -877,6 +876,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 past
@@ -968,6 +968,7 @@ render
 rendered
 renders
 repeats
+replaced
 replacement
 reported
 request
@@ -1321,6 +1322,7 @@ where
 whether
 which
 while
+white
 white-space
 whitespace-nowrap
 who

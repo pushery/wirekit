@@ -369,7 +369,6 @@ button
 buttons
 by
 byte-identical
-bytes
 cache
 calibrated
 call
@@ -714,7 +713,6 @@ false
 families
 family
 feature
-few
 fewest
 field
 field-help
@@ -905,7 +903,6 @@ how
 however
 href
 hue
-hundred
 hydration
 i
 icon
@@ -926,6 +923,7 @@ inbox
 include
 including
 indent
+indentation
 indented
 indicator
 inert
@@ -1207,7 +1205,6 @@ nteractive
 null
 number
 numeric
-object
 observeServerValue
 observed
 occurrence
@@ -1290,6 +1287,7 @@ parser
 parses
 part
 partial
+partials
 parts
 passed
 passes
@@ -1961,6 +1959,7 @@ whether
 which
 whichever
 while
+white
 white-space
 whitespace
 whitespace-normal

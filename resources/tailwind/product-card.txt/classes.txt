@@ -134,6 +134,7 @@
 @endunless
 @endwirekitLast
 @if
+@include
 @isset
 @mouseenter
 @mouseleave
@@ -193,6 +194,8 @@ agreed
 aims
 alias
 align
+align-cards
+alignCards
 aligned
 all
 allow
@@ -309,6 +312,7 @@ automated
 automatic
 automatically
 availability
+available
 avatar
 away
 axe
@@ -501,6 +505,7 @@ captionLang
 capture
 card
 cards
+carousel
 carried
 carries
 carry
@@ -558,6 +563,7 @@ click
 clickable
 client-only
 climbs
+clip
 clip-path
 clipboard
 clipboard-button
@@ -681,6 +687,7 @@ data-wk-field-label
 data-wk-fill
 data-wk-icon-missing
 data-wk-icon-only
+data-wk-image-caption
 data-wk-kbd-guess
 data-wk-kbd-platform
 data-wk-kbd-shortcut
@@ -690,9 +697,13 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-product-card
+data-wk-product-card-action
+data-wk-product-card-aligned
 data-wk-product-card-badges
+data-wk-product-card-body
 data-wk-product-card-cta
 data-wk-product-card-description
+data-wk-product-card-head
 data-wk-product-card-link
 data-wk-product-card-options
 data-wk-product-card-price
@@ -810,6 +821,7 @@ disabled:pointer-events-none
 disables
 disagree
 disappears
+discontinued
 discount
 dismiss
 dismissLabel
@@ -1234,7 +1246,6 @@ how
 however
 href
 hue
-hundred
 hydration
 icon
 icon-only
@@ -1269,6 +1280,7 @@ include
 including
 incorrect
 indent
+indentation
 indented
 indicator
 inert
@@ -1449,11 +1461,13 @@ loadingTarget
 loads
 locale
 localized
+locked
 log
 logger
 login
 logs
 long
+longer
 look
 looks
 loop
@@ -1670,7 +1684,6 @@ null
 number
 numbers
 numeric
-object
 object-contain
 object-cover
 object-fit
@@ -1783,6 +1796,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1888,6 +1902,7 @@ problem
 produce
 product
 product-card
+product-card-head
 production
 products
 prohibits
@@ -2213,6 +2228,7 @@ sizes
 sizing
 skip
 skipped
+slash
 slightly
 slot
 slots
@@ -2330,6 +2346,7 @@ stylesheet
 styling
 stylistic
 sub-component
+subgrid
 submission
 submit
 submits
@@ -2531,6 +2548,7 @@ treating
 treatment
 tree
 trigger
+trimmed
 trio
 true
 truncate

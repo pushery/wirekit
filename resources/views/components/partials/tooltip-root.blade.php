@@ -4,17 +4,9 @@
      it unless its trigger is one element the page's host drives. Included with the tooltip's
      variables, its offset and delays read once there as numbers. --}}
 @php
-    // The options that differ from the factory's defaults, the only ones written, in one line: a
-    // page can hold a few hundred tooltips, and every option in the markup is bytes in each of them.
-    // An object always, `{}` with none, which the factory reads as its defaults.
-    $tipOptions = (object) array_filter([
-        'placement' => $placement !== 'top' ? (string) $placement : null,
-        'offset' => $tipOffset !== 6 ? $tipOffset : null,
-        'delayShow' => $tipDelayShow !== 300 ? $tipDelayShow : null,
-        'delayHide' => $tipDelayHide !== 100 ? $tipDelayHide : null,
-        'shared' => $sharedPanel ? true : null,
-        'textFrom' => $sharedPanel ? (string) $describedById : null,
-    ], static fn (string|int|bool|null $value): bool => $value !== null);
+    // Only the options that differ from the factory's defaults, in one line. The help of a field is
+    // written around a copy of this view and needs the same options for its own shared panel.
+    $tipOptions = \Pushery\WireKit\Support\FieldHelpTooltip::options((string) $placement, $tipOffset, $tipDelayShow, $tipDelayHide, $sharedPanel, (string) $describedById);
 @endphp
 {{-- Tooltip wrapper. Its component hears hover, focus and touch on it, Enter and Space on a
      trigger that is a button, and Escape through the page's one listener on the window; it adds

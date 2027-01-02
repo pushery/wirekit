@@ -148,7 +148,8 @@
     // reader focuses. A `tabindex` is about the fields, the tab stops of the value.
     $fieldOwned = ['autocomplete', 'autocapitalize', 'autocorrect', 'spellcheck', 'inputmode', 'enterkeyhint', 'maxlength', 'minlength', 'form', 'pattern', 'aria-describedby', 'tabindex'];
     $fieldAttributes = [];
-    foreach ($attributes->getAttributes() as $key => $value) {
+    // The loop keeps off the name `$value`: that is the prop holding the texts.
+    foreach ($attributes->getAttributes() as $key => $attributeValue) {
         if (! is_string($key)) {
             continue;
         }
@@ -157,7 +158,7 @@
             && preg_match('/\.(?:window|document)(?:\.|$)/', $key) !== 1;
 
         if ($listener || in_array($key, $fieldOwned, true)) {
-            $fieldAttributes[$key] = $value;
+            $fieldAttributes[$key] = $attributeValue;
         }
     }
     $attributes = $attributes->except(array_keys($fieldAttributes));

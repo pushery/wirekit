@@ -314,7 +314,6 @@ button
 buttons
 buys
 by
-bytes
 cache
 calc
 call
@@ -867,6 +866,8 @@ group-data-[labels=inline]/wk-rail:w-auto
 group-data-[labels=tooltip]/wk-rail:flex-1
 group-data-[wk-names]/wk-rail:min-w-0
 group-data-[wk-names]/wk-rail:not-sr-only
+group-hover/wk-brand:text-[color:var(--color-wk-rail-hover-fg)]
+group/wk-brand
 group/wk-rail
 grow
 grows
@@ -930,7 +931,6 @@ hoverable
 how
 however
 href
-hundred
 hyphen
 hyphenate
 hypothetical

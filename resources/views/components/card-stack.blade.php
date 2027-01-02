@@ -100,7 +100,7 @@
     :attributes="$stackAttributes"
 >
     @foreach ($parts as $key => $part)
-        <div data-wk-card-stack-part="{{ $key }}" wire:key="{{ $stackId }}-{{ $key }}" class="contents" @unless ($part['shown']) hidden data-wk-card-stack-hidden @endunless>
+        <div data-wk-card-stack-part="{{ $key }}" {{ \Pushery\WireKit\Support\MorphKey::attribute($stackId.'-'.$key) }} class="contents" @unless ($part['shown']) hidden data-wk-card-stack-hidden @endunless>
             {{ $slots[$part['slot']] ?? '' }}
         </div>
     @endforeach

@@ -111,6 +111,19 @@
     // An enum, as a model attribute cast to one hands it over, is the option of its value.
     $value = \Pushery\WireKit\Support\FieldValue::one($value, 'select');
 
+    // The options as a list, read before the value is compared with them. A boolean chooses the
+    // option named `true` or `false`, or `1` or `0`, and `false` an empty one where neither is
+    // there: written as text, `false` is empty and `true` is `1` (Support\BooleanModel).
+    $optionList = \Pushery\WireKit\Support\ListProp::from($options, 'select', 'options');
+
+    // Remembered, because an empty value that stands for `false` is a choice and not the
+    // placeholder's.
+    $valueIsBool = is_bool($value);
+
+    if ($valueIsBool) {
+        $value = \Pushery\WireKit\Support\BooleanModel::option($value, \Pushery\WireKit\Support\BooleanModel::names((array) $optionList));
+    }
+
     // Compared as strings, deliberately. Option keys arrive from PHP arrays, where
     // `['1' => 'One']` is an int key, while a `value` written on a tag is always a
     // string — a strict comparison would leave numeric-keyed option lists unable to
@@ -150,6 +163,17 @@
     // `float` property for a change and writes it over a newer choice: a binding to one gets
     // `.number` and sends a number (Support\NumericModel).
     $attributes = \Pushery\WireKit\Support\NumericModel::number($attributes);
+
+    // A binding to a `bool` property gets `.boolean` and sends a boolean: the text "false" reads
+    // as `true` on the server. Only where an option is named for it, in `options` or in the slot,
+    // which is read for nothing else; options keyed `1` and `0` stay text (Support\BooleanModel).
+    $booleanChoices = \Pushery\WireKit\Support\BooleanModel::binds($attributes)
+        ? [...\Pushery\WireKit\Support\BooleanModel::choices((array) $optionList), ...\Pushery\WireKit\Support\BooleanModel::slotChoices($slot)]
+        : [];
+
+    if (\Pushery\WireKit\Support\BooleanModel::reads($booleanChoices)) {
+        $attributes = \Pushery\WireKit\Support\BooleanModel::boolean($attributes);
+    }
 
     // A caller's `wire:key`, `x-show`, `wire:show` and their transitions are about the whole
     // component, so they go on the outermost element while the bag lands further in: see
@@ -201,9 +225,21 @@
     // nothing to choose: no entry in `options` and no option written into the slot. It takes
     // the hint's place, because a hint says how to choose and there is nothing to choose yet.
     // An error still shows beside it.
-    $optionList = \Pushery\WireKit\Support\ListProp::from($options, 'select', 'options');
     $showEmpty = $optionList === [] && ! $slot->hasActualContent() && (filled($emptyText) || \Pushery\WireKit\Support\SlotContent::given($empty ?? null));
     $showHint = $hint && ! $showEmpty;
+
+    // Options a `bool` can take no value from. An empty value names none, and alone it is a
+    // placeholder; one a reader can choose beside words for "yes" stands for "no".
+    if (! \Pushery\WireKit\Support\BooleanModel::emptyMeansNo($booleanChoices)) {
+        \Pushery\WireKit\Support\BooleanModel::report(
+            'select',
+            'options',
+            $attributes,
+            array_values(array_filter(array_column($booleanChoices, 0), static fn (string $name): bool => $name !== '')),
+            \Pushery\WireKit\Support\BooleanModel::CARRIED,
+            'options with the keys "true" and "false" for a property of type bool, as in [\'true\' => \'Yes\', \'false\' => \'No\']',
+        );
+    }
 
     // One description list for the control: the component's own ids first, then a caller's
     // aria-describedby. Written as separate attributes, the parser kept only the first copy,
@@ -360,6 +396,11 @@
             $boundValue = $bound !== null && $bound[1]->isInitialized($bound[0]) ? $bound[1]->getValue($bound[0]) : null;
             $lazy = $bound !== null && $bound[1]->isInitialized($bound[0]) && ! is_array($boundValue) && ! $boundValue instanceof \Traversable;
             $chosenValue = $lazy ? \Pushery\WireKit\Support\FieldValue::one($boundValue, 'select') : null;
+
+            if (is_bool($chosenValue)) {
+                $valueIsBool = true;
+                $chosenValue = \Pushery\WireKit\Support\BooleanModel::option($chosenValue, \Pushery\WireKit\Support\BooleanModel::names((array) $optionList));
+            }
         }
     }
     // As text through NumericProp, so a bound float that is not finite or an object without text
@@ -370,8 +411,8 @@
     // shared one serves fields with different values: the field keeps its value when it builds,
     // and a render takes the choice from the option the server writes into the field.
     $fieldOptions = $lazy
-        ? \Pushery\WireKit\Support\SelectOptions::chosen($optionList, $isChosen, $placeholder, $chosenValue === null || $chosenValue === '')
-        : \Pushery\WireKit\Support\SelectOptions::html($optionList, $isSelected, $placeholder, $value === null || $value === '');
+        ? \Pushery\WireKit\Support\SelectOptions::chosen($optionList, $isChosen, $placeholder, $chosenValue === null || ($chosenValue === '' && ! $valueIsBool))
+        : \Pushery\WireKit\Support\SelectOptions::html($optionList, $isSelected, $placeholder, $value === null || ($value === '' && ! $valueIsBool));
     $optionsKey = $lazy && filled($optionsKey) ? trim((string) $optionsKey) : null;
     $lazyList = $lazy ? \Pushery\WireKit\Support\SelectOptions::html($optionList, static fn (): bool => false, $placeholder, false)->toHtml() : '';
     $writesList = $lazy && ($optionsKey === null || \Pushery\WireKit\Support\SelectOptionLists::claim($optionsKey, $lazyList));
@@ -383,6 +424,26 @@
     // is left out of the attributes it spreads and the tag carries the attribute once.
     if ($hasError) {
         $attributes = $attributes->except('aria-invalid');
+    }
+
+    // A caller's `min-w-*` holds on a touch screen too, where the stylesheet's floor of 44px would
+    // replace it: the mark hands the minimum width back to the classes (dist/wirekit.css).
+    $ownMinWidth = \Pushery\WireKit\Support\UtilityClasses::callerSets($attributes, 'min-width', ['all']);
+
+    // A width of the caller's own moves to a box around the field and its arrow, and the margins go
+    // with it, so the arrow stands on the field whatever the width (UtilityClasses::fieldBox()). The
+    // line around the box lets `w-auto` and `mx-auto` act on it as they did on the field.
+    [$boxClasses, $fieldClasses] = \Pushery\WireKit\Support\UtilityClasses::fieldBox(\Illuminate\Support\Arr::toCssClasses($attributes->get('class')));
+    $boxClass = \Pushery\WireKit\Support\CompactClasses::map('relative');
+    $lineStart = $lineEnd = '';
+
+    if ($boxClasses !== '') {
+        $attributes = new \Illuminate\View\ComponentAttributeBag([...$attributes->getAttributes(), 'class' => $fieldClasses]);
+        $boxKit = \Pushery\WireKit\Support\UtilityClasses::yieldToCaller(new \Illuminate\View\ComponentAttributeBag(['class' => $boxClasses]), 'relative shrink-0 w-full');
+        // The caller's classes arrive escaped, so nothing is encoded twice.
+        $boxClass = new \Illuminate\Support\HtmlString(e(trim(\Pushery\WireKit\Support\CompactClasses::map($boxKit).' '.$boxClasses), false));
+        $lineStart = new \Illuminate\Support\HtmlString('<div class="'.e(\Pushery\WireKit\Support\CompactClasses::map('flex')).'">');
+        $lineEnd = new \Illuminate\Support\HtmlString('</div>');
     }
 @endphp
 
@@ -400,7 +461,7 @@
         <span data-wk-field-part="label" aria-hidden="true"></span>
     @endif
 
-    <div class="relative">
+    {{ $lineStart }}<div class="{{ $boxClass }}">
         <select
             id="{{ $id }}"
             @if($name !== '') name="{{ $name }}" @endif
@@ -414,6 +475,7 @@
             @if($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
             @if($fieldRequired) aria-required="true" @endif
             @if($lazy) data-wk-lazy-options @endif
+            @if($ownMinWidth) data-wk-own-min-width @endif
             @if($optionsKey !== null && ! $writesList) data-wk-options-from="{{ $optionsKey }}" @endif
             {{-- wk-field: lifts font-size to the 16px iOS-zoom floor on phones (dist/wirekit.css) --}}
             {{ $attributes->except('aria-describedby')->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, ['wk-field', $selectClasses, $stateClasses, $sizeClasses])) }}
@@ -454,7 +516,7 @@
             {{-- Drawn whole, or a pointer into the page's glyphs while `wirekit.icons.sprite` is on. --}}
             {{ \Pushery\WireKit\Support\KitIcons::svg('select-arrow', 'h-4 w-4 text-[color:var(--color-wk-text-subtle)]') }}
         </div>
-    </div>
+    </div>{{ $lineEnd }}
 
     {{-- Nothing to choose: what is missing, and where it is created (partials/empty-choice). --}}
     @if($showEmpty)

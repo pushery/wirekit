@@ -193,6 +193,10 @@
         'helpStopsClick' => true,
     ] : null;
 
+    // The stand-ins of columns that gave way stand below the head, never inside its sort button: a
+    // stand-in that sorts is a button of its own, and a button inside a button is not HTML.
+    $hasStandIns = \Pushery\WireKit\Support\SlotContent::given($standIns ?? null) && trim((string) $standIns) !== '';
+
     // A sort button fills its cell, so its box is the cell. With help, the button and the help are
     // two boxes on one line, placed by the cell's text-align like any head: the button takes the
     // start padding, the help stands one gap after it, as beside a field's label, and the cell
@@ -201,7 +205,7 @@
     // full-width button and takes the help under it, across the cell where its label stands.
     $helpBeside = $helpPartial !== null && ! $sideways;
     $sortButtonBox = $helpBeside ? 'inline-flex align-middle' : 'flex w-full';
-    $helpBesideBox = 'inline-flex align-middle ps-[var(--gap-wk-xs)]';
+    $helpBesideBox = 'inline-flex align-middle ps-[var(--gap-wk-xs)]'.($hasStandIns ? ' pe-[var(--padding-wk-x-md)]' : '');
     $helpItems = match ($align) {
         'center' => 'items-center',
         'end', 'right' => 'items-end',
@@ -262,9 +266,14 @@
     // condition would strip the padding from a header that renders no button, and
     // collapse it under the floor the relocation exists to reach.
     $padOnButton = $sortable && ($column !== null || $sortAction !== null);
-    $cellPadding = $padOnButton
-        ? ($helpBeside ? 'pe-[var(--padding-wk-x-md)]' : '')
-        : 'px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-md)]';
+    // With stand-ins the cell pads nothing, so each stand-in button reaches its edges as the button
+    // of the head does. A label that is no button then pads itself.
+    $padsLabel = $hasStandIns && ! $padOnButton;
+    $cellPadding = match (true) {
+        $padOnButton => $helpBeside && ! $hasStandIns ? 'pe-[var(--padding-wk-x-md)]' : '',
+        $hasStandIns => '',
+        default => 'px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-md)]',
+    };
 
     // `hideBelow` takes a column off a narrow screen. The classes are written out per breakpoint
     // because Tailwind reads literal class names and never an assembled one, and a `max-*` variant
@@ -299,8 +308,8 @@
      * `hidden` from either one wins on its own.
      */
     $hideBelowContainer = filled($hideBelowContainer) ? (string) $hideBelowContainer : null;
-    if ($hideBelowContainer !== null && ! in_array($hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
-        WireKit::validateProp('table.th', 'hideBelowContainer', $hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']);
+    if ($hideBelowContainer !== null && ! in_array($hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'], true)) {
+        WireKit::validateProp('table.th', 'hideBelowContainer', $hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl']);
         $hideBelowContainer = null;
     }
     /*
@@ -326,6 +335,8 @@
         '3xl' => '@max-3xl/wk-table:hidden @max-3xl/wk-table:[--wk-table-cell-display:none]',
         '4xl' => '@max-4xl/wk-table:hidden @max-4xl/wk-table:[--wk-table-cell-display:none]',
         '5xl' => '@max-5xl/wk-table:hidden @max-5xl/wk-table:[--wk-table-cell-display:none]',
+        '6xl' => '@max-6xl/wk-table:hidden @max-6xl/wk-table:[--wk-table-cell-display:none]',
+        '7xl' => '@max-7xl/wk-table:hidden @max-7xl/wk-table:[--wk-table-cell-display:none]',
         default => '',
     } : match ($hideBelowContainerFrom.' '.$hideBelowContainer) {
         'sm sm' => 'sm:@max-sm/wk-table:hidden sm:@max-sm/wk-table:[--wk-table-cell-display:none]',
@@ -336,6 +347,8 @@
         'sm 3xl' => 'sm:@max-3xl/wk-table:hidden sm:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'sm 4xl' => 'sm:@max-4xl/wk-table:hidden sm:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'sm 5xl' => 'sm:@max-5xl/wk-table:hidden sm:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'sm 6xl' => 'sm:@max-6xl/wk-table:hidden sm:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'sm 7xl' => 'sm:@max-7xl/wk-table:hidden sm:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'md sm' => 'md:@max-sm/wk-table:hidden md:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'md md' => 'md:@max-md/wk-table:hidden md:@max-md/wk-table:[--wk-table-cell-display:none]',
         'md lg' => 'md:@max-lg/wk-table:hidden md:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -344,6 +357,8 @@
         'md 3xl' => 'md:@max-3xl/wk-table:hidden md:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'md 4xl' => 'md:@max-4xl/wk-table:hidden md:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'md 5xl' => 'md:@max-5xl/wk-table:hidden md:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'md 6xl' => 'md:@max-6xl/wk-table:hidden md:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'md 7xl' => 'md:@max-7xl/wk-table:hidden md:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'lg sm' => 'lg:@max-sm/wk-table:hidden lg:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'lg md' => 'lg:@max-md/wk-table:hidden lg:@max-md/wk-table:[--wk-table-cell-display:none]',
         'lg lg' => 'lg:@max-lg/wk-table:hidden lg:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -352,6 +367,8 @@
         'lg 3xl' => 'lg:@max-3xl/wk-table:hidden lg:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'lg 4xl' => 'lg:@max-4xl/wk-table:hidden lg:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'lg 5xl' => 'lg:@max-5xl/wk-table:hidden lg:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'lg 6xl' => 'lg:@max-6xl/wk-table:hidden lg:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'lg 7xl' => 'lg:@max-7xl/wk-table:hidden lg:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'xl sm' => 'xl:@max-sm/wk-table:hidden xl:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'xl md' => 'xl:@max-md/wk-table:hidden xl:@max-md/wk-table:[--wk-table-cell-display:none]',
         'xl lg' => 'xl:@max-lg/wk-table:hidden xl:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -360,6 +377,8 @@
         'xl 3xl' => 'xl:@max-3xl/wk-table:hidden xl:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'xl 4xl' => 'xl:@max-4xl/wk-table:hidden xl:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'xl 5xl' => 'xl:@max-5xl/wk-table:hidden xl:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'xl 6xl' => 'xl:@max-6xl/wk-table:hidden xl:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'xl 7xl' => 'xl:@max-7xl/wk-table:hidden xl:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         '2xl sm' => '2xl:@max-sm/wk-table:hidden 2xl:@max-sm/wk-table:[--wk-table-cell-display:none]',
         '2xl md' => '2xl:@max-md/wk-table:hidden 2xl:@max-md/wk-table:[--wk-table-cell-display:none]',
         '2xl lg' => '2xl:@max-lg/wk-table:hidden 2xl:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -368,6 +387,8 @@
         '2xl 3xl' => '2xl:@max-3xl/wk-table:hidden 2xl:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         '2xl 4xl' => '2xl:@max-4xl/wk-table:hidden 2xl:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         '2xl 5xl' => '2xl:@max-5xl/wk-table:hidden 2xl:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        '2xl 6xl' => '2xl:@max-6xl/wk-table:hidden 2xl:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        '2xl 7xl' => '2xl:@max-7xl/wk-table:hidden 2xl:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         default => '',
     }));
 
@@ -383,7 +404,7 @@
         // this table's cells is a descendant of it as well, and keeps its own switches. The parser
         // always puts a row in a section and a cell in a row, so the path is exact.
         // Compact variant: reduce vertical padding
-        $padOnButton ? '' : '[table[data-wk-compact]>*>tr>&]:py-[var(--padding-wk-y-sm)]',
+        $padOnButton || $hasStandIns ? '' : '[table[data-wk-compact]>*>tr>&]:py-[var(--padding-wk-y-sm)]',
         // The frozen first column is not written here: the stylesheet freezes the first cell of
         // every row of a table with `sticky-column`, gives the head's the layer above the sticky
         // header and the subtle surface, caps the column and lets its label wrap.
@@ -413,6 +434,30 @@
         'desc' => 'descending',
         default => $padOnButton ? 'none' : null,
     };
+
+    // A stand-in that sorts in the default slot of a head that sorts stands inside its button, and
+    // the browser cannot nest the two.
+    if ($padOnButton && config('app.debug') && str_contains((string) $slot, 'data-wk-sort-stand-in')) {
+        \Pushery\WireKit\Support\StrictnessGate::warnOncePerView('table.th', 'WireKit [table.th]: a `table.stand-in` that sorts stands in the default slot of a head that sorts, a button inside the button of that head, which HTML cannot nest. Write it in the `standIns` slot of the head, which stands below its button.');
+    }
+
+    // The box around a label that pads itself, and the box of the stand-ins, as markup that is
+    // empty without stand-ins, so a head without them adds no element.
+    $labelBoxOpen = $padsLabel ? '<span class="'.e(\Pushery\WireKit\Support\CompactClasses::map('block px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-md)] [table[data-wk-compact]>*>tr>th>&]:py-[var(--padding-wk-y-sm)]')).'">' : '';
+    $labelBoxClose = $padsLabel ? '</span>' : '';
+    // Each stand-in on a line of its own, its button as wide as the cell and its label where the
+    // column is aligned.
+    $standInsBox = $hasStandIns
+        ? '<span data-wk-th-stand-ins class="'.e(\Pushery\WireKit\Support\CompactClasses::map(trim('flex flex-col [&_button]:w-full '.match ($align) {
+            'center' => '[&_button]:justify-center',
+            'end', 'right' => '[&_button]:justify-end',
+            default => '',
+        }))).'">'.$standIns.'</span>'
+        : '';
+
+    // With help or stand-ins inside it, a head's name from content would end in their words, which a
+    // screen reader then reads with every cell of the column.
+    $headName = $helpPartial !== null || $hasStandIns ? \Pushery\WireKit\Support\SlotContent::plain($slot) : '';
 @endphp
 
 <th
@@ -426,11 +471,11 @@
         role="{{ $headerScope === 'row' || $headerScope === 'rowgroup' ? 'rowheader' : 'columnheader' }}"
         data-wk-th-label="{{ \Pushery\WireKit\Support\SlotContent::plain($slot) }}"
     @endif
-    {{-- A head names the cells of its column, and with help inside it its name from content would
-         end in the help button's name, which a screen reader then reads with every cell. Named by
-         its words instead, unless the caller names it. --}}
-    @if($helpPartial !== null && $helpPartial['helpName'] !== '' && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby'))
-        aria-label="{{ $helpPartial['helpName'] }}"
+    {{-- A head names the cells of its column, and with help or stand-ins inside it its name from
+         content would end in theirs, which a screen reader then reads with every cell. Named by its
+         own words instead, unless the caller names it. --}}
+    @if($headName !== '' && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby'))
+        aria-label="{{ $headName }}"
     @endif
     @if($column) data-wk-sort-column="{{ $column }}" @endif
     @if($sortable && $column)
@@ -474,7 +519,7 @@
             <svg x-show="$data.getSortDirection && $data.getSortDirection({{ \Pushery\WireKit\Support\AlpinePayload::string($column) }}) === 'desc'" x-cloak aria-hidden="true" class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor"><path d="M6 9L2 4h8L6 9z"/></svg>
             <svg x-show="! ($data.getSortDirection && $data.getSortDirection({{ \Pushery\WireKit\Support\AlpinePayload::string($column) }}))" aria-hidden="true" class="h-3 w-3 opacity-40" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L3 5h6L6 2zM6 10L3 7h6L6 10z"/></svg>
         </button>@if($helpBeside)<span class="{{ $helpBesideBox }}">@include('wirekit::components.partials.field-help', $helpPartial)</span>@elseif($helpPartial !== null)<span class="flex {{ $justifyClass }} px-[var(--padding-wk-x-md)] pb-[var(--padding-wk-y-md)]">@include('wirekit::components.partials.field-help', $helpPartial)</span>@endif
-    @elseif($sortable)
+    {!! $standInsBox !!}@elseif($sortable)
         {{-- Livewire sort mode. With `sortAction`, the label + indicator sit in a
              keyboard-operable <button wire:click> (WCAG 2.1.1 — the cursor-pointer
              cell alone is mouse-only); the button carries the focus ring, aria-sort
@@ -508,22 +553,22 @@
                 {!! $sortIndicator !!}
             </button>@if($helpBeside)<span class="{{ $helpBesideBox }}">@include('wirekit::components.partials.field-help', $helpPartial)</span>@elseif($helpPartial !== null)<span class="flex {{ $justifyClass }} px-[var(--padding-wk-x-md)] pb-[var(--padding-wk-y-md)]">@include('wirekit::components.partials.field-help', $helpPartial)</span>@endif
         @else
-            <span class="{{ $sideways ? 'inline-flex flex-col items-center gap-[var(--gap-wk-xs)]' : 'inline-flex items-center gap-[var(--gap-wk-xs)]' }}">
+            {!! $labelBoxOpen !!}<span class="{{ $sideways ? 'inline-flex flex-col items-center gap-[var(--gap-wk-xs)]' : 'inline-flex items-center gap-[var(--gap-wk-xs)]' }}">
                 {{ $label }}
                 {!! $sortIndicator !!}
                 @wirekitLast($helpPartial !== null)
                     @include('wirekit::components.partials.field-help', $helpPartial)
                 @endwirekitLast
-            </span>
+            </span>{!! $labelBoxClose !!}
         @endif
-    @elseif($helpPartial !== null)
+    {!! $standInsBox !!}@elseif($helpPartial !== null)
         {{-- The head and its help as one unit, which the cell's text-align places; a turned head
              takes the help under its label. --}}
-        <span class="inline-flex gap-[var(--gap-wk-xs)] {{ $sideways ? 'flex-col align-bottom '.$helpItems : 'items-center align-middle' }}">
+        {!! $labelBoxOpen !!}<span class="inline-flex gap-[var(--gap-wk-xs)] {{ $sideways ? 'flex-col align-bottom '.$helpItems : 'items-center align-middle' }}">
             {{ $label }}
             @include('wirekit::components.partials.field-help', $helpPartial)
-        </span>
-    @else
-        {{ $label }}
-    @endwirekitLast
+        </span>{!! $labelBoxClose !!}
+    {!! $standInsBox !!}@else
+        {!! $labelBoxOpen !!}{{ $label }}{!! $labelBoxClose !!}
+    {!! $standInsBox !!}@endwirekitLast
 </th>

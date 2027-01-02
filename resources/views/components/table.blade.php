@@ -32,7 +32,7 @@
     // sm | md | lg | xl | 2xl — below that breakpoint every body row becomes a card and every
     // cell a line that names its column, so a wide table does not scroll sideways on a phone.
     'stackBelow' => null,
-    // sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl — the same, below a width of the table rather than of
+    // sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl | 6xl | 7xl — the same, below a width of the table rather than of
     // the window, on the container scale of a column's `hideBelowContainer`: beside a sidebar or in
     // one column of a page the window is the wrong thing to measure. A responsive table only, since
     // its frame is what is measured.
@@ -127,8 +127,8 @@
     // a responsive table has. Without the frame there is nothing to measure, so the prop is reported
     // and the table stays a table.
     $stackBelowContainer = filled($stackBelowContainer) ? (string) $stackBelowContainer : null;
-    if ($stackBelowContainer !== null && ! in_array($stackBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
-        WireKit::validateProp('table', 'stackBelowContainer', $stackBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']);
+    if ($stackBelowContainer !== null && ! in_array($stackBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'], true)) {
+        WireKit::validateProp('table', 'stackBelowContainer', $stackBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl']);
         $stackBelowContainer = null;
     }
     if ($stackBelowContainer !== null && ! $responsive) {
@@ -156,6 +156,8 @@
         '3xl' => ' @max-3xl/wk-table:w-full',
         '4xl' => ' @max-4xl/wk-table:w-full',
         '5xl' => ' @max-5xl/wk-table:w-full',
+        '6xl' => ' @max-6xl/wk-table:w-full',
+        '7xl' => ' @max-7xl/wk-table:w-full',
         default => '',
     };
 
@@ -188,6 +190,14 @@
         \Pushery\WireKit\Support\StrictnessGate::warnSlotPartInAModeWithoutOne(
             'table',
             'a `table.th` with `sortable` and `column` sorts',
+            'with `alpine-sort`',
+            'Here its button does nothing. Give the table `alpine-sort`, or sort through Livewire with `sort-action`.'
+        );
+    }
+    if (! $alpineSort && str_contains($rawSlot, 'data-wk-sort-stand-in="alpine"') && ! str_contains($rawSlot, 'wirekitTableSort(')) {
+        \Pushery\WireKit\Support\StrictnessGate::warnSlotPartInAModeWithoutOne(
+            'table',
+            'a `table.stand-in` with `sortable` and `column` sorts',
             'with `alpine-sort`',
             'Here its button does nothing. Give the table `alpine-sort`, or sort through Livewire with `sort-action`.'
         );
@@ -288,6 +298,12 @@
             $ownMarkup = preg_replace('/<table\b[^>]*>(?:[^<]++|<(?!table\b|\/table>))*+<\/table>/i', '', $ownMarkup) ?? $before;
         } while ($ownMarkup !== $before);
 
+        // The browser puts a `tbody` of its own around a row that stands outside every section,
+        // which the server never sent, and Livewire's morph then compares two different trees.
+        if (\Pushery\WireKit\Support\TableRows::standOutsideASection($ownMarkup)) {
+            \Pushery\WireKit\Support\StrictnessGate::warnOncePerView('table', 'WireKit [table]: a `<tr>` in the slot stands outside `thead`, `tbody` and `tfoot`. The browser puts a `tbody` of its own around such rows, which the server did not send, and a Livewire update then loses rows. Write the rows, with the conditions and loops around them, in `table.body`.');
+        }
+
         if (preg_match_all('/<(?:thead|tbody|tr|th|td)(?=[\s>\/])[^>]*>/i', $ownMarkup, $openingTags) > 0) {
             foreach ($openingTags[0] as $openingTag) {
                 if (! str_contains($openingTag, 'data-wk-table-')) {
@@ -338,8 +354,8 @@
      dragging: a reader sees a column cut off at the edge and no reason to believe more
      exists. The CSS (`wk-scroll-shadow-start` / `-end`) and the Alpine factory with its
      inline-axis sentinels do the work; this is the wiring. --}}
-{{-- `w-full min-w-0`: making the scroller a flex row gives it a max-content
-     contribution its block ancestors then inherit, and a wrapper without an
+{{-- `w-full min-w-0`: the flex row inside the scroller has a max-content
+     contribution its block ancestors inherit, and a wrapper without an
      explicit minimum resolves `min-width: auto` to that content width, so a wide
      table would push this whole wrapper past a phone-width column. --}}
 {{-- `@container/wk-table` makes this frame the thing a column's `hide-below-container`
@@ -365,11 +381,6 @@
 <div data-wk-ref-scope class="{{ $fit ? $fitFrameWidth : $frameContainer.'w-full' }} relative min-w-0 has-[>[data-wk-table-scroller]:focus-visible]:after:pointer-events-none has-[>[data-wk-table-scroller]:focus-visible]:after:absolute has-[>[data-wk-table-scroller]:focus-visible]:after:inset-0 has-[>[data-wk-table-scroller]:focus-visible]:after:z-20 has-[>[data-wk-table-scroller]:focus-visible]:after:rounded-[inherit] has-[>[data-wk-table-scroller]:focus-visible]:after:ring-[length:var(--ring-wk-width)] has-[>[data-wk-table-scroller]:focus-visible]:after:ring-inset has-[>[data-wk-table-scroller]:focus-visible]:after:ring-[var(--color-wk-ring)]" x-data="wirekitStickyPanelShadows()" @unless($fit) {{ $outerAttributes }} @endunless>
 <div
     x-ref="scroller"
-    {{-- `flex` is load-bearing, not cosmetic. The sentinels are block elements, so in
-         a block scroller they would stack above and below the table instead of sitting
-         at its inline edges — an IntersectionObserver watching them would answer a
-         vertical question, and the trailing-edge hint would appear only once something
-         had already scrolled, after the moment it exists for. --}}
     {{-- The scroller is a tab stop, so it needs a focus state a keyboard user can see —
          it is the only handle for panning to columns that are off screen, and without a
          ring the caret lands on it with nothing to show for it. The frame above draws that
@@ -391,7 +402,7 @@
     data-wk-table-scroller
     {{-- Paper does not scroll: on paper the scroller grows to every row. --}}
     data-wk-print-expand
-    class="relative flex w-full min-w-0 overflow-x-auto wk-scrollbar focus-visible:outline-hidden {{ $stickyHeader ? 'overflow-y-auto' : 'overflow-y-hidden' }}"
+    class="relative w-full min-w-0 overflow-x-auto wk-scrollbar focus-visible:outline-hidden {{ $stickyHeader ? 'overflow-y-auto' : 'overflow-y-hidden' }}"
     @if($stickyHeaderStyle) style="{{ $stickyHeaderStyle }}" @endif
     {{-- Reachability is unconditional; the landmark is opt-in. `filled()` rather than `??`,
          because `role="region"` with an empty name is not exposed as a landmark at all — an
@@ -399,6 +410,14 @@
     tabindex="0"
     @if(filled($tableLabel)) role="region" aria-label="{{ \Pushery\WireKit\Support\SlotContent::textOf($tableLabel) }}" @endif
 >
+{{-- The marks and the table stand in one flex row of their own. `flex` is load-bearing, not
+     cosmetic: the marks are block elements, so in a block box they would stack above and below
+     the table instead of sitting at its inline edges, and an IntersectionObserver watching them
+     would answer a vertical question. The row is as tall as the rows, not as the frame: under a
+     sticky header the scroller has a bounded height, and marks only as tall as that leave the
+     scrollport once the rows scroll down, which switches both side shadows on over a table that
+     fits. --}}
+<div class="flex">
 {{-- One real pixel each, canceled by a negative margin on the side facing the table.
 
      The pixel is what the observer needs. A zero-AREA target sitting exactly on the
@@ -455,9 +474,16 @@
      a scroller at maximum scroll therefore has it fully in view. --}}
 <div x-ref="endSentinel" aria-hidden="true" class="w-px shrink-0 self-stretch -ms-px"></div>
 </div>
+</div>
 {{-- aria-hidden: the shadow is an affordance for the eye. A screen reader is told about
      the scroll region by the role and label on the scroller itself. --}}
-<div aria-hidden="true" x-cloak x-show="startShadow" x-transition.opacity class="wk-scroll-shadow-start"></div>
+{{-- With a frozen column nothing scrolls away past the start edge, and a shadow there would
+     lie on the one column that never moves, showing through it at every row line. A column frozen
+     only below a breakpoint loses the shadow only below that width, which the stylesheet reads
+     from the attribute. --}}
+@unless($stickyColumn && $stickyColumnBelow === null)
+<div aria-hidden="true" x-cloak x-show="startShadow" x-transition.opacity class="wk-scroll-shadow-start" @if($stickyColumnBelow !== null) data-wk-shadow-off-below="{{ $stickyColumnBelow }}" @endif></div>
+@endunless
 <div aria-hidden="true" x-cloak x-show="endShadow" x-transition.opacity class="wk-scroll-shadow-end"></div>
 </div>
 @if($fit)

@@ -987,7 +987,6 @@ href
 http
 https
 hue
-hundred
 icon
 icon-only
 icon-only-below
@@ -1324,7 +1323,6 @@ nowhere
 null
 number
 nw
-object
 obstacle
 occurrence
 of

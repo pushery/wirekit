@@ -1,9 +1,9 @@
-{{-- optimistic-ui: n/a — presentational
-     Renders no interactive element, so there is no action whose result could be
-     shown early. --}}
+{{-- optimistic-ui: n/a — query. Presentational, unless it sorts: then the click is the
+     sort of a column that gave way, a query round trip, as on `table.th`, and its result
+     cannot be shown before the server answers. --}}
 @props([
     // The table width below which the column this stands in for gives way: the same value as
-    // that column's `hideBelowContainer`. sm … 5xl.
+    // that column's `hideBelowContainer`. sm … 7xl.
     'belowContainer' => null,
     // The window width from which it does, the same value as the column's
     // `hideBelowContainerFrom`: sm | md | lg | xl | 2xl.
@@ -22,12 +22,23 @@
     // keeps its name, and under compact classes the visibility classes then keep their long names
     // too, since they have to come after it in the cascade.
     'block' => false,
+    // A stand-in of a column that sorts keeps it sortable while the column is gone: it is then a
+    // button with an arrow, its state in its name, as the head of the column has it. With
+    // `sortAction`, a Livewire call such as "sortBy('price')" and the order in `sortDirection`, or
+    // with `sortable` and `column` in a table with `alpine-sort`. It belongs in the `standIns` slot
+    // of a `table.th`, which stands below the head's own button.
+    'sortable' => null,
+    'column' => null,
+    'sortAction' => null,
+    'sortDirection' => null, // null | asc | desc
     'scope' => null,
 ])
 
 @php
+    use Pushery\WireKit\Support\AlpinePayload;
     use Pushery\WireKit\Support\BlazeRender;
     use Pushery\WireKit\Support\BooleanProp;
+    use Pushery\WireKit\Support\CompactClasses;
     use Pushery\WireKit\Support\StrictnessGate;
     use Pushery\WireKit\WireKit;
 
@@ -44,8 +55,8 @@
     $block = BooleanProp::from($block, false, 'table.stand-in', 'block');
 
     $belowContainer = filled($belowContainer) ? (string) $belowContainer : null;
-    if ($belowContainer !== null && ! in_array($belowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
-        WireKit::validateProp('table.stand-in', 'belowContainer', $belowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']);
+    if ($belowContainer !== null && ! in_array($belowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'], true)) {
+        WireKit::validateProp('table.stand-in', 'belowContainer', $belowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl']);
         $belowContainer = null;
     }
 
@@ -113,6 +124,8 @@
             '3xl' => '@3xl/wk-table:hidden',
             '4xl' => '@4xl/wk-table:hidden',
             '5xl' => '@5xl/wk-table:hidden',
+            '6xl' => '@6xl/wk-table:hidden',
+            '7xl' => '@7xl/wk-table:hidden',
             default => '',
         },
         match ($from) {
@@ -132,6 +145,69 @@
             default => '',
         },
     ]));
+
+    // `sortable` with `column` sorts in the browser, and `sortAction` through Livewire, unless
+    // `sortable` is switched off.
+    $sortable = $sortable === null ? null : BooleanProp::from($sortable, false, 'table.stand-in', 'sortable');
+    $column = filled($column) ? (string) $column : null;
+    $sortAction = filled($sortAction) ? (string) $sortAction : null;
+    $sortsInBrowser = $sortable === true && $column !== null;
+    $sortsThroughLivewire = ! $sortsInBrowser && $sortable !== false && $sortAction !== null;
+
+    // The button is markup around the words, empty for a stand-in that does not sort, which then
+    // renders its words alone.
+    $buttonStart = $buttonEnd = '';
+    $wrapperAttributes = $attributes;
+
+    if ($sortsInBrowser || $sortsThroughLivewire) {
+        $sortDirection = filled($sortDirection) ? \Pushery\WireKit\Support\NumericProp::text($sortDirection) : null;
+        if ($sortDirection !== null && WireKit::validateProp('table.stand-in', 'sortDirection', $sortDirection, ['asc', 'desc']) !== $sortDirection) {
+            $sortDirection = null;
+        }
+
+        // Livewire asks for a confirmation on the element that runs the action.
+        $confirmAttributes = $attributes->whereStartsWith('wire:confirm');
+        $wrapperAttributes = $attributes->except(array_keys($confirmAttributes->getAttributes()));
+
+        // The box of the button of a head, with its focus ring and its hover color, so the two
+        // read and press alike. `wk-table-sort` gives it the touch height of that button.
+        $buttonClasses = CompactClasses::map('inline-flex items-center gap-[var(--gap-wk-xs)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-md)] [table[data-wk-compact]>*>tr>th_&]:py-[var(--padding-wk-y-sm)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-inset focus-visible:ring-[var(--color-wk-ring)] rounded-[var(--radius-wk-sm)] cursor-pointer wk-table-sort'.($block ? ' w-full' : ''));
+
+        $arrow = static fn (string $classes, string $path, string $attributes = ''): string => '<svg'.$attributes.' aria-hidden="true" class="'.e(CompactClasses::map($classes)).'" viewBox="0 0 12 12" fill="currentColor"><path d="'.$path.'"/></svg>';
+        $ascending = 'M6 3L2 8h8L6 3z';
+        $descending = 'M6 9L2 4h8L6 9z';
+        $unsorted = 'M6 2L3 5h6L6 2zM6 10L3 7h6L6 10z';
+
+        // The state stands in the name after a space, so a screen reader reads it as a word of its
+        // own. In the browser the words follow the order the table holds.
+        if ($sortsInBrowser) {
+            $read = '$data.getSortDirection && $data.getSortDirection('.AlpinePayload::string($column).')';
+            $binding = ' data-wk-sort-stand-in="alpine" @click="'.e('$data.sortBy && $data.sortBy('.AlpinePayload::string($column).')').'"';
+            $arrows = $arrow('h-3 w-3', $ascending, ' x-show="'.e($read." === 'asc'").'" x-cloak')
+                .$arrow('h-3 w-3', $descending, ' x-show="'.e($read." === 'desc'").'" x-cloak')
+                .$arrow('h-3 w-3 opacity-40', $unsorted, ' x-show="'.e('! ('.$read.')').'"');
+            $stateBinding = ' x-text="'.e($read." === 'asc' ? ".AlpinePayload::string(' '.__('wirekit::(sorted ascending)'))
+                .' : '.$read." === 'desc' ? ".AlpinePayload::string(' '.__('wirekit::(sorted descending)'))
+                .' : '.AlpinePayload::string(' '.__('wirekit::(not sorted)'))).'"';
+            $state = __('wirekit::(not sorted)');
+        } else {
+            $binding = ' data-wk-sort-stand-in="livewire" wire:click="'.e($sortAction).'"';
+            $arrows = match ($sortDirection) {
+                'asc' => $arrow('h-3 w-3', $ascending),
+                'desc' => $arrow('h-3 w-3', $descending),
+                default => $arrow('h-3 w-3 opacity-40', $unsorted),
+            };
+            $stateBinding = '';
+            $state = match ($sortDirection) {
+                'asc' => __('wirekit::(sorted ascending)'),
+                'desc' => __('wirekit::(sorted descending)'),
+                default => __('wirekit::(not sorted)'),
+            };
+        }
+
+        $buttonStart = '<button type="button"'.$binding.($confirmAttributes->isEmpty() ? '' : ' '.$confirmAttributes->toHtml()).' class="'.e($buttonClasses).'">';
+        $buttonEnd = $arrows.'<span class="'.e(CompactClasses::map('sr-only')).'"'.$stateBinding.'> '.e($state).'</span></button>';
+    }
 @endphp
 
 {{-- The span draws nothing of its own, so its class block starts empty and a personalization
@@ -141,5 +217,6 @@
      The only attribute of its own is `data-wk-table-measures`, on the container scale: the table
      looks for it in its slot to make its frame a size container, since the classes that ask the
      frame's width may reach the page compacted. A stand-in that gives way to the window asks
-     nothing of the frame and writes none. --}}
-<span @if($belowContainer !== null)data-wk-table-measures @endif{{ $attributes->class(array_filter(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [WireKit::resolveClasses('table.stand-in', 'base', '', $scope), $block ? 'block' : '', $classes, $sizeClass, $intentClass]))) }}>{{ $slot }}</span>
+     nothing of the frame and writes none. A stand-in that sorts holds its button inside the same
+     span, which keeps the visibility, the caller's attributes and its place. --}}
+<span @if($belowContainer !== null)data-wk-table-measures @endif{{ $wrapperAttributes->class(array_filter(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($wrapperAttributes, [WireKit::resolveClasses('table.stand-in', 'base', '', $scope), $block ? 'block' : '', $classes, $sizeClass, $intentClass]))) }}>{!! $buttonStart !!}{{ $slot }}{!! $buttonEnd !!}</span>

@@ -1,5 +1,5 @@
 /*!
- * WireKit CSS v2.76.1 — MIT License
+ * WireKit CSS v2.77.0 — MIT License
  * https://github.com/pushery/wirekit
  * https://wirekit.app
  *
@@ -2359,6 +2359,40 @@
     background: linear-gradient(to right, var(--wk-scroll-shadow-color), transparent);
 }
 
+/* A first column frozen only below a breakpoint (`sticky-column-below` on a table) takes no shadow
+   at the start below it: nothing scrolls away past that edge, and a shadow there would show through
+   the frozen column at every row line. From the breakpoint up nothing is frozen and the shadow says
+   again that there is more. */
+@media (width < 40rem) {
+    .wk-scroll-shadow-start[data-wk-shadow-off-below="sm"] {
+        display: none;
+    }
+}
+
+@media (width < 48rem) {
+    .wk-scroll-shadow-start[data-wk-shadow-off-below="md"] {
+        display: none;
+    }
+}
+
+@media (width < 64rem) {
+    .wk-scroll-shadow-start[data-wk-shadow-off-below="lg"] {
+        display: none;
+    }
+}
+
+@media (width < 80rem) {
+    .wk-scroll-shadow-start[data-wk-shadow-off-below="xl"] {
+        display: none;
+    }
+}
+
+@media (width < 96rem) {
+    .wk-scroll-shadow-start[data-wk-shadow-off-below="2xl"] {
+        display: none;
+    }
+}
+
 /* A frame that reads left to right inside a right-to-left page, a code block's or a table's with
    `dir="ltr"`, places the pair left to right, and the gradients follow it back. The rules above
    match an element under any right-to-left ancestor, however near a left-to-right one stands. */
@@ -3071,6 +3105,14 @@ input.wk-field::-webkit-search-cancel-button {
         min-height: var(--wk-touch-min, var(--size-wk-touch-target));
     }
 
+    /* A select-only combobox whose value wraps (`truncate` off) centers its first line in the
+       larger of its size and this floor, and the arrow, the clear button and the chosen option's
+       medium stand on that line. The field takes the floor through the rule above; the box around
+       it names the height for the padding and the parts. */
+    [data-wk-combobox-wraps] {
+        --wk-combobox-floor: var(--wk-touch-min, var(--size-wk-touch-target));
+    }
+
     /* Every other interactive row of the kit takes the same floor through one marker, stamped
        outside each view's class seam: the items of a sidebar, a menu and a menubar, the
        triggers of a menubar and a navigation menu and the links in its panels, the entries of a
@@ -3195,13 +3237,15 @@ input.wk-field::-webkit-search-cancel-button {
         min-width: 0;
     }
 
-    /* A field beside a prefix or a suffix keeps the minimum width its classes give it: half of the
-       frame from the input (`min-w-1/2`), or a caller's own. The floor and the reset above are
-       unlayered, and an unlayered rule wins over every utility, so the field would give its half
-       up on a touch screen, and a long prefix, such as the host before a path, would leave it a
-       sliver to type in while keeping its own whole width. `revert-layer` takes this stylesheet's
-       declarations of the width back for that field, and its utilities decide. (0,3,2) beats the
-       reset in any order. */
+    /* A field marked `data-wk-affixed` keeps the minimum width its classes give it: a field beside a
+       prefix or a suffix (half of the frame from the input, `min-w-1/2`, or a caller's own), the
+       segments of a typed time or moment (`min-w-full`, as wide as their column) and the text field
+       of a multi-select or a tags input (80px). The floor and the reset above are unlayered, and an
+       unlayered rule wins over every utility, so on a touch screen the field would give its width up:
+       a segment would have none and show nothing, and a long prefix, such as the host before a path,
+       would leave a field a sliver to type in while keeping its own whole width. `revert-layer` takes
+       this stylesheet's declarations of the width back for that field, and its utilities decide.
+       (0,3,2) beats the reset in any order. */
     div.wk-field-frame input.wk-field[data-wk-affixed] {
         min-width: revert-layer;
     }
@@ -3260,6 +3304,17 @@ input.wk-field::-webkit-search-cancel-button {
     input.wk-field,
     textarea.wk-field {
         min-width: var(--size-wk-touch-target);
+    }
+
+    /* A field whose caller gave it a `min-w-*` (`data-wk-own-min-width`) keeps it: the floor above
+       is unlayered, so it would replace the utility, and a `min-w-max` select in a table cell would
+       be squeezed to the floor and cut its value. `revert-layer` takes this stylesheet's widths back
+       for that field, and its classes decide. The frame selector (0,3,2) beats the frame's own reset. */
+    select.wk-field[data-wk-own-min-width],
+    input.wk-field[data-wk-own-min-width],
+    textarea.wk-field[data-wk-own-min-width],
+    div.wk-field-frame input.wk-field[data-wk-own-min-width] {
+        min-width: revert-layer;
     }
 
     /* The own selector for component-internal icon buttons. They carry neither
@@ -3477,6 +3532,10 @@ input.wk-field::-webkit-search-cancel-button {
     min-height: var(--wk-touch-min, var(--size-wk-touch-target));
 }
 
+:where([data-wk-touch]) [data-wk-combobox-wraps] {
+    --wk-combobox-floor: var(--wk-touch-min, var(--size-wk-touch-target));
+}
+
 :where([data-wk-touch]) .wk-touch-row {
     min-height: var(--size-wk-touch-target);
 }
@@ -3577,6 +3636,13 @@ input.wk-field::-webkit-search-cancel-button {
 :where([data-wk-touch]) input.wk-field,
 :where([data-wk-touch]) textarea.wk-field {
     min-width: var(--size-wk-touch-target);
+}
+
+:where([data-wk-touch]) select.wk-field[data-wk-own-min-width],
+:where([data-wk-touch]) input.wk-field[data-wk-own-min-width],
+:where([data-wk-touch]) textarea.wk-field[data-wk-own-min-width],
+:where([data-wk-touch]) div.wk-field-frame input.wk-field[data-wk-own-min-width] {
+    min-width: revert-layer;
 }
 
 :where([data-wk-touch]) .wk-touch-target:not(.fixed):not(.absolute):not(.sticky) {
@@ -4851,6 +4917,55 @@ input.wk-field::-webkit-search-cancel-button {
     --color-wk-bg-elevated: var(--color-wk-rail-bg);
     --color-wk-border: var(--color-wk-rail-border);
     --color-wk-ring: var(--color-wk-rail-ring);
+}
+
+/* ─── …and the fills it paints, on the dark tone ──────────────── */
+/* The muted tone is a light surface in a light page and a dark one in a dark page, so the page's
+   fills stand on it as they are. The inverse tone is dark in both, and in a light page every fill
+   left alone would be a light one under light text: the current entry, a row under the pointer,
+   the fold control, a neutral badge or a soft button, and every field. So this tone states them as
+   well, for the same elements as the rule above and with the same exclusions, and for a column of
+   another tone inside a toned shell its own tone decides.
+
+   The soft fill is the text color mixed into transparency rather than into a surface, so it
+   composites over whatever it stands on: the column, a current entry or a row under the pointer. */
+:where(
+    .wk-rail[data-wk-tone="inverse"],
+    .wk-sidebar[data-wk-tone="inverse"],
+    [data-wk-tone="inverse"] .wk-rail:not([data-wk-tone]),
+    [data-wk-tone="inverse"] .wk-sidebar[data-variant="flush"]:not([data-wk-tone])
+) :where(:not(.light, .dark, [data-wk-tokens])) {
+    --color-wk-bg-active: var(--color-wk-rail-active-bg);
+    --color-wk-bg-hover: var(--color-wk-rail-hover-bg);
+    --color-wk-bg-subtle: var(--color-wk-rail-hover-bg);
+    --color-wk-bg-soft: color-mix(in srgb, var(--wk-tint, var(--color-wk-text)) 6%, transparent);
+    --color-wk-bg-input: var(--color-wk-rail-bg);
+    --color-wk-text-placeholder: var(--color-wk-rail-muted);
+}
+
+/* The red of an invalid field and of its message, as a dark page sets it: the light page's red is
+   about 2.8:1 on the dark column. Only on the field and its message, since a soft badge or an alert
+   in the column paints a light fill of its own and keeps the darker red that reads on it. A field
+   inside a part of the column that switches mode or sets colors of its own keeps that part's red. */
+:where(
+    .wk-rail[data-wk-tone="inverse"],
+    .wk-sidebar[data-wk-tone="inverse"],
+    [data-wk-tone="inverse"] .wk-rail:not([data-wk-tone]),
+    [data-wk-tone="inverse"] .wk-sidebar[data-variant="flush"]:not([data-wk-tone])
+) :where(.wk-field, .wk-field-frame, [data-wk-field-error]):where(:not(.light, .dark, [data-wk-tokens])):where(:not(:where(.wk-rail, .wk-sidebar) :where(.light, .dark, [data-wk-tokens]) *)) {
+    --color-wk-danger-text: oklch(70.4% 0.191 22.216);
+    --color-wk-border-error: oklch(70.4% 0.191 22.216);
+}
+
+/* A toned shell's drawer draws its close button in the tone's colors. Beside the head of a column
+   that paints a surface of its own, a card or a muted column, the button stands on that surface
+   instead and takes the page's colors. The box that holds the button stands before the column, so
+   it asks about the columns after it and hands the four colors down to the button. */
+:where([data-wk-app-shell][data-wk-tone]) [data-wk-shell-drawer] > [data-wk-drawer-close-box]:has(~ .wk-sidebar:is([data-variant="card"], [data-wk-tone]):not([data-wk-tone="inverse"]) [data-wk-sidebar-head]) {
+    --color-wk-rail-muted: var(--color-wk-text-muted);
+    --color-wk-rail-hover-bg: var(--color-wk-bg-hover);
+    --color-wk-rail-hover-fg: var(--color-wk-text);
+    --color-wk-rail-ring: var(--color-wk-ring);
 }
 
 /* ─── The app-shell's rail column ─────────────────────────────── */
@@ -7342,6 +7457,62 @@ dl[data-layout="grid"] {
     scroll-behavior: auto !important;
 }
 
+/* The clamps give every element they reach a duration, and `transition-property` is `all` from
+   the start, so an element without a transition of its own would get one of 1ms: each new size
+   would glide, and a script that sets a size and measures it in the same turn would read the old
+   one. These two rules name no property instead, on every element that the clamp above and the
+   one for Alpine's transitions further down shorten, and a branch added to either belongs here
+   too. An element that names what it transitions, through a utility, a rule of the application or
+   the inline style Alpine writes, keeps that transition at 1ms.
+
+   That takes `@layer base` and no weight. The `transition-*` utilities of Tailwind stand in
+   `@layer utilities`, and an unlayered rule would beat every one of them whatever its weight.
+   Loaded ahead of the application's CSS, as `@wirekitStyles` loads it, this sheet is the first to
+   name `base`, so the statement below gives Tailwind's order first. Without it `base` would rank
+   below `theme`, and a theme variable that an application sets again in `@layer base` would keep
+   its theme value. */
+@layer theme, base;
+
+@media (prefers-reduced-motion: reduce) {
+    @layer base {
+        :where(:root:not([data-reduce-motion="no-preference"])[class^="wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"])[class*=" wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [class^="wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [class*=" wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [class^="wk-"] *):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [class*=" wk-"] *):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition\:enter]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition\:leave]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition\.opacity]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition\.opacity\.duration\.200ms]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-transition\.origin\.top\.left]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+        :where(:root:not([data-reduce-motion="no-preference"]) [x-collapse]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)) {
+            transition-property: none;
+        }
+    }
+}
+
+@layer base {
+    :where(:root[data-reduce-motion="reduce"][class^="wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"][class*=" wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [class^="wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [class*=" wk-"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [class^="wk-"] *):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [class*=" wk-"] *):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [data-wk-optimistic] [aria-busy="true"]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [data-wk-optimistic] .sr-only[aria-busy="true"] + *):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition\:enter]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition\:leave]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition\.opacity]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition\.opacity\.duration\.200ms]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-transition\.origin\.top\.left]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)),
+    :where(:root[data-reduce-motion="reduce"] [x-collapse]):not(:where([data-wk-motion="essential"])):not(:where([data-wk-motion="essential"] *)) {
+        transition-property: none;
+    }
+}
+
 /* ── Radial progress ─────────────────────────────────────────────────────────
    The ring is one conic-gradient masked into an annulus. No canvas, no SVG arc
    math: a value change is a single custom-property write, which is what makes
@@ -7991,6 +8162,10 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     /* WCAG 2.5.5 / the platform minimum. A nav item is the primary control here,
        and a 32px tab on a phone is a tap people miss. */
     min-height: 3.25rem;
+
+    /* The label's line, which the room under the bar is worked out with further down. Inherited,
+       it would be the page's own, and that sum would hold only where the two happen to agree. */
+    line-height: var(--font-wk-line-height, 1.5);
 }
 
 /* The second signal for the current tab. Color alone would leave it
@@ -8025,15 +8200,37 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     color: var(--color-wk-text-muted);
 }
 
+/* How tall the bar is, for the room the offset below keeps under the content and the lift
+   `.wk-fab-above-nav` gives a floating button. An item is its padding, its icon, the gap and one
+   line of its label, 3.25rem at least, and the bar adds its border.
+
+   It is worked out on the elements that keep the room and not on `:root`, so that a token a part
+   of the page sets for itself, such as a theme or the spacing of one surface, reaches the sum.
+   An application whose bar is another height, with a larger icon or two lines per item, names it
+   in `--wk-bottom-nav-height`, without the home indicator's inset, which the rules add. */
+.wk-bottom-nav-offset,
+.wk-bottom-nav-offset-always,
+.wk-fab-above-nav,
+.wk-fab-above-nav-always {
+    --wk-bottom-nav-room: var(--wk-bottom-nav-height, calc(
+        max(
+            3.25rem,
+            2 * var(--padding-wk-y-lg, 0.75rem) + var(--spacing, 0.25rem) * 6 + var(--gap-wk-xs, 0.25rem) +
+                var(--text-wk-xs, 0.75rem) * var(--font-wk-line-height, 1.5)
+        ) + var(--border-wk-width, 1px)
+    ));
+}
+
 /* Content sits under a fixed bar unless the page reserves the room. This is the
    opt-in helper: put it on whatever scrolls, and the last item stops hiding
-   behind the nav.
+   behind the nav. The room is as tall as the bar, worked out above, plus the
+   home indicator's inset.
 
    It is not applied automatically because this component cannot know which
    element scrolls in the developer's layout, and guessing wrong would add padding
    to the wrong box. */
 .wk-bottom-nav-offset {
-    padding-block-end: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(var(--wk-bottom-nav-room) + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
@@ -8048,7 +8245,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
        class a developer can look up — a selector that exists only as an exception
        is invisible to every tool and to the next reader. */
     .wk-bottom-nav-offset-always {
-        padding-block-end: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+        padding-block-end: calc(var(--wk-bottom-nav-room) + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -8128,28 +8325,34 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     );
 }
 
-/* A `scroll-to-top above-fab` stands one `--gap-wk-sm` over the FAB, in its own size, and appears
-   exactly at the end of a long page, where it would cover the last row's end. The button names
-   its size in `data-wk-above-fab`, and the room grows by the gap and that size while the button
-   is on the page, hidden below its threshold or not, since the end of the page is where it
-   shows. */
-:root:has([data-wk-above-fab="sm"]) .wk-fab-clearance {
+/* A `scroll-to-top above-fab` sits one `--gap-wk-sm` over the FAB, in its own size, and appears
+   exactly at the end of a long page, where it would cover the last row's end. The room grows by
+   the gap and that size while the button is on the page, hidden below its threshold or not, since
+   the end of the page is where it shows.
+
+   The button's script names the size of the largest such button on the root, in
+   `data-wk-fab-stack`, and these rules read it there. A `:has()` that asks the root whether the
+   page holds such a button makes Blink recompute the whole page after every element added to it,
+   together with other `:has()` rules of this sheet, although none of them is slow alone. Without
+   the script this room is not reserved. */
+:root[data-wk-fab-stack="sm"] .wk-fab-clearance {
     --wk-fab-stack: calc(var(--gap-wk-sm, 0.5rem) + var(--size-wk-sm, 2rem));
 }
 
-:root:has([data-wk-above-fab="md"]) .wk-fab-clearance {
+:root[data-wk-fab-stack="md"] .wk-fab-clearance {
     --wk-fab-stack: calc(var(--gap-wk-sm, 0.5rem) + var(--size-wk-md, 2.5rem));
 }
 
-:root:has([data-wk-above-fab="lg"]) .wk-fab-clearance {
+:root[data-wk-fab-stack="lg"] .wk-fab-clearance {
     --wk-fab-stack: calc(var(--gap-wk-sm, 0.5rem) + var(--size-wk-lg, 3rem));
 }
 
 /* When a bottom nav is on the page, the FAB sits above it rather than on top of
-   it. Opt in with the modifier: the component cannot see whether a nav exists
-   elsewhere in the document, and guessing would lift every FAB off the corner. */
+   it, by the height of the bar worked out with `.wk-bottom-nav-offset` above. Opt
+   in with the modifier: the component cannot see whether a nav exists elsewhere
+   in the document, and guessing would lift every FAB off the corner. */
 .wk-fab-above-nav {
-    inset-block-end: calc(3.25rem + var(--padding-wk-y-md, 0.5rem) + var(--wk-fab-lift, 0px) + env(safe-area-inset-bottom, 0px));
+    inset-block-end: calc(var(--wk-bottom-nav-room) + var(--padding-wk-y-md, 0.5rem) + var(--wk-fab-lift, 0px) + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
@@ -8162,7 +8365,7 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
 
     /* Same escape hatch, same reason it is declared on its own. */
     .wk-fab-above-nav-always {
-        inset-block-end: calc(3.25rem + var(--padding-wk-y-md, 0.5rem) + var(--wk-fab-lift, 0px) + env(safe-area-inset-bottom, 0px));
+        inset-block-end: calc(var(--wk-bottom-nav-room) + var(--padding-wk-y-md, 0.5rem) + var(--wk-fab-lift, 0px) + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -13165,6 +13368,266 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     }
 }
 
+@container wk-table (width < 72rem) {
+    table[data-wk-table-stack-container="6xl"] {
+        display: block;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead:not(:has(.wk-table-sort)),
+    table[data-wk-table-stack-container="6xl"] > thead > tr > :not(:has(.wk-table-sort)) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead:has(.wk-table-sort) {
+        display: block;
+        margin-block-end: var(--gap-wk-sm);
+        border: 0;
+        background: none;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead:has(.wk-table-sort) > tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--gap-wk-xs);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead:has(.wk-table-sort) > tr > * {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead > tr > :not(:has(.wk-table-sort)) :is(a[href], button, input, select, textarea, [tabindex]) {
+        visibility: hidden;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > thead .wk-table-sort {
+        width: auto;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-wk-sm);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr {
+        display: var(--wk-table-row-display, block);
+        border: var(--border-wk-width) solid var(--color-wk-border);
+        border-radius: var(--radius-wk-md);
+        padding-block: var(--padding-wk-y-sm);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th) {
+        display: var(--wk-table-cell-display, grid);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: var(--gap-wk-md);
+        align-items: baseline;
+        /* An item of a line, a badge or a code, keeps the width of its content, as it does in
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
+        justify-items: start;
+        text-align: start;
+        /* A value that is one long word, an address or an identifier, breaks inside its column
+           rather than running past the card. */
+        overflow-wrap: anywhere;
+    }
+
+    :where(table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
+        justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-wk-label-above] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--gap-wk-xs);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions])::before {
+        content: attr(data-label);
+        color: var(--color-wk-text-muted);
+        font-size: var(--text-wk-sm);
+        font-weight: var(--font-wk-heading-weight);
+    }
+
+    /* A cell of several parts, a second element or a text beside an element, keeps each part
+       beside its name: the first column below the name is taken, so every part after the first
+       stands under the one before it. A cell of text alone is one part and stays as it was. */
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions]):not([data-wk-label-above]):has(> *)::after {
+        content: "";
+        grid-column: 1;
+        grid-row: 2 / span 30;
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > [data-wk-cell-actions] {
+        display: var(--wk-table-cell-display, flex);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--gap-wk-sm);
+        margin-block-start: var(--padding-wk-y-sm);
+        border-block-start: var(--border-wk-width) solid var(--color-wk-border-subtle);
+    }
+
+    table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > [data-wk-cell-actions]::before {
+        content: none;
+    }
+
+    /* Where generated content takes an alternative text, the label is the eye's alone: a screen
+       reader already hears the column's header with each cell, through the roles the table writes. */
+    @supports (content: "x" / "") {
+        table[data-wk-table-stack-container="6xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions])::before {
+            content: attr(data-label) / "";
+        }
+    }
+}
+
+@container wk-table (width < 80rem) {
+    table[data-wk-table-stack-container="7xl"] {
+        display: block;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead:not(:has(.wk-table-sort)),
+    table[data-wk-table-stack-container="7xl"] > thead > tr > :not(:has(.wk-table-sort)) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead:has(.wk-table-sort) {
+        display: block;
+        margin-block-end: var(--gap-wk-sm);
+        border: 0;
+        background: none;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead:has(.wk-table-sort) > tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--gap-wk-xs);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead:has(.wk-table-sort) > tr > * {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead > tr > :not(:has(.wk-table-sort)) :is(a[href], button, input, select, textarea, [tabindex]) {
+        visibility: hidden;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > thead .wk-table-sort {
+        width: auto;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-wk-sm);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr {
+        display: var(--wk-table-row-display, block);
+        border: var(--border-wk-width) solid var(--color-wk-border);
+        border-radius: var(--radius-wk-md);
+        padding-block: var(--padding-wk-y-sm);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th) {
+        display: var(--wk-table-cell-display, grid);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: var(--gap-wk-md);
+        align-items: baseline;
+        /* An item of a line, a badge or a code, keeps the width of its content, as it does in
+           a row of the table, and ends at its column at the latest; a block and a field fill
+           the column (the two rules below). */
+        justify-items: start;
+        text-align: start;
+        /* A value that is one long word, an address or an identifier, breaks inside its column
+           rather than running past the card. */
+        overflow-wrap: anywhere;
+    }
+
+    :where(table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th) > :is(div, p, ul, ol, dl, table, form, figure, section, input, select, textarea)) {
+        justify-self: stretch;
+    }
+
+    /* Every item ends at its column, so one long word in a code, a name or a token, breaks
+       inside the column rather than running past the card. */
+    :where(table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th) > *) {
+        max-width: 100%;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th):not([data-label]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-wk-label-above] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--gap-wk-xs);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions])::before {
+        content: attr(data-label);
+        color: var(--color-wk-text-muted);
+        font-size: var(--text-wk-sm);
+        font-weight: var(--font-wk-heading-weight);
+    }
+
+    /* A cell of several parts, a second element or a text beside an element, keeps each part
+       beside its name: the first column below the name is taken, so every part after the first
+       stands under the one before it. A cell of text alone is one part and stays as it was. */
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions]):not([data-wk-label-above]):has(> *)::after {
+        content: "";
+        grid-column: 1;
+        grid-row: 2 / span 30;
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > [data-wk-cell-actions] {
+        display: var(--wk-table-cell-display, flex);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--gap-wk-sm);
+        margin-block-start: var(--padding-wk-y-sm);
+        border-block-start: var(--border-wk-width) solid var(--color-wk-border-subtle);
+    }
+
+    table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > [data-wk-cell-actions]::before {
+        content: none;
+    }
+
+    /* Where generated content takes an alternative text, the label is the eye's alone: a screen
+       reader already hears the column's header with each cell, through the roles the table writes. */
+    @supports (content: "x" / "") {
+        table[data-wk-table-stack-container="7xl"] > :is(tbody, tfoot) > tr > :is(td, th)[data-label]:not([data-wk-cell-actions])::before {
+            content: attr(data-label) / "";
+        }
+    }
+}
+
 
 @media print {
     /* ------------------------------------------------------------ */
@@ -13463,9 +13926,9 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     /* `display: none !important` in its `base` layer. An important */
     /* declaration in a layer outranks every unlayered one, so the  */
     /* rules above cannot open that part; the same declaration in   */
-    /* `base`, on a more specific selector, can. Declared inside    */
-    /* this print block, the layer joins the layer order only on    */
-    /* paper.                                                       */
+    /* `base`, on a more specific selector, can. The place of that  */
+    /* layer in the order is stated beside the rules for reduced    */
+    /* motion, which use it on screen.                              */
     @layer base {
         [data-wk-card-region][hidden],
         [data-wk-print-open][hidden] {
@@ -14231,6 +14694,258 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
     }
 }
 
+/* A command palette with `full-below` fills the screen below a breakpoint, as */
+/* a phone shows a search: the panel takes the whole of it, without rounding,  */
+/* border or a strip of the page, and keeps its content out of every safe      */
+/* area. The field stands at the top, then the filters, the list and the       */
+/* footer, and the list takes the height that is left. While it holds nothing, */
+/* it gives that height up, so what is said in its place, empty or loading,    */
+/* stands under the field, and the footer stays at the bottom. While an        */
+/* on-screen keyboard covers the bottom of the screen, the panel keeps that    */
+/* height free below its content, and scrolls where that leaves the list too   */
+/* little room. The button that closes the full screen is drawn only there:    */
+/* above the breakpoint there is a backdrop to click.                          */
+/*                                                                             */
+/* The field gets no corner where the bar of an open page stands above it, and */
+/* none in a full screen, whose panel is square.                               */
+[data-wk-command-page-open] {
+    --wk-command-field-corner: 0px;
+}
+
+[data-wk-command-close] {
+    display: none;
+}
+
+@media (width < 40rem) {
+    [data-wk-command-full-below="sm"] {
+        --wk-command-palette-keyboard-inset: 0px;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    [data-wk-command-full-below="sm"] > [role="dialog"] {
+        --wk-command-field-corner: 0px;
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--wk-command-palette-keyboard-inset));
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-wk-command-full-below="sm"] > [role="dialog"] > .wk-command-list {
+        flex: 1 1 0%;
+        min-height: 6rem;
+        max-height: none;
+    }
+
+    [data-wk-command-full-below="sm"] > [role="dialog"][data-wk-command-list-empty] > .wk-command-list {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+
+    [data-wk-command-full-below="sm"] > [role="dialog"] > [data-wk-command-footer] {
+        margin-top: auto;
+    }
+
+    [data-wk-command-full-below="sm"] > [role="dialog"] input[role="combobox"] {
+        min-width: 0;
+    }
+
+    [data-wk-command-full-below="sm"] [data-wk-command-close] {
+        display: inline-flex;
+    }
+}
+
+@media (width < 48rem) {
+    [data-wk-command-full-below="md"] {
+        --wk-command-palette-keyboard-inset: 0px;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    [data-wk-command-full-below="md"] > [role="dialog"] {
+        --wk-command-field-corner: 0px;
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--wk-command-palette-keyboard-inset));
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-wk-command-full-below="md"] > [role="dialog"] > .wk-command-list {
+        flex: 1 1 0%;
+        min-height: 6rem;
+        max-height: none;
+    }
+
+    [data-wk-command-full-below="md"] > [role="dialog"][data-wk-command-list-empty] > .wk-command-list {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+
+    [data-wk-command-full-below="md"] > [role="dialog"] > [data-wk-command-footer] {
+        margin-top: auto;
+    }
+
+    [data-wk-command-full-below="md"] > [role="dialog"] input[role="combobox"] {
+        min-width: 0;
+    }
+
+    [data-wk-command-full-below="md"] [data-wk-command-close] {
+        display: inline-flex;
+    }
+}
+
+@media (width < 64rem) {
+    [data-wk-command-full-below="lg"] {
+        --wk-command-palette-keyboard-inset: 0px;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    [data-wk-command-full-below="lg"] > [role="dialog"] {
+        --wk-command-field-corner: 0px;
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--wk-command-palette-keyboard-inset));
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-wk-command-full-below="lg"] > [role="dialog"] > .wk-command-list {
+        flex: 1 1 0%;
+        min-height: 6rem;
+        max-height: none;
+    }
+
+    [data-wk-command-full-below="lg"] > [role="dialog"][data-wk-command-list-empty] > .wk-command-list {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+
+    [data-wk-command-full-below="lg"] > [role="dialog"] > [data-wk-command-footer] {
+        margin-top: auto;
+    }
+
+    [data-wk-command-full-below="lg"] > [role="dialog"] input[role="combobox"] {
+        min-width: 0;
+    }
+
+    [data-wk-command-full-below="lg"] [data-wk-command-close] {
+        display: inline-flex;
+    }
+}
+
+@media (width < 80rem) {
+    [data-wk-command-full-below="xl"] {
+        --wk-command-palette-keyboard-inset: 0px;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    [data-wk-command-full-below="xl"] > [role="dialog"] {
+        --wk-command-field-corner: 0px;
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--wk-command-palette-keyboard-inset));
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-wk-command-full-below="xl"] > [role="dialog"] > .wk-command-list {
+        flex: 1 1 0%;
+        min-height: 6rem;
+        max-height: none;
+    }
+
+    [data-wk-command-full-below="xl"] > [role="dialog"][data-wk-command-list-empty] > .wk-command-list {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+
+    [data-wk-command-full-below="xl"] > [role="dialog"] > [data-wk-command-footer] {
+        margin-top: auto;
+    }
+
+    [data-wk-command-full-below="xl"] > [role="dialog"] input[role="combobox"] {
+        min-width: 0;
+    }
+
+    [data-wk-command-full-below="xl"] [data-wk-command-close] {
+        display: inline-flex;
+    }
+}
+
+@media (width < 96rem) {
+    [data-wk-command-full-below="2xl"] {
+        --wk-command-palette-keyboard-inset: 0px;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    [data-wk-command-full-below="2xl"] > [role="dialog"] {
+        --wk-command-field-corner: 0px;
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--wk-command-palette-keyboard-inset));
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    [data-wk-command-full-below="2xl"] > [role="dialog"] > .wk-command-list {
+        flex: 1 1 0%;
+        min-height: 6rem;
+        max-height: none;
+    }
+
+    [data-wk-command-full-below="2xl"] > [role="dialog"][data-wk-command-list-empty] > .wk-command-list {
+        flex: 0 0 auto;
+        min-height: 0;
+    }
+
+    [data-wk-command-full-below="2xl"] > [role="dialog"] > [data-wk-command-footer] {
+        margin-top: auto;
+    }
+
+    [data-wk-command-full-below="2xl"] > [role="dialog"] input[role="combobox"] {
+        min-width: 0;
+    }
+
+    [data-wk-command-full-below="2xl"] [data-wk-command-close] {
+        display: inline-flex;
+    }
+}
+
 /* A rail entry that opens something rather than going somewhere renders as a  */
 /* `<button>`, and a button arrives with a border, a background, its own font  */
 /* and centered text. None of that is in the rail's class list, because an     */
@@ -14927,6 +15642,12 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         align-items: center;
     }
 
+    /* Further lines under a line make it tall, so its picture, name, quantity and total start at */
+    /* its top: centered, the picture would stand far below the name.                            */
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-with-details]:not([data-wk-cart-item-layout="compact"]) {
+        align-items: start;
+    }
+
     [data-wk-cart-list] > [data-wk-cart-item] > [data-wk-cart-item-media] {
         grid-column: media;
         margin-inline-end: var(--gap-wk-md);
@@ -14974,6 +15695,21 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         grid-column: remove;
         justify-self: end;
         margin-inline-start: var(--gap-wk-md);
+    }
+
+    /* A message stands in the first row free under all the line shows, from where the line's   */
+    /* text starts to its end, in either layout.                                                */
+    [data-wk-cart-list] > [data-wk-cart-item] [data-wk-cart-item-message] {
+        grid-column: info-start / total-end;
+    }
+
+    [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-message] {
+        grid-column: media-start / total-end;
+    }
+
+    [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]) > [data-wk-cart-item-message] {
+        margin-block-start: var(--gap-wk-xs);
+        margin-inline-start: 0;
     }
 
     /* A narrow list sets what a line is on a row of its own and the controls under it, still */
@@ -15029,6 +15765,24 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
         /* is, which stays empty in that row: a margin before it would only take width there.   */
         [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]) [data-wk-cart-item-controls] > [data-wk-cart-item-remove] {
             margin-inline-start: 0;
+        }
+
+        /* A picture of a width of its own (`mediaSize`) moves what the line is and its actions */
+        /* by that width, and a message, under the picture's row here, starts past it too.      */
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-media-size] > [data-wk-cart-item-info],
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])[data-wk-cart-item-media-size] [data-wk-cart-item-controls] > [data-wk-cart-item-actions] {
+            margin-inline-start: var(--wk-cart-item-media-offset);
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item]:not([data-wk-cart-item-layout="compact"]) > [data-wk-cart-item-message] {
+            grid-column: media-start / total-end;
+            margin-block-start: 0;
+            margin-inline-start: var(--wk-cart-item-media-offset, 0px);
+        }
+
+        /* The controls of a line with details stand under its name here, level with each other. */
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-with-details]:not([data-wk-cart-item-layout="compact"]) [data-wk-cart-item-controls] > * {
+            align-self: center;
         }
     }
 
@@ -15143,4 +15897,349 @@ input:checked + .wk-theme-switch-track > .wk-theme-switch-knob {
             justify-self: end;
         }
     }
+
+    /* A compact line with a unit price sets its controls a row down already below 24rem, as a   */
+    /* list narrower still sets every line: beside a trash, a −, the quantity and a + the unit   */
+    /* price would break apart. A line without one keeps its controls beside what it is.         */
+    @container wk-cart-list (width < 24rem) {
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure] [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+            grid-column: info-start / total-end;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+            grid-column: media-start / total-end;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure] [data-wk-cart-item-controls] > * {
+            grid-row: 3;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure] [data-wk-cart-item-details] {
+            grid-row: 4;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure][data-wk-cart-item-with-actions] [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+            grid-column: info-start / remove-end;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure][data-wk-cart-item-with-actions]:not([data-wk-cart-item-with-media]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+            grid-column: media-start / remove-end;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure] [data-wk-cart-item-controls] > [data-wk-cart-item-actions] {
+            grid-column: quantity-start / total-end;
+            grid-row: 2;
+            justify-self: end;
+        }
+    }
+
+    /* A picture of a width of its own can be taller than a compact line's rows beside it, and  */
+    /* it spans them to the last, which takes what it is taller: spread over the rows, it would  */
+    /* set the name apart from what stands under it. A message stands under the picture.         */
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] {
+        grid-template-rows: auto auto 1fr;
+    }
+
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] > [data-wk-cart-item-media] {
+        grid-row: 1 / 4;
+    }
+
+    [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] [data-wk-cart-item-message] {
+        grid-row: 4;
+    }
+
+    /* Beside such a picture, the columns of a narrow list leave a compact line too little room, */
+    /* so what it is and its controls share one row of their own there, which wraps as without   */
+    /* subgrid.                                                                                   */
+    @container wk-cart-list (width < 32rem) {
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] [data-wk-cart-item-row] {
+            display: flex;
+            grid-column: info-start / total-end;
+            grid-row: 2;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] [data-wk-cart-item-controls] {
+            display: flex;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] [data-wk-cart-item-controls] > * {
+            margin-inline-start: 0;
+        }
+
+        [data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size] [data-wk-cart-item-details] {
+            grid-row: 3;
+        }
+    }
+}
+
+/*
+ * What a cart line says on itself, read by every line, with or without subgrid. A picture of a
+ * width of its own is `--wk-cart-item-media-size`, stated by the line. What the picture takes of a
+ * line of the default layout before its text, its width and the gap after it, is
+ * `--wk-cart-item-media-offset`, and in a cart list that picture takes at most two fifths of the
+ * list, in either layout.
+ */
+:where([data-wk-cart-item]) {
+    --wk-cart-item-media-size: initial;
+}
+
+:where([data-wk-cart-item][data-wk-cart-item-with-media]:not([data-wk-cart-item-layout="compact"])) {
+    --wk-cart-item-media-offset: calc(var(--spacing, 0.25rem) * 16 + var(--gap-wk-md));
+}
+
+:where([data-wk-cart-item][data-wk-cart-item-media-size]:not([data-wk-cart-item-layout="compact"])) {
+    --wk-cart-item-media-offset: calc(var(--wk-cart-item-media-size) + var(--gap-wk-md));
+}
+
+:where([data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-media-size]:not([data-wk-cart-item-layout="compact"])) {
+    --wk-cart-item-media-offset: calc(min(var(--wk-cart-item-media-size), 40cqi) + var(--gap-wk-md));
+}
+
+[data-wk-cart-list] > [data-wk-cart-item][data-wk-cart-item-media-size] > [data-wk-cart-item-media] {
+    max-inline-size: 40cqi;
+}
+
+/* An empty message waits for a script to write into it: it takes no room and no gap, and stays
+   for a screen reader. */
+:where([data-wk-cart-item-message]:empty) {
+    position: absolute;
+}
+
+/* Without subgrid, and outside a cart list, a line of the default layout is a row that wraps: a
+   message takes a line of its own there, from where the text of the line starts, and a line with
+   details starts at its top. */
+:where([data-wk-cart-item]:not([data-wk-cart-item-layout="compact"])) > [data-wk-cart-item-message] {
+    margin-inline-start: var(--wk-cart-item-media-offset, 0px);
+}
+
+:where([data-wk-cart-item-with-details]:not([data-wk-cart-item-layout="compact"])),
+:where([data-wk-cart-item-with-details]:not([data-wk-cart-item-layout="compact"])) > [data-wk-cart-item-controls] {
+    align-items: flex-start;
+}
+
+@container wk-cart-list (width < 32rem) {
+    :where([data-wk-cart-item-with-details]:not([data-wk-cart-item-layout="compact"])) > [data-wk-cart-item-controls] {
+        align-items: center;
+    }
+
+    /* Beside a wide picture the controls of a compact line wrap rather than run past it. */
+    :where([data-wk-cart-item-layout="compact"][data-wk-cart-item-media-size]) [data-wk-cart-item-controls] {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        column-gap: 0;
+    }
+}
+
+/* In the row that wraps, a compact line with a unit price gives what it is the whole row. */
+@container wk-cart-list (width < 24rem) {
+    :where([data-wk-cart-item-layout="compact"][data-wk-cart-item-with-unit-measure]) [data-wk-cart-item-row] > [data-wk-cart-item-info] {
+        flex-basis: 100%;
+    }
+}
+
+/*
+ * The product cards of a row share their lines: the picture, the name and the text above
+ * `options`, `options`, the price, `priceNote` and the action, each line as high as its highest
+ * part in the row. A card without a part leaves its line empty, and a line no card of the row
+ * fills takes no room. A grid with `alignCards` spans every child over six lines, and a product card
+ * takes them through subgrid; a horizontal carousel with it lays its track out in six lines, which
+ * a slide holding one product card hands on to the card.
+ *
+ * The row gap of the grid goes, since an empty line would still cost it. Every child takes the gap
+ * as a margin instead, and the grid makes it up on the same side (`data-wk-align-cards` names it):
+ * above the first row, or below the last where the caller gives the grid a margin above. What lays
+ * a card or a child out stands in `@layer base`, below the utilities, so a class of the caller's
+ * own, such as `hidden` or a margin, still wins. `base` is a layer this sheet names already: a
+ * layer of its own would change where an application's own layers rank.
+ *
+ * Above the support baseline, so it is additive polish behind a feature test: `subgrid` is
+ * Chrome 117, Safari 16 and Firefox 71 against a floor of Chrome 111. Without it every card is
+ * drawn as without the prop.
+ */
+@layer base {
+    /* An aligned card leaves its own display and clip to this sheet, so it can take a subgrid. */
+    [data-wk-product-card-aligned] {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+}
+
+@supports (grid-template-rows: subgrid) {
+    @layer base {
+        [data-wk-align-cards] > * {
+            grid-row: span 6;
+        }
+
+        [data-wk-align-cards="start"] > * {
+            margin-block-start: var(--wk-cards-row-gap, 0px);
+        }
+
+        [data-wk-align-cards="start"]:has(> :not(template, [hidden])) {
+            margin-block-start: calc(-1 * var(--wk-cards-row-gap, 0px));
+        }
+
+        [data-wk-align-cards="end"] > * {
+            margin-block-end: var(--wk-cards-row-gap, 0px);
+        }
+
+        [data-wk-align-cards="end"]:has(> :not(template, [hidden])) {
+            margin-block-end: calc(-1 * var(--wk-cards-row-gap, 0px));
+        }
+
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide {
+            grid-row: 1 / -1;
+        }
+
+        /* A slide hands its lines on only where one product card is all it shows. */
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide:has(> :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: subgrid;
+        }
+
+        /* `clip` rather than `hidden`: a scroll container is no subgrid in an older WebKit. */
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned] {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: subgrid;
+            overflow: clip;
+        }
+
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned] {
+            grid-row: 1 / -1;
+        }
+    }
+
+    /* Against the gap utility of the grid itself. */
+    [data-wk-align-cards] {
+        row-gap: 0;
+    }
+
+    /* The root of an `image` is a `figure` that sets its own margin to zero. It keeps the gap   */
+    /* between the rows, as in any grid.                                                         */
+    [data-wk-align-cards="start"] > figure {
+        margin-block-start: var(--wk-cards-row-gap, 0px);
+    }
+
+    [data-wk-align-cards="end"] > figure {
+        margin-block-end: var(--wk-cards-row-gap, 0px);
+    }
+
+    /* `space-y-*` around the grid sets its margin above to zero, which would leave the first row */
+    /* a gap lower than without the prop.                                                        */
+    [class*="space-y-"] > [data-wk-align-cards="start"]:has(> :not(template, [hidden])) {
+        margin-block-start: calc(-1 * var(--wk-cards-row-gap, 0px));
+    }
+
+    /* The track of the slides: six lines, one column a slide, as wide as the flex basis above. */
+    [data-wk-carousel-align-cards] > * > .wk-carousel-viewport {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(6, auto);
+        grid-auto-columns: 100%;
+    }
+
+    [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="2"],
+    [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="3"],
+    [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="4"] {
+        grid-auto-columns: 80%;
+    }
+
+    @media (min-width: 640px) {
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="2"],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="3"],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="4"] {
+            grid-auto-columns: 50%;
+        }
+    }
+
+    @media (min-width: 768px) {
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="3"],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="4"] {
+            grid-auto-columns: 33.3333%;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport[data-wk-carousel-per-view="4"] {
+            grid-auto-columns: 25%;
+        }
+    }
+
+    /* The card's body steps aside, so its parts take the card's lines; each keeps the padding of */
+    /* the body as a margin, and the gaps between them as margins or padding above.              */
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] {
+        display: contents;
+    }
+
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > * {
+        margin-inline: var(--padding-wk-x-md, 0.75rem);
+    }
+
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > [data-wk-product-card-head] {
+        grid-row: 2;
+        margin-block-start: var(--padding-wk-x-md, 0.75rem);
+    }
+
+    /* Right over the price, as in a card of its own, however few values it holds. */
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > [data-wk-product-card-options] {
+        grid-row: 3;
+        margin-block-start: auto;
+        padding-block-start: var(--gap-wk-sm, 0.5rem);
+    }
+
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > [data-wk-product-card-price] {
+        grid-row: 4;
+        margin-block-start: var(--gap-wk-sm, 0.5rem);
+    }
+
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > [data-wk-product-card-price-note] {
+        grid-row: 5;
+        margin-block-start: calc(var(--gap-wk-sm, 0.5rem) + var(--space-wk-xs, 0.25rem));
+    }
+
+    :is(
+        [data-wk-align-cards] > [data-wk-product-card-aligned],
+        [data-wk-carousel-align-cards] > * > .wk-carousel-viewport > .wk-carousel-slide > :nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))[data-wk-product-card-aligned]
+    ) > [data-wk-product-card-body] > [data-wk-product-card-action] {
+        grid-row: 6;
+        margin-block-start: calc(var(--gap-wk-sm, 0.5rem) * 2);
+        margin-block-end: var(--padding-wk-x-md, 0.75rem);
+    }
+}
+
+/*
+ * The caption of an image that runs to the edges of a card, in the `media` of a product card or
+ * directly in a card before its body, begins and ends on the lines of the text below it, in either
+ * writing direction. An image outside a card or inside `card.body` keeps its caption at its edges.
+ */
+[data-wk-product-card] > :first-child > * > [data-wk-image-caption] {
+    padding-inline: var(--padding-wk-x-md, 0.75rem);
+}
+
+[data-wk-card] > :not([data-wk-padded] ~ *) > [data-wk-image-caption],
+[data-wk-card] > [data-wk-card-column] > :not([data-wk-padded] ~ *) > [data-wk-image-caption],
+[data-wk-card] > [data-wk-card-region] > [data-wk-card-content] > :not([data-wk-padded] ~ *) > [data-wk-image-caption] {
+    padding-inline: var(--padding-wk-x-lg, 1rem);
 }

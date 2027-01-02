@@ -802,6 +802,7 @@ data-wk-notification-trigger-rail
 data-wk-notification-trigger-row
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-rail-badge
 data-wk-rail-item
@@ -1449,7 +1450,6 @@ however
 href
 hue
 humanized
-hundred
 hyphen
 hyphenate
 hyphenated
@@ -1485,6 +1485,7 @@ includes
 including
 increments
 indent
+indentation
 indented
 independently
 indicator
@@ -1819,6 +1820,7 @@ min-w-7
 min-w-[1rem]
 min-w-[24px]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minimum
 mints
 minus
@@ -2044,6 +2046,7 @@ parser
 parses
 part
 partial
+partials
 particular
 parts
 pass
@@ -2302,6 +2305,8 @@ repeated
 repeating
 repeats
 repetition
+replace
+replaced
 replacement
 replaces
 replacing

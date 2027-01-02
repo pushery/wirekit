@@ -9,6 +9,10 @@
  * emitted via a bubbling `filter-change` event and written (as JSON) to a hidden
  * input so the host can bridge it to Livewire / a form.
  *
+ * An operator that a date or a number field declares with `range: true` takes a start and an
+ * end, both included: the popover's draft holds them as `value` and `end`, and the filter
+ * carries them as a list of two.
+ *
  * Lifecycle resources held on `this`:
  *   - _onScroll / _onResize (window listeners) — close the fixed-position
  *     popover when the page scrolls or the viewport resizes under it (it is
@@ -193,7 +197,8 @@ export default function wirekitFilterBuilder(config = {}) {
         // Popover state.
         isOpen: false,
         editIndex: null, // null = adding a new filter; number = editing existing
-        draft: { field: '', op: '', value: '' },
+        // `end` is the second value of an operator that takes a range; `value` is then its start.
+        draft: { field: '', op: '', value: '', end: '' },
 
         /**
          * Default operator catalog, keyed by field type. A field definition may
@@ -265,6 +270,21 @@ export default function wirekitFilterBuilder(config = {}) {
         draftTakesValue() {
             return this.takesValue(this.draft.field, this.draft.op);
         },
+        // Whether an operator takes a range: one that a field of type `date` or `number` brings
+        // with `range: true`. On a field of any other type the key changes nothing, and neither
+        // does it on a `valueless` operator.
+        takesRange(key, op) {
+            const type = this.fieldDef(key)?.type;
+
+            if (type !== 'date' && type !== 'number') return false;
+
+            const found = this.operatorsFor(key).find((o) => o.op === op);
+
+            return Boolean(found) && found.range === true && found.valueless !== true;
+        },
+        draftTakesRange() {
+            return this.takesRange(this.draft.field, this.draft.op);
+        },
 
         // Human-readable value for a chip — maps option values to labels, and
         // renders booleans / arrays sensibly.
@@ -273,12 +293,22 @@ export default function wirekitFilterBuilder(config = {}) {
             const v = filter.value;
             // A value from the server may name its switch as a word: 'false' and '0' are off.
             if (def && def.type === 'bool') return switchWord(v) === true ? WORDS.yes : WORDS.no;
-            if (Array.isArray(v)) return v.join(', ');
-            if (def && Array.isArray(def.options)) {
-                const opt = def.options.find((o) => String(o.value) === String(v));
-                if (opt) return opt.label;
+            // An option names its value by its label, a single value and each entry of a list alike.
+            const named = (value) => {
+                const options = def && Array.isArray(def.options) ? def.options : [];
+                const found = options.find((o) => String(o.value) === String(value));
+
+                return found ? String(found.label) : String(value ?? '');
+            };
+            // The two ends of a range stand with a dash between them, any other list with a comma
+            // and a space; an empty entry stays empty.
+            if (Array.isArray(v)) {
+                return v
+                    .map((entry) => (entry === null || entry === undefined ? '' : named(entry)))
+                    .join(this.takesRange(filter.field, filter.op) ? ' – ' : ', ');
             }
-            return String(v ?? '');
+
+            return named(v);
         },
         chipText(filter) {
             const said = `${this.fieldLabel(filter.field)} ${this.opLabel(filter.field, filter.op)}`;
@@ -289,8 +319,10 @@ export default function wirekitFilterBuilder(config = {}) {
         // ── Lifecycle ────────────────────────────────────────────────────
         _onScroll: null,
         // Disconnects the observer that puts the placement back after a framework update erases
-        // it. See the note beside `repairErasure` in _focusFirstControl().
+        // it. See the note beside `repairErasure` in _placePanel().
         _stopRepair: null,
+        // Counts the placements, so that one that a later one overtook keeps no observer.
+        _placements: 0,
         // The task that reads, after a Tab the browser handled, whether the focus left the panel.
         _tabLeftTimer: null,
         // Where the trigger stood when the popover opened — see utils/scroll-anchor.js.
@@ -438,7 +470,7 @@ export default function wirekitFilterBuilder(config = {}) {
         openAdd() {
             this.editIndex = null;
             const first = this.fields[0];
-            this.draft = { field: first ? first.key : '', op: '', value: '' };
+            this.draft = { field: first ? first.key : '', op: '', value: '', end: '' };
             this._syncDraftDefaults();
             this._anchorAt = anchorSnapshot(this.$refs.trigger);
             this.preparePanel();
@@ -447,7 +479,14 @@ export default function wirekitFilterBuilder(config = {}) {
         },
         openEdit(i) {
             this.editIndex = i;
-            this.draft = { ...this.filters[i] };
+            this.draft = { ...this.filters[i], end: '' };
+            // A list is copied, so the popover never writes into the filter before Apply, and the
+            // two ends of a range go into a field each.
+            if (this.draftTakesRange()) {
+                this._splitEnds();
+            } else if (Array.isArray(this.draft.value)) {
+                this.draft.value = [...this.draft.value];
+            }
             // The menu of a bool field has an option for `true` and one for `false`, and none for
             // a word such as '1' that a filter from the server may carry.
             if (this.fieldDef(this.draft.field)?.type === 'bool') {
@@ -626,8 +665,28 @@ export default function wirekitFilterBuilder(config = {}) {
         // one for the new field type and clear the stale value.
         onFieldChange() {
             this.draft.value = '';
+            this.draft.end = '';
             this.draft.op = '';
             this._syncDraftDefaults();
+            this._placeAgain();
+        },
+        // The operator menu's change. An operator with one value keeps the start of a range as
+        // it is. A range that takes over a list, such as one that a server set on an operator
+        // with one value, takes its two ends from it.
+        onOperatorChange() {
+            if (this.draftTakesRange() && Array.isArray(this.draft.value)) {
+                this._splitEnds();
+            }
+
+            this._placeAgain();
+        },
+        // The draft of a range holds its start in `value` and its end in `end`. A value with one
+        // end, or with none, leaves the other field empty.
+        _splitEnds() {
+            const ends = Array.isArray(this.draft.value) ? this.draft.value : [this.draft.value];
+
+            this.draft.value = ends[0] ?? '';
+            this.draft.end = ends[1] ?? '';
         },
         _syncDraftDefaults() {
             const ops = this.operatorsFor(this.draft.field);
@@ -649,14 +708,22 @@ export default function wirekitFilterBuilder(config = {}) {
 
         // Apply is disabled until the draft is complete (a value is required for
         // every type except bool, whose value is always set, and for an operator that
-        // takes none).
+        // takes none; a range needs both its ends).
         canApply() {
             if (!this.draft.field || !this.draft.op) return false;
             if (! this.draftTakesValue()) return true;
             if (this.draftValueType() === 'bool') return true;
+            if (this.draftTakesRange()) return this._isEnd(this.draft.value) && this._isEnd(this.draft.end);
             const v = this.draft.value;
             if (Array.isArray(v)) return v.length > 0;
             return v !== '' && v !== null && v !== undefined;
+        },
+        // Whether a value can be an end of a range: one that is given, and on a number field a
+        // number. `x-model.number` writes null for an emptied field.
+        _isEnd(value) {
+            if (value === null || value === undefined || String(value).trim() === '') return false;
+
+            return this.draftValueType() !== 'number' || Number.isFinite(Number(value));
         },
 
         // Normalize a draft value before it's committed. For bool fields the <select>
@@ -673,12 +740,25 @@ export default function wirekitFilterBuilder(config = {}) {
             return value;
         },
 
+        // The value the draft applies: a range as its two ends in order, anything else as it is.
+        _draftValue() {
+            if (! this.draftTakesRange()) {
+                return this._coerceValue(this.draft.field, this.draft.value);
+            }
+
+            const asNumber = this.draftValueType() === 'number';
+            // Numbers compare as numbers, and days as their `YYYY-MM-DD` text.
+            const ends = [this.draft.value, this.draft.end].map((end) => (asNumber ? Number(end) : String(end)));
+
+            return ends[1] < ends[0] ? [ends[1], ends[0]] : ends;
+        },
+
         apply() {
             if (!this.canApply()) return;
             const entry = {
                 field: this.draft.field,
                 op: this.draft.op,
-                value: this.draftTakesValue() ? this._coerceValue(this.draft.field, this.draft.value) : null,
+                value: this.draftTakesValue() ? this._draftValue() : null,
             };
             if (this.editIndex === null) {
                 this.filters.push(entry);
@@ -827,49 +907,62 @@ export default function wirekitFilterBuilder(config = {}) {
             this._modelEvents?.commit();
         },
 
+        // Anchor the teleported (fixed) panel to the trigger with flip/shift so it opens in the
+        // direction with room and never lands off-frame or behind sibling content. The shift runs
+        // along the trigger, which keeps the panel inside the viewport on narrow screens; a shift
+        // across it would be vertical below the trigger and lift the panel over it. Placed once
+        // on open (and again by _placeAgain()); the click.outside / escape close it.
+        async _placePanel() {
+            if (! this.$refs.trigger || ! this.$refs.panel) return;
+
+            this._stopRepair?.();
+            this._stopRepair = null;
+
+            const turn = ++this._placements;
+            const placement = await position(this.$refs.trigger, this.$refs.panel, {
+                // Capped to the room on its side of the trigger on a short viewport and
+                // scrolled inside, so a phone held sideways or a page zoomed to 400% keeps
+                // every entry reachable (WCAG 1.4.10).
+                fitViewport: true,
+                placement: 'bottom-start',
+                offset: 6,
+
+                // Everything this call writes is inline style, and a framework update
+                // patches the panel against its own template, whose `style` attribute
+                // carries none of it: after a refresh the same node has no `top` and the
+                // same box. The unchanged box is why this is `repairErasure` and not
+                // `autoReposition`: no resize means `autoUpdate` sees nothing, because it
+                // observes boxes rather than the style attribute.
+                //
+                // The node survives the refresh because an unnamed widget keeps the same
+                // root id across renders; with a fresh one the morph would replace the
+                // whole component, leaving nothing to re-place.
+                repairErasure: true,
+            });
+
+            if (placement && typeof placement.stop === 'function') {
+                if (this.isOpen && turn === this._placements) {
+                    this._stopRepair = placement.stop;
+                } else {
+                    placement.stop();
+                }
+            }
+        },
+
+        // The two fields of a range stand taller than one, so a panel placed above its trigger
+        // would grow over it. A builder that offers a range places its panel again after the
+        // field or the operator changed.
+        _placeAgain() {
+            if (this.isOpen && this.fields.some((f) => this.operatorsFor(f.key).some((o) => this.takesRange(f.key, o.op)))) {
+                this.$nextTick(() => this._placePanel());
+            }
+        },
+
         // Move focus into the popover when it opens (a11y). $nextTick waits for
         // the x-show'd panel to be in the DOM before focusing.
         _focusFirstControl() {
             this.$nextTick(async () => {
-                // Anchor the teleported (fixed) panel to the trigger with flip/shift so
-                // it opens in the direction with room and never lands off-frame or behind
-                // sibling content. The shift runs along the trigger, which keeps the panel
-                // inside the viewport on narrow screens; a shift across it would be vertical
-                // below the trigger and lift the panel over it. Positions once on open; the
-                // click.outside / escape close it.
-                if (this.$refs.trigger && this.$refs.panel) {
-                    this._stopRepair?.();
-                    this._stopRepair = null;
-
-                    const placement = await position(this.$refs.trigger, this.$refs.panel, {
-                        // Capped to the room on its side of the trigger on a short viewport and
-                        // scrolled inside, so a phone held sideways or a page zoomed to 400% keeps
-                        // every entry reachable (WCAG 1.4.10).
-                        fitViewport: true,
-                        placement: 'bottom-start',
-                        offset: 6,
-
-                        // Everything this call writes is inline style, and a framework update
-                        // patches the panel against its own template, whose `style` attribute
-                        // carries none of it: after a refresh the same node has no `top` and the
-                        // same box. The unchanged box is why this is `repairErasure` and not
-                        // `autoReposition`: no resize means `autoUpdate` sees nothing, because it
-                        // observes boxes rather than the style attribute.
-                        //
-                        // The node survives the refresh because an unnamed widget keeps the same
-                        // root id across renders; with a fresh one the morph would replace the
-                        // whole component, leaving nothing to re-place.
-                        repairErasure: true,
-                    });
-
-                    if (placement && typeof placement.stop === 'function') {
-                        if (this.isOpen) {
-                            this._stopRepair = placement.stop;
-                        } else {
-                            placement.stop();
-                        }
-                    }
-                }
+                await this._placePanel();
                 // Not when the panel closed while it was opening. Alpine holds this callback while the
                 // panel's transition starts, and an Escape in that frame closes the panel, hands the
                 // focus to the trigger and lets the callback run: a focus moved into the leaving panel

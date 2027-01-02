@@ -755,6 +755,7 @@ data-wk-modal-header
 data-wk-modal-panel
 data-wk-optimistic-announcer
 data-wk-own-for
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-shortcut-hint
@@ -1043,6 +1044,7 @@ files
 fill
 fill-rule
 filled
+fills
 final
 find
 findable
@@ -1332,7 +1334,6 @@ href
 hreflang
 hue
 humanized
-hundred
 hyphenated
 iOS-zoom
 icon
@@ -1363,6 +1364,7 @@ includes
 including
 increments
 indent
+indentation
 independent
 independently
 index
@@ -1663,6 +1665,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-touch-target)]
+min-width
 minimum
 mints
 minus
@@ -1886,6 +1889,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -2121,6 +2125,8 @@ repairing
 repeated
 repeating
 repeats
+replace
+replaced
 replacement
 replaces
 replacing

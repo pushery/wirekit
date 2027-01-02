@@ -141,8 +141,8 @@
      * `hidden` from either one wins on its own.
      */
     $hideBelowContainer = filled($hideBelowContainer) ? (string) $hideBelowContainer : null;
-    if ($hideBelowContainer !== null && ! in_array($hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'], true)) {
-        WireKit::validateProp('table.td', 'hideBelowContainer', $hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']);
+    if ($hideBelowContainer !== null && ! in_array($hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'], true)) {
+        WireKit::validateProp('table.td', 'hideBelowContainer', $hideBelowContainer, ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl']);
         $hideBelowContainer = null;
     }
     /*
@@ -168,6 +168,8 @@
         '3xl' => '@max-3xl/wk-table:hidden @max-3xl/wk-table:[--wk-table-cell-display:none]',
         '4xl' => '@max-4xl/wk-table:hidden @max-4xl/wk-table:[--wk-table-cell-display:none]',
         '5xl' => '@max-5xl/wk-table:hidden @max-5xl/wk-table:[--wk-table-cell-display:none]',
+        '6xl' => '@max-6xl/wk-table:hidden @max-6xl/wk-table:[--wk-table-cell-display:none]',
+        '7xl' => '@max-7xl/wk-table:hidden @max-7xl/wk-table:[--wk-table-cell-display:none]',
         default => '',
     } : match ($hideBelowContainerFrom.' '.$hideBelowContainer) {
         'sm sm' => 'sm:@max-sm/wk-table:hidden sm:@max-sm/wk-table:[--wk-table-cell-display:none]',
@@ -178,6 +180,8 @@
         'sm 3xl' => 'sm:@max-3xl/wk-table:hidden sm:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'sm 4xl' => 'sm:@max-4xl/wk-table:hidden sm:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'sm 5xl' => 'sm:@max-5xl/wk-table:hidden sm:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'sm 6xl' => 'sm:@max-6xl/wk-table:hidden sm:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'sm 7xl' => 'sm:@max-7xl/wk-table:hidden sm:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'md sm' => 'md:@max-sm/wk-table:hidden md:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'md md' => 'md:@max-md/wk-table:hidden md:@max-md/wk-table:[--wk-table-cell-display:none]',
         'md lg' => 'md:@max-lg/wk-table:hidden md:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -186,6 +190,8 @@
         'md 3xl' => 'md:@max-3xl/wk-table:hidden md:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'md 4xl' => 'md:@max-4xl/wk-table:hidden md:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'md 5xl' => 'md:@max-5xl/wk-table:hidden md:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'md 6xl' => 'md:@max-6xl/wk-table:hidden md:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'md 7xl' => 'md:@max-7xl/wk-table:hidden md:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'lg sm' => 'lg:@max-sm/wk-table:hidden lg:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'lg md' => 'lg:@max-md/wk-table:hidden lg:@max-md/wk-table:[--wk-table-cell-display:none]',
         'lg lg' => 'lg:@max-lg/wk-table:hidden lg:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -194,6 +200,8 @@
         'lg 3xl' => 'lg:@max-3xl/wk-table:hidden lg:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'lg 4xl' => 'lg:@max-4xl/wk-table:hidden lg:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'lg 5xl' => 'lg:@max-5xl/wk-table:hidden lg:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'lg 6xl' => 'lg:@max-6xl/wk-table:hidden lg:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'lg 7xl' => 'lg:@max-7xl/wk-table:hidden lg:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         'xl sm' => 'xl:@max-sm/wk-table:hidden xl:@max-sm/wk-table:[--wk-table-cell-display:none]',
         'xl md' => 'xl:@max-md/wk-table:hidden xl:@max-md/wk-table:[--wk-table-cell-display:none]',
         'xl lg' => 'xl:@max-lg/wk-table:hidden xl:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -202,6 +210,8 @@
         'xl 3xl' => 'xl:@max-3xl/wk-table:hidden xl:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         'xl 4xl' => 'xl:@max-4xl/wk-table:hidden xl:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         'xl 5xl' => 'xl:@max-5xl/wk-table:hidden xl:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        'xl 6xl' => 'xl:@max-6xl/wk-table:hidden xl:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        'xl 7xl' => 'xl:@max-7xl/wk-table:hidden xl:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         '2xl sm' => '2xl:@max-sm/wk-table:hidden 2xl:@max-sm/wk-table:[--wk-table-cell-display:none]',
         '2xl md' => '2xl:@max-md/wk-table:hidden 2xl:@max-md/wk-table:[--wk-table-cell-display:none]',
         '2xl lg' => '2xl:@max-lg/wk-table:hidden 2xl:@max-lg/wk-table:[--wk-table-cell-display:none]',
@@ -210,6 +220,8 @@
         '2xl 3xl' => '2xl:@max-3xl/wk-table:hidden 2xl:@max-3xl/wk-table:[--wk-table-cell-display:none]',
         '2xl 4xl' => '2xl:@max-4xl/wk-table:hidden 2xl:@max-4xl/wk-table:[--wk-table-cell-display:none]',
         '2xl 5xl' => '2xl:@max-5xl/wk-table:hidden 2xl:@max-5xl/wk-table:[--wk-table-cell-display:none]',
+        '2xl 6xl' => '2xl:@max-6xl/wk-table:hidden 2xl:@max-6xl/wk-table:[--wk-table-cell-display:none]',
+        '2xl 7xl' => '2xl:@max-7xl/wk-table:hidden 2xl:@max-7xl/wk-table:[--wk-table-cell-display:none]',
         default => '',
     }));
 

@@ -50,7 +50,7 @@
              cannot agree across two renders. The id stays per-instance for the
              opposite reason: `aria-describedby` on the trigger has to name this
              panel. --}}
-        wire:key="wk-tooltip-panel"
+        {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-tooltip-panel') }}
         x-ref="tooltip"
         {{-- The panel holds itself open while the pointer rests on it — the "Hoverable"
              half of WCAG 1.4.13. The trigger's `mouseleave` arms a hide on the

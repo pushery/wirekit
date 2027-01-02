@@ -21,10 +21,11 @@
 @endphp
 {{-- The date and the time are runs of their own: a field too narrow for the whole moment, a phone
      at 320 pixels, puts the time on a line under the date rather than past its own edge, and never
-     breaks inside a run. --}}
+     breaks inside a run. Each run is as tall as the smallest target at least, so the two lines of a
+     broken moment stand 24 pixels apart or more, and a field of one line keeps its height. --}}
 <span class="flex min-w-0 flex-1 flex-wrap items-center py-[calc(var(--padding-wk-y-xs)/2)] tabular-nums">
     <template x-for="group in momentInputGroups()" :key="group.key">
-        <span class="inline-flex items-center">
+        <span class="inline-flex items-center min-h-[var(--size-wk-target-min)]">
             <template x-for="part in group.parts" :key="part.key">
                 <span class="inline-grid">
                     <span aria-hidden="true" class="invisible col-start-1 row-start-1 whitespace-pre px-[calc(var(--padding-wk-x-xs)/2)]" x-text="part.sizer"></span>
@@ -43,8 +44,11 @@
                                  `w-full` does not: without `size` a segment is as wide as a whole field. With `size`
                                  it is one character wide, and WebKit adds the width of the font's widest glyph to
                                  that, so the field's own width would set the column. `w-0` takes it out of the
-                                 column, and `min-w-full` stretches the field across the column the copy sets. --}}
+                                 column, and `min-w-full` stretches the field across the column the copy sets.
+                                 `data-wk-affixed` keeps that width on a touch screen, where the stylesheet
+                                 takes the minimum width from a field in a frame (dist/wirekit.css). --}}
                             size="1"
+                            data-wk-affixed
                             aria-describedby="{{ $momentInputDescribedBy }}"
                             @if($momentInputDisabled) disabled @endif
                             @if($momentInputReadonly) readonly @endif
@@ -65,6 +69,7 @@
                             x-on:keydown="momentInputKeydown($event, part.type)"
                             x-on:beforeinput="momentInputBeforeInput($event, part.type)"
                             x-on:input="momentInputInput($event, part.type)"
+                            x-on:compositionstart="momentInputComposing()"
                             x-on:paste="momentInputPaste($event, part.type)"
                             class="wk-field wk-moment-segment {{ $momentInputText }} col-start-1 row-start-1 w-0 min-w-full rounded-[var(--radius-wk-sm)] bg-transparent px-[calc(var(--padding-wk-x-xs)/2)] text-center text-[color:var(--color-wk-text)] caret-transparent focus:outline-hidden placeholder:text-[color:var(--color-wk-text-placeholder)] focus:bg-[var(--color-wk-accent)] focus:text-[color:var(--color-wk-accent-fg)] focus:placeholder:text-[color:var(--color-wk-accent-fg)] disabled:cursor-not-allowed"
                         />

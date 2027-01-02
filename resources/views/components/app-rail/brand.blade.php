@@ -129,9 +129,13 @@
 
     // Only a link gets interactive affordances. A plain block that lit up on hover would
     // promise something it does not do.
+    // The hover takes the pair of its fill: on the `accent` tone the fill is the color the name
+    // rests in. The group carries it to the description, which states a color of its own.
     $interactiveClasses = $href !== null
         ? implode(' ', [
+            'group/wk-brand',
             'hover:bg-[var(--color-wk-rail-hover-bg)]',
+            'hover:text-[color:var(--color-wk-rail-hover-fg)]',
             'focus-visible:outline-hidden',
             'focus-visible:ring-[length:var(--ring-wk-width)]',
             'focus-visible:ring-[var(--color-wk-rail-ring)]',
@@ -153,6 +157,7 @@
         'leading-tight',
         'break-words',
         'text-[color:var(--color-wk-rail-muted)]',
+        ...($href !== null ? ['group-hover/wk-brand:text-[color:var(--color-wk-rail-hover-fg)]'] : []),
     ]), $scope);
 
     // Outside the class block, so a personalization of the block keeps the alignment the call site

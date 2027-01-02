@@ -406,6 +406,7 @@ components
 composer
 composers
 concern
+condition
 conditional
 config
 config/wirekit.php
@@ -825,7 +826,6 @@ how
 however
 href
 hue
-hundred
 icon
 icon-only
 icon-only-below
@@ -847,6 +847,7 @@ in
 in-flight
 include
 including
+indentation
 indicator
 inert
 info
@@ -1105,7 +1106,6 @@ nothing
 notice
 nowhere
 null
-object
 of
 off
 offset
@@ -1178,6 +1178,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1306,6 +1307,7 @@ rendered
 rendering
 renders
 replace
+replaced
 replacement
 replaces
 reported

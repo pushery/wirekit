@@ -84,6 +84,7 @@ accept
 accepts
 accessible
 across
+act
 action
 activating
 acts
@@ -235,7 +236,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -262,6 +262,7 @@ child
 children
 choice
 choose
+chooses
 chosen
 circle
 class
@@ -292,12 +293,14 @@ comment
 comments
 common
 compact
+compared
 comparison
 compete
 compiles
 component
 components
 concurrency
+condition
 conditional
 config/wirekit.php
 configuration
@@ -354,6 +357,7 @@ data-wk-lazy-options
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-options-from
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-select-empty
@@ -401,6 +405,7 @@ design
 detection
 developer
 dialog
+did
 differ
 difference
 different
@@ -464,6 +469,7 @@ emptyId
 emptyNavigate
 emptySlot
 emptyText
+encoded
 end
 end-0
 ending
@@ -505,7 +511,6 @@ far
 feature
 fell
 fetch
-few
 field
 field-help
 fields
@@ -646,7 +651,6 @@ how
 however
 href
 hreflang
-hundred
 iOS-zoom
 icon
 icon-only
@@ -661,6 +665,7 @@ imports
 in
 include
 including
+indentation
 indicator
 inert
 inherit
@@ -708,6 +713,7 @@ keeps
 kept
 key
 keyboard
+keyed
 keys
 kinds
 kit
@@ -774,6 +780,7 @@ makes
 many
 map
 margin
+margins
 mark
 marked
 marker
@@ -812,6 +819,7 @@ min-w-5
 min-w-6
 min-w-7
 min-w-[24px]
+min-width
 minimum
 mints
 mismatch
@@ -837,6 +845,7 @@ multiple
 must
 mutation
 muted
+mx-auto
 name
 named
 names
@@ -933,6 +942,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 pass
 passed
@@ -1047,6 +1057,8 @@ rendered
 renders
 repeated
 repeats
+replace
+replaced
 replacement
 replaces
 reported
@@ -1186,6 +1198,7 @@ standing
 stands
 start
 starting
+starts
 state
 states
 static
@@ -1367,6 +1380,7 @@ vocabulary
 voice
 w-3.5
 w-4
+w-auto
 w-full
 w-max
 waiting
@@ -1390,6 +1404,7 @@ whether
 which
 whichever
 while
+white
 whitespace
 who
 whole
@@ -1464,6 +1479,7 @@ x-wk-shortcut
 xl
 xmlns
 xs
+yes
 yet
 z-[var(--z-wk-tooltip)]
 zero

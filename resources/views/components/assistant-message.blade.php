@@ -182,7 +182,7 @@
              A key that changes makes the morph replace the element instead, so the disclosure
              comes back closed with the summary on it. --}}
         @if(\Pushery\WireKit\Support\SlotContent::given($reasoning ?? null))
-            <div data-wk-assistant-reasoning wire:key="wk-assistant-reasoning-{{ $streaming ? 'streaming' : 'settled' }}">
+            <div data-wk-assistant-reasoning {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-assistant-reasoning-'.($streaming ? 'streaming' : 'settled')) }}>
                 <x-wirekit::collapsible :open="$streaming">
                     <x-slot:trigger>
                         <x-wirekit::shimmer :active="$streaming" data-wk-assistant-reasoning-label>{{ $reasoningLabel }}</x-wirekit::shimmer>

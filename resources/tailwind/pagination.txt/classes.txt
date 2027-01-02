@@ -96,6 +96,7 @@ accepts
 accessibility
 accessible
 across
+act
 action
 activating
 activity
@@ -269,7 +270,6 @@ button
 button-row
 buttons
 by
-bytes
 cache
 call
 caller
@@ -334,6 +334,7 @@ comment
 comments
 common
 compact
+compared
 comparison
 compete
 compiles
@@ -343,6 +344,7 @@ composites
 computed
 concatenated
 concurrency
+condition
 conditional
 config/wirekit.php
 configuration
@@ -405,6 +407,7 @@ data-wk-lazy-options
 data-wk-lazy-panel-host
 data-wk-optimistic-announcer
 data-wk-options-from
+data-wk-own-min-width
 data-wk-pagination-per-page
 data-wk-prose-skip
 data-wk-ref-scope
@@ -535,6 +538,7 @@ emptyId
 emptyNavigate
 emptySlot
 emptyText
+encoded
 encoding
 end
 end-0
@@ -584,7 +588,6 @@ feed
 fell
 fetch
 fetched
-few
 field
 field-help
 fields
@@ -757,7 +760,6 @@ how
 however
 href
 hreflang
-hundred
 iOS-zoom
 icon
 icon-only
@@ -775,6 +777,7 @@ imports
 in
 include
 including
+indentation
 indicator
 inert
 inherit
@@ -833,6 +836,7 @@ keeps
 kept
 key
 keyboard
+keyed
 keys
 kinds
 kit
@@ -922,6 +926,7 @@ makes
 many
 map
 margin
+margins
 mark
 marked
 marker
@@ -962,6 +967,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-[var(--size-wk-sm)]
+min-width
 mini
 minimum
 mints
@@ -990,6 +996,7 @@ multiple
 must
 mutation
 muted
+mx-auto
 naive
 name
 named
@@ -997,6 +1004,7 @@ names
 naming
 narrow
 narrowed
+narrower
 native
 nav
 navigate
@@ -1119,6 +1127,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 pass
 passed
@@ -1266,6 +1275,8 @@ rendering
 renders
 repeated
 repeats
+replace
+replaced
 replacement
 replaces
 report
@@ -1381,6 +1392,7 @@ show
 showed
 shown
 shows
+shrank
 shrink-0
 shrinks
 sibling
@@ -1659,6 +1671,7 @@ vocabulary
 voice
 w-3.5
 w-4
+w-auto
 w-full
 w-max
 waiting
@@ -1682,6 +1695,7 @@ whether
 which
 whichever
 while
+white
 whitespace
 who
 whole
@@ -1690,6 +1704,7 @@ why
 wide
 widening
 wider
+widest
 width
 will
 wins
@@ -1763,6 +1778,7 @@ x-wk-shortcut
 xl
 xmlns
 xs
+yes
 yet
 z-[var(--z-wk-tooltip)]
 zero

@@ -163,6 +163,9 @@ export default function wirekitCommandPalette(config = {}) {
         _typeAhead: null,
         // The visual viewport listener while the palette is open; see _fitListToVisibleViewport().
         _onVisibleViewport: null,
+        // The height in pixels an on-screen keyboard covers at the bottom of the window, which a
+        // palette that fills the screen keeps free; see keyboardInsetStyle.
+        _keyboardInset: 0,
 
         // The pages the reader has opened, the open one last; empty on the top level. An entry
         // with `opens` adds one, Back and Backspace in an empty field take the last one off.
@@ -929,6 +932,9 @@ export default function wirekitCommandPalette(config = {}) {
          * viewport, the list's height token is capped at the room between the list's top and the
          * visible bottom, less whatever the panel shows below the list. Otherwise the token is
          * left as the page set it, so the height without a keyboard does not change.
+         *
+         * A palette that fills the screen takes its list's height from the stylesheet instead,
+         * and keeps the covered height free below its content, see keyboardInsetStyle.
          */
         _fitListToVisibleViewport() {
             const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
@@ -941,7 +947,17 @@ export default function wirekitCommandPalette(config = {}) {
 
             list.style.removeProperty('--wk-command-palette-list-max-height');
 
-            if (viewport.height >= window.innerHeight - 1) {
+            const shorter = viewport.height < window.innerHeight - 1;
+
+            // What the keyboard covers of a full screen, counted from the bottom of the box the panel
+            // stands in: the window's, or that of a container holding a palette rendered in place.
+            // Pinch zoom shrinks the visual viewport as well, and covers nothing.
+            const boxBottom = this.$refs.panel?.parentElement?.getBoundingClientRect?.().bottom ?? window.innerHeight;
+            this._keyboardInset = shorter && (viewport.scale ?? 1) < 1.01
+                ? Math.max(0, Math.ceil(boxBottom - viewport.offsetTop - viewport.height))
+                : 0;
+
+            if (! shorter) {
                 return;
             }
 
@@ -987,6 +1003,17 @@ export default function wirekitCommandPalette(config = {}) {
             viewport?.removeEventListener?.('scroll', this._onVisibleViewport);
             this._onVisibleViewport = null;
             this.$refs?.list?.style?.removeProperty?.('--wk-command-palette-list-max-height');
+            this._keyboardInset = 0;
+        },
+
+        // The room a palette that fills the screen keeps for an on-screen keyboard, as the custom
+        // property the stylesheet adds to the panel's padding. An object, so Alpine sets that one
+        // property through the CSSOM, which a policy that forbids style attributes allows, and a
+        // Livewire render puts it back with the palette's other bindings.
+        get keyboardInsetStyle() {
+            return {
+                '--wk-command-palette-keyboard-inset': this._keyboardInset > 0 ? `${this._keyboardInset}px` : null,
+            };
         },
 
         /**
@@ -1435,6 +1462,12 @@ export default function wirekitCommandPalette(config = {}) {
         // an older input asked for.
         get showsEmpty() {
             return this.remoteState === 'idle' && !this._hasOptions && !this._awaitingAnswer;
+        },
+
+        // A palette that fills the screen gives the list's height up while it holds nothing, so
+        // what is said in its place, empty or loading, stands under the field.
+        get hasNoOptions() {
+            return !this._hasOptions;
         },
 
         get _awaitingAnswer() {

@@ -335,6 +335,7 @@ component
 components
 computed
 concentric
+condition
 conditional
 config/wirekit.php
 configuration
@@ -562,7 +563,6 @@ fallback
 false
 feature
 fetches
-few
 fg
 field
 field-help
@@ -728,7 +728,6 @@ hoverable
 hovered
 how
 however
-hundred
 hydration
 icon
 icon-only
@@ -744,6 +743,7 @@ imports
 in
 include
 including
+indentation
 indicator
 individual
 inert
@@ -967,7 +967,6 @@ nteractive
 null
 number
 numeric
-object
 object-cover
 observeServerValue
 observed
@@ -1042,6 +1041,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1188,6 +1188,7 @@ rendering
 renders
 repeat
 repeating
+replaced
 replacement
 replaces
 reported

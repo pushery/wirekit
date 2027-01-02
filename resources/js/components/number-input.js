@@ -1,3 +1,4 @@
+import { enteredValue } from '../utils/field-entry.js';
 import { controlIsDisabled, watchFieldsetDisabled } from '../utils/fieldset-disabled.js';
 import { decimalPlaces, scaleText } from '../utils/locale-number.js';
 import { watchModelEvents } from '../utils/model-events.js';
@@ -76,6 +77,10 @@ function gridNeighbor(value, origin, step, direction) {
  * with no event. The steppers write through to the input and fire what a native stepper
  * fires, so the model hears them.
  *
+ * What the field holds as the component starts, typed while the page's scripts were still loading
+ * or filled back in by the browser, is kept (utils/field-entry.js). Leaving the field holds a value
+ * to the bounds and the step only where the reader typed it in this visit.
+ *
  * Cleanup contract: `_unhookResync` (the Livewire commit hook, bound fields only) is
  * released in destroy(), and so is `_modelEvents`, which fires `blur` on the field for
  * `wire:model.blur` when the reader leaves the component after using only the steppers: the
@@ -114,6 +119,8 @@ export default function wirekitNumberInput(config = {}) {
         _decreaseLabel: typeof config.decreaseLabel === 'string' ? config.decreaseLabel : '',
         // What leaving the field did to a value the reader typed, as a sentence, or ''.
         adjustment: '',
+        // What the reader typed in this visit of the field, as the field holds it, or null.
+        _typed: null,
         _adjusted: config.adjusted && typeof config.adjusted === 'object' ? config.adjusted : {},
         _locale: typeof config.locale === 'string' ? config.locale : null,
         _separators: config.separators && typeof config.separators === 'object' ? config.separators : null,
@@ -165,7 +172,16 @@ export default function wirekitNumberInput(config = {}) {
             // Before the return below as well: a bound field's − turns into the action the same way.
             this._followMinAction();
 
+            // Read before anything writes the field, which `x-model` does while Alpine starts it.
+            const field = this._input();
+            const entry = enteredValue(field);
+
             if (!this.bound) {
+                if (entry !== null) {
+                    this.value = field.validity?.badInput || entry === '' ? '' : Number(entry);
+                    this._handOn(field, entry);
+                }
+
                 return;
             }
 
@@ -182,6 +198,51 @@ export default function wirekitNumberInput(config = {}) {
                     succeed(() => queueMicrotask(() => this.syncFromInput()));
                 });
             }
+
+            if (entry !== null) {
+                this._handOn(field, entry);
+            }
+        },
+
+        /**
+         * Hand on what the field held as the component started: a caller's model hears it, and a
+         * field the reader has left already gets the `change` and the `blur` it would have had.
+         * Unreadable text stays in the field as the browser holds it.
+         */
+        _handOn(field, entry) {
+            // It counts as typed in this visit, so leaving the field holds it to the bounds.
+            this._typed = entry;
+
+            if (field.validity?.badInput) {
+                return;
+            }
+
+            // After the directives of the field have run: a caller's model writes its own value
+            // over the field as Alpine starts it.
+            queueMicrotask(() => {
+                if (this.bound) {
+                    field.value = entry;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+
+                const fireChange = () => {
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                    // Committed now, so leaving the component does not fire it again.
+                    this._modelEvents?.remember();
+                };
+
+                if (field.ownerDocument?.activeElement !== field) {
+                    fireChange();
+                    field.dispatchEvent(new FocusEvent('blur'));
+
+                    return;
+                }
+
+                // Still in the field: a value set by script fires no `change` when the reader
+                // leaves, and a `change` of the field's own stands for this one.
+                field.addEventListener('blur', fireChange, { once: true });
+                field.addEventListener('change', () => field.removeEventListener('blur', fireChange), { once: true });
+            });
         },
 
         destroy() {
@@ -246,6 +307,7 @@ export default function wirekitNumberInput(config = {}) {
         onTyped(event) {
             if (event?.isTrusted) {
                 this.adjustment = '';
+                this._typed = String(event.target?.value ?? '');
             }
 
             if (this.bound) {
@@ -291,6 +353,25 @@ export default function wirekitNumberInput(config = {}) {
             }
         },
 
+        /**
+         * Whether the field holds what the reader typed in this visit, which is what leaving holds
+         * to the bounds and the step. A number the page, the server or a script wrote stays as it
+         * was written. Asked once per visit.
+         */
+        _takeTyped(held) {
+            const typed = this._typed;
+            this._typed = null;
+
+            if (typed === null) {
+                return false;
+            }
+
+            const text = String(held ?? '');
+
+            // `x-model.number` writes a number back in its shortest form, `1.50` as `1.5`.
+            return typed === text || (typed !== '' && text !== '' && Number(typed) === Number(text));
+        },
+
         /** Clamp a bound field on leaving it, and tell the model only if that changed it. */
         clampInput() {
             const el = this._input();
@@ -301,6 +382,13 @@ export default function wirekitNumberInput(config = {}) {
 
             const typed = el.value;
 
+            if (!this._takeTyped(typed)) {
+                this.adjustment = '';
+                this.syncFromInput();
+
+                return;
+            }
+
             this.value = this.clamp(typed);
             this._writeThrough();
             this.adjustment = this._adjustmentFor(typed, this.value);
@@ -308,6 +396,12 @@ export default function wirekitNumberInput(config = {}) {
 
         /** Leave a field without a caller's model: the same normalizing, and the same sentence. */
         leaveField(typed) {
+            if (!this._takeTyped(typed)) {
+                this.adjustment = '';
+
+                return;
+            }
+
             this.value = this.clamp(typed);
             this.adjustment = this._adjustmentFor(typed, this.value);
         },
@@ -471,6 +565,7 @@ export default function wirekitNumberInput(config = {}) {
             const next = this.round(gridNeighbor(this.value, origin, this.step, -1));
 
             this.value = this.min !== null ? Math.max(this.min, next) : next;
+            this._stepped();
             this._writeThrough();
             this._commit();
         },
@@ -487,8 +582,19 @@ export default function wirekitNumberInput(config = {}) {
             const next = this.round(gridNeighbor(this.value, origin, this.step, 1));
 
             this.value = this.max !== null ? Math.min(this.max, next) : next;
+            this._stepped();
             this._writeThrough();
             this._commit();
+        },
+
+        /**
+         * A step from a typed number is still the reader's number, so leaving holds it to the
+         * bounds: a press of − takes 150 to 149, above a maximum of 99.
+         */
+        _stepped() {
+            if (this._typed !== null) {
+                this._typed = String(this.value);
+            }
         },
 
         /**

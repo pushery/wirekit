@@ -44,7 +44,9 @@ import { watchFocusUnit } from './focus-unit.js';
  *     event, which is wrong in two cases: an element holding a serialized form of the value, so
  *     that a list bound to an `array` property arrives as its JSON text, and a binding on an
  *     element that has no value, a component's root. Compared as JSON to decide what changed.
- * @returns {{ commit: () => void, dispose: () => void }}
+ * @returns {{ commit: () => void, remember: () => void, dispose: () => void }}
+ *     `remember` takes what the elements hold now as committed, for a caller that fired a `change`
+ *     of its own.
  */
 export function watchModelEvents(root, models, options = {}) {
     const doc = root?.ownerDocument;
@@ -123,8 +125,19 @@ export function watchModelEvents(root, models, options = {}) {
         doc.addEventListener('change', onNativeChange, true);
     }
 
+    // A reader inside as this starts was never entered, and an element named by `$refs` is not
+    // there yet: what the elements hold once they are bound is what leaving compares with.
+    if (doc?.activeElement && root.contains?.(doc.activeElement)) {
+        queueMicrotask(() => {
+            if (! disposed) {
+                remember();
+            }
+        });
+    }
+
     return {
         commit,
+        remember,
         dispose() {
             disposed = true;
             stopFollowing();

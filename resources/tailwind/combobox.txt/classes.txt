@@ -51,6 +51,7 @@
 --text-wk-xs
 --transition-wk-duration
 --transition-wk-easing
+--wk-combobox-floor
 --wk-fill-ink
 --z-wk-dropdown
 --z-wk-tooltip
@@ -280,6 +281,7 @@ break
 break-word
 breaks
 brings
+broken
 brought
 browser
 browser-default
@@ -295,7 +297,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 called
@@ -382,6 +383,7 @@ component
 components
 composing
 computed
+condition
 conditional
 config
 config/wirekit.php
@@ -436,6 +438,7 @@ data-wk-combobox-clear
 data-wk-combobox-clearable
 data-wk-combobox-empty
 data-wk-combobox-search
+data-wk-combobox-wraps
 data-wk-field
 data-wk-field-body
 data-wk-field-error
@@ -642,7 +645,6 @@ feature
 feeds
 fetch
 fetched
-few
 field
 field-help
 fieldMedia
@@ -746,6 +748,7 @@ greater
 grid
 group
 grouped
+grows
 grp
 guard
 guarded
@@ -818,7 +821,6 @@ how
 however
 href
 hreflang
-hundred
 hyphen
 icon
 icon-only
@@ -843,6 +845,7 @@ included
 includes
 including
 incoming
+indentation
 index
 indexes
 indicator
@@ -914,6 +917,7 @@ land
 lands
 lang
 language
+larger
 last
 later
 layer
@@ -1017,6 +1021,9 @@ middle
 migration
 min-content
 min-h-[24px]
+min-h-[var(--size-wk-lg)]
+min-h-[var(--size-wk-md)]
+min-h-[var(--size-wk-sm)]
 min-w-0
 min-w-5
 min-w-6
@@ -1173,6 +1180,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passive
@@ -1261,6 +1269,9 @@ px-[var(--padding-wk-x-md)]
 px-[var(--padding-wk-x-sm)]
 px-[var(--padding-wk-x-xs)]
 py-0.5
+py-[max(0px,calc((max(var(--size-wk-lg),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))]
+py-[max(0px,calc((max(var(--size-wk-md),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))]
+py-[max(0px,calc((max(var(--size-wk-sm),var(--wk-combobox-floor,0px))-1lh)/2-var(--border-wk-width)))]
 py-[var(--padding-wk-y-xs)]
 qualified
 query
@@ -1307,6 +1318,7 @@ rendered
 renders
 repeated
 repeats
+replaced
 replacement
 replaces
 report
@@ -1472,6 +1484,7 @@ slot
 sm
 small
 smaller
+smallest
 so
 some
 somebody
@@ -1646,6 +1659,9 @@ tooltip-words
 tooltips
 top
 top-1/2
+top-[calc(max(var(--size-wk-lg),var(--wk-combobox-floor,0px))/2)]
+top-[calc(max(var(--size-wk-md),var(--wk-combobox-floor,0px))/2)]
+top-[calc(max(var(--size-wk-sm),var(--wk-combobox-floor,0px))/2)]
 top-left
 touch
 towards
@@ -1766,7 +1782,9 @@ whether
 which
 whichever
 while
+white
 whitespace
+whitespace-normal
 who
 whole
 whose
@@ -1826,6 +1844,7 @@ x-bind:aria-busy
 x-bind:aria-disabled
 x-bind:aria-invalid
 x-bind:class
+x-bind:data-wk-combobox-clearable
 x-bind:data-wk-tooltip-disabled
 x-bind:disabled
 x-bind:href

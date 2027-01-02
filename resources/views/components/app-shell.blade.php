@@ -132,6 +132,16 @@
         default => '-translate-x-full max-lg:rtl:translate-x-full',
     };
 
+    // The ground of the drawer without a rail, and the colors of its close button, whole class
+    // names so Tailwind reads them. A toned shell's drawer takes the chrome's ground, as the drawer
+    // with a rail does; an untoned one keeps the elevated surface and the page's colors.
+    $drawerSurface = $tone === 'default'
+        ? 'max-lg:bg-[var(--color-wk-bg-elevated)]'
+        : 'max-lg:bg-[var(--color-wk-rail-bg,var(--color-wk-bg-elevated))]';
+    $drawerCloseColors = $tone === 'default'
+        ? 'text-[color:var(--color-wk-text-muted)] hover:bg-[var(--color-wk-bg-hover)] hover:text-[color:var(--color-wk-text)] focus-visible:ring-[var(--color-wk-ring)]'
+        : 'text-[color:var(--color-wk-rail-muted)] hover:bg-[var(--color-wk-rail-hover-bg)] hover:text-[color:var(--color-wk-rail-hover-fg)] focus-visible:ring-[var(--color-wk-rail-ring)]';
+
     // The inset, as two utilities behind a name. Only at lg+:
     // on mobile the sidebar is an off-canvas overlay anchored flush from the top, so
     // an inset there would leave a strip of backdrop above it.
@@ -649,14 +659,16 @@
                      behind it. The background belongs here rather than on the
                      sidebar, because the shell is what decides the column becomes
                      an overlay, and the sidebar cannot know. It sits under the
-                     card variant's own surface, so that case renders identically. --}}
+                     card variant's own surface, so that case renders identically.
+                     A toned shell reads the rail's role, as the console branch does,
+                     so a flush column keeps the tone's ground under its text. --}}
                 {{-- The slot's own attributes reach this column too, so naming it or re-roling
                      it works the same way it does in the console branch above. What this one
                      does not get is a `presentation` default: there is only one column here, so
                      nothing collides, and a lone complementary region beside the content is a
                      reasonable thing for an application to have; a `presentation` default would
                      take that landmark away from every sidebar-only shell. --}}
-                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside max-lg:bg-[var(--color-wk-bg-elevated)] max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 absolute inset-y-0 '.$drawerEdge.' z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
+                {{ \Pushery\WireKit\Support\SlotAttributes::of($sidebar)->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller(\Pushery\WireKit\Support\SlotAttributes::of($sidebar), ['wk-app-shell-aside '.$drawerSurface.' max-lg:[&>*]:h-full max-lg:[&>*]:rounded-none max-lg:[&>*]:border-0 absolute inset-y-0 '.$drawerEdge.' z-[calc(var(--z-wk-sticky)+2)] w-[var(--size-wk-sidebar-drawer)] transform transition-[translate,transform,visibility] duration-[var(--transition-wk-duration)] lg:relative lg:translate-x-0 lg:z-auto lg:transition-[width] '.$asideInset])) }}
                 x-cloak
             >
                 {{-- The drawer's own close control, for the reasons written on the console drawer
@@ -669,15 +681,18 @@
                      would be stretched to the full height of the drawer and laid over the whole
                      column; a height or a radius on a box that is not generated does nothing.
 
-                     The colors are the page's, because the surface under it is the elevated one. --}}
-                <div class="contents">
+                     The colors are those of the surface under it: the page's on the elevated one of an
+                     untoned shell, the rail's roles on the chrome of a toned one. Beside the head of a
+                     column that paints a surface of its own, the stylesheet gives the box, which
+                     carries `data-wk-drawer-close-box` for that rule, the page's colors to hand down. --}}
+                <div class="contents" data-wk-drawer-close-box>
                     <div data-wk-drawer-close-row @class(['pointer-events-none absolute inset-x-0 top-[var(--wk-drawer-close-top,0px)] flex h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))] items-center px-[var(--padding-wk-x-lg)] lg:hidden', 'ps-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))]' => $mobileSide !== 'end', 'pe-[var(--wk-drawer-close-inset,var(--padding-wk-x-lg))] justify-end' => $mobileSide === 'end'])>
                         <button
                             type="button"
                             data-wk-drawer-close
                             x-on:click="sidebarOpen = false"
                             aria-label="{{ __('wirekit::Close') }}"
-                            class="wk-touch-target pointer-events-auto inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] text-[color:var(--color-wk-text-muted)] hover:bg-[var(--color-wk-bg-hover)] hover:text-[color:var(--color-wk-text)] focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)] transition-colors cursor-pointer"
+                            class="wk-touch-target pointer-events-auto inline-flex items-center justify-center p-[var(--space-wk-sm)] rounded-[var(--radius-wk-sm)] {{ $drawerCloseColors }} focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] transition-colors cursor-pointer"
                         >
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />

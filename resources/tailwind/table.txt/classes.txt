@@ -118,6 +118,10 @@
 2xl:@max-4xl/wk-table:hidden
 2xl:@max-5xl/wk-table:[--wk-table-cell-display:none]
 2xl:@max-5xl/wk-table:hidden
+2xl:@max-6xl/wk-table:[--wk-table-cell-display:none]
+2xl:@max-6xl/wk-table:hidden
+2xl:@max-7xl/wk-table:[--wk-table-cell-display:none]
+2xl:@max-7xl/wk-table:hidden
 2xl:@max-lg/wk-table:[--wk-table-cell-display:none]
 2xl:@max-lg/wk-table:hidden
 2xl:@max-md/wk-table:[--wk-table-cell-display:none]
@@ -142,6 +146,12 @@
 @5xl/wk-table:[--wk-table-row-display:none]
 @5xl/wk-table:hidden
 @5xl/wk-table:nth-last-2:border-b-0
+@6xl/wk-table:[--wk-table-row-display:none]
+@6xl/wk-table:hidden
+@6xl/wk-table:nth-last-2:border-b-0
+@7xl/wk-table:[--wk-table-row-display:none]
+@7xl/wk-table:hidden
+@7xl/wk-table:nth-last-2:border-b-0
 @aware
 @class
 @click
@@ -174,6 +184,14 @@
 @max-5xl/wk-table:border-b-0
 @max-5xl/wk-table:hidden
 @max-5xl/wk-table:w-full
+@max-6xl/wk-table:[--wk-table-cell-display:none]
+@max-6xl/wk-table:border-b-0
+@max-6xl/wk-table:hidden
+@max-6xl/wk-table:w-full
+@max-7xl/wk-table:[--wk-table-cell-display:none]
+@max-7xl/wk-table:border-b-0
+@max-7xl/wk-table:hidden
+@max-7xl/wk-table:w-full
 @max-lg/wk-table:[--wk-table-cell-display:none]
 @max-lg/wk-table:border-b-0
 @max-lg/wk-table:hidden
@@ -201,11 +219,15 @@
 @xl/wk-table:[--wk-table-row-display:none]
 @xl/wk-table:hidden
 @xl/wk-table:nth-last-2:border-b-0
+[&_button]:justify-center
+[&_button]:justify-end
+[&_button]:w-full
 [--color-wk-ring:var(--color-wk-accent-fg)]
 [--wk-touch-min:0px]
 [overflow-wrap:anywhere]
 [table[data-wk-compact]>*>tr>&]:py-[var(--padding-wk-y-sm)]
 [table[data-wk-compact]>*>tr>th>&]:py-[var(--padding-wk-y-sm)]
+[table[data-wk-compact]>*>tr>th_&]:py-[var(--padding-wk-y-sm)]
 [table[data-wk-sticky-header]>&]:sticky
 [table[data-wk-sticky-header]>&]:top-0
 [table[data-wk-sticky-header]>&]:z-10
@@ -258,6 +280,7 @@ allows
 alone
 along
 alongside
+alpine
 alpine-sort
 alpineSort
 already
@@ -588,6 +611,7 @@ common
 communicating
 compact
 compact-aware
+compares
 compete
 compile
 compiled
@@ -604,11 +628,13 @@ concern
 condition
 conditional
 conditioned
+conditions
 config
 config/wirekit.php
 configuration
 configured
 confined
+confirmation
 conflating
 connection
 console
@@ -635,6 +661,7 @@ copies
 copy
 corner
 corrections
+cosmetic
 cost
 costs
 could
@@ -673,6 +700,7 @@ data-wk-busy-text
 data-wk-button-group
 data-wk-cell-actions
 data-wk-compact
+data-wk-discard-ignore
 data-wk-fill
 data-wk-hoverable
 data-wk-icon-missing
@@ -692,8 +720,10 @@ data-wk-reorder-key
 data-wk-reorder-position
 data-wk-scroll-inset
 data-wk-search-counts
+data-wk-shadow-off-below
 data-wk-shortcut-hint
 data-wk-sort-column
+data-wk-sort-stand-in
 data-wk-sr-host
 data-wk-sticky-column
 data-wk-sticky-header
@@ -712,6 +742,7 @@ data-wk-table-stack-container
 data-wk-table-td
 data-wk-table-th
 data-wk-th-label
+data-wk-th-stand-ins
 data-wk-tip
 data-wk-tip-delay-hide
 data-wk-tip-delay-show
@@ -786,6 +817,7 @@ developer
 developer-side
 developers
 development
+dialog
 dictionary
 did
 differ
@@ -1039,6 +1071,7 @@ gap-[var(--gap-wk-xs)]
 gap-x-[var(--gap-wk-sm)]
 gate
 gates
+gave
 generate
 generated
 generates
@@ -1056,6 +1089,7 @@ glyph
 glyphs
 go
 goes
+gone
 gotcha
 grammar
 greater
@@ -1086,7 +1120,6 @@ h-[var(--size-wk-md)]
 h-[var(--size-wk-md-compact)]
 h-[var(--size-wk-sm)]
 h-auto
-had
 half
 halves
 hand
@@ -1187,7 +1220,6 @@ how
 however
 href
 hue
-hundred
 hyphenation
 hyphens
 icon
@@ -1218,6 +1250,7 @@ in-flight
 inbox
 include
 including
+indentation
 indicator
 inert
 info
@@ -1233,6 +1266,7 @@ inline-flex
 inline-size
 inner
 innermost
+input
 inserts
 inset
 inside
@@ -1343,6 +1377,10 @@ lg:@max-4xl/wk-table:[--wk-table-cell-display:none]
 lg:@max-4xl/wk-table:hidden
 lg:@max-5xl/wk-table:[--wk-table-cell-display:none]
 lg:@max-5xl/wk-table:hidden
+lg:@max-6xl/wk-table:[--wk-table-cell-display:none]
+lg:@max-6xl/wk-table:hidden
+lg:@max-7xl/wk-table:[--wk-table-cell-display:none]
+lg:@max-7xl/wk-table:hidden
 lg:@max-lg/wk-table:[--wk-table-cell-display:none]
 lg:@max-lg/wk-table:hidden
 lg:@max-md/wk-table:[--wk-table-cell-display:none]
@@ -1379,6 +1417,7 @@ literals
 little
 live
 lives
+livewire
 loading
 loading-spinner
 loading-target
@@ -1394,7 +1433,9 @@ long
 longest
 look
 looks
+loops
 lose
+loses
 lost
 loud
 lowering
@@ -1403,7 +1444,6 @@ machine
 made
 make
 makes
-making
 manually
 many
 map
@@ -1477,6 +1517,10 @@ md:@max-4xl/wk-table:[--wk-table-cell-display:none]
 md:@max-4xl/wk-table:hidden
 md:@max-5xl/wk-table:[--wk-table-cell-display:none]
 md:@max-5xl/wk-table:hidden
+md:@max-6xl/wk-table:[--wk-table-cell-display:none]
+md:@max-6xl/wk-table:hidden
+md:@max-7xl/wk-table:[--wk-table-cell-display:none]
+md:@max-7xl/wk-table:hidden
 md:@max-lg/wk-table:[--wk-table-cell-display:none]
 md:@max-lg/wk-table:hidden
 md:@max-md/wk-table:[--wk-table-cell-display:none]
@@ -1606,7 +1650,6 @@ null
 number
 numbers
 numeric
-object
 observer
 occurrence
 of
@@ -1690,6 +1733,7 @@ p-[var(--padding-wk-x-sm)]
 package
 pad
 padding
+pads
 page
 pages
 pagination
@@ -1710,6 +1754,7 @@ parser
 parses
 part
 partial
+partials
 parts
 pass
 passed
@@ -1796,6 +1841,7 @@ prevents
 preview
 preview-frame
 previous-sibling
+price
 primary
 print
 problem
@@ -2054,6 +2100,7 @@ shortcuts
 shortens
 should
 show
+showing
 shown
 shows
 shrink
@@ -2096,6 +2143,10 @@ sm:@max-4xl/wk-table:[--wk-table-cell-display:none]
 sm:@max-4xl/wk-table:hidden
 sm:@max-5xl/wk-table:[--wk-table-cell-display:none]
 sm:@max-5xl/wk-table:hidden
+sm:@max-6xl/wk-table:[--wk-table-cell-display:none]
+sm:@max-6xl/wk-table:hidden
+sm:@max-7xl/wk-table:[--wk-table-cell-display:none]
+sm:@max-7xl/wk-table:hidden
 sm:@max-lg/wk-table:[--wk-table-cell-display:none]
 sm:@max-lg/wk-table:hidden
 sm:@max-md/wk-table:[--wk-table-cell-display:none]
@@ -2163,6 +2214,8 @@ stacking-context
 stacks
 stand
 stand-in
+stand-ins
+standIns
 standard
 stands
 start
@@ -2249,6 +2302,7 @@ tall
 taller
 tap
 target
+tbody
 td
 teaches
 technology
@@ -2292,6 +2346,7 @@ text-level
 text-right
 text-start
 textFrom
+tfoot
 th
 than
 that
@@ -2358,7 +2413,6 @@ towards
 tracking-[var(--font-wk-letter-spacing)]
 trade
 trailing
-trailing-edge
 transformed
 transition
 transition-colors
@@ -2409,6 +2463,7 @@ untargeted
 until
 unusable
 up
+update
 upright
 usable
 use
@@ -2517,6 +2572,7 @@ win
 window
 wins
 wire:click
+wire:confirm
 wire:id
 wire:key
 wire:keydown
@@ -2611,6 +2667,10 @@ xl:@max-4xl/wk-table:[--wk-table-cell-display:none]
 xl:@max-4xl/wk-table:hidden
 xl:@max-5xl/wk-table:[--wk-table-cell-display:none]
 xl:@max-5xl/wk-table:hidden
+xl:@max-6xl/wk-table:[--wk-table-cell-display:none]
+xl:@max-6xl/wk-table:hidden
+xl:@max-7xl/wk-table:[--wk-table-cell-display:none]
+xl:@max-7xl/wk-table:hidden
 xl:@max-lg/wk-table:[--wk-table-cell-display:none]
 xl:@max-lg/wk-table:hidden
 xl:@max-md/wk-table:[--wk-table-cell-display:none]

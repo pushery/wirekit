@@ -211,7 +211,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -401,6 +400,7 @@ either
 element
 elements
 elevated
+else
 emitted
 empty
 end
@@ -431,7 +431,6 @@ fade
 false
 far
 feature
-few
 field
 field-help
 fields
@@ -560,7 +559,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -571,6 +569,7 @@ image
 imports
 in
 include
+indentation
 independent
 indeterminate
 inert
@@ -754,7 +753,6 @@ nothing
 null
 number
 numbered
-object
 occurrence
 of
 off
@@ -815,6 +813,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 past
@@ -935,6 +934,7 @@ render
 rendered
 renders
 repeat
+replaced
 replacement
 replaces
 reported
@@ -1063,6 +1063,7 @@ stand
 stands
 start
 starting
+starts
 state
 states
 static
@@ -1248,6 +1249,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose

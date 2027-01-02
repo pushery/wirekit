@@ -404,7 +404,7 @@
             ? 'border-[var(--color-wk-accent-text)] bg-[var(--color-wk-bg-active)]'
             : {{ \Pushery\WireKit\Support\AlpinePayload::string(($hasError || $pageMarked ? 'border-[var(--color-wk-border-error)]' : 'border-[var(--color-wk-border-strong)]').($disabled ? '' : ' hover:border-[var(--color-wk-accent-text)]')) }}"
         class="{{ $dropzoneClasses }}"
-        @dragover.prevent="dragOver()"
+        @dragover.prevent="dragOver($event)"
         @dragleave.prevent="dragging = false"
         @drop.prevent="handleDrop($event)"
     >

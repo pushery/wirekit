@@ -233,7 +233,7 @@
                      distinct per item in a bar that holds several. Deliberately not
                      $panelId: that one is deduped per request, so it is the single
                      value here that cannot be relied on to agree across two renders. --}}
-                wire:key="wk-nav-panel-{{ $name }}"
+                {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-nav-panel-'.$name) }}
                 id="{{ $panelId }}"
                 x-ref="panel-{{ $name }}"
                 x-show="activeItem === {{ \Pushery\WireKit\Support\AlpinePayload::string($name) }}"

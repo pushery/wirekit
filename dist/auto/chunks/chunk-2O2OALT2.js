@@ -1,0 +1,2 @@
+/*! WireKit per page v2.77.0 | MIT License | https://wirekit.app | bundled packages: wirekit.auto.js */
+var o={childList:!0,subtree:!0,characterData:!0,attributes:!0,attributeFilter:["id","lang"]};function c(r,t){return r.some(e=>!t.contains(e.target))}function g(r,t){return r.length===t.length&&r.every((e,n)=>e.el===t[n].el&&e.text===t[n].text&&e.id===t[n].id&&e.lang===t[n].lang)}function l(r,t,e){let n=t[e]?.el;return n?r.findIndex(a=>a.el===n):-1}export{o as a,c as b,g as c,l as d};

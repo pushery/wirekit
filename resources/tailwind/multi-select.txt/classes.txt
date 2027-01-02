@@ -277,7 +277,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -334,12 +333,14 @@ come
 comes
 comma-separated
 comment
+compares
 compete
 compiles
 component
 components
 composing
 computed
+condition
 conditional
 config/wirekit.php
 configuration
@@ -381,6 +382,8 @@ d
 danger-text
 dark
 data-active
+data-wk-affixed
+data-wk-discard-list
 data-wk-field
 data-wk-field-error
 data-wk-field-label
@@ -453,6 +456,7 @@ descriptions
 design
 destroys
 developer
+dialog
 differ
 different
 differs
@@ -460,6 +464,9 @@ direction
 directives
 directly
 disabled
+disabled:cursor-not-allowed
+disabled:hover:bg-transparent
+disabled:hover:text-[color:var(--color-wk-text-muted)]
 disables
 disagrees
 discrete
@@ -548,7 +555,6 @@ false
 far
 feature
 fetched
-few
 field
 field-emitted
 field-help
@@ -704,7 +710,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 hyphen
 i
 iOS
@@ -730,6 +735,7 @@ in-place
 include
 includes
 incoming
+indentation
 index
 indexes
 indicator
@@ -969,7 +975,6 @@ nothing
 nowhere
 null
 numeric
-object
 object-cover
 of
 off
@@ -1043,6 +1048,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passive
@@ -1593,6 +1599,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose

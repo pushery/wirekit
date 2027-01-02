@@ -27,9 +27,9 @@
          again. The two bodies carry different keys, so an update that turns a long table into a short
          one, or back, puts the other body in place rather than updating this one. --}}
     @wirekitLast($wkRowsInTheBrowser ?? false)
-        <tbody data-wk-prose-skip wire:ignore wire:key="wk-chart-rows-in-the-browser"></tbody>
+        <tbody data-wk-prose-skip wire:ignore {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-chart-rows-in-the-browser') }}></tbody>
     @else
-        <tbody data-wk-prose-skip wire:key="wk-chart-rows">
+        <tbody data-wk-prose-skip {{ \Pushery\WireKit\Support\MorphKey::attribute('wk-chart-rows') }}>
             @foreach ($wkTable['rows'] as $wkRow)
                 <tr data-wk-prose-skip>
                     <th scope="row">{{ $wkRow['label'] }}</th>

@@ -298,7 +298,6 @@ but
 button
 buttons
 by
-bytes
 cache
 calendar
 calendar-presets
@@ -378,6 +377,7 @@ component
 components
 composed
 computed
+condition
 conditional
 config/wirekit.php
 configuration
@@ -635,7 +635,6 @@ far-right
 fast
 feature
 feeds
-few
 fewest
 field
 field-help
@@ -812,7 +811,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 hyphens
 iOS-zoom
 icon
@@ -835,6 +833,7 @@ inRange
 include
 included
 includes
+indentation
 index
 indicator
 inert
@@ -1166,6 +1165,7 @@ parser
 parsing
 part
 partial
+partials
 partials/calendar-sizing-row
 parts
 pass
@@ -1319,6 +1319,7 @@ rendered
 renders
 repeat
 replace
+replaced
 replacement
 replaces
 report
@@ -1768,6 +1769,7 @@ whether
 which
 whichever
 while
+white
 whitespace-nowrap
 who
 whole

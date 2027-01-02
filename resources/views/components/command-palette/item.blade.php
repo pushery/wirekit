@@ -82,6 +82,9 @@
 
     $classes = WireKit::resolveClasses('command-palette.item', 'base', implode(' ', [
         'flex items-center gap-x-[var(--gap-wk-sm)] w-full',
+        // An entry without `href` is a button, whose text a browser centers, while a link starts
+        // it at the edge.
+        'text-start',
         'px-[var(--padding-wk-x-md)]',
         'py-[var(--padding-wk-y-sm)]',
         'text-[length:var(--text-wk-md)]',

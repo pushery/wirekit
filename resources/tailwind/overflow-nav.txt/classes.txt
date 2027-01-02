@@ -923,7 +923,6 @@ how
 however
 href
 hue
-hundred
 icon
 icon-only
 icon-only-below

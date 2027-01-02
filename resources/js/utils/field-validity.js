@@ -30,6 +30,11 @@
  * and its click is sent: shown at once, the message pushes the button from under the pointer, the
  * release lands beside it, and the browser sends no click at all.
  *
+ * Where that button sends a `wire:submit` form, Livewire makes the fields of the form read-only as
+ * the request leaves, before the press is over, and the browser checks no read-only field. Such a
+ * field waits on until Livewire gives it back, and says then what it has to say, or keeps the
+ * message the server sent with its answer. A field the application makes read-only says nothing.
+ *
  * A form that says why in its own words keeps all of this away with `data-wk-field-validity-off`,
  * on the form or on anything around its fields. The red stays, so such a form has to say why itself.
  *
@@ -258,6 +263,41 @@ const waiting = new Set();
 /** The forms changed while a press is under way. Their fields that left the check lose their messages once it is over. */
 const waitingForms = new Set();
 
+/** The forms sent while a press is under way: `wire:submit` makes their fields read-only at once. */
+const sentForms = new Set();
+
+/**
+ * Whether only its read-only state keeps a field out of the check, the state a `wire:submit` puts the
+ * fields of its form in until its request is answered.
+ */
+function readOnlyAlone(field) {
+    return field.readOnly === true
+        && field.disabled !== true
+        && ! switchedOff(field)
+        && (field.matches('.wk-field') || isHouseBox(field));
+}
+
+/** Let a field that is read-only for the moment say what it has to say once it is given back. */
+function leaveOnceWritable(field) {
+    if (typeof MutationObserver === 'undefined') {
+        return;
+    }
+
+    const observer = new MutationObserver(() => {
+        if (field.readOnly) {
+            return;
+        }
+
+        observer.disconnect();
+
+        if (field.isConnected && isHouseField(field)) {
+            leave(field);
+        }
+    });
+
+    observer.observe(field, { attributes: true, attributeFilter: ['readonly'] });
+}
+
 /**
  * A change or an input in a form: its fields that left the check lose their messages, after a press
  * under way, since a message that goes moves what stands below it as much as one that comes.
@@ -328,9 +368,18 @@ function pressOver() {
     const fields = [...waiting];
     waiting.clear();
 
+    const sent = new Set(sentForms);
+    sentForms.clear();
+
     for (const field of fields) {
-        if (field.isConnected && isHouseField(field)) {
+        if (! field.isConnected) {
+            continue;
+        }
+
+        if (isHouseField(field)) {
             leave(field);
+        } else if (sent.has(field.form) && readOnlyAlone(field)) {
+            leaveOnceWritable(field);
         }
     }
 
@@ -509,6 +558,12 @@ export function registerFieldValidity() {
         sweepSoon(event.target?.form);
     }, true);
     document.addEventListener('focusout', left, true);
+    // The click of the press sends a form before the wait of the press ends.
+    document.addEventListener('submit', (event) => {
+        if (pressUnderWay()) {
+            sentForms.add(event.target);
+        }
+    }, true);
     document.addEventListener('pointerdown', onPressStart, true);
     document.addEventListener('pointerup', onPressEnd, true);
     document.addEventListener('pointercancel', onPressCanceled, true);

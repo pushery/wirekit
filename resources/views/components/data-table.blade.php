@@ -521,6 +521,15 @@
         'left' => 'text-left',
         default => 'text-start',
     };
+    // The link of a cell is a block as wide as its text, which the cell's alignment does not move,
+    // so the margin on the other side sets it. The template's link binds the same pairs.
+    $startLinkMargin = static fn (array $column): string => match ($column['align'] ?? null) {
+        'end' => 'ms-auto',
+        'right' => 'ml-auto',
+        'center' => 'mx-auto',
+        'left' => 'mr-auto',
+        default => '',
+    };
     $startPadding = $density === 'compact' ? 'py-[var(--padding-wk-y-xs)]' : 'py-[var(--padding-wk-y-sm)]';
     $startProminence = static fn (array $column): string => is_string($column['prominence'] ?? null) ? ($prominenceClasses[$column['prominence']] ?? '') : '';
 @endphp
@@ -565,6 +574,9 @@
                          never filtered under an empty field. --}}
                     <input
                         type="search"
+                        {{-- What is typed into a search box is no input to lose: a dialog asks nothing
+                             about it (utils/discard-guard.js). The rows chosen still count. --}}
+                        data-wk-discard-ignore
                         x-model="search"
                         @if($search !== null && $search !== '') value="{{ $search }}" @endif
                         @input{{ $searchDebounceMs > 0 ? '.debounce.'.$searchDebounceMs.'ms' : '' }}="onSearch()"
@@ -700,10 +712,10 @@
          still reaches the hidden selection input: `$refs` gathers the refs of every ancestor
          component. `w-full min-w-0` keeps a wide table from widening the page, as in `table`. --}}
     <div class="relative w-full min-w-0" x-data="wirekitStickyPanelShadows()">
-    {{-- Positioned for the same reason as the scroller in `table`: the caption, the actions heading
-         and the status region are visually hidden, so `position: absolute`, and they must resolve
-         against the scroller rather than the wrapper outside it. The shadows below are siblings
-         and keep the wrapper as theirs. Its block axis is hidden for the reason `table` gives:
+    {{-- Positioned for the same reason as the scroller in `table`: the caption and the actions
+         heading are visually hidden, so `position: absolute`, and they must resolve against the
+         scroller rather than the wrapper outside it. The shadows below are siblings and keep the
+         wrapper as theirs, as the status region after the scroller does. Its block axis is hidden for the reason `table` gives:
          nothing bounds this scroller's height, and a few pixels of overflow from the cells'
          line boxes would let it scroll vertically and take a swipe or a wheel that starts on a
          row away from the page. --}}
@@ -731,7 +743,7 @@
                             {{-- Tri-state header selection. The state is bound to `data-wk-indeterminate`, and
                                  `x-wk-indeterminate` sets the property from it, since the CSP build's evaluator
                                  assigns no property of an element. --}}
-                            <input type="checkbox" data-wk-select-all :checked="allSelected" @change="toggleSelectAll()" :data-wk-indeterminate="someSelected" x-wk-indeterminate aria-label="{{ __('wirekit::Select all rows') }}" class="{{ $checkboxClass }}" />
+                            <input type="checkbox" data-wk-select-all :checked="allSelected" @change="toggleSelectAll()" :data-wk-indeterminate="someSelected" x-wk-indeterminate aria-label="{{ __('wirekit::Select all rows') }}" class="block mx-auto {{ $checkboxClass }}" />
                         </th>
                     @endif
                     <template x-for="col in visibleColumns" :key="col.key">
@@ -780,7 +792,7 @@
                                 {{-- Unique accessible name per row: prefix with the first
                                      column's value so a screen reader doesn't hear "Select
                                      row" N identical times (WCAG name uniqueness). --}}
-                                <input type="checkbox" :checked="isSelected(row)" @change="toggleSelect(row)" :aria-label="columns.length ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Select row: :name')) }}.replace(':name', cellText(row, columns[0])) : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Select row')) }}" class="{{ $checkboxClass }}" />
+                                <input type="checkbox" :checked="isSelected(row)" @change="toggleSelect(row)" :aria-label="columns.length ? {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Select row: :name')) }}.replace(':name', cellText(row, columns[0])) : {{ \Pushery\WireKit\Support\AlpinePayload::from(__('wirekit::Select row')) }}" class="block {{ $checkboxClass }}" />
                             </td>
                         @endif
                         <template x-for="col in visibleColumns" :key="col.key">
@@ -884,7 +896,7 @@
                                             <span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center {{ $avatarDiscSize }} rounded-[var(--radius-wk-full)] text-[length:var(--text-wk-sm)] font-semibold" :style="avatarStyle(row, col)" x-text="avatarText(row, col)"></span>
                                         </template>
                                         <span>
-                                            <a data-wk-prose-skip :href="cellHref(row, col)" class="block w-fit {{ $linkClass }}" x-text="cellText(row, col)"></a>
+                                            <a data-wk-prose-skip :href="cellHref(row, col)" :class="col.align === 'end' ? 'ms-auto' : col.align === 'right' ? 'ml-auto' : col.align === 'center' ? 'mx-auto' : col.align === 'left' ? 'mr-auto' : ''" class="block w-fit {{ $linkClass }}" x-text="cellText(row, col)"></a>
                                             <template x-if="subText(row, col)">
                                                 <span class="block text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]" x-text="subText(row, col)"></span>
                                             </template>
@@ -986,7 +998,7 @@
                                             @endif
                                             <span>
                                                 @if($startCell['kind'] === 'link')
-                                                    <a data-wk-prose-skip href="{{ $startCell['href'] }}" class="block w-fit {{ $linkClass }}">{{ $startCell['text'] }}</a>
+                                                    <a data-wk-prose-skip href="{{ $startCell['href'] }}" class="block w-fit {{ $startLinkMargin($startColumn) }} {{ $linkClass }}">{{ $startCell['text'] }}</a>
                                                 @else
                                                     <span @class(['block', 'tabular-nums' => $startCell['kind'] === 'number', 'font-[family-name:var(--font-wk-mono,ui-monospace,monospace)]' => $startCell['kind'] === 'code', $startProminence($startColumn)])>{{ $startCell['text'] }}</span>
                                                 @endif
@@ -1019,40 +1031,46 @@
              The container keeps its own centering and padding either way, so a slot holding
              an `<x-wirekit::empty-state>` lands where the sentence does rather than needing
              the caller to re-center it. --}}
-        <div x-show="isEmpty" @if($startRows !== []) x-cloak @endif class="flex flex-col items-center justify-center gap-[var(--gap-wk-xs)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center">
+        <div x-show="isEmpty && ! busy" @if($startRows !== [] || $loading) x-cloak @endif class="flex flex-col items-center justify-center gap-[var(--gap-wk-xs)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center">
             @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($empty ?? null))
                 {{ $empty }}
             @else
                 <p data-wk-prose-skip class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ $emptyText }}</p>
             @endwirekitLast
         </div>
-
-        {{-- The result-set live region.
-
-             Searching a table changes what is on screen without focus moving, which is a
-             status message in the WCAG 4.1.3 sense. Without this region a reader could type
-             a query that matched nothing and hear silence.
-
-             It sits outside the empty block and carries its own text rather than the
-             `role="status"` going on the block itself. A live region announces a content
-             change; moving an element between `display: none` and visible is not a content
-             change every screen reader reports, and the sentence in there never changes
-             anyway. The text swap here is what makes the announcement happen.
-
-             It also stays out of the `empty` slot's way: a slot holding a whole
-             `<x-wirekit::empty-state>` would otherwise have its heading, its illustration
-             and its call to action read out as one status message. --}}
-        {{-- The pending sentence goes through the same region as the empty announcement, and
-             wins while a request is out: two live regions competing would announce in an order
-             nobody controls, and "loading" is the more urgent of the two.
-
-             Bound through Alpine rather than rendered as static text. Static text would wait for
-             the render that flips `loading`, and a Livewire response is rendered after the wait
-             is over, so that render always arrives too late to announce it. The table knows when
-             a round trip it started is out, and `loading` adds a wait the server declares. The
-             static text below is only the first paint of a table rendered busy. --}}
-        <p data-wk-prose-skip class="sr-only" role="status" aria-live="polite" x-text="statusAnnouncement">@wirekitLast($loading){{ __('wirekit::Loading results') }}@endwirekitLast</p>
+        {{-- While a table without rows waits, it says that it loads. The empty state above would
+             say that nothing matched, which nobody knows yet. --}}
+        <div x-show="isEmpty && busy" @if(! $loading || $startRows !== []) x-cloak @endif class="flex flex-col items-center justify-center gap-[var(--gap-wk-xs)] px-[var(--padding-wk-x-md)] py-[var(--padding-wk-y-xl)] text-center">
+            <p data-wk-prose-skip class="text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">{{ __('wirekit::Loading results') }}</p>
+        </div>
     </div>
+    {{-- The result-set live region. It stands after the scrolling area rather than in it: that
+         area is `aria-busy` while the table waits, and a screen reader may hold back what a busy
+         element announces.
+
+         Searching a table changes what is on screen without focus moving, which is a
+         status message in the WCAG 4.1.3 sense. Without this region a reader could type
+         a query that matched nothing and hear silence.
+
+         It sits outside the empty block and carries its own text rather than the
+         `role="status"` going on the block itself. A live region announces a content
+         change; moving an element between `display: none` and visible is not a content
+         change every screen reader reports, and the sentence in there never changes
+         anyway. The text swap here is what makes the announcement happen.
+
+         It also stays out of the `empty` slot's way: a slot holding a whole
+         `<x-wirekit::empty-state>` would otherwise have its heading, its illustration
+         and its call to action read out as one status message. --}}
+    {{-- The pending sentence goes through the same region as the empty announcement, and
+         wins while a request is out: two live regions competing would announce in an order
+         nobody controls, and "loading" is the more urgent of the two.
+
+         Bound through Alpine rather than rendered as static text. Static text would wait for
+         the render that flips `loading`, and a Livewire response is rendered after the wait
+         is over, so that render always arrives too late to announce it. The table knows when
+         a round trip it started is out, and `loading` adds a wait the server declares. The
+         static text below is only the first paint of a table rendered busy. --}}
+    <p data-wk-prose-skip class="sr-only" role="status" aria-live="polite" x-text="statusAnnouncement">@wirekitLast($loading){{ __('wirekit::Loading results') }}@endwirekitLast</p>
     {{-- aria-hidden: the shadows are for the eye. The scroller itself is focusable, and named
          when there is a caption. --}}
     {{-- Suppressed under `stickyColumn`, and that is a decision rather than an omission: this

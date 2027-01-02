@@ -16,6 +16,13 @@
  * input; those components keep their value in a field of their own, which does count. A field the
  * caller marks `data-wk-discard-ignore`, or that sits in such an element, is left out as well.
  *
+ * A component whose value is a list, such as a multi-select or a tags input, marks its root with
+ * `data-wk-discard-list` and counts as one field, its whole list: `list` where the order is part of
+ * the value, `set` where it is not. It keeps one hidden input per value, keyed by place, so a value
+ * removed would take the last input with it and a value added would arrive in an input whose markup
+ * already holds it. Inside it the boxes of its options, its search box and its required stand-in say
+ * nothing of their own; a text typed into it, a tag not yet added, still counts.
+ *
  * And `x-wk-unsaved`. A field inside the panel that the unsaved directive marks holds a value its
  * server does not have, so the panel holds changes whatever the state taken here says.
  *
@@ -33,6 +40,13 @@ const READER_EVENTS = ['pointerdown', 'keydown'];
 /** Fields a reader fills in, without the controls that only act. */
 const FIELD_SELECTOR = 'input, select, textarea';
 const ACTION_TYPES = new Set(['button', 'submit', 'reset', 'image']);
+
+/** A component that counts as one value, its list, and the kind of list it holds (`set` or `list`). */
+const LIST_ATTRIBUTE = 'data-wk-discard-list';
+const LIST_SELECTOR = `[${LIST_ATTRIBUTE}]`;
+
+/** The fields of such a component that only carry its value, choose from it or filter it. */
+const LIST_PARTS = new Set(['hidden', 'search', 'checkbox', 'radio']);
 
 /**
  * The fields of a panel and their values, as one string two states can be compared by.
@@ -68,6 +82,10 @@ function fieldsOf(root) {
             return;
         }
 
+        if ((LIST_PARTS.has(type) || field.getAttribute('data-wk-required-check') !== null) && field.closest(LIST_SELECTOR)) {
+            return;
+        }
+
         let value;
 
         if (type === 'checkbox' || type === 'radio') {
@@ -83,18 +101,50 @@ function fieldsOf(root) {
         fields.push({ field, key: field.name || field.id || `#${index}`, value });
     });
 
+    root.querySelectorAll(LIST_SELECTOR).forEach((list, index) => {
+        if (list.closest('[data-wk-discard-ignore]')) {
+            return;
+        }
+
+        // Every input, a disabled one too: Livewire disables them while a `wire:submit` is out, and a
+        // component the developer disables carries no list attribute.
+        const values = Array.from(list.querySelectorAll('input[type="hidden"]'), (input) => input.value);
+
+        fields.push({ field: list, key: list.id || `list#${index}`, value: listValue(list, values) });
+    });
+
     return fields;
+}
+
+/** The values of a list in the order they are compared in: as they stand, or sorted where no order is meant. */
+function listValue(list, values) {
+    return list.getAttribute(LIST_ATTRIBUTE) === 'set' ? [...values].sort() : values;
+}
+
+/** The values the server wrote on the root of a list component, as its hidden inputs hold them. */
+function writtenList(list) {
+    try {
+        const values = JSON.parse(list.getAttribute('data-wk-server-value') ?? '[]');
+
+        return Array.isArray(values) ? values.map(String) : [];
+    } catch {
+        return [];
+    }
 }
 
 /**
  * The value a field's markup gave it, read the way `fieldsOf()` reads its value: the default of a
  * text field, the default check of a box, the options a select had selected in its markup, or its
- * first enabled option when none had.
+ * first enabled option when none had; of a list component, the values its server wrote.
  *
  * @param {Element} field
  * @returns {string|string[]}
  */
 function markupValueOf(field) {
+    if (field.getAttribute(LIST_ATTRIBUTE) !== null) {
+        return listValue(field, writtenList(field));
+    }
+
     const type = String(field.type || '').toLowerCase();
 
     if (type === 'checkbox' || type === 'radio') {

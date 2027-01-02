@@ -43,6 +43,7 @@ actually
 added
 after
 against
+alignCards
 already
 also
 always-present
@@ -53,6 +54,7 @@ announced
 announcement
 anonymous
 anticipate
+any
 anything
 api-map
 are
@@ -118,6 +120,8 @@ calls
 came
 can
 cannot
+card
+cards
 carousel
 carousels
 carries
@@ -160,6 +164,7 @@ currentColor
 cursor-pointer
 data
 data-wk-carousel
+data-wk-carousel-align-cards
 data-wk-carousel-dot
 data-wk-carousel-indicators
 data-wk-carousel-next
@@ -275,6 +280,8 @@ height
 here
 hidden
 hides
+high
+highest
 hold
 holds
 honest
@@ -288,6 +295,8 @@ id
 idea
 identical
 identically
+if
+ignores
 image
 imports
 in
@@ -317,6 +326,7 @@ label
 labelLang
 labeled
 ladder
+laid
 land
 landmark
 lands
@@ -330,6 +340,7 @@ left
 left-1/2
 less
 let
+lines
 link
 list
 listener
@@ -396,6 +407,7 @@ only
 onto
 opposite
 optimistic-ui
+options
 or
 order
 orientation
@@ -445,7 +457,9 @@ presentational
 pressed
 pressing
 prev/next
+priceNote
 product
+product-card
 prop
 props
 qualified
@@ -516,6 +530,7 @@ several
 shadow-[var(--shadow-wk-md)]
 shape
 share
+shares
 sharing
 show
 shown
@@ -568,6 +583,7 @@ stroke-width
 strong
 style
 stylesheet
+subgrid
 survives
 swaps
 tab
@@ -596,6 +612,7 @@ thing
 this
 three
 through
+time
 title
 to
 toggle

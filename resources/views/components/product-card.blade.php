@@ -48,7 +48,8 @@
     'reviewCount' => null,
     // Short line under the name.
     'description' => null,
-    // 'in-stock' | 'low-stock' | 'out-of-stock'. Out of stock disables the CTA.
+    // 'in-stock' | 'low-stock' | 'out-of-stock' | 'discontinued'. Out of stock and discontinued
+    // disable the CTA.
     'availability' => 'in-stock',
     // Heading level for the title (1-6). Defaults to 3 — a card in a grid of products — so nothing
     // moves for a caller who never sets it. Set it to match the surrounding document
@@ -61,13 +62,24 @@
 ])
 
 @php
+    use Pushery\WireKit\Support\AwareProp;
     use Pushery\WireKit\Support\BooleanProp;
+    use Pushery\WireKit\Support\UtilityClasses;
     use Pushery\WireKit\WireKit;
 
     // Dev-only — flags unknown props in debug (silent in prod). Declared list
     // auto-derived from this component's @props. Fully qualified: this view's
     // imports may live in a later @php block, which does not reach this one.
     \Pushery\WireKit\WireKit::warnUnknownProps('product-card', $attributes->getAttributes());
+
+    // A grid or a carousel with `alignCards` lines the parts of its cards up across a row, which the
+    // stylesheet does through `subgrid`. Read from that family only (Support\AwareProp); a vertical
+    // carousel ignores the prop, so its cards stay as they are.
+    $aligned = BooleanProp::from(AwareProp::read('alignCards', ['grid', 'carousel'], false), false)
+        && AwareProp::read('orientation', ['grid', 'carousel'], null) !== 'vertical';
+    // A tag that wrote the key on the card itself would render it as an attribute.
+    $attributes = $attributes->except(['alignCards', 'align-cards']);
+
     // Echoed into the tag or bound, the URL is written escaped once (Support\UrlProp).
     $href = \Pushery\WireKit\Support\UrlProp::text($href);
 
@@ -77,9 +89,11 @@
     $minorUnits = BooleanProp::from($minorUnits, false, 'product-card', 'minorUnits');
     $from = BooleanProp::from($from, false, 'product-card', 'from');
 
-    $availability = WireKit::validateProp('product-card', 'availability', $availability, ['in-stock', 'low-stock', 'out-of-stock']);
+    $availability = WireKit::validateProp('product-card', 'availability', $availability, ['in-stock', 'low-stock', 'out-of-stock', 'discontinued']);
 
-    $isOut = $availability === 'out-of-stock';
+    // A discontinued product is locked like one out of stock, and says that it does not come back.
+    $isOut = in_array($availability, ['out-of-stock', 'discontinued'], true);
+    $outLabel = $availability === 'discontinued' ? __('wirekit::No longer available') : __('wirekit::Out of stock');
 
     // An empty string is no amount, as null is: the value of a field nobody has filled. Left as it
     // is, it would reach `price`, and with a compare-at price the card would announce a sale
@@ -114,6 +128,8 @@
     // The values of an axis, such as the product's colors, stand over the price and take its place
     // at the foot of the card's text.
     $hasOptions = \Pushery\WireKit\Support\SlotContent::given($options ?? null);
+    // The shop's word on its reviews, which stands beside the count of the stars.
+    $hasRatingNote = \Pushery\WireKit\Support\SlotContent::given($ratingNote ?? null);
     // An empty image address, or one of white space, is no image (Support\UrlProp::source()).
     $image = \Pushery\WireKit\Support\UrlProp::source($image);
     $badgesInFlow = $hasBadge && ! $hasMedia && $image === null;
@@ -131,6 +147,19 @@
         'text-[color:var(--color-wk-text)]',
         'font-[family-name:var(--font-wk-sans)]',
     ]), $scope);
+
+    // The stylesheet lays an aligned card out, in a layer below the utilities, so a class of the
+    // caller's own such as `hidden` still wins: the card's own display and clip come out here.
+    if ($aligned) {
+        $classes = UtilityClasses::without($classes, '/^(?:flex|flex-col|overflow-hidden)$/');
+    }
+
+    // The classes of the name, its link and the small text beside the stars, which the card's head
+    // (partials/product-card-head) writes. They stand here because the card's accessibility
+    // contract reads the design tokens of this template.
+    $titleClasses = 'text-[length:var(--text-wk-md)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]';
+    $titleLinkClasses = 'wk-product-card-link transition-opacity duration-[var(--transition-wk-duration)] group-hover:opacity-[var(--opacity-wk-hover)] focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]';
+    $ratingTextClasses = 'text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]';
 
     // Heading level (1-6). An invalid value is reported through the strictness gate, with a
     // did-you-mean, and where the gate does not throw it renders the default level — never
@@ -152,6 +181,9 @@
 <article
     data-wk-product-card
     data-availability="{{ $availability }}"
+@if($aligned)
+    data-wk-product-card-aligned
+@endif
     {{ $attributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
     <div @class(['relative', 'flex items-start gap-[var(--gap-wk-xs)] px-[var(--padding-wk-x-md)] pt-[var(--padding-wk-x-md)]' => $badgesInFlow])>
@@ -220,7 +252,7 @@
             {{-- Not a tint over the image: a reader who cannot resolve the wash
                  sees a normal product. The word is the signal. --}}
             <span data-wk-product-card-stock class="{{ $stockClass }}">
-                <x-wirekit::badge intent="neutral" surface="solid" size="sm">{{ __('wirekit::Out of stock') }}</x-wirekit::badge>
+                <x-wirekit::badge intent="neutral" surface="solid" size="sm">{{ $outLabel }}</x-wirekit::badge>
             </span>
         @elseif($availability === 'low-stock')
             <span data-wk-product-card-stock class="{{ $stockClass }}">
@@ -229,56 +261,14 @@
         @endwirekitLast
     </div>
 
-    <div class="flex flex-1 flex-col gap-[var(--gap-wk-sm)] p-[var(--padding-wk-x-md)]">
-        <h{{ $levelValue }} data-wk-prose-skip class="text-[length:var(--text-wk-md)] font-[number:var(--font-wk-heading-weight)] text-[color:var(--color-wk-text)]">
-            @wirekitLast($href !== null)
-                {{-- stretched-link: the whole card is clickable by pointer while
-                     the link is still just the name. The pointer target and the
-                     accessible name do not have to be the same rectangle. --}}
-                {{-- On card hover the name dims — the same cue WireKit links use,
-                     the `--opacity-wk-hover` token. The whole card is the pointer target
-                     (stretched link), so the reaction belongs on the name it points
-                     at. Opacity, not an accent color: on the stock theme accent
-                     (oklch 20.5%) barely differs from text (14.5%) and in dark mode
-                     they are identical, so a color hover would be invisible. --}}
-                <a data-wk-prose-skip href="{{ $href }}" data-wk-product-card-link class="wk-product-card-link transition-opacity duration-[var(--transition-wk-duration)] group-hover:opacity-[var(--opacity-wk-hover)] focus:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-[var(--color-wk-ring)]">
-                    {{ $name }}
-                </a>
-            @else
-                {{ $name }}
-            @endwirekitLast
-        </h{{ $levelValue }}>
-
-        @if($description)
-            {{-- A div: a description slot may hold paragraphs or a list, which a parser moves out of a p.
-                 Two lines at most. A card with a link leads to the whole text; one without carries it in
-                 its title, where the cut lines can be read whole.
-                 A link or a button in it stands above the card's link, which covers the card, so it
-                 takes its own clicks; the text around it stays part of the card. --}}
-            <div data-wk-product-card-description data-wk-prose-skip @if($href === null) title="{{ \Pushery\WireKit\Support\SlotContent::plain(is_scalar($description) ? (string) $description : $description) }}" @endif class="line-clamp-2 text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)] [&_a]:relative [&_a]:z-10 [&_button]:relative [&_button]:z-10">{{ $description }}</div>
-        @endif
-
-        @if($ratingValue !== null)
-            <span @class(['flex items-center gap-[var(--gap-wk-sm)]', 'flex-wrap' => \Pushery\WireKit\Support\SlotContent::given($ratingNote ?? null)])>
-                <x-wirekit::rating :value="$ratingValue" readonly size="sm" data-wk-product-card-rating />
-                @if($reviewTotal !== null)
-                    {{-- The count says what the stars are worth. "4.5 stars" from
-                         two people and from two thousand are different claims. --}}
-                    <span data-wk-product-card-reviews class="text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)]">
-                        {{ \Pushery\WireKit\Support\Plural::choice('wirekit::{1} :count review|[2,*] :count reviews', $reviewTotal, ['count' => \Pushery\WireKit\Support\LocalizedNumber::integer($reviewTotal)]) }}
-                    </span>
-                @endif
-@wirekitLast(\Pushery\WireKit\Support\SlotContent::given($ratingNote ?? null))
-                {{-- The `ratingNote` slot stands right after the count, in the same row as the
-                     stars: where a shop says whether and how it checks that its reviews come from
-                     buyers, or a mark that leads straight to where it says so, which a statement on
-                     the product page alone does not replace. A card without stars has nothing for
-                     it to qualify and renders none, and a card without the slot no trace of it. Its
-                     link stands above the card's link, as in the description. --}}
-                <span data-wk-product-card-rating-note class="text-[length:var(--text-wk-xs)] text-[color:var(--color-wk-text-muted)] [&_a]:relative [&_a]:z-10 [&_button]:relative [&_button]:z-10">{{ $ratingNote }}</span>
-@endwirekitLast
-            </span>
-        @endif
+    <div {{ $aligned ? 'data-wk-product-card-body ' : '' }}class="flex flex-1 flex-col gap-[var(--gap-wk-sm)] p-[var(--padding-wk-x-md)]">{{-- Aligned, the name, the description and the stars share one line of the row, as one element. --}}
+@if($aligned)
+        <div data-wk-product-card-head class="flex flex-col gap-[var(--gap-wk-sm)]">
+        @include('wirekit::components.partials.product-card-head')
+        </div>
+@else
+        @include('wirekit::components.partials.product-card-head')
+@endif
 
 @if($hasOptions)
         {{-- The `options` slot stands right over the price: the values of an axis, such as the
@@ -325,7 +315,7 @@
 
         {{-- The CTA sits above the stretched link, or the link would swallow every
              click meant for the button. --}}
-        <div class="relative z-10 mt-[var(--gap-wk-sm)]">
+        <div {{ $aligned ? 'data-wk-product-card-action ' : '' }}class="relative z-10 mt-[var(--gap-wk-sm)]">
             @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($action ?? null))
                 {{ $action }}
             @else
@@ -343,7 +333,7 @@
                     :disabled="$isOut"
                     data-wk-product-card-cta
                 >
-                    {{ $isOut ? __('wirekit::Out of stock') : __('wirekit::Add to cart') }}<span class="sr-only">: {{ $name }}</span>
+                    {{ $isOut ? $outLabel : __('wirekit::Add to cart') }}<span class="sr-only">: {{ $name }}</span>
                 </x-wirekit::button>
             @endwirekitLast
         </div>

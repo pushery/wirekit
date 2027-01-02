@@ -28,6 +28,7 @@
 --space-wk-xs
 --text-wk-sm
 --transition-wk-duration
+--wk-cards-row-gap
 --wk-grid-template
 --wk-grid-template-2xl
 --wk-grid-template-lg
@@ -63,6 +64,19 @@
 @example
 @foreach
 @php
+[--wk-cards-row-gap:0px]
+[--wk-cards-row-gap:var(--gap-wk-2xl,2rem)]
+[--wk-cards-row-gap:var(--gap-wk-lg,1rem)]
+[--wk-cards-row-gap:var(--gap-wk-md,0.75rem)]
+[--wk-cards-row-gap:var(--gap-wk-sm,0.5rem)]
+[--wk-cards-row-gap:var(--gap-wk-xl,1.5rem)]
+[--wk-cards-row-gap:var(--gap-wk-xs,0.25rem)]
+[--wk-cards-row-gap:var(--space-wk-2xl,4rem)]
+[--wk-cards-row-gap:var(--space-wk-lg,1.5rem)]
+[--wk-cards-row-gap:var(--space-wk-md,1rem)]
+[--wk-cards-row-gap:var(--space-wk-sm,0.5rem)]
+[--wk-cards-row-gap:var(--space-wk-xl,2.5rem)]
+[--wk-cards-row-gap:var(--space-wk-xs,0.25rem)]
 [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]
 a
 about
@@ -78,6 +92,7 @@ address
 after
 against
 align
+alignCards
 all
 allow-popups
 allow-popups-to-escape-sandbox
@@ -183,6 +198,7 @@ breakpoints
 bright
 broken
 browser
+bs
 build
 builds
 built
@@ -218,6 +234,7 @@ certifies
 change
 changes
 check
+child
 children
 choice
 chooses
@@ -293,6 +310,8 @@ dangerous
 dark
 darker
 data-driven
+data-wk-align-cards
+data-wk-image-caption
 data-wk-lazy-panel-host
 data-wk-lightbox-media
 data-wk-prose-skip
@@ -410,6 +429,7 @@ figcaption
 figure
 file
 fill
+fills
 finds
 fire
 first
@@ -535,6 +555,7 @@ height
 here
 hero
 high
+highest
 holds
 home
 honoring
@@ -675,6 +696,7 @@ many
 map
 mapping
 maps
+margin
 marked
 marker
 markers
@@ -724,6 +746,7 @@ most
 move
 moves
 mt-[var(--space-wk-xs)]
+much
 multiple
 must
 muted
@@ -780,6 +803,7 @@ opt
 optimistic-ui
 optional
 optionally
+options
 opts
 or
 order
@@ -813,6 +837,7 @@ pay
 per
 per-item
 per-slide
+personalized
 phone
 photo
 pick
@@ -846,8 +871,10 @@ pressed
 prev/next
 prevent
 preview
+priceNote
 priority
 produce
+product-card
 prohibits
 prop
 properties
@@ -1019,6 +1046,7 @@ space
 spaces
 spacing
 span
+spans
 specific
 specificity
 spelling
@@ -1059,6 +1087,8 @@ stroke-width
 style
 style-src
 style-src-attr
+stylesheet
+subgrid
 subtle
 such
 supplies

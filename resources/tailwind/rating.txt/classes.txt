@@ -114,6 +114,7 @@ anything
 app
 appears
 appended
+application
 applies
 arams
 arbitration
@@ -216,7 +217,6 @@ button
 buttons
 by
 byte-identical
-bytes
 cache
 call
 caller
@@ -277,6 +277,7 @@ compete
 compiles
 component
 components
+condition
 conditional
 config/wirekit.php
 configuration
@@ -461,7 +462,6 @@ fail
 failed
 false
 feature
-few
 field
 field-help
 fields
@@ -590,7 +590,6 @@ hoverable
 hovered
 how
 however
-hundred
 hydration
 icon
 icon-only
@@ -606,6 +605,7 @@ imports
 in
 include
 including
+indentation
 indicator
 inert
 inherited
@@ -806,7 +806,6 @@ nteractive
 null
 number
 numeric
-object
 observeServerValue
 observed
 of
@@ -869,6 +868,7 @@ parser
 parses
 part
 partial
+partials
 parts
 passed
 passes
@@ -992,6 +992,7 @@ rendered
 renders
 repeat
 repeating
+replaced
 replacement
 reported
 reports
@@ -1321,6 +1322,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose

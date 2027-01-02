@@ -11,7 +11,9 @@
     // reader pasting an international number is followed, not corrected.
     'countries' => null,
     // Codes pulled to the top of the list, in the order given. For a form that expects a
-    // handful of countries without forbidding the rest.
+    // handful of countries without forbidding the rest. Where several countries share a dialing
+    // code, the first of them in this order is the one a number with that code is shown as,
+    // before the code's main country.
     'countryOrder' => [],
     'label' => null,
     'hideLabel' => false,
@@ -222,12 +224,21 @@
     $attributes = $attributes->except(['value']);
 
     // Where the field starts, worked out from the value the way the factory works it out when it
-    // starts: a stored E.164 number splits into its country and the digits after the dialing
-    // code, one no offered country dials stays as it is, and anything else leaves the box empty.
-    // The box shows the same before the script runs, and a page whose script never runs sends
-    // the number it shows.
-    $split = DialingCodes::split($value, $start, array_keys($ordered));
-    $startNational = $split['national'] ?? (str_starts_with($value, '+') ? $value : '');
+    // starts: a stored E.164 number splits into its country and the digits the box shows for it,
+    // one no offered country dials stays as it is, so does text no number can be made of, and
+    // anything else leaves the box empty. The box shows the same before the script runs, and a
+    // page whose script never runs sends the number it shows.
+    $split = DialingCodes::split($value, $start, array_keys($ordered), $hoisted);
+
+    if ($split !== null) {
+        $startNational = DialingCodes::shownNumber($split['country'], $split['national']);
+    } else {
+        // Text no number can be made of comes back into the box, as the field sent it. A number of
+        // an offered country written in another form than E.164 leaves the box empty.
+        $number = DialingCodes::toE164($start, $value);
+        $startNational = str_starts_with($value, '+') || $number === null || DialingCodes::split($number, $start, array_keys($ordered)) === null ? $value : '';
+    }
+
     $startCountry = $split['country'] ?? $start;
 
     // AlpinePayload rather than json_encode: a plain encode escapes non-ASCII as \uXXXX, and
@@ -237,9 +248,15 @@
     // The number is not in the config. It travels on `data-wk-server-value`, so the expression is
     // the same for every number: a Livewire morph that changed it would start the field again, and
     // the answer to a `wire:model.live` change would put back the digits of the request.
+    // `order`, `main` and `lengths` are what the factory reads a number by, as DialingCodes does:
+    // which country a code several countries share goes to, and whether a first 8 belongs to the
+    // number.
     $config = AlpinePayload::from([
         'country' => $start,
         'regions' => $regions,
+        'order' => $hoisted,
+        'main' => DialingCodes::mainRegions(),
+        'lengths' => DialingCodes::nationalLengths(),
     ]);
 
     // The field shape, spelled out because `wk-field` is a marker rather than a style: it carries

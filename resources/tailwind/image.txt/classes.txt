@@ -84,6 +84,7 @@ correct
 could
 cover
 crop
+data-wk-image-caption
 data-wk-prose-skip
 debug
 declaration

@@ -119,6 +119,7 @@ apart
 app
 appears
 appended
+application
 applies
 apps
 arams
@@ -236,7 +237,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -305,6 +305,7 @@ complete
 component
 components
 composed
+condition
 conditional
 config
 config/wirekit.php
@@ -641,7 +642,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 hung
 hydrated
 icon
@@ -655,6 +655,7 @@ ignore
 imports
 in
 include
+indentation
 indicator
 individual
 inert
@@ -954,6 +955,7 @@ parser
 parses
 part
 partial
+partials
 parts
 passed
 passthrough
@@ -1080,6 +1082,7 @@ renders
 repaints
 repeating
 replace
+replaced
 replacement
 replaces
 report
@@ -1441,6 +1444,7 @@ whether
 which
 whichever
 while
+white
 whitespace-nowrap
 who
 whole

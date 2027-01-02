@@ -149,6 +149,7 @@ against
 alias
 align
 aligned
+alignment
 aligns
 all
 allMatches
@@ -506,6 +507,7 @@ data-wk-clear-selection
 data-wk-data-table
 data-wk-data-table-start
 data-wk-data-table-state
+data-wk-discard-ignore
 data-wk-frozen
 data-wk-icon-only
 data-wk-indeterminate
@@ -550,6 +552,7 @@ developer
 developer-side
 developers
 dialect
+dialog
 did
 differ
 difference
@@ -1123,6 +1126,7 @@ missing-accessible-name
 mistake
 mixed
 mixes
+ml-auto
 mode
 model
 modes
@@ -1134,10 +1138,13 @@ morph
 most
 moves
 moving
+mr-auto
 ms
+ms-auto
 multiply
 must
 muted
+mx-auto
 name
 named
 names

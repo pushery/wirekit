@@ -242,7 +242,6 @@ but
 button
 buttons
 by
-bytes
 cache
 calendar
 call
@@ -304,6 +303,7 @@ compete
 compiles
 component
 components
+condition
 conditional
 config/wirekit.php
 configuration
@@ -332,6 +332,7 @@ cuts
 d
 danger-text
 dark
+data-wk-affixed
 data-wk-fallback-clear
 data-wk-fallback-name
 data-wk-field
@@ -472,7 +473,6 @@ factory
 fade
 false
 feature
-few
 field
 field-help
 fields
@@ -612,7 +612,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 iOS
 iOS-zoom
 icon
@@ -626,6 +625,7 @@ imports
 in
 include
 included
+indentation
 index
 indicator
 inert
@@ -770,6 +770,7 @@ min-w-6
 min-w-7
 min-w-[24px]
 min-w-full
+minimum
 mints
 minute
 minuteLabel
@@ -879,6 +880,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 patch
@@ -979,6 +981,7 @@ render
 rendered
 rendering
 renders
+replaced
 replacement
 reported
 reports
@@ -1340,6 +1343,7 @@ where
 whether
 which
 while
+white
 whitespace-pre
 who
 whole
@@ -1409,6 +1413,7 @@ x-model
 x-on:beforeinput
 x-on:change
 x-on:click
+x-on:compositionstart
 x-on:focus
 x-on:focusin
 x-on:focusout
@@ -1417,6 +1422,7 @@ x-on:invalid
 x-on:keydown
 x-on:mouseenter
 x-on:mouseleave
+x-on:paste
 x-on:pointerdown
 x-on:pointerleave
 x-on:pointerup

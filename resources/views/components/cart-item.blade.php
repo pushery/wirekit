@@ -19,6 +19,10 @@
     // information the name does not.
     'image' => null,
     'imageAlt' => '',
+    // The width of the picture, a CSS length such as `8.375rem` or `4rem`, in either layout and for
+    // the `media` slot too. Unset, it is 4rem, and in the compact layout the height of a control.
+    // In a cart list it takes at most two fifths of the list.
+    'mediaSize' => null,
     // Unit price, and the struck-through previous price. Both go straight through to `price`,
     // which already draws the strike and an sr-only "Previous price" — this component does not
     // re-solve that, and must not.
@@ -180,6 +184,16 @@
     // An empty image address, or one of white space, is no image, so the line has no empty frame
     // where a thumbnail would stand (Support\UrlProp::source()).
     $image = \Pushery\WireKit\Support\UrlProp::source($image);
+    // The picture's width, where the line names one and has a picture. The line states it once, as
+    // a property of its own, and the picture column and the rules of the cart list read it there.
+    $mediaSizeValue = \Pushery\WireKit\Support\CssValue::prop($mediaSize, 'cart-item', 'mediaSize');
+    $sizedMedia = $mediaSizeValue !== null && ($hasMedia || $image);
+    // The line says on itself, too, whether further lines stand under it and whether its price
+    // shows a unit price: with the first, its parts start at the top, and with the second, a compact
+    // line sets its controls a row down sooner. A unit price shows as `price` reads it, a finite
+    // number with its measure; `price` reports any other value, so this asks without reporting.
+    $hasDetails = \Pushery\WireKit\Support\SlotContent::given($details ?? null);
+    $showsUnitMeasure = is_numeric($price) && is_numeric($unitPrice) && is_finite($unitPrice + 0) && $unitMeasure;
 
     // Bounds the wrong way round would disable both buttons; read as written they say "between
     // these two", so they change places, as two days do in a calendar.
@@ -278,6 +292,10 @@
     // the binding lands nowhere.
     $binding = $attributes->whereStartsWith(['wire:model', 'x-model'])->whereDoesntStartWith('x-modelable');
     $rowAttributes = $attributes->except(['id', ...array_keys($binding->getAttributes())]);
+    // The picture's width as a property of the row, before any style of the caller's.
+    if ($sizedMedia) {
+        $rowAttributes = $rowAttributes->merge(['style' => '--wk-cart-item-media-size: '.$mediaSizeValue.';']);
+    }
 
     // A sale is a compare-at that is actually higher. Passing a lower or equal one through would
     // draw a strike over a number that never came down, which reads as a discount that is not
@@ -337,6 +355,13 @@
         'text-[length:var(--text-wk-sm)]',
         'text-[color:var(--color-wk-text-muted)]',
     ]), $scope);
+
+    // The message of the line, such as stock that ran out while it stood in the cart, in the color
+    // of a message at a field.
+    $messageClasses = WireKit::resolveClasses('cart-item', 'message', implode(' ', [
+        'text-[length:var(--text-wk-sm)]',
+        'text-[color:var(--color-wk-danger-text)]',
+    ]), $scope);
 @endphp
 
 @if($layoutValue === 'compact')
@@ -349,13 +374,17 @@
     data-wk-cart-item
     data-wk-cart-item-layout="compact"
     @if($hasMedia || $image) data-wk-cart-item-with-media @endif
+    @if($sizedMedia) data-wk-cart-item-media-size @endif
     @if($hasActions) data-wk-cart-item-with-actions @endif
+    @if($hasDetails) data-wk-cart-item-with-details @endif
+    @if($showsUnitMeasure) data-wk-cart-item-with-unit-measure @endif
     id="{{ $rowId }}"
     {{ $rowAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$compactClasses])) }}
 >
     @if($hasMedia || $image)
-        {{-- The height of a control, so the thumbnail follows the size scale with the stepper. --}}
-        <div data-wk-cart-item-media class="shrink-0 w-[var(--size-wk-md)]">
+        {{-- The height of a control, so the thumbnail follows the size scale with the stepper, or
+             the width `mediaSize` names, which overrides the class from the line's property. --}}
+        <div data-wk-cart-item-media class="shrink-0 w-[var(--size-wk-md)]" @if($sizedMedia) style="width: var(--wk-cart-item-media-size);" @endif>
             @wirekitLast($hasMedia)
                 {{ $media }}
             @else
@@ -436,8 +465,15 @@
             </div>
         </div>
 
-        @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($details ?? null))
+        @if($hasDetails)
             <div data-wk-cart-item-details class="{{ $metaClasses }}">{{ $details }}</div>
+        @endif
+
+        {{-- Under all the line shows. In the markup as soon as the slot is passed, empty too, so a
+             script can fill it and a screen reader hears it; empty, it holds nothing at all, and the
+             stylesheet takes it out of the flow (`:empty`). --}}
+        @wirekitLast(isset($message))
+            <div data-wk-cart-item-message role="status" class="{{ $messageClasses }}">{{ \Pushery\WireKit\Support\SlotContent::given($message) ? $message : '' }}</div>
         @endwirekitLast
     </div>
 </li>
@@ -445,12 +481,15 @@
 <li data-wk-prose-skip
     data-wk-cart-item
     @if($hasMedia || $image) data-wk-cart-item-with-media @endif
+    @if($sizedMedia) data-wk-cart-item-media-size @endif
     @if($hasActions) data-wk-cart-item-with-actions @endif
+    @if($hasDetails) data-wk-cart-item-with-details @endif
+    @if($showsUnitMeasure) data-wk-cart-item-with-unit-measure @endif
     id="{{ $rowId }}"
     {{ $rowAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($attributes, [$classes])) }}
 >
     @if($hasMedia || $image)
-        <div data-wk-cart-item-media class="shrink-0 w-16">
+        <div data-wk-cart-item-media class="shrink-0 w-16" @if($sizedMedia) style="width: var(--wk-cart-item-media-size);" @endif>
             @wirekitLast($hasMedia)
                 {{ $media }}
             @else
@@ -494,7 +533,7 @@
         {{-- Further lines about this line: what it saves, the promotion it is part of. Display
              copy the application composes, for the reason the variant line above is a slot, and
              it may hold components of its own, a badge for the promotion. --}}
-        @wirekitLast(\Pushery\WireKit\Support\SlotContent::given($details ?? null))
+        @wirekitLast($hasDetails)
             <div data-wk-cart-item-details class="{{ $metaClasses }}">{{ $details }}</div>
         @endwirekitLast
     </div>
@@ -541,5 +580,10 @@
             </span>
         @endwirekitLast
     </div>
+
+    {{-- Under all the line shows, as in the compact layout above. --}}
+    @wirekitLast(isset($message))
+        <div data-wk-cart-item-message role="status" class="basis-full min-w-0 {{ $messageClasses }}">{{ \Pushery\WireKit\Support\SlotContent::given($message) ? $message : '' }}</div>
+    @endwirekitLast
 </li>
 @endif

@@ -165,6 +165,7 @@ auto-derived
 auto-invokes
 autocomplete
 autofill
+back
 background
 background-color
 badge
@@ -222,7 +223,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 called
@@ -279,6 +279,7 @@ compiles
 complexity
 component
 components
+condition
 conditional
 config
 config/wirekit.php
@@ -330,6 +331,7 @@ data-wk-label-row
 data-wk-lazy-panel-host
 data-wk-lit
 data-wk-optimistic-announcer
+data-wk-own-min-width
 data-wk-prose-skip
 data-wk-ref-scope
 data-wk-shortcut-hint
@@ -371,6 +373,7 @@ describes
 description
 design
 developer
+did
 differ
 difference
 different
@@ -417,6 +420,7 @@ else
 emits
 emitted
 empty
+encoded
 end
 end-0
 ends
@@ -451,7 +455,6 @@ fade
 failure
 false
 feature
-few
 field
 field-help
 fields
@@ -580,7 +583,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 hydrated
 hydration
 iOS-zoom
@@ -595,6 +597,7 @@ imports
 in
 include
 incomplete
+indentation
 indicator
 inert
 init
@@ -694,6 +697,7 @@ makes
 manager
 many
 margin
+margins
 mark
 marked
 marker
@@ -728,6 +732,8 @@ min-w-5
 min-w-6
 min-w-7
 min-w-[24px]
+min-width
+minimum
 mints
 mismatch
 mixed
@@ -748,6 +754,7 @@ mt-[var(--space-wk-xs)]
 much
 must
 muted
+mx-auto
 name
 named
 names
@@ -840,6 +847,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 passes
@@ -941,6 +949,8 @@ render
 rendered
 renders
 repaints
+replace
+replaced
 replacement
 reported
 reports
@@ -1067,6 +1077,7 @@ standard
 stands
 start
 starting
+starts
 state
 states
 static
@@ -1240,6 +1251,7 @@ visible
 visibly
 visually
 w-4
+w-auto
 w-full
 w-max
 waiting
@@ -1259,6 +1271,7 @@ whether
 which
 whichever
 while
+white
 who
 whole
 whose

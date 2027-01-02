@@ -44,6 +44,10 @@
     // Whether the palette waits out of the page until it first opens. The default comes from the
     // configuration (`components.command-palette.lazy`).
     'lazy' => config('wirekit.components.command-palette.lazy', false),
+    // Below this breakpoint (`sm`, `md`, `lg`, `xl` or `2xl`) the palette fills the screen, as a
+    // phone shows a search: the field at the top, then the filters, the list and the footer, and
+    // a button that closes it, since no backdrop is left to click.
+    'fullBelow' => null,
 ])
 
 @php
@@ -86,6 +90,13 @@
     $takesHotkey = BooleanProp::from($takesHotkey, false, 'command-palette', 'takesHotkey');
     // The dialog's accessible name, which the overview of keyboard shortcuts names the palette by.
     $dialogLabel = filled($label) ? \Pushery\WireKit\Support\SlotContent::textOf($label) : __('wirekit::Command palette');
+    // Below this breakpoint the palette fills the screen. An unknown one is reported
+    // (Support\StrictnessGate) and the palette keeps floating.
+    $fullBelow = filled($fullBelow) ? (string) $fullBelow : null;
+    if ($fullBelow !== null && ! in_array($fullBelow, ['sm', 'md', 'lg', 'xl', '2xl'], true)) {
+        WireKit::validateProp('command-palette', 'fullBelow', $fullBelow, ['sm', 'md', 'lg', 'xl', '2xl']);
+        $fullBelow = null;
+    }
 
     // Command Palette — spotlight-style search modal (Cmd/Ctrl+K).
     // Uses combobox + listbox pattern with keyboard navigation.
@@ -119,6 +130,11 @@
         'placeholder:text-[color:var(--color-wk-text-placeholder)]',
         // The field takes the kit's ring like every tab stop, inset because the panel clips it.
         'focus-visible:outline-hidden focus-visible:ring-[length:var(--ring-wk-width)] focus-visible:ring-inset focus-visible:ring-[var(--color-wk-ring)]',
+        // The end of the field stands in the panel's corner and takes the radius inside its border
+        // there, so the ring follows the corner instead of being cut off by it. The stylesheet
+        // gives no corner where the bar of an open page stands above the field, or where the
+        // palette fills the screen.
+        'rounded-se-[var(--wk-command-field-corner,calc(var(--radius-wk-xl)-var(--border-wk-width)))]',
     ]), $scope);
 
     // The results list takes a seam like the backdrop, the panel and the input.
@@ -177,6 +193,30 @@
     // the plural forms travel there and `Intl.PluralRules` picks one in the application's locale.
     $entryPhrases = \Pushery\WireKit\Support\PluralPhrases::from('wirekit::{0} no entries|{1} :count entry|[2,*] :count entries');
     $pluralLocale = \Pushery\WireKit\Support\IcuLocale::tag();
+
+    // The button that closes a palette filling the screen. Its display is the stylesheet's,
+    // which shows it below the breakpoint of `full-below` alone. The look is that of a drawer's
+    // close button: a small box with a touch target around it.
+    $closeClasses = WireKit::resolveClasses('command-palette', 'close', implode(' ', [
+        'relative shrink-0',
+        'items-center justify-center',
+        'h-[var(--size-wk-sm)] w-[var(--size-wk-sm)]',
+        "before:absolute before:left-1/2 before:top-1/2 before:h-[var(--size-wk-touch-target)] before:w-[var(--size-wk-touch-target)] before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
+        'me-[calc(var(--space-wk-sm)+var(--space-wk-xs))]',
+        'rounded-[var(--radius-wk-sm)]',
+        'cursor-pointer',
+        'text-[color:var(--color-wk-text-muted)]',
+        'hover:text-[color:var(--color-wk-text)]',
+        'hover:bg-[var(--color-wk-bg-active)]',
+        'focus-visible:outline-hidden',
+        'focus-visible:ring-[length:var(--ring-wk-width)]',
+        'focus-visible:ring-[var(--color-wk-ring)]',
+        'transition-colors',
+    ]), $scope);
+
+    // The `footer` slot's own attributes belong on the footer, so an application can hide it,
+    // border and padding included. A full screen marks it, to keep it at the bottom.
+    $footerAttributes = \Pushery\WireKit\Support\SlotAttributes::of($footer ?? null);
 
     // The `loading` and `error` slots, set like the empty state so the three read as one family.
     $stateClasses = WireKit::resolveClasses('command-palette', 'state', implode(' ', [
@@ -247,6 +287,7 @@
                  close the palette, because the container sits on top of the
                  backdrop and intercepts clicks. --}}
             <div
+                @if($fullBelow !== null) data-wk-command-full-below="{{ $fullBelow }}" x-bind:style="keyboardInsetStyle" @endif
                 class="wk-scrollbar fixed inset-0 z-[var(--z-wk-modal)] flex items-start justify-center pt-[var(--wk-command-palette-offset-top,20vh)] px-[var(--padding-wk-x-lg)] overflow-y-auto"
                 x-on:click.self="close()"
             >
@@ -264,6 +305,8 @@
                     aria-label="{{ $dialogLabel }}"
                     class="{{ $panelClasses }}"
                     @keydown="handleKeydown"
+                    {{-- A full screen lays its parts out differently while the list holds nothing. --}}
+                    @if($fullBelow !== null) x-bind:data-wk-command-list-empty="hasNoOptions" @endif
                 >
                     {{-- The level the reader is on, while a page is open: Back, and the page's
                          heading. Before the field in the tab order, so Shift+Tab reaches Back; the
@@ -276,8 +319,8 @@
                         <span class="{{ $pageHeadingClasses }}" x-text="pageHeading"></span>
                     </div>
 
-                    {{-- Search input --}}
-                    <div class="flex items-center gap-[var(--gap-wk-sm)]">
+                    {{-- Search input. The stylesheet gives the field no corner under an open page's bar. --}}
+                    <div class="flex items-center gap-[var(--gap-wk-sm)]" x-bind:data-wk-command-page-open="atPage">
                         {{-- Search icon, through the icon system rather than hand-drawn, so it
                              follows the developer's icon preset like every other icon in the
                              package. --}}
@@ -325,6 +368,17 @@
                             x-on:input="markQueryChanged()"
                             x-on:input.debounce.300ms="emitTypedQuery()"
                         />
+                        {{-- A full screen leaves no backdrop to click beside it. The stylesheet draws
+                             the button below the breakpoint of `full-below` alone, so above it the
+                             button is in neither the tab order nor the accessibility tree. --}}
+                        @if($fullBelow !== null)
+                            <button type="button" data-wk-command-close x-on:click="close()" aria-label="{{ __('wirekit::Close') }}" class="{{ $closeClasses }}">
+                                {{-- h-4 w-4: standard Tailwind SVG sizing — not a design token candidate --}}
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        @endif
                     </div>
 
                     {{-- Filter row — between the input and the list, in that order for Tab as
@@ -419,7 +473,7 @@
 
                     {{-- Optional footer slot --}}
                     @if(\Pushery\WireKit\Support\SlotContent::given($footer ?? null))
-                        <div class="border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border)] p-[var(--padding-wk-y-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]">
+                        <div {{ $footerAttributes->class(\Pushery\WireKit\Support\UtilityClasses::yieldToCaller($footerAttributes, ['border-t-[length:var(--border-wk-width)] border-[var(--color-wk-border)] p-[var(--padding-wk-y-sm)] text-[length:var(--text-wk-sm)] text-[color:var(--color-wk-text-muted)]']))->merge($fullBelow !== null ? ['data-wk-command-footer' => ''] : []) }}>
                             {{ $footer }}
                         </div>
                     @endif

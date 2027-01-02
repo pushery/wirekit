@@ -108,6 +108,7 @@ anywhere
 apart
 appears
 appended
+application
 applies
 arams
 are
@@ -198,7 +199,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -264,6 +264,7 @@ components
 composed
 composer
 composite
+condition
 conditional
 conditionally
 config/wirekit.php
@@ -433,7 +434,6 @@ fail
 fall
 false
 feature
-few
 field
 field-error
 field-help
@@ -564,7 +564,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 icon
 icon-only
 id
@@ -574,6 +573,7 @@ if
 imports
 in
 include
+indentation
 indicator
 inert
 init
@@ -819,6 +819,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 pass
 passed
@@ -1207,6 +1208,7 @@ where
 whether
 which
 while
+white
 who
 whoever
 whole

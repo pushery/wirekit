@@ -242,6 +242,7 @@ data-variant
 data-wk-app-shell
 data-wk-content-panel
 data-wk-drawer-close
+data-wk-drawer-close-box
 data-wk-drawer-close-row
 data-wk-drawer-side
 data-wk-nav-gutter
@@ -401,6 +402,7 @@ go
 goes
 gone
 grid
+ground
 group
 grouping
 grow
@@ -411,6 +413,7 @@ h-[var(--wk-drawer-close-h,var(--size-wk-shell-bar,3.5rem))]
 h-[var(--wk-shell-height,calc(100dvh-var(--wk-strip-inset,0px)))]
 halves
 hamburger
+hand
 hand-placing
 hand-quoting
 hand-wired

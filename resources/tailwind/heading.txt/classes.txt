@@ -91,6 +91,7 @@ anything
 anywhere
 apart
 appears
+application
 applies
 arbitrary
 are
@@ -161,7 +162,6 @@ but
 button
 buttons
 by
-bytes
 cache
 call
 caller
@@ -208,6 +208,7 @@ compete
 compiles
 component
 concatenated
+condition
 conditional
 config/wirekit.php
 configuration
@@ -304,6 +305,7 @@ either
 element
 elements
 elevated
+else
 em
 email
 empty
@@ -330,7 +332,6 @@ factory
 fade
 false
 feature
-few
 fewest
 field
 field-help
@@ -430,7 +431,6 @@ hover:text-[color:var(--color-wk-text-muted)]
 hoverable
 how
 however
-hundred
 i
 icon
 icon-only
@@ -441,6 +441,7 @@ imports
 in
 include
 indent
+indentation
 indented
 inert
 init
@@ -588,7 +589,6 @@ normal
 not
 nothing
 null
-object
 of
 off
 offset
@@ -635,6 +635,7 @@ parentNode
 parser
 part
 partial
+partials
 parts
 passed
 patches
@@ -705,6 +706,7 @@ removing
 render
 rendered
 renders
+replaced
 replacement
 reported
 request
@@ -792,6 +794,7 @@ stacking-context
 stand
 stands
 start
+starts
 state
 static
 stay
@@ -949,6 +952,7 @@ where
 whether
 which
 while
+white
 white-space
 who
 whole
